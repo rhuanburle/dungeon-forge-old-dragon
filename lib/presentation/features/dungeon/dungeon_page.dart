@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,11 +8,13 @@ import '../../../constants/image_path.dart';
 import '../../../enums/table_enums.dart';
 import '../../../models/documento.dart';
 import '../../../models/dungeon.dart';
+import '../../../models/receita_mapa.dart';
 import '../../../models/room.dart';
 import '../../../services/dungeon_generator_refactored.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/treasure_resolver.dart';
+import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
@@ -40,6 +44,9 @@ class _DungeonPageState extends State<DungeonPage> {
 
   int _salaAtual = 1;
   final Set<int> _visitadas = {1};
+
+  final _sorteio = math.Random();
+  late ReceitaMapa _receita;
 
   @override
   void initState() {
@@ -101,6 +108,16 @@ class _DungeonPageState extends State<DungeonPage> {
       treasureLevel: _usarTesouroPorNivel ? _nivelTesouro : null,
       useTreasureByLevel: _usarTesouroPorNivel,
     );
+    _receita = ReceitaMapa(
+      salas: _dungeon.rooms.length,
+      porte: _dungeon.size.isEmpty ? 'Média' : _dungeon.size,
+      secretas: [
+        for (final r in _dungeon.rooms)
+          if (r.trap == 'Porta Secreta' || r.specialTrap == 'Porta Secreta')
+            r.index,
+      ],
+      semente: _sorteio.nextInt(1 << 30),
+    );
     _salaAtual = 1;
     _visitadas
       ..clear()
@@ -113,7 +130,15 @@ class _DungeonPageState extends State<DungeonPage> {
     _visitadas.add(sala);
   });
 
-  Documento _documento() => dungeonParaDocumento(_dungeon);
+  Documento _documento() {
+    final d = dungeonParaDocumento(_dungeon);
+    return Documento(
+      titulo: d.titulo,
+      subtitulo: d.subtitulo,
+      blocos: d.blocos,
+      mapa: _receita,
+    );
+  }
 
   void _amostraTesouro() {
     showDialog<void>(
@@ -382,6 +407,16 @@ class _DungeonPageState extends State<DungeonPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        PainelMapa(
+          receita: _receita,
+          titulo: _dungeon.type,
+          salaAtual: _salaAtual,
+          aoTocarSala: _irPara,
+          aoRefazer: () => setState(
+            () => _receita = _receita.comSemente(_sorteio.nextInt(1 << 30)),
+          ),
+        ),
+        const SizedBox(height: 24),
         TituloSecao(
           'Salas',
           trailing: Text(

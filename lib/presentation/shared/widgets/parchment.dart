@@ -88,15 +88,16 @@ class TituloSecao extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Text(texto, style: AppTheme.display(20)),
-              ),
-              ?trailing,
-            ],
-          ),
+          if (trailing == null)
+            Text(texto, style: AppTheme.display(20))
+          else
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 12,
+              runSpacing: 4,
+              children: [Text(texto, style: AppTheme.display(20)), trailing!],
+            ),
           const SizedBox(height: 6),
           const Fio(),
           if (subtitulo != null) ...[

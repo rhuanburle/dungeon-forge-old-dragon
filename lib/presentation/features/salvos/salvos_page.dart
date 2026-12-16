@@ -7,6 +7,7 @@ import '../../../services/exportacao.dart';
 import '../../../services/salvos_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
+import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 
@@ -249,6 +250,10 @@ class DocumentoView extends StatelessWidget {
               ),
             ),
           ),
+        if (doc.mapa != null) ...[
+          PainelMapa(receita: doc.mapa!, titulo: doc.titulo),
+          const SizedBox(height: 16),
+        ],
         Grade(
           larguraMinima: 300,
           children: [

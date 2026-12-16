@@ -7,6 +7,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../models/documento.dart';
+import '../presentation/shared/mapa/mapa_pintor.dart';
+import 'mapa/mapa_masmorra.dart';
 import 'download/baixar.dart';
 
 /// Exporta um [Documento] como Markdown ou como página impressa.
@@ -55,6 +57,10 @@ class Exportacao {
     final italico = await fonte('Alegreya-Italic');
     final titulo = await fonte('AlegreyaSC-Medium');
 
+    final planta = doc.mapa == null
+        ? null
+        : await mapaPng(gerarMapaDe(doc.mapa!), pixels: 40);
+
     final pdf = pw.Document(title: doc.titulo, creator: 'Dungeon Forge');
     final estilo = pw.TextStyle(font: corpo, fontSize: 10.5, color: _tinta);
 
@@ -97,6 +103,12 @@ class Exportacao {
               style: estilo.copyWith(font: italico, color: _tintaSuave),
             ),
           pw.SizedBox(height: 10),
+          if (planta != null)
+            pw.Container(
+              constraints: const pw.BoxConstraints(maxHeight: 560),
+              alignment: pw.Alignment.center,
+              child: pw.Image(pw.MemoryImage(planta), fit: pw.BoxFit.contain),
+            ),
           for (final b in doc.blocos) ...[
             pw.Container(
               margin: const pw.EdgeInsets.only(top: 12, bottom: 6),

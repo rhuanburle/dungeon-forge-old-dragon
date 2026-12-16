@@ -1,4 +1,5 @@
 import '../utils/texto.dart';
+import 'receita_mapa.dart';
 
 /// Forma comum de qualquer resultado gerado, para guardar, mostrar e exportar.
 ///
@@ -9,12 +10,21 @@ class Documento {
   final String? subtitulo;
   final List<Bloco> blocos;
 
-  const Documento({required this.titulo, this.subtitulo, required this.blocos});
+  /// Planta da masmorra, refeita a partir da receita.
+  final ReceitaMapa? mapa;
+
+  const Documento({
+    required this.titulo,
+    this.subtitulo,
+    required this.blocos,
+    this.mapa,
+  });
 
   Map<String, dynamic> toJson() => {
     'titulo': titulo,
     if (subtitulo != null) 'subtitulo': subtitulo,
     'blocos': [for (final b in blocos) b.toJson()],
+    if (mapa != null) 'mapa': mapa!.toJson(),
   };
 
   factory Documento.fromJson(Map<String, dynamic> json) => Documento(
@@ -24,6 +34,9 @@ class Documento {
       for (final b in (json['blocos'] as List? ?? const []))
         Bloco.fromJson(Map<String, dynamic>.from(b as Map)),
     ],
+    mapa: json['mapa'] == null
+        ? null
+        : ReceitaMapa.fromJson(Map<String, dynamic>.from(json['mapa'] as Map)),
   );
 
   String toMarkdown() {

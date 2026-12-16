@@ -74,7 +74,7 @@ void main() {
       final results = <int>{};
 
       // Gera várias masmorras com min=2 e max=5
-      for (int i = 0; i < 20; i++) {
+      for (int i = 0; i < 400; i++) {
         final roomCount = calculator.calculateRoomCount(
           '3d6 + 8 salas', // Fórmula que gera valores altos (11-26)
           minRooms: 2,

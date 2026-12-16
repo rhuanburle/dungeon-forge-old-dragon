@@ -141,7 +141,8 @@ void main() {
       );
       expect(springs.unfoldings, [
         'Variação Ferventes: '
-            '1d3 de dano com contato parcial, 1d6 com imersão total',
+            '1d3 de dano por rodada com imersão parcial, 1d6 por rodada com '
+            'imersão total',
       ]);
 
       final rolls = [3, 1]; // Sulfataras (1-2) falha, Mofetas (1) ocorre

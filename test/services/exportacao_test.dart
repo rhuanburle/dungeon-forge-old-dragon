@@ -6,7 +6,7 @@ import 'package:pdf/pdf.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const doc = Documento(
+  final doc = Documento(
     titulo: 'Cripta do Rei Ávido',
     subtitulo: 'Recuperar um artefato',
     blocos: [

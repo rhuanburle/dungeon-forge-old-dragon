@@ -27,23 +27,22 @@ class LinhaRolagem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          // Wrap: em tela estreita, a rolagem desce para a linha de baixo.
+          Wrap(
+            spacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               Text(
                 rotulo,
                 style: AppTheme.display(14, color: AppColors.primary),
               ),
-              if (dado != null) ...[
-                const SizedBox(width: 10),
+              if (dado != null)
                 Text(
                   dado!,
                   style: tema.textTheme.bodySmall?.copyWith(
                     color: AppColors.textTertiary,
                   ),
                 ),
-              ],
             ],
           ),
           const SizedBox(height: 2),
@@ -62,6 +61,3 @@ class LinhaRolagem extends StatelessWidget {
     );
   }
 }
-
-/// Texto do rumor sem o ponto final que a tabela traz.
-String semPonto(String s) => s.endsWith('.') ? s.substring(0, s.length - 1) : s;

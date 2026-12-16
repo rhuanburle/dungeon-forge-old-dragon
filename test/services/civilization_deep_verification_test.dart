@@ -2,8 +2,11 @@ import 'package:test/test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
 
-int _population(String text) =>
-    int.parse(RegExp(r'^(\d+) habitantes').firstMatch(text)!.group(1)!);
+int _population(String text) => int.parse(
+  RegExp(
+    r'^([\d.]+) habitantes',
+  ).firstMatch(text)!.group(1)!.replaceAll('.', ''),
+);
 
 void main() {
   late ExplorationService service;
@@ -85,14 +88,17 @@ void main() {
         typeRoll: 1,
         columnRoll: 1,
       );
-      expect(result.settlementDetail, anyOf(
-        'Minas de argila',
-        'Minas de pedras',
-        'Minas de ferro',
-        'Minas de cobre',
-        'Minas de ouro',
-        'Minas de gemas',
-      ));
+      expect(
+        result.settlementDetail,
+        anyOf(
+          'Minas de argila',
+          'Minas de pedras',
+          'Minas de ferro',
+          'Minas de cobre',
+          'Minas de ouro',
+          'Minas de gemas',
+        ),
+      );
     });
   });
 
@@ -168,7 +174,11 @@ void main() {
           typeRoll: 5,
           columnRoll: 1,
         );
-        expect(allowed.hasMatch(result.details), isTrue, reason: result.details);
+        expect(
+          allowed.hasMatch(result.details),
+          isTrue,
+          reason: result.details,
+        );
       }
     });
   });

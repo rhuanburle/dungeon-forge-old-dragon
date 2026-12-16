@@ -26,44 +26,43 @@ class RoomSizeCalculator {
     // Calcula baseado na fórmula da tabela
     int roomCount = _parseSizeFormula(sizeFormula);
 
-    // Aplica restrições de min/max se especificadas
+    // Aplica restrições de min/max se especificadas. Mínimo maior que o
+    // máximo é tratado como faixa invertida (os dois são trocados).
     if (minRooms != null && maxRooms != null) {
-      // Se ambos min e max estão definidos, gera um valor aleatório dentro do range
-      if (roomCount < minRooms || roomCount > maxRooms) {
-        // Usa uma abordagem que funciona com qualquer range
-        final range = maxRooms - minRooms + 1;
-        if (range <= 6) {
-          // Para ranges pequenos, usa d6 e ajusta
-          roomCount = _dice.rollDice(1, 6);
-          while (roomCount > range) {
-            roomCount = _dice.rollDice(1, 6);
-          }
-          roomCount = minRooms + roomCount - 1;
-        } else if (range <= 20) {
-          // Para ranges médios, usa d20 e ajusta
-          roomCount = _dice.rollDice(1, 20);
-          while (roomCount > range) {
-            roomCount = _dice.rollDice(1, 20);
-          }
-          roomCount = minRooms + roomCount - 1;
-        } else {
-          // Para ranges grandes, usa d100 e ajusta
-          roomCount = _dice.rollDice(1, 100);
-          while (roomCount > range) {
-            roomCount = _dice.rollDice(1, 100);
-          }
-          roomCount = minRooms + roomCount - 1;
-        }
+      final low = minRooms < maxRooms ? minRooms : maxRooms;
+      final high = minRooms < maxRooms ? maxRooms : minRooms;
+      if (roomCount < low || roomCount > high) {
+        // Fora da faixa: sorteia um valor uniforme dentro dela.
+        roomCount = low + _uniform(high - low + 1) - 1;
       }
     } else if (minRooms != null && roomCount < minRooms) {
-      // Se apenas min está definido, usa o valor mínimo
       roomCount = minRooms;
     } else if (maxRooms != null && roomCount > maxRooms) {
-      // Se apenas max está definido, usa o valor máximo
       roomCount = maxRooms;
     }
 
     return roomCount;
+  }
+
+  /// Número de 1 a [size] com chance igual, usando os dados disponíveis
+  /// (d2 a d100). Faixas maiores que 100 combinam duas jogadas de d100.
+  int _uniform(int size) {
+    if (size <= 1) return 1;
+    const dice = [2, 3, 4, 6, 8, 10, 12, 20, 100];
+    for (final sides in dice) {
+      if (sides >= size) {
+        var value = _dice.rollDice(1, sides);
+        while (value > size) {
+          value = _dice.rollDice(1, sides);
+        }
+        return value;
+      }
+    }
+    // Acima de 100: casas de d100 (0-9999), aceitando só até [size].
+    while (true) {
+      final value = (_dice.rollDice(1, 100) - 1) * 100 + _dice.rollDice(1, 100);
+      if (value <= size) return value;
+    }
   }
 
   /// Rola a fórmula da Coluna 9 (ex.: "2d6 + 4 salas" → 2d6+4).

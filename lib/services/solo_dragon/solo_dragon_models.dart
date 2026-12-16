@@ -273,7 +273,8 @@ class InvestigationResult {
       target != null && eliminated != null && target != eliminated;
 }
 
-/// Teste para encontrar porta secreta: 1 em 1d6 (LB1 p.73),
+/// Teste para encontrar porta secreta: 1 em 1d6, ou 1-2 para um elfo que
+/// procura (LB1 p.74),
 /// pedido pelas células azuis da A5.5 (LB2 p.165).
 class SecretDoorSearchResult {
   final int roll;
@@ -294,7 +295,7 @@ class TreasureCheck {
   final bool success;
   final String? quantityDice; // ex.: '3d6' (PO/PP)
   final int? amount; // quantidade rolada (PO/PP)
-  final String reward; // texto legível, ex.: 'PO: 4', '1 poção', 'Gemas'
+  final String reward; // texto legível, ex.: '4 PO', 'Gema decorativa (10 PO)'
 
   const TreasureCheck({
     required this.column,
@@ -330,7 +331,7 @@ class TreasureResult {
 
   bool get isEmpty => found.isEmpty;
 
-  /// Ex.: "PO: 4, PP: 11, Gemas" ou "Nada encontrado".
+  /// Ex.: "4 PO, 11 PP" ou "Nada encontrado".
   String get summary =>
       isEmpty ? 'Nada encontrado' : found.map((c) => c.reward).join(', ');
 }
@@ -341,6 +342,10 @@ class SoloRoom {
   final String content;
   final String trap;
   final String encounter;
+
+  /// Dado resolvido dentro do texto do conteúdo, ex.: '1d3: 2' na cripta
+  /// do resultado 15 ("Uma cripta com 1d3 caixões de pedra").
+  final String? contentDice;
 
   /// Resumo legível do tesouro (vazio se não houve rolagem na A5.6).
   final String treasure;
@@ -382,6 +387,7 @@ class SoloRoom {
     required this.encounter,
     required this.treasure,
     required this.roomTypeRoll,
+    this.contentDice,
     required this.doorsRoll,
     this.treasureResult,
     this.contentRoll,
@@ -417,6 +423,7 @@ class SoloRoom {
       content: content,
       trap: trap,
       encounter: encounter,
+      contentDice: contentDice,
       treasure: treasure,
       treasureResult: treasureResult,
       roomTypeRoll: roomTypeRoll,
@@ -457,17 +464,5 @@ class FinalChamberResult {
     required this.subTable,
     required this.subRoll,
     required this.subText,
-  });
-}
-
-/// Opcional: encontro 1d20 (fonte fora do LB2; ver auditoria).
-class OptionalEncounterResult {
-  final int roll;
-  final String name;
-  final bool isLeader;
-  const OptionalEncounterResult({
-    required this.roll,
-    required this.name,
-    required this.isLeader,
   });
 }

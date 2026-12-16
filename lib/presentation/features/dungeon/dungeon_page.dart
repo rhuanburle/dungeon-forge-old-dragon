@@ -60,13 +60,40 @@ class _DungeonPageState extends State<DungeonPage> {
     return (v == null || v <= 0) ? null : v;
   }
 
+  /// Limite de salas aceito nos ajustes (a maior fórmula da Coluna 9,
+  /// 3d6+6, dá no máximo 24).
+  static const int _limiteSalas = 100;
+
+  String? _avisoSalas;
+
   void _gerar({bool notificar = true}) {
+    var fixas = _numero(_salasFixas);
+    var minimo = _numero(_salasMin);
+    var maximo = _numero(_salasMax);
+    final avisos = <String>[];
+    if (minimo != null && maximo != null && minimo > maximo) {
+      (minimo, maximo) = (maximo, minimo);
+      avisos.add('O mínimo era maior que o máximo; os dois foram trocados.');
+    }
+    int? limitar(int? v) {
+      if (v == null || v <= _limiteSalas) return v;
+      if (!avisos.any((a) => a.startsWith('No máximo'))) {
+        avisos.add('No máximo $_limiteSalas salas por masmorra.');
+      }
+      return _limiteSalas;
+    }
+
+    fixas = limitar(fixas);
+    minimo = limitar(minimo);
+    maximo = limitar(maximo);
+    _avisoSalas = avisos.isEmpty ? null : avisos.join(' ');
+
     _dungeon = DungeonGeneratorRefactored().generate(
       level: 3,
-      theme: 'Recuperar artefato',
-      customRoomCount: _numero(_salasFixas),
-      minRooms: _numero(_salasMin),
-      maxRooms: _numero(_salasMax),
+      theme: '',
+      customRoomCount: fixas,
+      minRooms: minimo,
+      maxRooms: maximo,
       terrainType: _usarEncontros ? _terreno : null,
       difficultyLevel: _usarEncontros ? _dificuldade : null,
       partyLevel: _usarEncontros ? _nivelGrupo : null,
@@ -79,18 +106,6 @@ class _DungeonPageState extends State<DungeonPage> {
       ..clear()
       ..add(1);
     if (notificar) setState(() {});
-  }
-
-  /// Tesouro por nível acompanha o nível do grupo quando os encontros
-  /// por terreno estão ligados.
-  void _sincronizarTesouro() {
-    if (!_usarEncontros) return;
-    _usarTesouroPorNivel = true;
-    _nivelTesouro = switch (_nivelGrupo) {
-      PartyLevel.beginners => TreasureLevel.level1,
-      PartyLevel.heroic => TreasureLevel.level2to3,
-      PartyLevel.advanced => TreasureLevel.level6to7,
-    };
   }
 
   void _irPara(int sala) => setState(() {
@@ -130,7 +145,8 @@ class _DungeonPageState extends State<DungeonPage> {
               ),
               FilledButton(
                 onPressed: () => set(
-                  () => amostra = TreasureResolver.resolveByLevel(_nivelTesouro),
+                  () =>
+                      amostra = TreasureResolver.resolveByLevel(_nivelTesouro),
                 ),
                 child: const Text('Rolar de novo'),
               ),
@@ -159,11 +175,7 @@ class _DungeonPageState extends State<DungeonPage> {
       corpo: LayoutBuilder(
         builder: (context, c) {
           final lateral = Column(
-            children: [
-              _ficha(),
-              const SizedBox(height: 16),
-              _ajustes(),
-            ],
+            children: [_ficha(), const SizedBox(height: 16), _ajustes()],
           );
           final salas = _salas();
           if (c.maxWidth < 900) {
@@ -191,20 +203,17 @@ class _DungeonPageState extends State<DungeonPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TituloSecao(d.type),
-          LinhaFicha('Construída por', d.builderOrInhabitant),
-          LinhaFicha('Estado', d.status),
-          LinhaFicha('Objetivo', d.objective),
-          LinhaFicha('Localização', d.location),
-          LinhaFicha('Entrada', d.entry),
-          LinhaFicha('Ocupantes', [d.occupant1, d.occupant2]
-              .where((o) => o.trim().isNotEmpty)
-              .join(' e ')),
-          LinhaFicha('Líder', d.leader),
-          LinhaFicha('Rumor', d.rumor1),
+          for (final c in camposDaMasmorra(d))
+            if (c.rotulo != 'Salas') LinhaFicha(c.rotulo, c.valor),
           const Divider(),
           Row(
             children: [
-              Expanded(child: Marcador('${d.roomsCount}', 'salas')),
+              Expanded(
+                child: Marcador(
+                  '${d.roomsCount}',
+                  d.roomsCount == 1 ? 'sala' : 'salas',
+                ),
+              ),
               Expanded(
                 child: Marcador(
                   '${_visitadas.length}',
@@ -256,15 +265,23 @@ class _DungeonPageState extends State<DungeonPage> {
               ),
             ],
           ),
+          if (_avisoSalas != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _avisoSalas!,
+                style: tema.textTheme.bodySmall?.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
           const Divider(height: 32),
           _chave(
             'Ocupantes pelas tabelas de encontro',
-            'Usa o terreno e o nível do grupo, Guia dos Ermos.',
+            'Usa o terreno e o nível do grupo, Guia de Campanha: Ermos. '
+                'Os monstros novos das salas também saem delas.',
             _usarEncontros,
-            (v) => setState(() {
-              _usarEncontros = v;
-              _sincronizarTesouro();
-            }),
+            (v) => setState(() => _usarEncontros = v),
           ),
           if (_usarEncontros) ...[
             const SizedBox(height: 12),
@@ -277,7 +294,7 @@ class _DungeonPageState extends State<DungeonPage> {
             ),
             const SizedBox(height: 10),
             Seletor<DifficultyLevel>(
-              rotulo: 'Perigo',
+              rotulo: 'Dificuldade da tabela',
               valor: _dificuldade,
               opcoes: DifficultyLevel.values
                   .where((d) => !d.name.startsWith('custom'))
@@ -291,16 +308,13 @@ class _DungeonPageState extends State<DungeonPage> {
               valor: _nivelGrupo,
               opcoes: PartyLevel.values,
               nome: (l) => '${l.description}, ${l.levelRange}',
-              aoMudar: (v) => setState(() {
-                _nivelGrupo = v;
-                _sincronizarTesouro();
-              }),
+              aoMudar: (v) => setState(() => _nivelGrupo = v),
             ),
           ],
           const Divider(height: 32),
           _chave(
             'Tesouro por nível',
-            'Tabela 9.3 no lugar do tesouro de cada sala.',
+            'Tabela 9.3 dá o valor do tesouro das salas que têm tesouro.',
             _usarTesouroPorNivel,
             (v) => setState(() => _usarTesouroPorNivel = v),
           ),
@@ -413,11 +427,6 @@ class _Formulas extends StatelessWidget {
   }
 }
 
-/// O tipo da sala às vezes já traz o detalhe entre parênteses.
-bool _repete(String tipo, String detalhe) =>
-    detalhe.trim().isNotEmpty &&
-    tipo.toLowerCase().contains(detalhe.trim().toLowerCase());
-
 class _CartaoSala extends StatelessWidget {
   final Room sala;
   final bool entrada;
@@ -438,9 +447,6 @@ class _CartaoSala extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final monstros = [sala.monster1, sala.monster2]
-        .where((m) => m.trim().isNotEmpty)
-        .join(', ');
     final papel = entrada
         ? 'Entrada'
         : ultima
@@ -461,7 +467,9 @@ class _CartaoSala extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      papel == null ? 'Sala ${sala.index}' : 'Sala ${sala.index}, $papel',
+                      papel == null
+                          ? 'Sala ${sala.index}'
+                          : 'Sala ${sala.index}, $papel',
                       style: AppTheme.display(
                         19,
                         color: atual ? AppColors.primary : null,
@@ -475,27 +483,11 @@ class _CartaoSala extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          LinhaFicha('Ar', sala.air),
-          LinhaFicha('Cheiro', sala.smell),
-          LinhaFicha('Som', sala.sound),
-          if (!_repete(sala.type, sala.roomCommon))
-            LinhaFicha('Detalhe', sala.roomCommon),
-          if (!_repete(sala.type, sala.roomSpecial))
-            LinhaFicha('Sala especial', sala.roomSpecial),
-          if (!_repete(sala.type, sala.roomSpecial2))
-            LinhaFicha('Detalhe especial', sala.roomSpecial2),
-          LinhaFicha('Item', sala.item),
-          LinhaFicha('Item especial', sala.specialItem),
-          LinhaFicha('Monstros', monstros),
-          LinhaFicha('Armadilha', sala.trap, nota: descricaoArmadilha(sala.trap)),
-          LinhaFicha(
-            'Armadilha especial',
-            sala.specialTrap,
-            nota: descricaoArmadilha(sala.specialTrap),
-          ),
-          LinhaFicha('Tesouro', sala.treasure),
-          LinhaFicha('Tesouro especial', sala.specialTreasure),
-          LinhaFicha('Item mágico', sala.magicItem),
+          for (final c in camposDaSala(sala))
+            if (c.nota != null)
+              _LinhaArmadilha(c)
+            else
+              LinhaFicha(c.rotulo, c.valor),
           Row(
             children: [
               if (visitada && !atual)
@@ -517,6 +509,46 @@ class _CartaoSala extends StatelessWidget {
                   child: const Text('Estamos aqui'),
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Armadilha com o texto do livro, o nome em negrito como na p. 148.
+class _LinhaArmadilha extends StatelessWidget {
+  final CampoSala campo;
+  const _LinhaArmadilha(this.campo);
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final nota = campo.nota!;
+    final nome = campo.destaque ?? '';
+    final temNome = nome.isNotEmpty && nota.startsWith(nome);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            campo.rotulo,
+            style: AppTheme.display(14, color: AppColors.primary),
+          ),
+          const SizedBox(height: 2),
+          Text.rich(
+            TextSpan(
+              style: tema.textTheme.bodyMedium,
+              children: [
+                if (temNome)
+                  TextSpan(
+                    text: nome,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                TextSpan(text: temNome ? nota.substring(nome.length) : nota),
+              ],
+            ),
           ),
         ],
       ),

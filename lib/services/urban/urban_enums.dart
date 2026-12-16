@@ -47,6 +47,25 @@ enum PeriodoDoDia {
   final String rotulo;
 }
 
+/// Nível da água nas galerias de esgoto (pp. 49–50).
+enum NivelDaAgua {
+  seco('Seco'),
+  tibia('Tíbia'),
+  cintura('Cintura'),
+  pescoco('Pescoço'),
+  enxurrada('Enxurrada');
+
+  const NivelDaAgua(this.rotulo);
+  final String rotulo;
+
+  /// Um nível acima (no máximo Enxurrada).
+  NivelDaAgua get acima =>
+      this == enxurrada ? enxurrada : NivelDaAgua.values[index + 1];
+
+  /// Um nível abaixo (no mínimo Seco).
+  NivelDaAgua get abaixo => this == seco ? seco : NivelDaAgua.values[index - 1];
+}
+
 /// Nível médio do grupo para a Tabela 2.15 Encontros no Esgoto (p. 53).
 enum NivelDoGrupo {
   iniciante('Iniciantes (1º e 2º nível)'),
@@ -71,9 +90,9 @@ enum DificuldadeEncontro {
 
 /// Coluna da Tabela 2.7 Quadro de Anúncios & Serviços (pp. 31–33).
 enum ColunaQuadroAnuncios {
-  servicosOferecidos(1, 'Serviços Oferecidos'),
-  propostasDeEmprego(2, 'Propostas de Emprego'),
-  decretosLocais(3, 'Decretos Locais'),
+  servicosOferecidos(1, 'Serviços oferecidos'),
+  propostasDeEmprego(2, 'Propostas de emprego'),
+  decretosLocais(3, 'Decretos locais'),
   procuraSe(4, 'Procura-se');
 
   const ColunaQuadroAnuncios(this.numero, this.rotulo);

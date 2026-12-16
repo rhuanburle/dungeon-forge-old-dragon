@@ -71,18 +71,31 @@ class ValuableObjectResolver {
   /// cada) e agrupa os iguais, ex.: "Tapeçaria Fina (700 PO, carga +1)".
   static String resolve(int count, {DiceRoller? dice}) {
     final roller = dice ?? DiceRoller();
-    final counts = <String, int>{};
+    final groups = <String, (String, int, int)>{};
     for (int i = 0; i < count; i++) {
       final type = typeFor(roller.rollDice(2, 6));
       final item = itemFor(type, roller.rollDice(2, 6));
       final value = roller.rollDice(2, 6) * 100;
-      final text = describe(item, value);
-      counts[text] = (counts[text] ?? 0) + 1;
+      final key = describe(item, value);
+      final old = groups[key];
+      groups[key] = (item, value, (old?.$3 ?? 0) + 1);
     }
-    return counts.entries
-        .map((e) => e.value == 1 ? e.key : '${e.value} ${e.key}')
+    return groups.entries
+        .map((e) {
+          final (item, value, n) = e.value;
+          if (n == 1) return e.key;
+          final details = [
+            '${formatPo(value.toDouble())} cada',
+            if (heavy.contains(item)) 'carga +1 cada',
+          ];
+          return '$item, $n unidades (${details.join(', ')})';
+        })
         .join(', ');
   }
+
+  /// "1 Objeto de Valor" ou "2 Objetos de Valor".
+  static String countLabel(int count) =>
+      count == 1 ? '1 Objeto de Valor' : '$count Objetos de Valor';
 
   /// Ex.: "Livro Raro (500 PO)", "Escultura (900 PO, carga +1)".
   static String describe(String item, int valuePo) {

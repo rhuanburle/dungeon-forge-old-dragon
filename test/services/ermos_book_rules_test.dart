@@ -11,13 +11,15 @@ void main() {
   group('Descobertas ancestrais', () {
     test('4.6 + 4.7: recipientes usam a coluna Recipientes '
         '(Guia Ermos p. 52)', () {
+      // Barril é masculino: "totalmente vazio". O livro grafa
+      // "alcóolica"; o texto usa a grafia correta.
       const contents = [
         'totalmente vazio',
         'com comida estragada',
         'com comida conservada',
-        'com bebida alcóolica',
+        'com bebida alcoólica',
         'com tesouro do tipo B',
-        'com item mágico',
+        'com um item mágico',
       ];
       for (var roll = 1; roll <= 6; roll++) {
         final relic = service.generateRelicWithRolls(6, 1, roll);
@@ -150,18 +152,24 @@ void main() {
     test('4.33: uma rolagem por coluna', () {
       final result = temple(type: 2, size: 4);
       expect(result.type, TempleSanctuaryType.pyramid);
-      expect(result.details, contains('Tamanho: 1 andar + 1 subterrâneo'));
+      expect(result.details, contains('Tamanho: 1 andar e 1 subterrâneo'));
       expect(result.details, contains('Material: Ouro'));
+      // Pirâmide é feminina.
+      expect(result.description, contains('Dedicada à Lei'));
     });
 
     test('4.34: Caos sorteia entre Orcus, Arak-Takna e Demogorgon', () {
       for (var i = 0; i < 30; i++) {
         expect(
           temple(deity: 5).deity,
-          matches(RegExp(r'^Caos: (Orcus|Arak-Takna|Demogorgon)$')),
+          matches(RegExp(r'^(Orcus|Arak-Takna|Demogorgon), do Caos$')),
         );
       }
-      expect(temple(deity: 6).deity, startsWith('Deus antigo'));
+      // 4.36/4.37: o nome do deus antigo sai como nome próprio.
+      expect(
+        temple(deity: 6).deity,
+        matches(RegExp(r'^[A-Z][a-z]+, um deus antigo\n')),
+      );
     });
 
     test('4.35: abandonados não têm seguidores nem liderança', () {
@@ -238,10 +246,254 @@ void main() {
         final guardian = service.generateGuardian(GuardianType.traps);
         if (guardian.description.contains('Teto retrátil')) {
           seen = true;
-          expect(guardian.details, startsWith('Dano: Morte'));
+          expect(guardian.details, startsWith('Dano: morte'));
         }
       }
       expect(seen, isTrue);
+    });
+  });
+
+  group('Ilhas (Guia Ermos p. 65-66)', () {
+    test('4.28: "2d10 x 20 metros" é multiplicação', () {
+      final faixas = {
+        'Pedras estéreis': (3, 8),
+        'Banco de areia': (40, 400),
+        'Ilhota': (10, 100),
+        'Ilha Pequena': (50, 500),
+        'Ilha Média': (500, 5000),
+      };
+      var vistas = 0;
+      for (var i = 0; i < 400; i++) {
+        final r = service.generateRiversRoadsIslandsWithRolls(
+          isOcean: true,
+          hasRiver: false,
+          typeRoll: 6,
+          directionRoll: 1,
+        );
+        if (r.type != RiversRoadsIslandsType.island) continue;
+        final tipo = RegExp(r'Tipo: (.+)').firstMatch(r.details)!.group(1)!;
+        final tamanho = RegExp(
+          r'Tamanho: (.+)',
+        ).firstMatch(r.details)!.group(1)!;
+        if (tipo == 'Ilha Grande') {
+          expect(tamanho, matches(RegExp(r'^\d+ km$')));
+          continue;
+        }
+        final m = int.parse(tamanho.split(' ').first.replaceAll('.', ''));
+        final (min, max) = faixas[tipo]!;
+        expect(m, inInclusiveRange(min, max), reason: '$tipo: $tamanho');
+        if (tipo != 'Pedras estéreis') expect(m % 10, 0);
+        vistas++;
+      }
+      expect(vistas, greaterThan(0));
+    });
+
+    test('4.29: um detalhamento por linha, sem rótulo repetido', () {
+      for (var i = 0; i < 300; i++) {
+        final r = service.generateRiversRoadsIslandsWithRolls(
+          isOcean: true,
+          hasRiver: false,
+          typeRoll: 6,
+          directionRoll: 1,
+        );
+        if (r.type != RiversRoadsIslandsType.island) continue;
+        final rotulos = [
+          for (final l in r.details.split('\n'))
+            if (l.startsWith('• ') && l.contains(': '))
+              l.substring(2, l.indexOf(': ')),
+        ];
+        expect(rotulos.toSet().length, rotulos.length, reason: r.details);
+        // Guardiões vêm só com o nome (A1.1), sem "Gigante: ".
+        final habitantes = RegExp(
+          r'Habitantes: (.+)',
+        ).firstMatch(r.details)?.group(1);
+        if (habitantes != null) {
+          expect(habitantes, isNot(contains(': ')));
+        }
+      }
+    });
+  });
+
+  group('Templos: texto e guardião (Guia Ermos p. 70-72)', () {
+    TempleSanctuary temple({
+      int type = 1,
+      int size = 1,
+      int deity = 1,
+      int occupants = 4,
+      int leadership = 1,
+    }) => service.generateTempleSanctuaryWithRolls(
+      typeRoll: type,
+      sizeRoll: size,
+      ageRoll: 1,
+      conditionRoll: 1,
+      materialRoll: 1,
+      deityRoll: deity,
+      objectRoll: 1,
+      occupantsRoll: occupants,
+      followersRoll: 1,
+      leadershipRoll: leadership,
+    );
+
+    test('dedicação com crase e contração', () {
+      expect(temple(deity: 1).description, contains('Dedicado à Lei'));
+      expect(temple(deity: 3).description, contains('Dedicado à Natureza'));
+      expect(temple(deity: 4).description, contains('Dedicado ao Tempo'));
+      expect(
+        temple(deity: 5).description,
+        matches(RegExp(r'Dedicado a (Orcus|Arak-Takna|Demogorgon), do Caos$')),
+      );
+    });
+
+    test('tamanho no singular e no plural', () {
+      expect(temple(size: 1).details, contains('Tamanho: 1 andar\n'));
+      expect(
+        temple(size: 5).details,
+        contains('Tamanho: 2 andares e 2 subterrâneos'),
+      );
+    });
+
+    test('"Abandonado com Guardião" sempre tem guardião (A1.1, p. 76)', () {
+      for (var i = 0; i < 200; i++) {
+        for (final occupants in [2, 3]) {
+          final g = RegExp(
+            r'Guardião: (.+)',
+          ).firstMatch(temple(occupants: occupants).occupants);
+          expect(g, isNotNull);
+          expect(g!.group(1), isNot(startsWith('Nenhum')));
+        }
+        final lider = temple(occupants: 4, leadership: 6).occupants;
+        expect(
+          RegExp(r'Guardião: (.+)').firstMatch(lider)!.group(1),
+          isNot(startsWith('Nenhum')),
+        );
+      }
+    });
+  });
+
+  group('Castelos: texto (Guia Ermos p. 67-68)', () {
+    CastleFort castle({int type = 4, int special = 1, int age = 1}) =>
+        service.generateCastleFortWithRolls(
+          terrain: HexTerrain.plain,
+          typeRoll: type,
+          columnRoll: 1,
+          ageRoll: age,
+          conditionRoll: 3,
+          occupantsRoll: 2,
+          lordRoll: 2,
+          garrisonRoll: 1,
+          specialRoll: special,
+          otherOccupantsRoll: 1,
+        );
+
+    test('"Construído sobre masmorra de 1d4-1 andares": 0 é sem masmorra', () {
+      final vistos = <String>{};
+      for (var i = 0; i < 200; i++) {
+        final s = castle(special: 6).special;
+        expect(
+          s,
+          matches(
+            RegExp(
+              r'^(Sem masmorra por baixo|Construído sobre uma masmorra de '
+              r'(1 andar|[23] andares))$',
+            ),
+          ),
+        );
+        expect(s, isNot(contains('1d4')));
+        vistos.add(s);
+      }
+      expect(vistos, contains('Sem masmorra por baixo'));
+    });
+
+    test('Paliçada e Torre concordam no feminino', () {
+      final p = castle(type: 1, age: 6, special: 6);
+      expect(p.age, 'Construída em eras ancestrais');
+      expect(p.condition, 'Bem conservada');
+      expect(castle(type: 4, age: 6).age, 'Construído em eras ancestrais');
+    });
+
+    test('lorde com nível e rumores no singular', () {
+      expect(castle().lord, matches(RegExp(r'^Ladrão de nível 1[1-4]$')));
+      final rumores = <String>{};
+      for (var i = 0; i < 100; i++) {
+        rumores.add(castle(type: 3).rumors);
+      }
+      expect(rumores, contains('1 rumor'));
+      expect(rumores.every((r) => !r.startsWith('Tem ')), isTrue);
+    });
+  });
+
+  group('Covis: quantidades já com o nome no plural', () {
+    test('4.22 Especial "jogue na tabela 4.23" dá o povo, sem número '
+        '(Guia Ermos p. 56)', () {
+      for (var special = 3; special <= 6; special++) {
+        final camp = service.generateCampWithRolls(
+          6,
+          special,
+          1,
+          1,
+          1,
+          terrain: HexTerrain.forest,
+        );
+        expect(camp.type, isNot(matches(RegExp(r'^\d'))));
+        expect(camp.type, isNot(contains('tabela')));
+      }
+      expect(
+        service.generateCampWithRolls(6, 1, 1, 1, 1).type,
+        matches(RegExp(r'^\d+ elfos$')),
+      );
+    });
+
+    test('Teto retrátil e demais armadilhas mostram o dano da A1.1', () {
+      for (var i = 0; i < 100; i++) {
+        final g = service.generateGuardian(GuardianType.traps);
+        expect(g.description, matches(RegExp(r'^[^:]+ \(.+\)$')));
+        expect(g.details, startsWith('Dano: '));
+      }
+    });
+  });
+
+  group('Apêndice B: perigos naturais', () {
+    test('Fosso de areia (p. 80): notar antes da borda e só ajuda externa', () {
+      final p = service.describeNaturalDanger(NaturalDangerType.sandPit);
+      expect(p.details, contains('1-3 chances em 1d6'));
+      expect(p.details, contains('JPD'));
+      expect(p.effects, contains('25% por turno'));
+      expect(p.effects, contains('4 turnos'));
+      expect(p.effects, contains('Só ajuda externa'));
+      expect(p.effects, contains('1d4 turnos'));
+    });
+
+    test('Poço de piche (p. 83-84): 20% por turno, 5 turnos', () {
+      final p = service.describeNaturalDanger(NaturalDangerType.tarPit);
+      expect(p.details, contains('1-5 chances em 1d6'));
+      expect(p.effects, contains('5 turnos'));
+      expect(p.effects, contains('Só ajuda externa'));
+    });
+
+    test('Espinheiro (p. 79-80) ocorre em Colinas e impede marcha', () {
+      final p = service.describeNaturalDanger(NaturalDangerType.thornyBushes);
+      expect(p.occurs, contains('Colinas'));
+      expect(p.effects, contains('Impossível marchar ou correr'));
+    });
+
+    test(
+      'Terremoto (p. 84-85): demolições são regra, Fendas é desdobramento',
+      () {
+        final p = service.describeNaturalDanger(
+          NaturalDangerType.earthquake,
+          optionRoll: () => 1,
+        );
+        expect(p.effects, contains('1-5 chances em 1d6'));
+        expect(p.unfoldings.join(), isNot(contains('Demolições')));
+        expect(p.unfoldings.single, contains('morre'));
+      },
+    );
+
+    test('Erupção vulcânica não manda "testar cada desdobramento"', () {
+      final p = service.describeNaturalDanger(
+        NaturalDangerType.volcanicEruptions,
+      );
+      expect(p.effects, isNot(contains('Teste')));
     });
   });
 }

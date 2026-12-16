@@ -71,7 +71,7 @@ void main() {
       expect(dungeon.leader, equals('Hobgoblin'));
       expect(
         dungeon.rumor1,
-        equals('Um camponês bêbado foi visto próximo a aldeia vizinha próxima'),
+        equals('Um camponês bêbado foi visto próximo à aldeia vizinha próxima'),
       );
       expect(dungeon.rooms, equals(testRooms));
     });
@@ -196,8 +196,35 @@ void main() {
         1,
         dungeon,
       );
-      expect(newMonster.monster1, 'Novo Monstro');
+      // "Quando um novo monstro for pedido, escolha um de acordo com o
+      // nível e poder de sua aventura" (LB1 p. 148).
+      expect(newMonster.monster1, DungeonMapper.newMonsterText);
       expect(newMonster.monster2, 'Bugbears');
+
+      final rolled = DungeonMapper.fromRoomDto(
+        base(
+          RoomType.monster,
+        ).copyWith(monster: Monster.newMonsterPlusOccupantII),
+        1,
+        dungeon,
+        newMonster: () => 'Lobo (solitário)',
+      );
+      expect(rolled.monster1, 'Lobo (solitário)');
+      expect(rolled.monster2, 'Kobolds');
+    });
+
+    test('"itens encontrados especial…" vira o item da coluna 6', () {
+      final room = DungeonMapper.fromRoomDto(
+        base(RoomType.commonRoom).copyWith(
+          commonRoom: CommonRoom.dormitory,
+          foundItem: FoundItem.specialItems,
+          specialItem: SpecialItem.piledBones,
+        ),
+        1,
+        dungeon,
+      );
+      expect(room.item, 'ossadas empilhadas');
+      expect(room.specialItem, '');
     });
 
     test('sala comum "especial…" mostra o resultado da coluna 9', () {
@@ -228,7 +255,46 @@ void main() {
       );
       expect(room.type, 'Armadilha (Teto Retrátil)');
       expect(room.trap, 'Teto Retrátil');
-      expect(room.specialTrap, 'Teto Retrátil');
+      // Uma armadilha só, sem repetir no campo da coluna 12.
+      expect(room.specialTrap, '');
+
+      final special = DungeonMapper.fromRoomDto(
+        base(
+          RoomType.specialTrap,
+        ).copyWith(specialTrap: SpecialTrap.secretDoor),
+        1,
+        dungeon,
+      );
+      expect(special.type, 'Sala Armadilha Especial (Porta Secreta)');
+      expect(special.trap, '');
+      expect(special.specialTrap, 'Porta Secreta');
+    });
+
+    test('9.3 ligada: sala sem tesouro na coluna 13 continua sem', () {
+      final dice = ScriptedDice([]);
+      final room = DungeonMapper.fromRoomDto(
+        base(RoomType.commonRoom),
+        1,
+        dungeon,
+        useTreasureByLevel: true,
+        treasureLevel: TreasureLevel.level10plus,
+        dice: dice,
+      );
+      expect(room.treasure, DungeonMapper.noTreasureText);
+
+      // Com tesouro na coluna 13, a 9.3 dá o valor (10º: PO 1d6 x 2.000,
+      // PP 1d6 x 5.000; gemas, objetos e item falham).
+      final withTreasure = DungeonMapper.fromRoomDto(
+        base(RoomType.commonRoom).copyWith(treasure: Treasure.copperSilver),
+        1,
+        dungeon,
+        useTreasureByLevel: true,
+        treasureLevel: TreasureLevel.level10plus,
+        dice: ScriptedDice([2, 3, 6, 6, 6]),
+      );
+      expect(withTreasure.treasure, '4.000 PO + 15.000 PP');
+      expect(withTreasure.specialTreasure, '');
+      expect(withTreasure.magicItem, '');
     });
 
     test('tesouro especial é resolvido uma vez, itens mágicos à parte', () {
@@ -250,7 +316,7 @@ void main() {
         dice: dice,
       );
       expect(room.treasure, 'Tesouro Especial');
-      expect(room.specialTreasure, '100 PP + 10 PO + 1 Gemas: Joia (1.000 PO)');
+      expect(room.specialTreasure, '100 PP + 10 PO + 1 Gema: Joia (1.000 PO)');
       expect(room.magicItem, 'Poção de Cura');
       expect(dice.remaining, 0);
     });

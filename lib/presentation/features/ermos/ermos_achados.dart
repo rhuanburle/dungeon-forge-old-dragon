@@ -17,6 +17,22 @@ String vinhetaDoHex(HexTerrain t) => Ilustracoes.terreno(switch (t) {
   HexTerrain.mountain => 'montanhas',
 });
 
+/// "na floresta", "no oceano".
+String noTerreno(HexTerrain t) => switch (t) {
+  HexTerrain.ocean => 'no oceano',
+  HexTerrain.glacier => 'na geleira',
+  HexTerrain.swamp => 'no pântano',
+  HexTerrain.forest => 'na floresta',
+  HexTerrain.plain => 'na planície',
+  HexTerrain.desert => 'no deserto',
+  HexTerrain.hill => 'na colina',
+  HexTerrain.mountain => 'na montanha',
+};
+
+/// "1 sala", "3 salas".
+String _qtd(int n, String singular, String plural) =>
+    n == 1 ? singular : plural;
+
 /// Uma rolagem mostrada como "1d6: 4".
 class Rolagem {
   final String tabela;
@@ -43,6 +59,9 @@ class Achado {
 
   /// Trechos seguidos depois do primeiro Hex.
   final List<String> trechos = [];
+
+  /// O rio ou a estrada acabou (lago, ermo, ruína, aldeia).
+  bool encerrado = false;
 
   Achado({
     required this.tipo,
@@ -189,11 +208,14 @@ class GeradorDeAchados {
     };
   }
 
-  /// Próximo trecho de um rio ou estrada, pela coluna Continuação.
-  String seguir(Achado achado) {
-    final trecho = servico.continueRiverOrRoad(achado.curso!);
-    achado.trechos.add(trecho);
-    return trecho;
+  /// Próximo trecho de um rio ou estrada, pela coluna Continuação. Depois
+  /// que o curso acaba, não há mais o que seguir.
+  String? seguir(Achado achado) {
+    if (achado.encerrado) return null;
+    final trecho = servico.continueCourse(achado.curso!);
+    achado.trechos.add(trecho.text);
+    achado.encerrado = trecho.ended;
+    return trecho.text;
   }
 
   // -------------------------------------------------------------------------
@@ -207,23 +229,47 @@ class GeradorDeAchados {
       if (i <= 0) continue;
       final rotulo = linha.substring(0, i);
       final valor = linha.substring(i + 2).trim();
-      if (rotulo == 'Tipo' || rotulo == 'Rolagens') continue;
-      if (valor.isEmpty || valor == '—') continue;
+      if (rotulo == 'Tipo') continue;
+      if (valor.isEmpty) continue;
       linhas.add(Campo(rotulo, valor));
     }
-    final especifico = campos({
-      'Tipo': a.specificType,
-      'Tamanho': a.specificSize,
-      'Estado': a.specificCondition,
-      'Poder': a.specificPower,
-      'Detalhe': a.specificSubtype,
-    });
+    // Cada tabela de 4.5 a 4.12 dá uma coisa diferente: o rótulo segue o
+    // que a coluna sorteada traz.
+    final (especifico, item) = switch (a.type) {
+      AncestralThingType.ruins => (
+        campos({'Tipo': a.specificType, 'Construção': a.specificSize}),
+        a.specificType == null
+            ? null
+            : 'Ruínas de ${_artigoRuina(a.specificType!)} '
+                  '${a.specificType!.toLowerCase()}',
+      ),
+      AncestralThingType.relics => (
+        campos({'Tipo': a.specificType, 'Item': a.specificCondition}),
+        a.specificCondition,
+      ),
+      AncestralThingType.objects => (
+        campos({'Tipo': a.specificType, 'Item': a.specificSubtype}),
+        a.specificSubtype,
+      ),
+      AncestralThingType.vestiges => (
+        campos({'Tipo': a.specificType, 'Item': a.specificSubtype}),
+        a.specificSubtype,
+      ),
+      AncestralThingType.ossuaries => (
+        campos({'Tipo': a.specificType, 'Ossadas': a.specificSize}),
+        a.specificSize,
+      ),
+      AncestralThingType.magicalItems => (
+        campos({'Tipo': a.specificType, 'Item': a.specificPower}),
+        a.specificPower,
+      ),
+    };
     return Achado(
       tipo: DiscoveryType.ancestralDiscoveries,
       titulo: a.type.description,
-      resumo: a.specificType == null
+      resumo: item == null
           ? 'Algo deixado por quem passou antes.'
-          : '${a.specificType}, deixado por quem passou antes.',
+          : '${_resumoAncestral(a.type, item)}.',
       imagem: vinhetaDoHex(terreno),
       terreno: terreno,
       blocos: [
@@ -233,6 +279,26 @@ class GeradorDeAchados {
       ],
     );
   }
+
+  /// "Ossadas de halfling", "Escudo de prata".
+  String _resumoAncestral(AncestralThingType tipo, String item) {
+    if (tipo != AncestralThingType.ossuaries) return item;
+    if (item.startsWith('Só')) return item;
+    const especiais = {
+      'Revestidas de metal',
+      'De humanoides com asas',
+      'Dentro de armaduras',
+      'Incompletas',
+      'Com tesouro do tipo B',
+    };
+    final baixo = '${item[0].toLowerCase()}${item.substring(1)}';
+    return especiais.contains(item)
+        ? 'Ossadas $baixo'
+        : 'Ossadas de ${item.toLowerCase()}';
+  }
+
+  String _artigoRuina(String tipo) =>
+      const {'Forte', 'Castelo', 'Templo'}.contains(tipo) ? 'um' : 'uma';
 
   // -------------------------------------------------------------------------
   // Covis (tabelas 4.13 a 4.24)
@@ -260,12 +326,12 @@ class GeradorDeAchados {
         return Achado(
           tipo: base.tipo,
           titulo: base.titulo,
-          resumo: 'Entrada por ${d.entry.toLowerCase()}.',
+          resumo: 'Entrada: ${d.entry.toLowerCase()}.',
           imagem: base.imagem,
           terreno: terreno,
           marcadores: [
-            ('${d.floors}', d.floors == 1 ? 'nível' : 'níveis'),
-            ('${d.rooms}', 'salas'),
+            ('${d.floors}', _qtd(d.floors, 'nível', 'níveis')),
+            ('${d.rooms}', _qtd(d.rooms, 'sala', 'salas')),
           ],
           blocos: [
             ocupacao,
@@ -277,7 +343,7 @@ class GeradorDeAchados {
                 'Salas por nível': d.roomsPerFloor.join(', '),
                 'Guardião': d.guardianDetails.isEmpty
                     ? d.guardian
-                    : '${d.guardian}: ${d.guardianDetails}',
+                    : d.guardianDetails,
               }),
             ),
             Bloco(
@@ -297,7 +363,16 @@ class GeradorDeAchados {
           resumo: 'Habitada por ${c.inhabitant}.',
           imagem: base.imagem,
           terreno: terreno,
-          marcadores: [('${c.chambers.length}', 'câmaras')],
+          marcadores: [
+            (
+              '${c.chambers.where((t) => !t.contains('por explorar')).length}',
+              _qtd(
+                c.chambers.where((t) => !t.contains('por explorar')).length,
+                'câmara',
+                'câmaras',
+              ),
+            ),
+          ],
           blocos: [
             ocupacao,
             Bloco(
@@ -357,7 +432,7 @@ class GeradorDeAchados {
         return Achado(
           tipo: base.tipo,
           titulo: base.titulo,
-          resumo: '${a.type} acampados.',
+          resumo: 'Acampamento de ${a.type}.',
           imagem: base.imagem,
           terreno: terreno,
           blocos: [
@@ -365,7 +440,7 @@ class GeradorDeAchados {
             Bloco(
               'O acampamento',
               campos: campos({
-                'Quem está lá': a.type,
+                'Quem está lá': _maiuscula(a.type),
                 'Tendas': a.tents,
                 'Vigília': a.watch,
                 'Defesas': a.defenses,
@@ -383,13 +458,13 @@ class GeradorDeAchados {
                   '${t.religious == 1 ? '' : 's'}';
         return Achado(
           tipo: base.tipo,
-          titulo: 'Tribo de ${t.type}',
-          resumo: '${t.members} membros vivendo em ${terreno.description}.',
+          titulo: 'Tribo de ${ExplorationService.tribePeoplePlural(t.type)}',
+          resumo: '${t.members} membros vivendo ${noTerreno(terreno)}.',
           imagem: base.imagem,
           terreno: terreno,
           marcadores: [
-            ('${t.members}', 'membros'),
-            ('${t.soldiers}', 'soldados'),
+            ('${t.members}', _qtd(t.members, 'membro', 'membros')),
+            ('${t.soldiers}', _qtd(t.soldiers, 'soldado', 'soldados')),
           ],
           blocos: [
             ocupacao,
@@ -496,7 +571,7 @@ class GeradorDeAchados {
     return Achado(
       tipo: DiscoveryType.templesSanctuaries,
       titulo: t.type.description,
-      resumo: 'Dedicado a ${divindade.first}.',
+      resumo: '${servico.templeDedication(t)}.',
       imagem: vinhetaDoHex(terreno),
       terreno: terreno,
       blocos: [
@@ -575,9 +650,7 @@ class GeradorDeAchados {
     return Achado(
       tipo: DiscoveryType.civilization,
       titulo: nome,
-      resumo: povoado
-          ? '${c.population}.'
-          : '${c.settlementDetail}, longe de qualquer povoado.',
+      resumo: povoado ? '${c.population}.' : '${c.settlementDetail}.',
       imagem: vinhetaDoHex(terreno),
       terreno: terreno,
       blocos: [
@@ -589,3 +662,6 @@ class GeradorDeAchados {
     );
   }
 }
+
+String _maiuscula(String s) =>
+    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';

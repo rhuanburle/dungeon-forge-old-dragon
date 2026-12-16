@@ -229,32 +229,31 @@ void main() {
         }
       });
 
-      test('should validate special items logic according to table 9.2', () {
+      test('"itens encontrados especial…" sai completado pela coluna 6', () {
+        const especiais = {
+          'carcaças de monstros',
+          'papéis velhos e rasgados',
+          'ossadas empilhadas',
+          'restos de tecidos sujos',
+          'caixas, sacos e baús vazios',
+          'caixas, sacos e baús cheios',
+        };
         final generator = DungeonGeneratorRefactored();
-
-        // Generate many dungeons to increase chance of getting the specific roll
-        int roomsWithSpecialItems = 0;
-        int totalRooms = 0;
-
+        var completados = 0;
         for (int i = 0; i < 50; i++) {
           final dungeon = generator.generate(
             level: 5,
-            theme: 'Special Items Logic Test $i',
+            theme: '',
             customRoomCount: 25,
           );
-
           for (final room in dungeon.rooms) {
-            totalRooms++;
-            if (room.item == 'itens encontrados especial…') {
-              roomsWithSpecialItems++;
-              expect(room.specialItem, isNotEmpty);
-            }
+            expect(room.item, isNot(contains('…')));
+            expect(room.specialItem, isEmpty);
+            if (especiais.contains(room.item)) completados++;
           }
         }
-
-        // Should have some rooms with special items (roll 8-9 on col5 has 2/11 chance)
-        expect(totalRooms, greaterThan(100));
-        expect(roomsWithSpecialItems, greaterThan(0));
+        // Linha 8-9 da coluna 5: 9/36 das salas.
+        expect(completados, greaterThan(0));
       });
 
       test('debug special items issue', () {

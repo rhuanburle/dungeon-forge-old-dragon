@@ -41,25 +41,22 @@ class Room {
 
   @override
   String toString() {
-    final monsterText = monster2.isEmpty
-        ? 'Monster: $monster1'
-        : 'Monsters: $monster1, $monster2';
-
-    return 'Room #$index:\n'
-        '  - Type: $type\n'
-        '  - Air: $air\n'
-        '  - Smell: $smell\n'
-        '  - Sound: $sound\n'
+    final monsters = [monster1, monster2].where((m) => m.isNotEmpty).join(', ');
+    return 'Sala $index:\n'
+        '  - Tipo: $type\n'
+        '  - Ar: $air\n'
+        '  - Cheiro: $smell\n'
+        '  - Som: $sound\n'
         '  - Item: $item\n'
-        '  - Special Item: $specialItem\n'
-        '  - $monsterText\n'
-        '  - Trap: $trap\n'
-        '  - Special Trap: $specialTrap\n'
-        '  - Room Common: $roomCommon\n'
-        '  - Room Special: $roomSpecial\n'
-        '  - Room Special 2: $roomSpecial2\n'
-        '  - Treasure: $treasure\n'
-        '  - Special Treasure: $specialTreasure\n'
-        '  - Magic Item: $magicItem\n';
+        '  - Item especial: $specialItem\n'
+        '  - Monstros: $monsters\n'
+        '  - Armadilha: $trap\n'
+        '  - Armadilha especial: $specialTrap\n'
+        '  - Sala comum: $roomCommon\n'
+        '  - Sala especial: $roomSpecial\n'
+        '  - Sala especial 2: $roomSpecial2\n'
+        '  - Tesouro: $treasure\n'
+        '  - Tesouro especial: $specialTreasure\n'
+        '  - Item mágico: $magicItem\n';
   }
 }

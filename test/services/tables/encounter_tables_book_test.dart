@@ -166,7 +166,8 @@ void main() {
         'Jogue na Tabela de Animais',
       ],
       ['Kobold (4d4)', 'Ogro (1d6)', 'Harpia (1d6)'],
-      ['Goblin (1d6)', 'Ferra Refratora (1d4)', 'Quimera'],
+      // O livro imprime "Ferra Refratora"; o app usa o nome do LB3, p. 81.
+      ['Goblin (1d6)', 'Fera Refratora (1d4)', 'Quimera'],
       [
         'Jogue na Tabela Qualquer I',
         'Jogue na Tabela Qualquer II',
@@ -265,7 +266,8 @@ void main() {
         'Jogue na Tabela Qualquer III',
       ],
       ['Hobgoblin (2d6)', 'Licantropo, Homem-Urso', 'Golem de Gelo (1d3)'],
-      ['Ogro', 'Golem de Gelo', 'Gigante de Gelo'],
+      // O livro imprime "Gigante de Gelo"; o app usa o nome do LB3, p. 94.
+      ['Ogro', 'Golem de Gelo', 'Gigante do Gelo'],
       [
         'Jogue na Tabela Qualquer II',
         'Jogue na Tabela Qualquer III',
@@ -334,14 +336,15 @@ void main() {
       'Jogue na Tabela de Humanos e Semi-Humanos',
       'Jogue na Tabela de Humanos e Semi-Humanos',
     ],
-    ['Fungo Violeta (1d4)', 'Urso Coruja (1d4)', 'Bruxa'],
+    // "Urso-Coruja" com hífen, como no LB3 (p. 169 e Tabela A13.8).
+    ['Fungo Violeta (1d4)', 'Urso-Coruja (1d4)', 'Bruxa'],
     [
       'Jogue na Tabela Extraplanar I',
       'Jogue na Tabela Extraplanar II',
       'Jogue na Tabela Extraplanar III',
     ],
     ['Thoul (1d6)', 'Basilisco', 'Árvore Maldita (1d3)'],
-    ['Worg (1d3)', 'Vinha Mortal', 'Urso Coruja (2d4)'],
+    ['Worg (1d3)', 'Vinha Mortal', 'Urso-Coruja (2d4)'],
     ['Aranha Negra Gigante', 'Wyvern (1d2)', 'Treant (1d4)'],
     [
       'Jogue na Tabela Qualquer II',

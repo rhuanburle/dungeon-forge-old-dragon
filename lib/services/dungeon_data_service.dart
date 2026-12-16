@@ -1,6 +1,7 @@
 // services/dungeon_data_service.dart
 
 import '../enums/table_enums.dart';
+import '../models/dungeon.dart';
 import '../models/dto/dungeon_generation_dto.dart';
 import '../tables/table_manager.dart';
 import '../models/encounter_generation.dart';
@@ -13,9 +14,10 @@ class DungeonDataService {
   final TableManager _tableManager = TableManager();
   final DiceRoller _dice;
 
-  DungeonDataService({DiceRoller? dice}) : _dice = dice ?? DiceRoller();
-  final EncounterGenerationService _encounterService =
-      EncounterGenerationService();
+  DungeonDataService({DiceRoller? dice})
+    : _dice = dice ?? DiceRoller(),
+      _encounterService = EncounterGenerationService(diceRoller: dice);
+  final EncounterGenerationService _encounterService;
 
   /// Gera os dados da masmorra usando a Tabela 9.1
   DungeonGenerationDto generateDungeonData({
@@ -96,9 +98,12 @@ class DungeonDataService {
       location: location,
       entry: entry,
       sizeFormula: sizeFormula,
-      occupantI: occupantI,
-      occupantII: occupantII,
-      leader: leader,
+      occupantI: occupantI.name,
+      occupantII: occupantII.name,
+      leader: leader.name,
+      occupantIQuantity: occupantI.quantity,
+      occupantIIQuantity: occupantII.quantity,
+      leaderQuantity: leader.quantity,
       rumorSubject: rumorSubject,
       rumorAction: rumorAction,
       rumorLocation: rumorLocation,
@@ -146,9 +151,12 @@ class DungeonDataService {
 
     // Atualiza os dados da masmorra
     _currentDungeonData = _currentDungeonData?.copyWith(
-      occupantI: occupantI,
-      occupantII: occupantII,
-      leader: leader,
+      occupantI: occupantI.name,
+      occupantII: occupantII.name,
+      leader: leader.name,
+      occupantIQuantity: occupantI.quantity,
+      occupantIIQuantity: occupantII.quantity,
+      leaderQuantity: leader.quantity,
     );
   }
 
@@ -157,7 +165,7 @@ class DungeonDataService {
 
   /// Obtém ocupante usando tabela A13 ou a [column] (10 = Ocupante I,
   /// 11 = Ocupante II, 12 = Líder) da Tabela 9.1.
-  String _getOccupant(
+  DungeonOccupantRoll _getOccupant(
     int column,
     int roll,
     TerrainType? terrainType,
@@ -176,11 +184,24 @@ class DungeonDataService {
           : column == 11
           ? dungeonTable.getColumn11(roll)
           : dungeonTable.getColumn10(roll);
-      return occupant.description;
+      return DungeonOccupantRoll(occupant.description);
     }
 
-    // Usa tabelas A13 (Guia Ermos, Apêndice C), seguindo as instruções
-    // "Jogue na Tabela ..." até chegar a um monstro.
+    return rollEncounterMonster(
+      terrainType: terrainType,
+      difficultyLevel: difficultyLevel,
+      partyLevel: partyLevel,
+    );
+  }
+
+  /// Um monstro das tabelas A13 (Guia de Campanha: Ermos, Apêndice C),
+  /// seguindo as instruções "Jogue na Tabela ..." até chegar a um monstro,
+  /// com a quantidade sorteada.
+  DungeonOccupantRoll rollEncounterMonster({
+    required TerrainType terrainType,
+    required DifficultyLevel difficultyLevel,
+    required PartyLevel partyLevel,
+  }) {
     final encounter = _encounterService.generateEncounter(
       EncounterGenerationRequest(
         terrainType: terrainType,
@@ -188,7 +209,17 @@ class DungeonDataService {
         partyLevel: partyLevel,
       ),
     );
-    return encounter.monsterName;
+    final String quantity;
+    if (encounter.isSolitary) {
+      quantity = DungeonGenerationDto.ehFeminino(encounter.monsterName)
+          ? 'solitária'
+          : 'solitário';
+    } else if (encounter.quantityUnspecified) {
+      quantity = 'grupo, tamanho no LB3';
+    } else {
+      quantity = '${encounter.quantity}';
+    }
+    return DungeonOccupantRoll(encounter.monsterName, quantity);
   }
 
   /// Resolve referências de ocupantes nos rumores
@@ -208,4 +239,16 @@ class DungeonDataService {
   String getDungeonTableInfo() {
     return _tableManager.dungeonTable.getTableInfo();
   }
+}
+
+/// Um grupo da masmorra: o nome do monstro e, quando vem das tabelas de
+/// encontro, a quantidade ("5", "solitário").
+class DungeonOccupantRoll {
+  final String name;
+  final String quantity;
+
+  const DungeonOccupantRoll(this.name, [this.quantity = '']);
+
+  /// Ex.: "Orc (5)", "Lobo (solitário)" ou só "Trolls".
+  String get label => Dungeon.withQuantity(name, quantity);
 }

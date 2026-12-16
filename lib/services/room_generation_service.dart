@@ -24,7 +24,11 @@ class RoomGenerationService {
 
   /// Bônus nas jogadas de tesouro (LB1 p. 146): "+1 para salas de
   /// armadilhas e +2 para salas de monstros". A "Sala Armadilha Especial"
-  /// conta como sala de armadilha. Aplicado só na Coluna 13.
+  /// conta como sala de armadilha.
+  ///
+  /// Vale nas colunas 13, 14 e 15: na p. 146 (PDF 148) o "2D6*" e os três
+  /// cabeçalhos (Tesouro*, Tesouro Especial*, Item Mágico*) têm o asterisco
+  /// da nota, e as três colunas terminam na linha "12-14".
   static int treasureModifier(RoomType type) {
     switch (type) {
       case RoomType.trap:
@@ -92,18 +96,17 @@ class RoomGenerationService {
       specialRoom2 = table.getColumn9(_roll()); // "especial 2…"
     }
 
-    // Colunas 13-15: tesouro.
-    final treasureRoll = RoomTable.treasureColumnRoll(
-      _roll() + treasureModifier(type),
-    );
-    final treasure = table.getColumn13(treasureRoll);
+    // Colunas 13-15: tesouro, todas com o bônus do tipo de sala.
+    final bonus = treasureModifier(type);
+    int treasureRoll() => RoomTable.treasureColumnRoll(_roll() + bonus);
+    final treasure = table.getColumn13(treasureRoll());
 
     final specialTreasures = <SpecialTreasure>[];
     var magicItemRolls = treasure.magicItems;
     if (treasure == Treasure.specialTreasure) {
       // "Jogue Novamente" = nova jogada na própria Coluna 14.
       for (int i = 0; i < maxSpecialTreasureRolls; i++) {
-        final special = table.getColumn14(_roll());
+        final special = table.getColumn14(treasureRoll());
         specialTreasures.add(special);
         magicItemRolls += special.magicItems;
         if (!special.rollAgain) break;
@@ -111,7 +114,8 @@ class RoomGenerationService {
     }
 
     final magicItems = [
-      for (int i = 0; i < magicItemRolls; i++) table.getColumn15(_roll()),
+      for (int i = 0; i < magicItemRolls; i++)
+        table.getColumn15(treasureRoll()),
     ];
 
     return RoomGenerationDto(

@@ -63,7 +63,8 @@ class _PainelOraculoState extends State<PainelOraculo> {
           TextField(
             controller: _pergunta,
             decoration: const InputDecoration(
-              labelText: 'A porta está trancada?',
+              labelText: 'Sua pergunta',
+              hintText: 'A porta está trancada?',
             ),
             onSubmitted: (_) => _perguntar(),
           ),
@@ -97,6 +98,12 @@ class _PainelOraculoState extends State<PainelOraculo> {
                   ),
                 ),
               ],
+            ),
+            Text(
+              sentidoDoOraculo(r.roll),
+              style: tema.textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ],
         ],
@@ -160,7 +167,8 @@ class _PainelGrupoState extends State<PainelGrupo> {
             const Divider(height: 28),
             if (s.ajudantes.isEmpty)
               Text(
-                'Nenhum ajudante ainda. Cada um entra com 4 PV.',
+                'Nenhum ajudante ainda. Cada um entra com '
+                '${SoloParty.helperHp} PV.',
                 style: tema.textTheme.bodyMedium?.copyWith(
                   fontStyle: FontStyle.italic,
                   color: AppColors.textSecondary,
@@ -190,10 +198,15 @@ class _PainelGrupoState extends State<PainelGrupo> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(child: Marcador('+${bonus.attack}', 'no ataque')),
+                  Expanded(
+                    child: Marcador('+${bonus.attack}', 'postura ofensiva'),
+                  ),
                   Expanded(child: Marcador('+${bonus.armorClass}', 'na CA')),
                   Expanded(
-                    child: Marcador('${s.danoNoAventureiro}', 'dano no herói'),
+                    child: Marcador(
+                      '${s.danoNoAventureiro}',
+                      'dano no aventureiro',
+                    ),
                   ),
                 ],
               ),
@@ -217,8 +230,9 @@ class _PainelGrupoState extends State<PainelGrupo> {
               ),
               const SizedBox(height: 6),
               Text(
-                'O dano cai primeiro nos ofensivos, depois nos defensivos, '
-                'e só então no herói.',
+                'Cada ofensivo dá +1 ao aventureiro e cada defensivo, +1 na '
+                'CA. O dano cai primeiro nos ofensivos, depois nos '
+                'defensivos, e só então no aventureiro.',
                 style: tema.textTheme.bodySmall,
               ),
             ],

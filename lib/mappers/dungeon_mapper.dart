@@ -22,6 +22,10 @@ class DungeonMapper {
       occupant1: dto.occupantI,
       occupant2: dto.occupantII,
       leader: dto.leader,
+      occupant1Quantity: dto.occupantIQuantity,
+      occupant2Quantity: dto.occupantIIQuantity,
+      leaderQuantity: dto.leaderQuantity,
+      size: dto.sizeLabel,
       rumor1: dto.fullRumor,
       rooms: rooms,
     );
@@ -30,6 +34,8 @@ class DungeonMapper {
   /// Converte RoomGenerationDto em Room.
   ///
   /// [dice] permite resolver as fórmulas de tesouro de forma determinística.
+  /// [newMonster] sorteia o "Novo Monstro" da Coluna 10 (por exemplo, pelas
+  /// tabelas de encontro); sem ele, o texto diz que o Mestre escolhe.
   static Room fromRoomDto(
     RoomGenerationDto dto,
     int index,
@@ -37,6 +43,7 @@ class DungeonMapper {
     TreasureLevel? treasureLevel,
     bool useTreasureByLevel = false,
     DiceRoller? dice,
+    String Function()? newMonster,
   }) {
     final roller = dice ?? DiceRoller();
     String treasure;
@@ -44,11 +51,17 @@ class DungeonMapper {
     String magicItem;
 
     if (useTreasureByLevel) {
-      // Tabela 9.3 no lugar das colunas 13-15 (tudo no campo treasure).
-      treasure = TreasureResolver.resolveByLevel(
-        treasureLevel ?? TreasureLevel.level1,
-        dice: roller,
-      );
+      // Tabela 9.3 no lugar dos valores das colunas 13-15 (tudo no campo
+      // treasure). O livro só diz para "adotar um padrão de equivalência
+      // como a apresentada na tabela 9-3" (LB1 p. 148, "Equilibrando
+      // Tesouros"); a coluna 13 continua dizendo se a sala tem tesouro, e
+      // a 9.3 dá o valor de quem tem.
+      treasure = dto.treasure == Treasure.noTreasure
+          ? noTreasureText
+          : TreasureResolver.resolveByLevel(
+              treasureLevel ?? TreasureLevel.level1,
+              dice: roller,
+            );
       specialTreasure = '';
       magicItem = '';
     } else {
@@ -57,7 +70,8 @@ class DungeonMapper {
       magicItem = _buildMagicItem(dto, roller);
     }
 
-    final monsters = _buildMonsters(dto, dungeonDto);
+    final monsters = _buildMonsters(dto, dungeonDto, newMonster);
+    final finalTrap = _buildTrap(dto);
 
     return Room(
       index: index,
@@ -65,12 +79,15 @@ class DungeonMapper {
       air: dto.airCurrent.description,
       smell: dto.smell.description,
       sound: dto.sound.description,
-      item: dto.foundItem.description,
-      specialItem: dto.specialItem?.description ?? '',
+      // "itens encontrados especial…" é completado pela coluna 6.
+      item: dto.specialItem?.description ?? dto.foundItem.description,
+      specialItem: '',
       monster1: monsters.isNotEmpty ? monsters[0] : '',
       monster2: monsters.length > 1 ? monsters[1] : '',
-      trap: _buildTrap(dto),
-      specialTrap: dto.specialTrap?.description ?? '',
+      // Uma armadilha só: a da coluna 11 (completada pela 12 quando dá
+      // "Armadilha Especial…") ou a da Sala Armadilha Especial.
+      trap: finalTrap,
+      specialTrap: finalTrap.isEmpty ? dto.specialTrap?.description ?? '' : '',
       roomCommon: _buildRoomCommon(dto),
       roomSpecial: _buildRoomSpecial(dto),
       roomSpecial2: dto.specialRoom2?.description ?? '',
@@ -110,6 +127,9 @@ class DungeonMapper {
       occupantI: dungeon.occupant1,
       occupantII: dungeon.occupant2,
       leader: dungeon.leader,
+      occupantIQuantity: dungeon.occupant1Quantity,
+      occupantIIQuantity: dungeon.occupant2Quantity,
+      leaderQuantity: dungeon.leaderQuantity,
       rumorSubject: rumorSubject,
       rumorAction: rumorAction,
       rumorLocation: rumorLocation,
@@ -140,17 +160,25 @@ class DungeonMapper {
     return detail.isEmpty ? label : '$label ($detail)';
   }
 
+  /// Texto de sala sem tesouro.
+  static const String noTreasureText = 'Nenhum';
+
+  /// "Novo Monstro" sem tabela de encontro: o livro manda o Mestre escolher
+  /// um "de acordo com o nível e poder de sua aventura" (LB1 p. 148).
+  static const String newMonsterText = 'Um monstro novo à escolha do Mestre';
+
   /// Monstros da Coluna 10 com os ocupantes da masmorra substituídos.
   static List<String> _buildMonsters(
     RoomGenerationDto dto,
     DungeonGenerationDto dungeonDto,
+    String Function()? newMonster,
   ) {
     final monster = dto.monster;
     if (monster == null) return const [];
     return [
       for (final slot in monster.slots)
         switch (slot) {
-          MonsterSlot.newMonster => 'Novo Monstro',
+          MonsterSlot.newMonster => newMonster?.call() ?? newMonsterText,
           MonsterSlot.occupantI => dungeonDto.occupantI,
           MonsterSlot.occupantII => dungeonDto.occupantII,
         },
@@ -188,7 +216,7 @@ class DungeonMapper {
   static String _buildTreasure(RoomGenerationDto dto, DiceRoller dice) {
     switch (dto.treasure) {
       case Treasure.noTreasure:
-        return 'Nenhum';
+        return noTreasureText;
       case Treasure.specialTreasure:
         return 'Tesouro Especial';
       case Treasure.magicItem:

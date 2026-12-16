@@ -4,7 +4,7 @@ import '../../../services/solo_dragon/solo_dragon_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/widgets/parchment.dart';
-import 'solo_widgets.dart';
+import 'solo_sessao.dart';
 
 /// Quadro de rumores 3x3, como na Folha de Exploração (LB2 p.161).
 class QuadroRumores extends StatelessWidget {

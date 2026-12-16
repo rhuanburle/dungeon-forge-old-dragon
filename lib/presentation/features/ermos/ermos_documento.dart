@@ -16,7 +16,9 @@ Documento ermosParaDocumento(Achado? atual, List<HexExplorado> diario) {
   if (atual == null) {
     return Documento(
       titulo: 'Diário dos ermos',
-      subtitulo: '${diario.length} Hex explorados nesta sessão',
+      subtitulo: diario.length == 1
+          ? '1 Hex explorado nesta sessão'
+          : '${diario.length} Hex explorados nesta sessão',
       blocos: [
         Bloco('Diário', paragrafos: [for (final h in diario) linhaDoDiario(h)]),
       ],
@@ -24,7 +26,7 @@ Documento ermosParaDocumento(Achado? atual, List<HexExplorado> diario) {
   }
   return Documento(
     titulo: atual.titulo,
-    subtitulo: '${atual.tipo.description} em ${atual.terreno.description}',
+    subtitulo: '${atual.tipo.description} ${noTerreno(atual.terreno)}',
     blocos: [
       Bloco(
         'Resumo',

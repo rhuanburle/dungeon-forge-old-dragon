@@ -16,7 +16,17 @@ class TreasureChance {
   const TreasureChance(this.chanceIn6, {this.dice, this.fixedReward});
 }
 
+/// Colunas de chance da A5.6.
+enum TreasureColumn { gold, silver, gems, art, magic }
+
 /// Linha da A5.6 Tesouros em Cômodos (LB2 p.165).
+///
+/// Leitura adotada (a mais literal do texto da p.165): "determine o tipo de
+/// tesouro encontrado lançando na primeira coluna e depois na
+/// correspondente". O 2d6 dá o tipo, e só a(s) coluna(s) desse tipo são
+/// roladas: "Gemas" rola a coluna Gemas, "Peças de Ouro + Peças de Prata"
+/// rola as duas. As demais células da linha ficam registradas aqui, como no
+/// livro, mas não entram no sorteio.
 class TreasureRow {
   final String type;
   final TreasureChance? gold;
@@ -33,6 +43,26 @@ class TreasureRow {
     this.art,
     this.magic,
   });
+
+  /// Colunas que correspondem ao tipo sorteado.
+  List<TreasureColumn> get columnsForType => switch (type) {
+    'Itens Mágicos' => const [TreasureColumn.magic],
+    'Objetos de Arte' => const [TreasureColumn.art],
+    'Gemas' => const [TreasureColumn.gems],
+    'Peças de Ouro + Peças de Prata' => const [
+      TreasureColumn.gold,
+      TreasureColumn.silver,
+    ],
+    _ => const [TreasureColumn.gold],
+  };
+
+  TreasureChance? chanceFor(TreasureColumn column) => switch (column) {
+    TreasureColumn.gold => gold,
+    TreasureColumn.silver => silver,
+    TreasureColumn.gems => gems,
+    TreasureColumn.art => art,
+    TreasureColumn.magic => magic,
+  };
 }
 
 class SoloDragonTables {
@@ -367,7 +397,7 @@ class SoloDragonTables {
       encounter: 'Minotauro',
     ),
     31: RoomEvents(
-      doors: '2 Portas de madeira apodrecida',
+      doors: '2 Portas de madeira apodrecidas',
       content: 'Um pequeno altar a uma divindade desconhecida',
       trap: 'Vagarosamente, o teto começa a descer',
       encounter: 'Aparição',
@@ -391,7 +421,7 @@ class SoloDragonTables {
       encounter: 'Esqueleto',
     ),
     35: RoomEvents(
-      doors: '1 Porta de aço e trancada por dentro',
+      doors: '1 Porta de aço trancada por dentro',
       content: 'Um tapete cobre totalmente o piso',
       trap: 'Encontro! Jogue na coluna ao lado!',
       encounter: 'Bugbear',
@@ -399,7 +429,7 @@ class SoloDragonTables {
     36: RoomEvents(
       doors: '1 Porta semioculta na parede',
       content: 'Parcialmente inundado por infiltração do teto',
-      trap: 'A sala começa e se encher de água',
+      trap: 'A sala começa a se encher de água',
       encounter: 'Cultistas',
     ),
     41: RoomEvents(
@@ -433,7 +463,7 @@ class SoloDragonTables {
       encounter: 'Ogro',
     ),
     46: RoomEvents(
-      doors: '3 Portas de madeira apodrecida',
+      doors: '3 Portas de madeira apodrecidas',
       content: 'Ossos humanos e humanoides espalhados',
       trap: 'Espinhos saem de buracos em toda a sala',
       encounter: 'Fungo Pigmeu',
@@ -682,9 +712,49 @@ class SoloDragonTables {
   static const Map<int, String> finalD = {
     1: 'o construtor ficou mais poderoso',
     2: 'o construtor ficou mais poderoso',
-    3: 'o construtor ascendeu a imortalidade',
-    4: 'o construtor ascendeu a imortalidade',
+    3: 'o construtor ascendeu à imortalidade',
+    4: 'o construtor ascendeu à imortalidade',
     5: 'o objetivo é permanente e é irreversível',
     6: 'o objetivo é permanente e é irreversível',
+  };
+
+  /// Artigo de cada alvo da coluna "um(a)..." da A5.2, para montar a frase
+  /// como no exemplo da p.159 ("para Esconder um Opositor"). Nomes próprios
+  /// ficam sem artigo, exceto a Arak-Takna, que o livro escreve com "a".
+  static const Map<String, String> targetArticles = {
+    'tesouro': 'um',
+    'monstro': 'um',
+    'espada': 'uma',
+    'grimório': 'um',
+    'Ídolo': 'um',
+    'deus': 'um',
+    'documento': 'um',
+    'demônio': 'um',
+    'lich': 'um',
+    'joia': 'uma',
+    'trono': 'um',
+    'escravo': 'um',
+    'vampiro': 'um',
+    'profecia': 'uma',
+    'líder religioso': 'um',
+    'Arak-Takna': 'a',
+    'ovo de dragão': 'um',
+    'portal': 'um',
+    'rival': 'um',
+    'seita': 'uma',
+    'armadura': 'uma',
+    'mapa': 'um',
+    'goblin': 'um',
+    'drider': 'um',
+    'criatura': 'uma',
+    'magia': 'uma',
+    'elmo': 'um',
+    'guilda': 'uma',
+    'ettin': 'um',
+    'orc': 'um',
+    'opositor': 'um',
+    'confraria': 'uma',
+    'adaga': 'uma',
+    'gigante': 'um',
   };
 }

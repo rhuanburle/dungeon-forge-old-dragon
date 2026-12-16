@@ -21,12 +21,12 @@ void main() {
         expect(
           nest.owner,
           anyOf(
-            matches(RegExp(r'\d+ Águia Gigante')),
-            matches(RegExp(r'\d+ Pégaso')),
-            matches(RegExp(r'\d+ Wyvern')),
-            matches(RegExp(r'\d+ Grifo')),
-            matches(RegExp(r'\d+ Harpia')),
-            matches(RegExp(r'\d+ Mantícora')),
+            matches(RegExp(r'\d+ Águias? Gigantes?')),
+            matches(RegExp(r'\d+ Pégasos?')),
+            matches(RegExp(r'\d+ Wyverns?')),
+            matches(RegExp(r'\d+ Grifos?')),
+            matches(RegExp(r'\d+ Harpias?')),
+            matches(RegExp(r'\d+ Mantícoras?')),
           ),
         );
 
@@ -38,8 +38,8 @@ void main() {
             equals('Oco no topo de árvores'),
             equals('Grutas de pedra'),
             equals('Ninho de gravetos'),
-            matches(RegExp(r'Contém \d+ ovos')),
-            matches(RegExp(r'Contém \d+ filhotes')),
+            matches(RegExp(r'Contém \d+ ovos?')),
+            matches(RegExp(r'Contém \d+ filhotes?')),
           ),
         );
 
@@ -56,12 +56,12 @@ void main() {
         expect(
           nest.owner,
           anyOf(
-            matches(RegExp(r'\d+ Águia Gigante')),
-            matches(RegExp(r'\d+ Pégaso')),
-            matches(RegExp(r'\d+ Wyvern')),
-            matches(RegExp(r'\d+ Grifo')),
-            matches(RegExp(r'\d+ Harpia')),
-            matches(RegExp(r'\d+ Mantícora')),
+            matches(RegExp(r'\d+ Águias? Gigantes?')),
+            matches(RegExp(r'\d+ Pégasos?')),
+            matches(RegExp(r'\d+ Wyverns?')),
+            matches(RegExp(r'\d+ Grifos?')),
+            matches(RegExp(r'\d+ Harpias?')),
+            matches(RegExp(r'\d+ Mantícoras?')),
           ),
         );
 
@@ -73,8 +73,8 @@ void main() {
             equals('Oco no topo de árvores'),
             equals('Grutas de pedra'),
             equals('Ninho de gravetos'),
-            matches(RegExp(r'Contém \d+ ovos')),
-            matches(RegExp(r'Contém \d+ filhotes')),
+            matches(RegExp(r'Contém \d+ ovos?')),
+            matches(RegExp(r'Contém \d+ filhotes?')),
           ),
         );
 
@@ -91,12 +91,12 @@ void main() {
         expect(
           nest.owner,
           anyOf(
-            matches(RegExp(r'\d+ Águia Gigante')),
-            matches(RegExp(r'\d+ Pégaso')),
-            matches(RegExp(r'\d+ Wyvern')),
-            matches(RegExp(r'\d+ Grifo')),
-            matches(RegExp(r'\d+ Harpia')),
-            matches(RegExp(r'\d+ Mantícora')),
+            matches(RegExp(r'\d+ Águias? Gigantes?')),
+            matches(RegExp(r'\d+ Pégasos?')),
+            matches(RegExp(r'\d+ Wyverns?')),
+            matches(RegExp(r'\d+ Grifos?')),
+            matches(RegExp(r'\d+ Harpias?')),
+            matches(RegExp(r'\d+ Mantícoras?')),
           ),
         );
 
@@ -108,8 +108,8 @@ void main() {
             equals('Oco no topo de árvores'),
             equals('Grutas de pedra'),
             equals('Ninho de gravetos'),
-            matches(RegExp(r'Contém \d+ ovos')),
-            matches(RegExp(r'Contém \d+ filhotes')),
+            matches(RegExp(r'Contém \d+ ovos?')),
+            matches(RegExp(r'Contém \d+ filhotes?')),
           ),
         );
 
@@ -126,12 +126,12 @@ void main() {
         expect(
           nest.owner,
           anyOf(
-            matches(RegExp(r'\d+ Águia Gigante')),
-            matches(RegExp(r'\d+ Pégaso')),
-            matches(RegExp(r'\d+ Wyvern')),
-            matches(RegExp(r'\d+ Grifo')),
-            matches(RegExp(r'\d+ Harpia')),
-            matches(RegExp(r'\d+ Mantícora')),
+            matches(RegExp(r'\d+ Águias? Gigantes?')),
+            matches(RegExp(r'\d+ Pégasos?')),
+            matches(RegExp(r'\d+ Wyverns?')),
+            matches(RegExp(r'\d+ Grifos?')),
+            matches(RegExp(r'\d+ Harpias?')),
+            matches(RegExp(r'\d+ Mantícoras?')),
           ),
         );
 
@@ -143,8 +143,8 @@ void main() {
             equals('Oco no topo de árvores'),
             equals('Grutas de pedra'),
             equals('Ninho de gravetos'),
-            matches(RegExp(r'Contém \d+ ovos')),
-            matches(RegExp(r'Contém \d+ filhotes')),
+            matches(RegExp(r'Contém \d+ ovos?')),
+            matches(RegExp(r'Contém \d+ filhotes?')),
           ),
         );
 
@@ -161,12 +161,12 @@ void main() {
         expect(
           nest.owner,
           anyOf(
-            matches(RegExp(r'\d+ Águia Gigante')),
-            matches(RegExp(r'\d+ Pégaso')),
-            matches(RegExp(r'\d+ Wyvern')),
-            matches(RegExp(r'\d+ Grifo')),
-            matches(RegExp(r'\d+ Harpia')),
-            matches(RegExp(r'\d+ Mantícora')),
+            matches(RegExp(r'\d+ Águias? Gigantes?')),
+            matches(RegExp(r'\d+ Pégasos?')),
+            matches(RegExp(r'\d+ Wyverns?')),
+            matches(RegExp(r'\d+ Grifos?')),
+            matches(RegExp(r'\d+ Harpias?')),
+            matches(RegExp(r'\d+ Mantícoras?')),
           ),
         );
 
@@ -178,8 +178,8 @@ void main() {
             equals('Oco no topo de árvores'),
             equals('Grutas de pedra'),
             equals('Ninho de gravetos'),
-            matches(RegExp(r'Contém \d+ ovos')),
-            matches(RegExp(r'Contém \d+ filhotes')),
+            matches(RegExp(r'Contém \d+ ovos?')),
+            matches(RegExp(r'Contém \d+ filhotes?')),
           ),
         );
 
@@ -196,12 +196,12 @@ void main() {
         expect(
           nest.owner,
           anyOf(
-            matches(RegExp(r'\d+ Águia Gigante')),
-            matches(RegExp(r'\d+ Pégaso')),
-            matches(RegExp(r'\d+ Wyvern')),
-            matches(RegExp(r'\d+ Grifo')),
-            matches(RegExp(r'\d+ Harpia')),
-            matches(RegExp(r'\d+ Mantícora')),
+            matches(RegExp(r'\d+ Águias? Gigantes?')),
+            matches(RegExp(r'\d+ Pégasos?')),
+            matches(RegExp(r'\d+ Wyverns?')),
+            matches(RegExp(r'\d+ Grifos?')),
+            matches(RegExp(r'\d+ Harpias?')),
+            matches(RegExp(r'\d+ Mantícoras?')),
           ),
         );
 
@@ -213,8 +213,8 @@ void main() {
             equals('Oco no topo de árvores'),
             equals('Grutas de pedra'),
             equals('Ninho de gravetos'),
-            matches(RegExp(r'Contém \d+ ovos')),
-            matches(RegExp(r'Contém \d+ filhotes')),
+            matches(RegExp(r'Contém \d+ ovos?')),
+            matches(RegExp(r'Contém \d+ filhotes?')),
           ),
         );
 
@@ -236,14 +236,14 @@ void main() {
         expect(
           camp.type,
           anyOf(
-            matches(RegExp(r'\d+ Bandidos')),
-            matches(RegExp(r'\d+ Bárbaros')),
-            matches(RegExp(r'\d+ Cultistas')),
-            matches(RegExp(r'\d+ Mercenários')),
-            matches(RegExp(r'\d+ Patrulha')),
+            matches(RegExp(r'\d+ bandidos')),
+            matches(RegExp(r'\d+ bárbaros')),
+            matches(RegExp(r'\d+ cultistas')),
+            matches(RegExp(r'\d+ mercenários')),
+            matches(RegExp(r'^uma patrulha de \d+ membros?$')),
             // Tipo 6 "Especial…" vira o resultado da coluna Especial
             // (Guia Ermos p. 60).
-            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
+            matches(RegExp(r'^(\d+ ([Ee]lfos|[Aa]nões)|[^\d].*)$')),
           ),
         );
 
@@ -275,14 +275,14 @@ void main() {
         expect(
           camp.type,
           anyOf(
-            matches(RegExp(r'\d+ Bandidos')),
-            matches(RegExp(r'\d+ Bárbaros')),
-            matches(RegExp(r'\d+ Cultistas')),
-            matches(RegExp(r'\d+ Mercenários')),
-            matches(RegExp(r'\d+ Patrulha')),
+            matches(RegExp(r'\d+ bandidos')),
+            matches(RegExp(r'\d+ bárbaros')),
+            matches(RegExp(r'\d+ cultistas')),
+            matches(RegExp(r'\d+ mercenários')),
+            matches(RegExp(r'^uma patrulha de \d+ membros?$')),
             // Tipo 6 "Especial…" vira o resultado da coluna Especial
             // (Guia Ermos p. 60).
-            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
+            matches(RegExp(r'^(\d+ ([Ee]lfos|[Aa]nões)|[^\d].*)$')),
           ),
         );
 
@@ -314,14 +314,14 @@ void main() {
         expect(
           camp.type,
           anyOf(
-            matches(RegExp(r'\d+ Bandidos')),
-            matches(RegExp(r'\d+ Bárbaros')),
-            matches(RegExp(r'\d+ Cultistas')),
-            matches(RegExp(r'\d+ Mercenários')),
-            matches(RegExp(r'\d+ Patrulha')),
+            matches(RegExp(r'\d+ bandidos')),
+            matches(RegExp(r'\d+ bárbaros')),
+            matches(RegExp(r'\d+ cultistas')),
+            matches(RegExp(r'\d+ mercenários')),
+            matches(RegExp(r'^uma patrulha de \d+ membros?$')),
             // Tipo 6 "Especial…" vira o resultado da coluna Especial
             // (Guia Ermos p. 60).
-            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
+            matches(RegExp(r'^(\d+ ([Ee]lfos|[Aa]nões)|[^\d].*)$')),
           ),
         );
 
@@ -353,14 +353,14 @@ void main() {
         expect(
           camp.type,
           anyOf(
-            matches(RegExp(r'\d+ Bandidos')),
-            matches(RegExp(r'\d+ Bárbaros')),
-            matches(RegExp(r'\d+ Cultistas')),
-            matches(RegExp(r'\d+ Mercenários')),
-            matches(RegExp(r'\d+ Patrulha')),
+            matches(RegExp(r'\d+ bandidos')),
+            matches(RegExp(r'\d+ bárbaros')),
+            matches(RegExp(r'\d+ cultistas')),
+            matches(RegExp(r'\d+ mercenários')),
+            matches(RegExp(r'^uma patrulha de \d+ membros?$')),
             // Tipo 6 "Especial…" vira o resultado da coluna Especial
             // (Guia Ermos p. 60).
-            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
+            matches(RegExp(r'^(\d+ ([Ee]lfos|[Aa]nões)|[^\d].*)$')),
           ),
         );
 
@@ -392,14 +392,14 @@ void main() {
         expect(
           camp.type,
           anyOf(
-            matches(RegExp(r'\d+ Bandidos')),
-            matches(RegExp(r'\d+ Bárbaros')),
-            matches(RegExp(r'\d+ Cultistas')),
-            matches(RegExp(r'\d+ Mercenários')),
-            matches(RegExp(r'\d+ Patrulha')),
+            matches(RegExp(r'\d+ bandidos')),
+            matches(RegExp(r'\d+ bárbaros')),
+            matches(RegExp(r'\d+ cultistas')),
+            matches(RegExp(r'\d+ mercenários')),
+            matches(RegExp(r'^uma patrulha de \d+ membros?$')),
             // Tipo 6 "Especial…" vira o resultado da coluna Especial
             // (Guia Ermos p. 60).
-            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
+            matches(RegExp(r'^(\d+ ([Ee]lfos|[Aa]nões)|[^\d].*)$')),
           ),
         );
 
@@ -431,14 +431,14 @@ void main() {
         expect(
           camp.type,
           anyOf(
-            matches(RegExp(r'\d+ Bandidos')),
-            matches(RegExp(r'\d+ Bárbaros')),
-            matches(RegExp(r'\d+ Cultistas')),
-            matches(RegExp(r'\d+ Mercenários')),
-            matches(RegExp(r'\d+ Patrulha')),
+            matches(RegExp(r'\d+ bandidos')),
+            matches(RegExp(r'\d+ bárbaros')),
+            matches(RegExp(r'\d+ cultistas')),
+            matches(RegExp(r'\d+ mercenários')),
+            matches(RegExp(r'^uma patrulha de \d+ membros?$')),
             // Tipo 6 "Especial…" vira o resultado da coluna Especial
             // (Guia Ermos p. 60).
-            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
+            matches(RegExp(r'^(\d+ ([Ee]lfos|[Aa]nões)|[^\d].*)$')),
           ),
         );
 

@@ -14,7 +14,7 @@ void main() {
     group('Guardian Generation', () {
       test('should generate random guardian', () {
         final guardian = service.generateRandomGuardian();
-        
+
         expect(guardian, isA<Guardian>());
         expect(guardian.type, isA<GuardianType>());
         expect(guardian.description, isNotEmpty);
@@ -23,7 +23,7 @@ void main() {
 
       test('should generate none guardian', () {
         final guardian = service.generateGuardian(GuardianType.none);
-        
+
         expect(guardian.type, equals(GuardianType.none));
         expect(guardian.description, contains('Nenhum guardião'));
         expect(guardian.details, contains('não possui proteção'));
@@ -31,41 +31,41 @@ void main() {
 
       test('should generate trap guardian', () {
         final guardian = service.generateGuardian(GuardianType.traps);
-        
+
         expect(guardian.type, equals(GuardianType.traps));
-        expect(guardian.description, contains('Armadilhas:'));
+        expect(guardian.description, isNot(contains(':')));
         expect(guardian.details, contains('Dano:'));
       });
 
       test('should generate giant guardian', () {
         final guardian = service.generateGuardian(GuardianType.giants);
-        
+
         expect(guardian.type, equals(GuardianType.giants));
-        expect(guardian.description, contains('Gigante:'));
+        expect(guardian.description, isNot(contains(':')));
         expect(guardian.details, isNotEmpty);
       });
 
       test('should generate undead guardian', () {
         final guardian = service.generateGuardian(GuardianType.undead);
-        
+
         expect(guardian.type, equals(GuardianType.undead));
-        expect(guardian.description, contains('Morto-Vivo:'));
+        expect(guardian.description, isNot(contains(':')));
         expect(guardian.details, isNotEmpty);
       });
 
       test('should generate other guardian', () {
         final guardian = service.generateGuardian(GuardianType.others);
-        
+
         expect(guardian.type, equals(GuardianType.others));
-        expect(guardian.description, contains('Outro:'));
+        expect(guardian.description, isNot(contains(':')));
         expect(guardian.details, isNotEmpty);
       });
 
       test('should generate dragon guardian', () {
         final guardian = service.generateGuardian(GuardianType.dragons);
-        
+
         expect(guardian.type, equals(GuardianType.dragons));
-        expect(guardian.description, contains('Dragão:'));
+        expect(guardian.description, isNot(contains(':')));
         expect(guardian.details, isNotEmpty);
       });
     });
@@ -88,7 +88,7 @@ void main() {
 
       test('should have damage information for all traps', () {
         final trapTypes = TrapType.values;
-        
+
         for (var i = 0; i < trapTypes.length; i++) {
           final guardian = service.generateGuardian(GuardianType.traps);
           expect(guardian.details, contains('Dano:'));
@@ -150,7 +150,7 @@ void main() {
     group('Guardian Type Distribution', () {
       test('should generate all guardian types over multiple rolls', () {
         final generatedTypes = <GuardianType>{};
-        
+
         // Generate multiple guardians to ensure all types are covered
         for (int i = 0; i < 50; i++) {
           final guardian = service.generateRandomGuardian();
@@ -162,4 +162,4 @@ void main() {
       });
     });
   });
-} 
+}

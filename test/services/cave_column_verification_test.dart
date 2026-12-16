@@ -95,7 +95,7 @@ void main() {
             special.chamberDetails!,
             matches(
               RegExp(
-                r'Túnel para cima \(\d+ metros e \d+ metros de diâmetro\)',
+                r'Túnel para cima \(\d+ metros e \d+ metros? de diâmetro\)',
               ),
             ),
           );
@@ -135,7 +135,8 @@ void main() {
 
           // Verificar se o especial é relíquias
           expect(special.chamberDetails!, contains('Relíquias'));
-          expect(special.chamberDetails!, contains('tabela 4.6'));
+          expect(special.chamberDetails!, contains('Relíquias: '));
+          expect(special.chamberDetails!, isNot(contains('tabela')));
 
           print('✅ Roll 3 column alignment verified!');
         },
@@ -256,7 +257,9 @@ void main() {
           expect(special.chamberDetails!, contains('Encruzilhada'));
           expect(
             special.chamberDetails!,
-            matches(RegExp(r'Encruzilhada para \d+ novas direções')),
+            matches(
+              RegExp(r'Encruzilhada para (1 nova direção|\d+ novas direções)'),
+            ),
           );
 
           print('✅ Roll 6 column alignment verified!');

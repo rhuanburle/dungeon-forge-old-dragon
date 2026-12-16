@@ -44,7 +44,8 @@ void main() {
     expect(dto.leader, 'Necromante');
     expect(
       dto.fullRumor,
-      'Necromante procurou o sacerdote na/no caravana de comércio da primavera',
+      'O líder da masmorra, um Necromante, procurou o sacerdote na caravana de '
+      'comércio da primavera',
     );
   });
 

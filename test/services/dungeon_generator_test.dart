@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/mappers/dungeon_mapper.dart';
+import 'package:dungeon_forge/models/room.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
 
 void main() {
   group('DungeonGenerator Tests', () {
@@ -51,7 +54,7 @@ void main() {
       final results = <int>{};
 
       // Gera várias masmorras com min=2 e max=5
-      for (int i = 0; i < 20; i++) {
+      for (int i = 0; i < 400; i++) {
         final dungeon = generator.generate(
           level: 3,
           theme: 'Test Theme',
@@ -77,711 +80,151 @@ void main() {
       print('Valores gerados com min=2, max=5: $results');
     });
 
-    test('should apply treasure by level when enabled', () {
-      final dungeon = generator.generate(
-        level: 3,
-        theme: 'Test Theme',
-        customRoomCount: 3,
-        treasureLevel: TreasureLevel.level4to5,
-        useTreasureByLevel: true,
-      );
+    // Tabela 9.3 – Tesouros Aleatórios de Masmorras (LB1 p. 149). Com ela
+    // ligada, a coluna 13 ainda diz se a sala tem tesouro; a 9.3 dá o valor
+    // (LB1 p. 148, "Equilibrando Tesouros").
+    bool semTesouro(Room r) => r.treasure == DungeonMapper.noTreasureText;
 
-      // Verifica se pelo menos uma sala tem tesouro por nível
-      bool hasTreasureByLevel = false;
-      for (final room in dungeon.rooms) {
-        if (room.treasure.isNotEmpty &&
-            (room.treasure.contains('PO:') ||
-                room.treasure.contains('PP:') ||
-                room.treasure.contains('Gemas:') ||
-                room.treasure.contains('Objetos de Valor:') ||
-                room.treasure.contains('Itens Mágicos:'))) {
-          hasTreasureByLevel = true;
-          break;
-        }
-      }
-
-      expect(hasTreasureByLevel, isTrue);
-    });
-
-    test('should not apply treasure by level when disabled', () {
-      final dungeon = generator.generate(
-        level: 3,
-        theme: 'Test Theme',
-        customRoomCount: 5,
-        treasureLevel: TreasureLevel.level1,
-        useTreasureByLevel: false,
-      );
-
-      // Verifica se os tesouros são os padrões da tabela (não por nível)
-      bool hasStandardTreasure = false;
-      for (final room in dungeon.rooms) {
-        if (room.treasure.isNotEmpty) {
-          // Tesouros padrão podem ter componentes individuais, mas não o formato completo
-          // de tesouro por nível (PO:, PP:, Gemas:, Objetos de Valor:, Itens Mágicos: todos juntos)
-          final hasAllLevelComponents =
-              room.treasure.contains('PO:') &&
-              room.treasure.contains('PP:') &&
-              room.treasure.contains('Gemas:') &&
-              room.treasure.contains('Objetos de Valor:') &&
-              room.treasure.contains('Itens Mágicos:');
-
-          if (!hasAllLevelComponents) {
-            hasStandardTreasure = true;
-            break;
-          }
-        }
-      }
-
-      expect(hasStandardTreasure, isTrue);
-    });
-
-    test('should use correct treasure level formulas', () {
-      final testLevels = [
-        TreasureLevel.level1,
-        TreasureLevel.level4to5,
-        TreasureLevel.level8to9,
-      ];
-
-      for (final level in testLevels) {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          treasureLevel: level,
-          useTreasureByLevel: true,
-        );
-
-        // Verifica se pelo menos uma sala tem tesouro do nível correto
-        bool hasCorrectLevelTreasure = false;
+    test('9.3 ligada: salas com tesouro levam PP e nada nas colunas 14-15', () {
+      for (int seed = 0; seed < 30; seed++) {
+        final dungeon =
+            DungeonGeneratorRefactored(
+              dice: DiceRoller.withSeed(seed),
+            ).generate(
+              level: 3,
+              theme: '',
+              treasureLevel: TreasureLevel.level4to5,
+              useTreasureByLevel: true,
+            );
         for (final room in dungeon.rooms) {
-          if (room.treasure.isNotEmpty) {
-            // Verifica se o tesouro segue o padrão do nível
-            final expectedPattern = _getExpectedPatternForLevel(level);
-            if (room.treasure.contains(expectedPattern)) {
-              hasCorrectLevelTreasure = true;
-              break;
-            }
-          }
-        }
-
-        expect(
-          hasCorrectLevelTreasure,
-          isTrue,
-          reason: 'Dungeon should have treasure matching level $level',
-        );
-      }
-    });
-
-    test('should default to level 1 when treasure by level is enabled', () {
-      final dungeon = generator.generate(
-        level: 3,
-        theme: 'Test Theme',
-        customRoomCount: 3,
-        useTreasureByLevel: true,
-        // Não especifica treasureLevel, deve usar level 1 por padrão
-      );
-
-      // Verifica se os tesouros seguem o padrão do nível 1
-      bool hasLevel1Treasure = false;
-      for (final room in dungeon.rooms) {
-        if (room.treasure.isNotEmpty) {
-          // Nível 1 tem PP sempre, PO condicional
-          if (room.treasure.contains('PP:') &&
-              (room.treasure.contains('PO:') ||
-                  room.treasure.contains('Nenhum PO'))) {
-            hasLevel1Treasure = true;
-            break;
-          }
-        }
-      }
-
-      expect(hasLevel1Treasure, isTrue);
-    });
-
-    test('should apply treasure by level correctly to all rooms', () {
-      final dungeon = generator.generate(
-        level: 3,
-        theme: 'Test Theme',
-        customRoomCount: 5,
-        treasureLevel: TreasureLevel.level1,
-        useTreasureByLevel: true,
-      );
-
-      // Verifica se TODAS as salas têm tesouro do nível 1
-      for (final room in dungeon.rooms) {
-        expect(room.treasure, isNotEmpty);
-        // Nível 1 deve ter PP sempre
-        expect(room.treasure, contains('PP:'));
-        // Nível 1 não deve ter itens mágicos
-        expect(room.treasure, contains('Nenhum Item Mágico'));
-      }
-    });
-
-    test('should not apply treasure by level when disabled', () {
-      final dungeon = generator.generate(
-        level: 3,
-        theme: 'Test Theme',
-        customRoomCount: 5,
-        treasureLevel: TreasureLevel.level1,
-        useTreasureByLevel: false,
-      );
-
-      // Verifica se os tesouros são os padrões da tabela (não por nível)
-      bool hasStandardTreasure = false;
-      for (final room in dungeon.rooms) {
-        if (room.treasure.isNotEmpty) {
-          // Tesouros padrão não devem ter o formato "PO:", "PP:", etc.
-          if (!room.treasure.contains('PO:') &&
-              !room.treasure.contains('PP:') &&
-              !room.treasure.contains('Gemas:') &&
-              !room.treasure.contains('Objetos de Valor:') &&
-              !room.treasure.contains('Itens Mágicos:')) {
-            hasStandardTreasure = true;
-            break;
-          }
-        }
-      }
-
-      expect(hasStandardTreasure, isTrue);
-    });
-
-    test('should apply level 4-5 treasure correctly', () {
-      final dungeon = generator.generate(
-        level: 3,
-        theme: 'Test Theme',
-        customRoomCount: 5,
-        treasureLevel: TreasureLevel.level4to5,
-        useTreasureByLevel: true,
-      );
-
-      // Verifica se TODAS as salas têm tesouro do nível 4-5
-      for (final room in dungeon.rooms) {
-        expect(room.treasure, isNotEmpty);
-        // Nível 4-5 deve ter PO sempre
-        expect(room.treasure, contains('PO:'));
-        // Nível 4-5 deve ter PP sempre
-        expect(room.treasure, contains('PP:'));
-        // Nível 4-5 deve ter Gemas sempre
-        expect(room.treasure, contains('Gemas:'));
-        // Nível 4-5 deve ter Objetos de Valor sempre
-        expect(room.treasure, contains('Objetos de Valor:'));
-        // Nível 4-5 deve ter Itens Mágicos sempre
-        expect(room.treasure, contains('Itens Mágicos:'));
-      }
-    });
-
-    test(
-      'should clear specialTreasure and magicItem when using treasure by level',
-      () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          treasureLevel: TreasureLevel.level1,
-          useTreasureByLevel: true,
-        );
-
-        // Verifica se TODAS as salas têm tesouro do nível 1 e NÃO têm specialTreasure/magicItem
-        for (final room in dungeon.rooms) {
-          expect(room.treasure, isNotEmpty);
-          // Nível 1 deve ter PP sempre
-          expect(room.treasure, contains('PP:'));
-          // Nível 1 deve ter "Nenhum Item Mágico"
-          expect(room.treasure, contains('Nenhum Item Mágico'));
-
-          // Verifica se NÃO tem specialTreasure ou magicItem separados
           expect(room.specialTreasure, isEmpty);
           expect(room.magicItem, isEmpty);
-        }
-      },
-    );
-
-    test(
-      'should not duplicate information between treasure by level and standard table',
-      () {
-        // Testa com tesouro por nível
-        final dungeonWithLevel = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 3,
-          treasureLevel: TreasureLevel.level4to5,
-          useTreasureByLevel: true,
-        );
-
-        // Testa com tesouro padrão
-        final dungeonWithStandard = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 3,
-          useTreasureByLevel: false,
-        );
-
-        // Verifica que há diferença entre os dois tipos de tesouro
-        bool hasLevelTreasure = false;
-        bool hasStandardTreasure = false;
-
-        for (final room in dungeonWithLevel.rooms) {
-          if (room.treasure.isNotEmpty) {
-            // Tesouro por nível deve ter formato específico com PO:, PP:, etc.
-            if (room.treasure.contains('PO:') &&
-                room.treasure.contains('PP:') &&
-                room.treasure.contains('Gemas:') &&
-                room.treasure.contains('Objetos de Valor:') &&
-                room.treasure.contains('Itens Mágicos:')) {
-              hasLevelTreasure = true;
-            }
+          if (!semTesouro(room)) {
+            // PP não têm chance na tabela: sempre aparecem.
+            expect(room.treasure, contains(' PP'));
+            // 4º-5º: PO sempre (1d6 x 200).
+            expect(room.treasure, matches(RegExp(r'^[\d.]+ PO \+ ')));
+            expect(room.treasure, isNot(contains('Nenhum')));
+            expect(room.treasure, isNot(contains('Tesouro Especial')));
           }
         }
-
-        for (final room in dungeonWithStandard.rooms) {
-          if (room.treasure.isNotEmpty) {
-            // Tesouro padrão pode ter componentes específicos, mas não deve ter o formato completo
-            if (!room.treasure.contains('PO:') ||
-                !room.treasure.contains('PP:') ||
-                !room.treasure.contains('Gemas:') ||
-                !room.treasure.contains('Objetos de Valor:') ||
-                !room.treasure.contains('Itens Mágicos:')) {
-              hasStandardTreasure = true;
-            }
-          }
-        }
-
-        // Deve ter pelo menos um exemplo de cada tipo
-        expect(
-          hasLevelTreasure,
-          isTrue,
-          reason: 'Should have treasure by level format',
-        );
-        expect(
-          hasStandardTreasure,
-          isTrue,
-          reason: 'Should have standard treasure format',
-        );
-      },
-    );
-
-    group('Monster Level to Treasure Level Auto-Configuration', () {
-      test(
-        'should auto-configure treasure level 1 for beginner monster level',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            partyLevel: PartyLevel.beginners,
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 1
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            // Nível 1 deve ter PP sempre
-            expect(room.treasure, contains('PP:'));
-            // Nível 1 não deve ter itens mágicos
-            expect(room.treasure, contains('Nenhum Item Mágico'));
-          }
-        },
-      );
-
-      test(
-        'should auto-configure treasure level 2-3 for heroic monster level',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            partyLevel: PartyLevel.heroic,
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 2-3
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            // Nível 2-3 deve ter PP sempre
-            expect(room.treasure, contains('PP:'));
-            // Nível 2-3 não deve ter itens mágicos
-            expect(room.treasure, contains('Nenhum Item Mágico'));
-          }
-        },
-      );
-
-      test(
-        'should auto-configure treasure level 6-7 for advanced monster level',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            partyLevel: PartyLevel.advanced,
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 6-7
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            // Nível 6-7 deve ter PO sempre
-            expect(room.treasure, contains('PO:'));
-            // Nível 6-7 deve ter PP sempre
-            expect(room.treasure, contains('PP:'));
-            // Nível 6-7 deve ter Itens Mágicos sempre
-            expect(room.treasure, contains('Itens Mágicos:'));
-          }
-        },
-      );
-
-      test(
-        'should allow manual override of auto-configured treasure level',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            partyLevel: PartyLevel.beginners, // Deveria configurar nível 1
-            treasureLevel:
-                TreasureLevel.level8to9, // Mas foi sobrescrito manualmente
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 8-9 (manual)
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            // Nível 8-9 deve ter PO sempre
-            expect(room.treasure, contains('PO:'));
-            // Nível 8-9 deve ter PP sempre
-            expect(room.treasure, contains('PP:'));
-            // Nível 8-9 deve ter Itens Mágicos sempre
-            expect(room.treasure, contains('Itens Mágicos:'));
-          }
-        },
-      );
-
-      test('should auto-configure when useEncounterTables is true', () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          partyLevel: PartyLevel.heroic,
-          useEncounterTables: true, // Deve ativar auto-configuração
-          useTreasureByLevel: true,
-        );
-
-        // Verifica se todas as salas têm tesouro do nível 2-3
-        for (final room in dungeon.rooms) {
-          expect(room.treasure, isNotEmpty);
-          // Nível 2-3 deve ter PP sempre
-          expect(room.treasure, contains('PP:'));
-          // Nível 2-3 não deve ter itens mágicos
-          expect(room.treasure, contains('Nenhum Item Mágico'));
-        }
-      });
-
-      test('should not auto-configure when useEncounterTables is false', () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          partyLevel: PartyLevel.advanced, // Deveria configurar nível 6-7
-          useEncounterTables: false, // Mas está desabilitado
-          useTreasureByLevel:
-              false, // E tesouro por nível também está desabilitado
-        );
-
-        // Verifica se os tesouros são os padrões da tabela (não por nível)
-        bool hasStandardTreasure = false;
-        for (final room in dungeon.rooms) {
-          if (room.treasure.isNotEmpty) {
-            // Tesouros padrão não devem ter o formato "PO:", "PP:", etc.
-            if (!room.treasure.contains('PO:') &&
-                !room.treasure.contains('PP:') &&
-                !room.treasure.contains('Gemas:') &&
-                !room.treasure.contains('Objetos de Valor:') &&
-                !room.treasure.contains('Itens Mágicos:')) {
-              hasStandardTreasure = true;
-              break;
-            }
-          }
-        }
-
-        expect(hasStandardTreasure, isTrue);
-      });
-
-      test(
-        'should auto-configure treasure level when treasureLevel is null',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            partyLevel: PartyLevel.heroic,
-            treasureLevel: null, // Deve ser auto-configurado
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 2-3
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            // Nível 2-3 deve ter PP sempre
-            expect(room.treasure, contains('PP:'));
-            // Nível 2-3 não deve ter itens mágicos
-            expect(room.treasure, contains('Nenhum Item Mágico'));
-          }
-        },
-      );
-
-      test('should not auto-configure when partyLevel is null', () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          partyLevel: null, // Não deve auto-configurar
-          treasureLevel: null,
-          useTreasureByLevel: true,
-        );
-
-        // Verifica se usa o nível padrão (1) quando partyLevel é null
-        for (final room in dungeon.rooms) {
-          expect(room.treasure, isNotEmpty);
-          // Nível 1 deve ter PP sempre
-          expect(room.treasure, contains('PP:'));
-          // Nível 1 não deve ter itens mágicos
-          expect(room.treasure, contains('Nenhum Item Mágico'));
-        }
-      });
-
-      test(
-        'should prioritize manual treasureLevel over auto-configuration',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            partyLevel: PartyLevel.advanced, // Deveria configurar nível 6-7
-            treasureLevel:
-                TreasureLevel.level1, // Mas foi sobrescrito manualmente
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 1 (manual)
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            // Nível 1 deve ter PP sempre
-            expect(room.treasure, contains('PP:'));
-            // Nível 1 não deve ter itens mágicos
-            expect(room.treasure, contains('Nenhum Item Mágico'));
-          }
-        },
-      );
-
-      test('should work with different terrain types', () {
-        final terrains = [
-          TerrainType.subterranean,
-          TerrainType.plains,
-          TerrainType.hills,
-          TerrainType.mountains,
-        ];
-
-        for (final terrain in terrains) {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 3,
-            terrainType: terrain,
-            partyLevel: PartyLevel.heroic,
-            useTreasureByLevel: true,
-          );
-
-          // Verifica se todas as salas têm tesouro do nível 2-3
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            expect(room.treasure, contains('PP:'));
-            expect(room.treasure, contains('Nenhum Item Mágico'));
-          }
-        }
-      });
-
-      test('should work with different room counts', () {
-        final roomCounts = [1, 5, 10, 15];
-
-        for (final roomCount in roomCounts) {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: roomCount,
-            partyLevel: PartyLevel.advanced,
-            useTreasureByLevel: true,
-          );
-
-          expect(dungeon.rooms.length, equals(roomCount));
-
-          // Verifica se todas as salas têm tesouro do nível 6-7
-          for (final room in dungeon.rooms) {
-            expect(room.treasure, isNotEmpty);
-            expect(room.treasure, contains('PO:'));
-            expect(room.treasure, contains('PP:'));
-            expect(room.treasure, contains('Itens Mágicos:'));
-          }
-        }
-      });
+      }
     });
 
-    group('Treasure System Parallel Tests', () {
-      test('should maintain room structure when using treasure by level', () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          useTreasureByLevel: true,
-          treasureLevel: TreasureLevel.level1,
-        );
-
-        // Verifica se a estrutura da sala é mantida (itens especiais, etc.)
+    test('9.3 ligada: sala sem tesouro na coluna 13 continua sem', () {
+      var vazias = 0;
+      var comTesouro = 0;
+      for (int seed = 0; seed < 30; seed++) {
+        final dungeon = DungeonGeneratorRefactored(
+          dice: DiceRoller.withSeed(seed),
+        ).generate(level: 3, theme: '', useTreasureByLevel: true);
         for (final room in dungeon.rooms) {
-          // Deve ter estrutura de sala (tipo, ar, cheiro, som, item, etc.)
-          expect(room.type, isNotEmpty);
-          expect(room.air, isNotEmpty);
-          expect(room.smell, isNotEmpty);
-          expect(room.sound, isNotEmpty);
-          expect(room.item, isNotEmpty);
+          semTesouro(room) ? vazias++ : comTesouro++;
+        }
+      }
+      expect(vazias, greaterThan(0));
+      expect(comTesouro, greaterThan(0));
+    });
 
-          // Deve ter tesouro por nível
-          expect(room.treasure, isNotEmpty);
-          expect(room.treasure, contains('PP:'));
+    test('9.3 desligada: tesouro das colunas 13 a 15', () {
+      final textos = <String>{};
+      for (int seed = 0; seed < 30; seed++) {
+        final dungeon = DungeonGeneratorRefactored(
+          dice: DiceRoller.withSeed(seed),
+        ).generate(level: 3, theme: '');
+        for (final room in dungeon.rooms) {
+          textos.add(room.treasure);
+        }
+      }
+      expect(textos, contains('Tesouro Especial'));
+      expect(textos, contains('Item Mágico'));
+      expect(textos, contains(DungeonMapper.noTreasureText));
+    });
 
-          // Não deve ter tesouro da tabela 9.2
-          expect(room.specialTreasure, isEmpty);
-          expect(room.magicItem, isEmpty);
+    test('nível 1 da 9.3 nunca dá item mágico', () {
+      for (int seed = 0; seed < 30; seed++) {
+        final dungeon =
+            DungeonGeneratorRefactored(
+              dice: DiceRoller.withSeed(seed),
+            ).generate(
+              level: 3,
+              theme: '',
+              treasureLevel: TreasureLevel.level1,
+              useTreasureByLevel: true,
+            );
+        for (final room in dungeon.rooms) {
+          expect(room.treasure, isNot(contains('Item mágico')));
+        }
+      }
+    });
+
+    group('Nível do grupo para a faixa da 9.3', () {
+      test('mapeamento: 1º-2º → 1º, 3º-5º → 4º-5º, 6º+ → 6º-7º', () {
+        expect(
+          DungeonGeneratorRefactored.mapPartyLevelToTreasureLevel(
+            PartyLevel.beginners,
+          ),
+          TreasureLevel.level1,
+        );
+        expect(
+          DungeonGeneratorRefactored.mapPartyLevelToTreasureLevel(
+            PartyLevel.heroic,
+          ),
+          TreasureLevel.level4to5,
+        );
+        expect(
+          DungeonGeneratorRefactored.mapPartyLevelToTreasureLevel(
+            PartyLevel.advanced,
+          ),
+          TreasureLevel.level6to7,
+        );
+      });
+
+      test('nível escolhido à mão vence o do grupo', () {
+        // 10º ou mais: PO sempre, 1d6 x 2.000 (pelo menos 2.000 PO).
+        for (int seed = 0; seed < 20; seed++) {
+          final dungeon =
+              DungeonGeneratorRefactored(
+                dice: DiceRoller.withSeed(seed),
+              ).generate(
+                level: 3,
+                theme: '',
+                partyLevel: PartyLevel.beginners,
+                treasureLevel: TreasureLevel.level10plus,
+                useTreasureByLevel: true,
+              );
+          for (final room in dungeon.rooms.where((r) => !semTesouro(r))) {
+            final po = int.parse(
+              RegExp(
+                r'^([\d.]+) PO',
+              ).firstMatch(room.treasure)!.group(1)!.replaceAll('.', ''),
+            );
+            expect(po % 2000, 0);
+          }
         }
       });
 
-      test(
-        'should use table 9.2 treasure when treasure by level is disabled',
-        () {
-          final dungeon = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 5,
-            useTreasureByLevel: false,
+      test('encontros ligados não ligam a 9.3 sozinhos', () {
+        for (int seed = 0; seed < 10; seed++) {
+          final dungeon =
+              DungeonGeneratorRefactored(
+                dice: DiceRoller.withSeed(seed),
+              ).generate(
+                level: 3,
+                theme: '',
+                terrainType: TerrainType.subterranean,
+                difficultyLevel: DifficultyLevel.medium,
+                partyLevel: PartyLevel.heroic,
+                useEncounterTables: true,
+              );
+          final temColuna14ou15 = dungeon.rooms.any(
+            (r) =>
+                r.treasure == 'Tesouro Especial' || r.treasure == 'Item Mágico',
           );
-
-          // Verifica se usa tesouro da tabela 9.2
-          bool hasTable92Treasure = false;
-          for (final room in dungeon.rooms) {
-            if (room.treasure.isNotEmpty ||
-                room.specialTreasure.isNotEmpty ||
-                room.magicItem.isNotEmpty) {
-              hasTable92Treasure = true;
-              break;
-            }
-          }
-
-          expect(hasTable92Treasure, isTrue);
-        },
-      );
-
-      test('should not mix table 9.2 and level-based treasure', () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount: 5,
-          useTreasureByLevel: true,
-          treasureLevel: TreasureLevel.level1,
-        );
-
-        // Verifica que não há mistura de sistemas
-        for (final room in dungeon.rooms) {
-          if (room.treasure.isNotEmpty) {
-            // Se tem tesouro por nível, não deve ter tesouro da tabela 9.2
-            expect(room.specialTreasure, isEmpty);
-            expect(room.magicItem, isEmpty);
-
-            // Deve ter formato de tesouro por nível
-            expect(room.treasure, contains('PP:'));
-          }
+          if (temColuna14ou15) return;
         }
+        fail('as colunas 13-15 deviam continuar valendo');
       });
-
-      test('should preserve special items when using treasure by level', () {
-        final dungeon = generator.generate(
-          level: 3,
-          theme: 'Test Theme',
-          customRoomCount:
-              20, // Mais salas para aumentar chance de itens especiais
-          useTreasureByLevel: true,
-          treasureLevel: TreasureLevel.level1,
-        );
-
-        // Verifica se pelo menos algumas salas têm estrutura completa
-        bool hasCompleteStructure = false;
-        for (final room in dungeon.rooms) {
-          // Verifica se a sala tem estrutura completa (tipo, ar, cheiro, som, item)
-          if (room.type.isNotEmpty &&
-              room.air.isNotEmpty &&
-              room.smell.isNotEmpty &&
-              room.sound.isNotEmpty &&
-              room.item.isNotEmpty) {
-            hasCompleteStructure = true;
-            break;
-          }
-        }
-
-        expect(hasCompleteStructure, isTrue);
-
-        // Verifica se o tesouro por nível está sendo aplicado
-        bool hasLevelTreasure = false;
-        for (final room in dungeon.rooms) {
-          if (room.treasure.isNotEmpty && room.treasure.contains('PP:')) {
-            hasLevelTreasure = true;
-            break;
-          }
-        }
-
-        expect(hasLevelTreasure, isTrue);
-      });
-
-      test(
-        'should correctly separate table 9.2 and table 9.3 treasure systems',
-        () {
-          // Testa com tesouro da tabela 9.2
-          final dungeonTable92 = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 10,
-            useTreasureByLevel: false,
-          );
-
-          // Testa com tesouro da tabela 9.3
-          final dungeonTable93 = generator.generate(
-            level: 3,
-            theme: 'Test Theme',
-            customRoomCount: 10,
-            useTreasureByLevel: true,
-            treasureLevel: TreasureLevel.level1,
-          );
-
-          // Verifica que os dois sistemas produzem resultados diferentes
-          bool hasTable92Treasure = false;
-          bool hasTable93Treasure = false;
-
-          for (final room in dungeonTable92.rooms) {
-            if (room.treasure.isNotEmpty ||
-                room.specialTreasure.isNotEmpty ||
-                room.magicItem.isNotEmpty) {
-              hasTable92Treasure = true;
-              break;
-            }
-          }
-
-          for (final room in dungeonTable93.rooms) {
-            if (room.treasure.isNotEmpty && room.treasure.contains('PP:')) {
-              hasTable93Treasure = true;
-              break;
-            }
-          }
-
-          expect(hasTable92Treasure, isTrue);
-          expect(hasTable93Treasure, isTrue);
-        },
-      );
     });
   });
 
@@ -916,22 +359,4 @@ void main() {
       expect(dungeon2.rooms.last.index, equals(5));
     });
   });
-}
-
-/// Helper function to get expected pattern for each treasure level
-String _getExpectedPatternForLevel(TreasureLevel level) {
-  switch (level) {
-    case TreasureLevel.level1:
-      return 'PP:'; // Sempre tem PP no nível 1
-    case TreasureLevel.level2to3:
-      return 'PP:'; // Sempre tem PP no nível 2-3
-    case TreasureLevel.level4to5:
-      return 'PO:'; // Sempre tem PO no nível 4-5
-    case TreasureLevel.level6to7:
-      return 'PO:'; // Sempre tem PO no nível 6-7
-    case TreasureLevel.level8to9:
-      return 'PO:'; // Sempre tem PO no nível 8-9
-    case TreasureLevel.level10plus:
-      return 'PO:'; // Sempre tem PO no nível 10+
-  }
 }

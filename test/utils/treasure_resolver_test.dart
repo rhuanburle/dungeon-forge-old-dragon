@@ -8,6 +8,7 @@ import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/utils/gem_resolver.dart';
 import 'package:dungeon_forge/utils/magic_item_resolver.dart';
 import 'package:dungeon_forge/utils/treasure_resolver.dart';
+import 'package:dungeon_forge/utils/money_format.dart';
 import 'package:dungeon_forge/utils/valuable_object_resolver.dart';
 
 import 'scripted_dice.dart';
@@ -26,13 +27,13 @@ void main() {
       final dice = ScriptedDice([4, 3]);
       expect(
         TreasureResolver.resolve('1d6 x 1.000 PP + 1d6 x 200 PO', dice: dice),
-        '4000 PP + 600 PO',
+        '4.000 PP + 600 PO',
       );
     });
 
     test('1d10 x 100 PP', () {
       final dice = ScriptedDice([10]);
-      expect(TreasureResolver.resolve('1d10 x 100 PP', dice: dice), '1000 PP');
+      expect(TreasureResolver.resolve('1d10 x 100 PP', dice: dice), '1.000 PP');
     });
 
     test('gemas usam a Tabela 9.8', () {
@@ -51,7 +52,7 @@ void main() {
       final dice = ScriptedDice([1, 2, 4, 7]);
       expect(
         TreasureResolver.resolve('1d4 Objetos de Valor', dice: dice),
-        '1 Objetos de Valor: Tapeçaria Fina (700 PO, carga +1)',
+        '1 Objeto de Valor: Tapeçaria Fina (700 PO, carga +1)',
       );
     });
 
@@ -77,9 +78,7 @@ void main() {
       final dice = ScriptedDice([1, 6, 7, 2, 6]);
       expect(
         TreasureResolver.resolveByLevel(TreasureLevel.level2to3, dice: dice),
-        'PO: 60 PO + PP: 700 PP + Gemas: Nenhuma Gema + '
-        'Objetos de Valor: Nenhum Objeto de Valor + '
-        'Itens Mágicos: Nenhum Item Mágico',
+        '60 PO + 700 PP',
       );
       expect(dice.remaining, 0);
     });
@@ -90,9 +89,7 @@ void main() {
       final dice = ScriptedDice([4, 3, 5, 1, 12, 12, 2]);
       expect(
         TreasureResolver.resolveByLevel(TreasureLevel.level1, dice: dice),
-        'PO: Nenhum PO + PP: 300 PP + Gemas: Nenhuma Gema + '
-        'Objetos de Valor: 1 Objeto de Valor: Tiara com Pedraria (200 PO) + '
-        'Itens Mágicos: Nenhum Item Mágico',
+        '300 PP + 1 Objeto de Valor: Tiara com Pedraria (200 PO)',
       );
       expect(dice.remaining, 0);
     });
@@ -103,9 +100,8 @@ void main() {
       final dice = ScriptedDice([1, 1, 1, 1, 7, 3, 2, 2, 1, 45]);
       expect(
         TreasureResolver.resolveByLevel(TreasureLevel.level4to5, dice: dice),
-        'PO: 200 PO + PP: 1000 PP + Gemas: 1 Gemas: Decorativa (10 PO) + '
-        'Objetos de Valor: Nenhum Objeto de Valor + '
-        'Itens Mágicos: Poção de Cura',
+        '200 PO + 1.000 PP + 1 Gema: Decorativa (10 PO) + '
+        'Item mágico: Poção de Cura',
       );
       expect(dice.remaining, 0);
     });
@@ -124,11 +120,11 @@ void main() {
         TreasureLevel.level10plus,
         dice: dice,
       );
-      expect(result, contains('PO: 12000 PO'));
-      expect(result, contains('PP: 30000 PP'));
-      expect(result, contains('Gemas: 12 Gemas: 12 Joia (1.000 PO)'));
-      expect(result, contains('Objetos de Valor: Nenhum Objeto de Valor'));
-      expect(result, contains('Itens Mágicos: Nenhum Item Mágico'));
+      expect(
+        result,
+        '12.000 PO + 30.000 PP + 12 Gemas: 12 Joias (1.000 PO cada)',
+      );
+      expect(result, isNot(contains('Nenhum')));
     });
 
     test('fórmulas exibidas do 2º-3º', () {
@@ -398,6 +394,45 @@ void main() {
       expect(
         MagicItemResolver.resolve(MagicItem.any1, dice: ScriptedDice([45])),
         ['Poção de Cura'],
+      );
+    });
+  });
+
+  group('Textos do tesouro (singular, plural e milhar)', () {
+    test('ponto de milhar', () {
+      expect(formatMilhar(0), '0');
+      expect(formatMilhar(999), '999');
+      expect(formatMilhar(1000), '1.000');
+      expect(formatMilhar(15000), '15.000');
+      expect(formatMilhar(1234567), '1.234.567');
+      expect(formatMoedas(6000, 'PP'), '6.000 PP');
+      expect(formatPo(18.75), '18,75 PO');
+      expect(formatPo(1000), '1.000 PO');
+    });
+
+    test('1 Gema no singular, gemas iguais agrupadas com "cada"', () {
+      // 1d4 = 1 → uma gema decorativa intacta.
+      expect(
+        TreasureResolver.resolve('1d4 Gemas', dice: ScriptedDice([1, 7, 3, 2])),
+        '1 Gema: Decorativa (10 PO)',
+      );
+      // 1d4 = 3 → duas decorativas brutas e uma preciosa.
+      expect(
+        TreasureResolver.resolve(
+          '1d4 Gemas',
+          dice: ScriptedDice([3, 7, 1, 2, 8, 2, 3, 2, 3, 2]),
+        ),
+        '3 Gemas: 2 Decorativas brutas (7,5 PO cada), Preciosa (500 PO)',
+      );
+    });
+
+    test('objetos de valor iguais viram "n unidades"', () {
+      expect(
+        ValuableObjectResolver.resolve(
+          2,
+          dice: ScriptedDice([6, 2, 5, 6, 2, 5]),
+        ),
+        'Peles de Animais Raros, 2 unidades (500 PO cada, carga +1 cada)',
       );
     });
   });

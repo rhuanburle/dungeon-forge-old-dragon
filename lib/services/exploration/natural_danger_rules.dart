@@ -97,7 +97,7 @@ const Map<HexTerrain, List<NaturalDangerType>> _naturalDangerTable = {
 };
 
 const _softGroundCountermeasures =
-    'Calçados especiais (raquetes de neve ou similares) elevam o '
+    'Calçados com raquetes próprias para neve ou areia fofa elevam o '
     'deslocamento para 2/3 do normal.';
 
 /// Apêndice B (Guia Ermos p. 77-85).
@@ -170,7 +170,9 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
     details:
         'Vulcão em erupção, com explosão de lava, cinzas e pedras, tremores '
         'e nuvens de fumaça.',
-    effects: 'Teste cada desdobramento abaixo.',
+    effects:
+        'Lava, cinzas, pedras, tremores e fumaça alcançam uma extensa área em '
+        'torno do vulcão.',
     unfoldings: [
       ('Chuva de pedras', 2, 'JPD ou 1d6 de dano'),
       ('Cinzas', 3, 'podem soterrar em menos de uma hora quem não se afastar'),
@@ -187,11 +189,14 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
     ],
   ),
   NaturalDangerType.thornyBushes: _DangerRule(
-    occurs: 'Pântanos, Florestas, Planícies e Desertos',
-    details: 'Vegetação cheia de espinhos que dificulta a passagem.',
+    // Guia Ermos p. 79-80.
+    occurs: 'Pântanos, Florestas, Planícies, Colinas e Desertos',
+    details:
+        'Mata cerrada de plantas retorcidas e espinhos pontiagudos, que '
+        'esconde barrancos, fossos e despenhadeiros à frente.',
     effects:
         '1 ponto de dano a cada 1,5 m de avanço; deslocamento a 2/3 do '
-        'normal.',
+        'normal. Impossível marchar ou correr.',
     unfoldings: [('Urticária', 2, 'o dano sobe para 2 pontos a cada 1,5 m')],
   ),
   NaturalDangerType.thermalSprings: _DangerRule(
@@ -202,26 +207,37 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
       (
         'Ferventes',
         3,
-        '1d3 de dano com contato parcial, 1d6 com imersão total',
+        '1d3 de dano por rodada com imersão parcial, 1d6 por rodada com '
+            'imersão total',
       ),
-      ('Sulfurosas', 2, 'como as ferventes, com dano regressivo'),
+      (
+        'Sulfurosas',
+        2,
+        '1d3 de dano por rodada com imersão parcial, 1d6 com imersão total; '
+            'dano regressivo pelo ácido',
+      ),
       (
         'Gêiseres',
         1,
-        'jorram a cada 1d12 turnos: 4d6 em quem estiver em cima, 1d6 a até '
-            '3 m (JPD reduz à metade)',
+        'jorram a cada 1d12 turnos: 4d6 de dano em quem estiver dentro da '
+            'fonte e 1d6 em quem estiver a até 3 m da margem (JPD reduz à '
+            'metade)',
       ),
       ('Negras', 1, 'água contaminada: JPC ou 1d6 de dano por intoxicação'),
     ],
   ),
   NaturalDangerType.sandPit: _DangerRule(
     occurs: 'Desertos',
+    // Guia Ermos p. 80.
     details:
-        'Fosso na areia em forma de cone, com paredes íngremes; difícil de '
-        'identificar (1-3 chances em 1d6).',
+        'Fosso na areia em forma de cone, com paredes íngremes e quase '
+        'sempre camuflado. Quem passa perto tem 1-3 chances em 1d6 de '
+        'notá-lo antes da borda; se não notar, JPD ou cai.',
     effects:
-        'JPD para não cair. Dentro, afunda 25% por turno; em 4 turnos, '
-        'submerso. Quem se debate sofre 1d4 de dano.',
+        'Só ajuda externa, com galhos ou cordas, tira a vítima. Afunda 25% '
+        'por turno; após 4 turnos, é arrastada para o fundo e '
+        'morre. Quem se debate ou tenta sair sozinho fica soterrado em 1d4 '
+        'turnos.',
   ),
   NaturalDangerType.fumaroles: _DangerRule(
     occurs: 'Planícies, Colinas e Montanhas',
@@ -229,44 +245,53 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
     effects: '1d4 de dano pelo vapor.',
     variations: [
       ('Sulfataras', 2, 'gases sulfurosos: 1d4 de dano regressivo'),
-      ('Mofetas', 1, 'gás carbônico: 1d4 de dano; JPC evita'),
+      ('Mofetas', 1, 'gases venenosos: 1d4 de dano a quem respirar; JPC evita'),
     ],
   ),
   NaturalDangerType.thinIce: _DangerRule(
     occurs: 'Geleiras',
     details: 'Camadas muito finas de gelo sobre corpos de água.',
     effects:
-        'O gelo pode quebrar ao caminhar: na água gelada o personagem '
-        'resiste rodadas iguais à Constituição. Impossível marchar ou '
-        'correr.',
+        'Quem caminha sobre ele quebra o gelo e afunda na água gelada; sair '
+        'sem ajuda é muito difícil. Resiste rodadas iguais à Constituição, '
+        'depois morre. Impossível marchar ou correr.',
   ),
   NaturalDangerType.smoothIce: _DangerRule(
     occurs: 'Geleiras',
     details: 'Camada de gelo lisa e escorregadia.',
     effects:
-        'Sem equipamento especial, o deslocamento é praticamente '
-        'impossível; com JPD, anda-se a 1/3 do normal. Impossível marchar '
-        'ou correr.',
+        'Sem botas com pregos ou aparatos de fixação, atravessar é '
+        'praticamente impossível. Com eles, JPD a cada turno para andar a 1/3 '
+        'do normal; na falha, movimento 1 no turno. Impossível marchar ou '
+        'correr.',
   ),
   NaturalDangerType.forestFire: _DangerRule(
     occurs: 'Florestas',
     details: 'Fogo se espalhando pela mata.',
+    // Guia Ermos p. 82.
     effects:
         'O fogo alcança o grupo em 1d4+1 rodadas: 2d6 de dano por rodada '
-        'nas chamas e 1d4 por turno na fumaça. Navegação com -4, '
-        'impossível forragear; acampamentos destruídos e fadiga com 1-2 '
-        'chances em 1d6.',
-    countermeasures: 'Fugir no sentido contrário ao vento e às chamas.',
+        'nas chamas e 1d4 por turno na fumaça até ficar a mais de 30 m da '
+        'linha de fogo. Acampamentos são destruídos e há 1-2 chances em 1d6 '
+        'de fadiga. Depois, navegação com -4 e, no Hex, impossível '
+        'forragear, caçar ou pescar; rios e lagos ficam impróprios.',
+    countermeasures: 'Fugir no sentido contrário ao da linha do fogo.',
     unfoldings: [
-      ('Estouro de manadas', 3, 'animais em fuga causam 1d6 de dano'),
+      (
+        'Estouro de manadas',
+        3,
+        'animais em fuga causam 1d6 de dano e derrubam todos na área (JPD '
+            'evita o dano, não a queda); o grupo perde 1 rodada de fuga',
+      ),
     ],
   ),
   NaturalDangerType.suddenTide: _DangerRule(
     occurs: 'Oceanos',
-    details: 'Maré que sobe até 15 metros em 10 minutos.',
+    details: 'Maré que sobe até 15 metros em até 10 minutos.',
     effects:
-        'Itens carregados pela água com 1-4 chances em 1d6; fogueiras '
-        'apagadas; fadiga com 1-2 chances em 1d6.',
+        'Submerso, só se move nadando. Cada item solto tem 1-4 chances em '
+        '1d6 de ser levado; fogueiras, tochas e lanternas se apagam; '
+        'acampamentos são destruídos, com 1-2 chances em 1d6 de fadiga.',
   ),
   NaturalDangerType.mirage: _DangerRule(
     occurs: 'Oceanos, Geleiras e Desertos',
@@ -289,19 +314,24 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
   ),
   NaturalDangerType.tarPit: _DangerRule(
     occurs: 'Florestas e Planícies',
+    // Guia Ermos p. 83-84.
     details:
-        'Poço de piche coberto de folhas e poeira; difícil de identificar '
-        '(1-5 chances em 1d6).',
+        'Piche borbulhando na superfície, quase sempre escondido por galhos, '
+        'folhas, sedimentos e até água. Quem passa perto tem 1-5 chances em '
+        '1d6 de notá-lo antes da borda; se não notar, JPD ou cai.',
     effects:
-        'JPD para não cair. Dentro, afunda 20% por turno; em 5 turnos, '
-        'submerso. Quem se debate sofre 1d4 de dano.',
+        'Só ajuda externa, com galhos ou cordas, tira a vítima. Afunda 20% '
+        'por turno; após 5 turnos, é arrastada para o fundo e '
+        'morre. Quem se debate ou tenta sair sozinho afunda de vez em 1d4 '
+        'turnos.',
     variations: [
       ('Poço de Lama', 2, 'afunda 25% por turno; 1d6 de dano por turno'),
       (
         'Poço de Betume',
         1,
         'afunda 15% por turno (7 turnos); inflamável: 2d6 de dano por '
-            'rodada se pegar fogo',
+            'rodada em todos no poço se pegar fogo, e o fogo não se apaga '
+            'por meios naturais',
       ),
     ],
   ),
@@ -312,23 +342,33 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
         '1d4 de dano por turno; cegueira por 1d3 dias com 1-3 chances em '
         '1d6; sufocamento; impossível atacar ou usar magia; itens perdidos '
         'com 1-5 chances em 1d6; fogueiras apagadas; exaustão com 1-2 '
-        'chances em 1d6; navegação com -4.',
+        'chances em 1d6; navegação com -4. Impossível marchar ou correr.',
     countermeasures:
-        'Procurar abrigo; cobrir o rosto com pano grosso ou couro.',
+        'Procurar abrigo. Cobrir olhos, boca e nariz evita cegueira e '
+        'sufocamento; roupas de tecido grosso ou armaduras de couro protegem '
+        'das rajadas, armaduras metálicas não.',
   ),
   NaturalDangerType.earthquake: _DangerRule(
     occurs: 'Qualquer terreno',
     details:
         'Tremor de terra, de um incômodo a força capaz de destruir uma cidade.',
-    effects: 'JPD para se manter de pé; deslocamento a 1/3 do normal.',
-    countermeasures: 'Procurar um abrigo realmente sólido ou um local aberto.',
+    // Guia Ermos p. 84-85. Demolições e desabamentos são regra fixa; só
+    // as Fendas são desdobramento com chance.
+    effects:
+        'Nos tremores fortes, JPD para se manter de pé; deslocamento a 1/3 '
+        'do normal. Construções pequenas e frágeis viram escombros com 1-5 '
+        'chances em 1d6, as resistentes com 1-2; em locais fechados, como '
+        'prédios e cavernas, pode haver desabamentos.',
+    countermeasures:
+        'Procurar um abrigo realmente sólido, ou um local aberto como um '
+        'pasto, e não tentar se mover.',
     unfoldings: [
       (
-        'Demolições',
-        5,
-        'construções frágeis desabam (1-5 em 1d6; resistentes 1-2 em 1d6)',
+        'Fendas',
+        3,
+        'o solo se abre e engole uma pessoa: JPD para se segurar, ou cai e '
+            'morre',
       ),
-      ('Fendas', 3, 'o solo se abre: JPD para não cair'),
     ],
   ),
   NaturalDangerType.tsunami: _DangerRule(

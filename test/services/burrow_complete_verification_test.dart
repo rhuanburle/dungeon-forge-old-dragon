@@ -15,9 +15,13 @@ void main() {
           final burrow = service.generateBurrowWithRoll(1, 1, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Caçadora Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Aranha Caçadora Gigante|Aranhas Caçadoras Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(2));
         });
@@ -26,9 +30,9 @@ void main() {
           final burrow = service.generateBurrowWithRoll(1, 2, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Centopeia Gigante \(\d+\)')),
+            matches(RegExp(r'^\d+ (Centopeia Gigante|Centopeias Gigantes)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
@@ -37,17 +41,20 @@ void main() {
           final burrow = service.generateBurrowWithRoll(1, 3, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Escorpião Gigante \(\d+\)')),
+            matches(RegExp(r'^\d+ (Escorpião Gigante|Escorpiões Gigantes)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(6));
         });
 
         test('Roll 4: Víbora Gigante (1d4)', () {
           final burrow = service.generateBurrowWithRoll(1, 4, 1);
-          expect(burrow.occupant, matches(RegExp(r'Víbora Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Víbora Gigante|Víboras Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(4));
         });
@@ -56,17 +63,22 @@ void main() {
           final burrow = service.generateBurrowWithRoll(1, 5, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Negra Gigante \(\d+\)')),
+            matches(
+              RegExp(r'^\d+ (Aranha Negra Gigante|Aranhas Negras Gigantes)$'),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
 
         test('Roll 6: Lagarto Gigante (1d3)', () {
           final burrow = service.generateBurrowWithRoll(1, 6, 1);
-          expect(burrow.occupant, matches(RegExp(r'Lagarto Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Lagarto Gigante|Lagartos Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
@@ -77,9 +89,13 @@ void main() {
           final burrow = service.generateBurrowWithRoll(2, 1, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Camufladora Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Aranha Camufladora Gigante|Aranhas Camufladoras Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(4));
         });
@@ -88,9 +104,13 @@ void main() {
           final burrow = service.generateBurrowWithRoll(2, 2, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Besouro de Fogo Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Besouro de Fogo Gigante|Besouros de Fogo Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(4));
         });
@@ -99,9 +119,13 @@ void main() {
           final burrow = service.generateBurrowWithRoll(2, 3, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Besouro Bombardeiro Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Besouro Bombardeiro Gigante|Besouros Bombardeiros Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
@@ -110,25 +134,31 @@ void main() {
           final burrow = service.generateBurrowWithRoll(2, 4, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Centopeia Gigante \(\d+\)')),
+            matches(RegExp(r'^\d+ (Centopeia Gigante|Centopeias Gigantes)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
 
         test('Roll 5: Sapo Gigante (2d6)', () {
           final burrow = service.generateBurrowWithRoll(2, 5, 1);
-          expect(burrow.occupant, matches(RegExp(r'Sapo Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Sapo Gigante|Sapos Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(12));
         });
 
         test('Roll 6: Rato Gigante (2d8)', () {
           final burrow = service.generateBurrowWithRoll(2, 6, 1);
-          expect(burrow.occupant, matches(RegExp(r'Rato Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Rato Gigante|Ratos Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(16));
         });
@@ -137,32 +167,41 @@ void main() {
       group('Colmeias Gigantes - All Occupants', () {
         test('Roll 1: Formiga Gigante (1d6)', () {
           final burrow = service.generateBurrowWithRoll(3, 1, 1);
-          expect(burrow.occupant, matches(RegExp(r'Formiga Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Formiga Gigante|Formigas Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(6));
         });
 
         test('Roll 2: Mosca Gigante (2d4)', () {
           final burrow = service.generateBurrowWithRoll(3, 2, 1);
-          expect(burrow.occupant, matches(RegExp(r'Mosca Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Mosca Gigante|Moscas Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
 
         test('Roll 3: Vespa Gigante (2d4)', () {
           final burrow = service.generateBurrowWithRoll(3, 3, 1);
-          expect(burrow.occupant, matches(RegExp(r'Vespa Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Vespa Gigante|Vespas Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
 
         test('Roll 4: Stirge (1d4)', () {
           final burrow = service.generateBurrowWithRoll(3, 4, 1);
-          expect(burrow.occupant, matches(RegExp(r'Stirge \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(burrow.occupant, matches(RegExp(r'^\d+ (Stirge|Stirges)$')));
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(4));
         });
@@ -171,9 +210,9 @@ void main() {
           final burrow = service.generateBurrowWithRoll(3, 5, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Abelhas Assassinas \(\d+\)')),
+            matches(RegExp(r'^\d+ (Abelhas Assassinas)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
@@ -182,9 +221,11 @@ void main() {
           final burrow = service.generateBurrowWithRoll(3, 6, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Negra Gigante \(\d+\)')),
+            matches(
+              RegExp(r'^\d+ (Aranha Negra Gigante|Aranhas Negras Gigantes)$'),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
@@ -195,9 +236,11 @@ void main() {
           final burrow = service.generateBurrowWithRoll(5, 1, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Peluda Gigante \(\d+\)')),
+            matches(
+              RegExp(r'^\d+ (Aranha Peluda Gigante|Aranhas Peludas Gigantes)$'),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(2));
         });
@@ -206,9 +249,13 @@ void main() {
           final burrow = service.generateBurrowWithRoll(5, 2, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Camufladora Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Aranha Camufladora Gigante|Aranhas Camufladoras Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(4));
         });
@@ -217,9 +264,9 @@ void main() {
           final burrow = service.generateBurrowWithRoll(5, 3, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Centopeia Gigante \(\d+\)')),
+            matches(RegExp(r'^\d+ (Centopeia Gigante|Centopeias Gigantes)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
@@ -228,25 +275,35 @@ void main() {
           final burrow = service.generateBurrowWithRoll(5, 4, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Besouro Bombardeiro Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Besouro Bombardeiro Gigante|Besouros Bombardeiros Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
 
         test('Roll 5: Lagarto Gigante (1d3)', () {
           final burrow = service.generateBurrowWithRoll(5, 5, 1);
-          expect(burrow.occupant, matches(RegExp(r'Lagarto Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Lagarto Gigante|Lagartos Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
 
         test('Roll 6: Rato Gigante (2d8)', () {
           final burrow = service.generateBurrowWithRoll(5, 6, 1);
-          expect(burrow.occupant, matches(RegExp(r'Rato Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Rato Gigante|Ratos Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(16));
         });
@@ -257,17 +314,24 @@ void main() {
           final burrow = service.generateBurrowWithRoll(6, 1, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Besouro de Fogo Gigante \(\d+\)')),
+            matches(
+              RegExp(
+                r'^\d+ (Besouro de Fogo Gigante|Besouros de Fogo Gigantes)$',
+              ),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(4));
         });
 
         test('Roll 2: Formiga Gigante (1d6)', () {
           final burrow = service.generateBurrowWithRoll(6, 2, 1);
-          expect(burrow.occupant, matches(RegExp(r'Formiga Gigante \(\d+\)')));
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          expect(
+            burrow.occupant,
+            matches(RegExp(r'^\d+ (Formiga Gigante|Formigas Gigantes)$')),
+          );
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(6));
         });
@@ -276,9 +340,9 @@ void main() {
           final burrow = service.generateBurrowWithRoll(6, 3, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Escorpião Gigante \(\d+\)')),
+            matches(RegExp(r'^\d+ (Escorpião Gigante|Escorpiões Gigantes)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(6));
         });
@@ -287,9 +351,11 @@ void main() {
           final burrow = service.generateBurrowWithRoll(6, 4, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Negra Gigante \(\d+\)')),
+            matches(
+              RegExp(r'^\d+ (Aranha Negra Gigante|Aranhas Negras Gigantes)$'),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(3));
         });
@@ -298,9 +364,11 @@ void main() {
           final burrow = service.generateBurrowWithRoll(6, 5, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Aranha Peluda Gigante \(\d+\)')),
+            matches(
+              RegExp(r'^\d+ (Aranha Peluda Gigante|Aranhas Peludas Gigantes)$'),
+            ),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(1));
           expect(number, lessThanOrEqualTo(2));
         });
@@ -309,77 +377,67 @@ void main() {
           final burrow = service.generateBurrowWithRoll(6, 6, 1);
           expect(
             burrow.occupant,
-            matches(RegExp(r'Centopeia Gigante \(\d+\)')),
+            matches(RegExp(r'^\d+ (Centopeia Gigante|Centopeias Gigantes)$')),
           );
-          final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+          final number = int.parse(burrow.occupant.split(' ')[0]);
           expect(number, greaterThanOrEqualTo(2));
           expect(number, lessThanOrEqualTo(8));
         });
       });
     });
 
-    group('Table 4.20 - Complete Tesouros Tests', () {
-      test('Roll 1: Nada Encontrado', () {
+    // Tabela 4.20 (Guia Ermos p. 58): os achados já vêm rolados nas
+    // tabelas 4.6, 4.8, 4.11 e 4.12.
+    group('Table 4.20 - Tesouros em Fundo de Tocas Tests', () {
+      int itens(String tesouro, String rotulo) {
+        final m = RegExp('$rotulo: ([^.]+)').firstMatch(tesouro);
+        return m == null ? 0 : m.group(1)!.split('; ').length;
+      }
+
+      test('Roll 1: Nada encontrado', () {
         final burrow = service.generateBurrowWithRoll(1, 1, 1);
-        expect(burrow.treasure, equals('Nada Encontrado'));
+        expect(burrow.treasure, equals('Nada encontrado'));
       });
 
-      test('Roll 2: 1d2 Relíquias (tabela 4.6)', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 2);
-        expect(
-          burrow.treasure,
-          matches(RegExp(r'\d+ Relíquias \(tabela 4\.6\)')),
-        );
-        final number = int.parse(burrow.treasure.split(' ')[0]);
-        expect(number, greaterThanOrEqualTo(1));
-        expect(number, lessThanOrEqualTo(2));
+      test('Roll 2: 1d2 Relíquias', () {
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 2).treasure;
+          expect(t, matches(RegExp(r'^Relíquias?: ')));
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(t, isNot(contains('tabela')));
+        }
       });
 
-      test('Roll 3: 1d3 Relíquias (tabela 4.6)', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 3);
-        expect(
-          burrow.treasure,
-          matches(RegExp(r'\d+ Relíquias \(tabela 4\.6\)')),
-        );
-        final number = int.parse(burrow.treasure.split(' ')[0]);
-        expect(number, greaterThanOrEqualTo(1));
-        expect(number, lessThanOrEqualTo(3));
+      test('Roll 3: 1d3 Relíquias', () {
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 3).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 3));
+        }
       });
 
       test('Roll 4: 1d2 Relíquias + 1d2 Objetos', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 4);
-        expect(
-          burrow.treasure,
-          matches(
-            RegExp(
-              r'\d+ Relíquias \(tabela 4\.6\) \+ \d+ Objetos \(tabela 4\.8\)',
-            ),
-          ),
-        );
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 4).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(itens(t, 'Objetos?'), inInclusiveRange(1, 2));
+        }
       });
 
       test('Roll 5: 1d2 Relíquias + 1d2 Objetos + 1d2 Ossadas', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 5);
-        expect(
-          burrow.treasure,
-          matches(
-            RegExp(
-              r'\d+ Relíquias \(tabela 4\.6\) \+ \d+ Objetos \(tabela 4\.8\) \+ \d+ Ossadas \(tabela 4\.11\)',
-            ),
-          ),
-        );
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 5).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(itens(t, 'Objetos?'), inInclusiveRange(1, 2));
+          expect(itens(t, 'Ossadas'), inInclusiveRange(1, 2));
+        }
       });
 
       test('Roll 6: 1d2 Relíquias + 1 Item Mágico', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 6);
-        expect(
-          burrow.treasure,
-          matches(
-            RegExp(
-              r'\d+ Relíquias \(tabela 4\.6\) \+ 1 Item Mágico \(tabela 4\.12\)',
-            ),
-          ),
-        );
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 6).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(t, contains('Item mágico: '));
+        }
       });
     });
   });

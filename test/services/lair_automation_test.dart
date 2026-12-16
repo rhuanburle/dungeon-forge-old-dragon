@@ -83,8 +83,9 @@ void main() {
         expect(burrow.treasure, isNotEmpty);
         expect(burrow.description, isNotEmpty);
 
-        // Verificar se as rolagens foram resolvidas (números entre parênteses)
-        expect(burrow.occupant, matches(RegExp(r'\([^)]*\d+[^)]*\)')));
+        // Rolagens resolvidas: "2 Aranhas Peludas Gigantes"
+        expect(burrow.occupant, matches(RegExp(r'^\d+ \S')));
+        expect(burrow.occupant, isNot(matches(RegExp(r'\dd\d'))));
 
         print('Burrow: ${burrow.description}');
         print('Entry: ${burrow.entry}');

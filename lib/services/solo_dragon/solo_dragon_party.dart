@@ -71,6 +71,10 @@ class SoloParty {
   /// Limite de ajudantes no Grupo de Ajudantes (LB2 p.158).
   static const int maxHelpers = 4;
 
+  /// PV de um ajudante novo. O LB2 não diz; o bloco AJUDANTE do LB1 (p.77)
+  /// traz "DV ½ (3pv)".
+  static const int helperHp = 3;
+
   static HelperCombatBonus bonusFor(List<SoloHelper> helpers) {
     final active = helpers.where((h) => h.isActive);
     return HelperCombatBonus(

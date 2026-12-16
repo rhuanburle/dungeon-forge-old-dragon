@@ -93,8 +93,74 @@ void main() {
       expect(a.resumo, contains('lado 4 para o lado 2'));
       gerador.seguir(a);
       gerador.seguir(a);
-      expect(a.trechos, hasLength(2));
+      // Se o rio desaguar num lago no primeiro trecho, não há segundo.
+      expect(a.trechos, hasLength(a.encerrado ? inInclusiveRange(1, 2) : 2));
       expect(artigoDoCurso(a), 'o rio');
+    });
+
+    test('depois que o curso acaba, não há mais o que seguir '
+        '(Guia Ermos p. 63-64)', () {
+      final r = gerador.servico.generateRiversRoadsIslandsWithRolls(
+        isOcean: false,
+        hasRiver: false,
+        typeRoll: 1,
+        directionRoll: 1,
+      );
+      final a = gerador.curso(r, HexTerrain.hill);
+      for (var i = 0; i < 500 && !a.encerrado; i++) {
+        gerador.seguir(a);
+      }
+      expect(a.encerrado, isTrue);
+      final n = a.trechos.length;
+      expect(a.trechos.last, contains('termina'));
+      expect(gerador.seguir(a), isNull);
+      expect(a.trechos, hasLength(n));
+    });
+
+    test('fichas sem rótulo repetido, sem "(tabela" e sem "(a)"', () {
+      for (final terreno in HexTerrain.values) {
+        for (final tipo in DiscoveryType.values) {
+          for (var i = 0; i < 20; i++) {
+            final a = gerador.gerar(tipo, terreno);
+            final textos = [a.titulo, a.resumo];
+            for (final b in a.blocos) {
+              final rotulos = b.campos.map((c) => c.rotulo).toList();
+              expect(
+                rotulos.toSet().length,
+                rotulos.length,
+                reason: '${a.titulo}: $rotulos',
+              );
+              textos.addAll(b.campos.map((c) => c.valor));
+              textos.addAll(b.paragrafos);
+            }
+            for (final t in textos) {
+              expect(t, isNot(contains('(tabela')), reason: t);
+              expect(t, isNot(contains('Tabela 4.')), reason: t);
+              expect(t, isNot(contains('(a)')), reason: t);
+              expect(t, isNot(contains('..')), reason: t);
+              expect(
+                t,
+                isNot(
+                  matches(
+                    RegExp(
+                      r'(^|[^\d+\-.])1 (anos|séculos|décadas|andares|salas|'
+                      r'metros|rumores|ovos|filhotes|membros|soldados|'
+                      r'passagens|câmaras|níveis|subterrâneos)\b',
+                    ),
+                  ),
+                ),
+                reason: t,
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('preposição do terreno', () {
+      expect(noTerreno(HexTerrain.ocean), 'no oceano');
+      expect(noTerreno(HexTerrain.forest), 'na floresta');
+      expect(noTerreno(HexTerrain.swamp), 'no pântano');
     });
 
     test('ilha não tem curso para seguir', () {

@@ -1,6 +1,6 @@
 // tables/urban/evento_tables.dart
 //
-// Eventos Urbanos do OD2 Guia de Campanha Urbana (pp. 58–67).
+// Eventos Urbanos do OD2 Guia de Campanha Urbana (pp. 58–68).
 //
 // Os textos são mantidos como impressos, inclusive os colchetes de
 // variação no formato "[1d4 – 1. caixa | 2. saco | ...]"; o serviço
@@ -883,7 +883,9 @@ final eventosEstranho = TabelaUrbana<EventoUrbanoInfo>.sequencial(
 );
 
 /// Eventos Noturnos de crime (1d20 modificado pelo Status), Guia Urbano
-/// pp. 66–67.
+/// p. 66 (regra) e pp. 67–68 (lista de 1 a 40). Com os modificadores da
+/// p. 66 o resultado vai de −9 (Status 5) a 40 (Status 1): a lista cobre
+/// todos os resultados de 1 para cima.
 final eventosNoturnos = TabelaUrbana<EventoUrbanoInfo>.sequencial(
   nome: 'Eventos Noturnos',
   pagina: 67,
@@ -1039,6 +1041,102 @@ final eventosNoturnos = TabelaUrbana<EventoUrbanoInfo>.sequencial(
       'Incêndio',
       'criminosos ateiam fogo em taverna. O caos se instala! Reinicie um '
           'novo trajeto.',
+    ),
+    // 26 (p. 68)
+    EventoUrbanoInfo(
+      'Corpo',
+      'um cadáver boia em uma fonte. Há marcas de corda no pescoço e muito '
+          'sangue misturado à água.',
+    ),
+    // 27
+    EventoUrbanoInfo(
+      'Escravo',
+      'uma criança maltrapilha surge correndo e pedindo ajuda. Ela disse '
+          'que era mantida como escrava por um mercador.',
+    ),
+    // 28
+    EventoUrbanoInfo(
+      'Execução',
+      'três criminosos matam um traidor enforcando-o em um poste.',
+    ),
+    // 29
+    EventoUrbanoInfo(
+      'Execução',
+      'três homens mascarados enforcam silenciosamente um rival em uma '
+          'praça vazia e iluminada por tochas.',
+    ),
+    // 30
+    EventoUrbanoInfo(
+      'Morte',
+      'uma carroça guarda um corpo esquartejado e apodrecido. Moscas '
+          'infestam o lugar e o cheiro beira o insuportável. Ninguém sabe '
+          'quem é o condutor da carroça.',
+    ),
+    // 31
+    EventoUrbanoInfo(
+      'Massacre',
+      'doze cadáveres de duas famílias estão jogados num pequeno beco. '
+          'Todos foram mortos com crueldade, inclusive as oito crianças.',
+    ),
+    // 32
+    EventoUrbanoInfo(
+      'Mercado',
+      'uma barraca clandestina vende [1d4 – 1. ossos de cabra | 2. vísceras '
+          'de aves | 3. sangue coagulado | 4. cabeças de peixe]. Algumas '
+          'pessoas maltrapilhas fazem fila para comprar alimentos.',
+    ),
+    // 33
+    EventoUrbanoInfo(
+      'Tributo',
+      'moradores entregam moedas a seis bandidos armados. Um campeão lidera '
+          'a coleta.',
+    ),
+    // 34
+    EventoUrbanoInfo(
+      'Ruína',
+      'casas desmoronadas bloqueiam a viela. Crianças fuçam nos escombros à '
+          'procura de moedas ou pedaços de ferro para vender. Reinicie um '
+          'novo trajeto.',
+    ),
+    // 35
+    EventoUrbanoInfo(
+      'Fome',
+      'dezenas de pessoas famintas se aglomeram em torno de um caldeirão '
+          'vazio, brigando por restos de sopa. Alguns desmaiam no chão, '
+          'outros tentam lamber o fundo do tacho.',
+    ),
+    // 36
+    EventoUrbanoInfo(
+      'Parto',
+      'uma jovem mendiga grita de cócoras em um beco sujo. Ela está '
+          'ensanguentada e parece estar parindo um filho.',
+    ),
+    // 37 (o livro não traz o ponto final; acrescentado)
+    EventoUrbanoInfo(
+      'Execução',
+      'seis bandidos espancam e queimam um traidor vivo na praça. Ninguém '
+          'parece se importar.',
+    ),
+    // 38
+    EventoUrbanoInfo(
+      'Restos',
+      'cães esqueléticos disputam violentamente [1d4 – 1. ossos de cavalo | '
+          '2. pedaços de pão mofado | 3. couro velho | 4. ratos mortos] '
+          'deixados no chão. Moradores famintos tentam afastá-los para se '
+          'alimentarem.',
+    ),
+    // 39
+    EventoUrbanoInfo(
+      'Doença',
+      'um grupo de doentes tossindo sangue é abandonado no meio da rua, '
+          'alguns caídos sobre mantas sujas e fétidas. O ar cheira a febre e '
+          'podridão.',
+    ),
+    // 40
+    EventoUrbanoInfo(
+      'Desespero',
+      'uma mãe implora por moedas para comprar pão, enquanto três crianças '
+          'choram agarradas às suas roupas. Ninguém se oferece a ajudar.',
     ),
   ],
 );

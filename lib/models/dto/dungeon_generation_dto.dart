@@ -16,6 +16,12 @@ class DungeonGenerationDto {
   final String occupantI;
   final String occupantII;
   final String leader;
+
+  /// Quantidade de cada grupo quando ele vem das tabelas de encontro A13
+  /// (ex.: "5", "solitário"). Vazio quando vem da Tabela 9.1.
+  final String occupantIQuantity;
+  final String occupantIIQuantity;
+  final String leaderQuantity;
   final RumorSubject rumorSubject;
   final RumorAction rumorAction;
   final RumorLocation rumorLocation;
@@ -33,10 +39,28 @@ class DungeonGenerationDto {
     required this.occupantI,
     required this.occupantII,
     required this.leader,
+    this.occupantIQuantity = '',
+    this.occupantIIQuantity = '',
+    this.leaderQuantity = '',
     required this.rumorSubject,
     required this.rumorAction,
     required this.rumorLocation,
   });
+
+  /// Porte da masmorra pela linha da Coluna 9 (LB1 p. 143): 1d6 Pequena,
+  /// 2d6 Média, 3d6 Grande.
+  String get sizeLabel {
+    final dados = RegExp(r'^(\d+)d6').firstMatch(sizeFormula.trim());
+    switch (dados?.group(1)) {
+      case '1':
+        return 'Pequena';
+      case '2':
+        return 'Média';
+      case '3':
+        return 'Grande';
+    }
+    return '';
+  }
 
   /// Combina objetivo, alvo e status em uma descrição completa
   ///
@@ -46,23 +70,130 @@ class DungeonGenerationDto {
       '${objective.description} ${target.withArticle} '
       'que está ${targetStatus.forTarget(target)}';
 
-  /// Combina os componentes do rumor em uma descrição completa
+  /// Monta o rumor das colunas 13 a 15 da Tabela 9.1 (LB1 p. 143).
+  ///
+  /// O livro dá o modelo ("Um/uma [coluna 11] decapitada/o", "na/no"); aqui
+  /// a frase sai concordando com o ocupante e com o lugar sorteados.
   String get fullRumor {
-    String subject = rumorSubject.description;
-    String action = rumorAction.description;
-    String location = rumorLocation.description;
-
-    // Substitui referências de coluna pelos valores reais
-    subject = _resolveColumnReference(subject, 'coluna 11', occupantII);
-    subject = _resolveColumnReference(subject, 'coluna 10', occupantI);
-    subject = _resolveColumnReference(subject, 'coluna 12', leader);
-
-    return '$subject $action $location';
+    final (sujeito, feminino) = _sujeitoDoRumor();
+    var acao = rumorAction.description;
+    if (feminino) {
+      acao = acao
+          .replaceFirst('visto', 'vista')
+          .replaceFirst('capturado', 'capturada')
+          .replaceFirst('morto por', 'morta por');
+    }
+    return '$sujeito ${_acaoComLugar(acao)}';
   }
 
-  /// Resolve referências de coluna nos rumores
-  String _resolveColumnReference(String text, String reference, String value) {
-    return text.replaceAll('[$reference]', value);
+  (String, bool) _sujeitoDoRumor() {
+    switch (rumorSubject) {
+      case RumorSubject.primaryOccupant:
+        return _alguem(occupantI);
+      case RumorSubject.decapitatedOccupant:
+        final (texto, feminino) = _alguem(occupantII);
+        return ('$texto ${feminino ? 'decapitada' : 'decapitado'}', feminino);
+      case RumorSubject.leader:
+        final (texto, feminino) = _alguem(leader);
+        final artigo = feminino ? 'A' : 'O';
+        return ('$artigo líder da masmorra, ${_minuscula(texto)},', feminino);
+      default:
+        return (rumorSubject.description, false);
+    }
+  }
+
+  /// "Orcs" vira "Um dos Orcs", "Patrulhas" vira "Uma das Patrulhas",
+  /// "Sombra" vira "Uma Sombra" e "Fantasma" vira "Um Fantasma".
+  static (String, bool) _alguem(String nome) {
+    final n = nomeNaFrase(nome);
+    if (n.isEmpty) return ('Alguém', false);
+    final feminino = ehFeminino(n);
+    if (_plural(n)) {
+      return (feminino ? 'Uma das $n' : 'Um dos $n', feminino);
+    }
+    return ('${feminino ? 'Uma' : 'Um'} $n', feminino);
+  }
+
+  /// Nome de monstro pronto para entrar numa frase: "Hidra (5 cabeças)"
+  /// vira "Hidra de 5 cabeças" e "Licantropo, Homem-Lobo" vira
+  /// "Homem-Lobo".
+  static String nomeNaFrase(String nome) {
+    var n = nome.trim().replaceAllMapped(
+      RegExp(r'\s*\((\d+) cabeças\)'),
+      (m) => ' de ${m[1]} cabeças',
+    );
+    final virgula = n.indexOf(', ');
+    if (virgula >= 0) n = n.substring(virgula + 2);
+    return n;
+  }
+
+  static bool _plural(String nome) {
+    final primeira = nomeNaFrase(nome).split(' ').first;
+    return primeira.length > 2 &&
+        primeira.endsWith('s') &&
+        !primeira.endsWith('ss');
+  }
+
+  /// Gênero pela primeira palavra do nome. Os nomes vêm das tabelas 9.1 e
+  /// A13; os femininos estão listados e o resto é masculino (inclusive
+  /// Fantasma, Cultista, Troglodita e Puma).
+  static bool ehFeminino(String nome) {
+    final primeira = nomeNaFrase(nome).split(' ').first.toLowerCase();
+    return _femininos.contains(primeira);
+  }
+
+  static const Set<String> _femininos = {
+    'águia',
+    'aparição',
+    'aranha',
+    'árvore',
+    'banshee',
+    'bruxa',
+    'centopeia',
+    'cobra',
+    'cocatriz',
+    'esfera',
+    'esfinge',
+    'fera',
+    'formiga',
+    'gárgula',
+    'gosma',
+    'harpia',
+    'hidra',
+    'hiena',
+    'lesma',
+    'mantícora',
+    'medusa',
+    'mosca',
+    'múmia',
+    'naga',
+    'patrulhas',
+    'quimera',
+    'raposa',
+    'sombra',
+    'vinha',
+    'víbora',
+  };
+
+  static String _minuscula(String s) =>
+      s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+
+  String _acaoComLugar(String acao) {
+    final lugar = rumorLocation.description;
+    final masculino = lugar.startsWith('festival');
+    if (acao.endsWith(' na/no')) {
+      return '${acao.substring(0, acao.length - 6)} ${masculino ? 'no' : 'na'} $lugar';
+    }
+    if (acao.endsWith(' a/o')) {
+      return '${acao.substring(0, acao.length - 4)} ${masculino ? 'o' : 'a'} $lugar';
+    }
+    if (acao.endsWith(' próximo a')) {
+      return '$acao${masculino ? 'o' : ''} $lugar'.replaceFirst(
+        'próximo a ',
+        'próximo à ',
+      );
+    }
+    return '$acao $lugar';
   }
 
   /// Cria uma cópia com novos valores
@@ -79,6 +210,9 @@ class DungeonGenerationDto {
     String? occupantI,
     String? occupantII,
     String? leader,
+    String? occupantIQuantity,
+    String? occupantIIQuantity,
+    String? leaderQuantity,
     RumorSubject? rumorSubject,
     RumorAction? rumorAction,
     RumorLocation? rumorLocation,
@@ -96,6 +230,9 @@ class DungeonGenerationDto {
       occupantI: occupantI ?? this.occupantI,
       occupantII: occupantII ?? this.occupantII,
       leader: leader ?? this.leader,
+      occupantIQuantity: occupantIQuantity ?? this.occupantIQuantity,
+      occupantIIQuantity: occupantIIQuantity ?? this.occupantIIQuantity,
+      leaderQuantity: leaderQuantity ?? this.leaderQuantity,
       rumorSubject: rumorSubject ?? this.rumorSubject,
       rumorAction: rumorAction ?? this.rumorAction,
       rumorLocation: rumorLocation ?? this.rumorLocation,
@@ -123,6 +260,9 @@ class DungeonGenerationDto {
         other.occupantI == occupantI &&
         other.occupantII == occupantII &&
         other.leader == leader &&
+        other.occupantIQuantity == occupantIQuantity &&
+        other.occupantIIQuantity == occupantIIQuantity &&
+        other.leaderQuantity == leaderQuantity &&
         other.rumorSubject == rumorSubject &&
         other.rumorAction == rumorAction &&
         other.rumorLocation == rumorLocation;
@@ -143,6 +283,9 @@ class DungeonGenerationDto {
       occupantI,
       occupantII,
       leader,
+      occupantIQuantity,
+      occupantIIQuantity,
+      leaderQuantity,
       rumorSubject,
       rumorAction,
       rumorLocation,

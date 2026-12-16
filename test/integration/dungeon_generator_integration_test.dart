@@ -1,6 +1,7 @@
 // test/integration/dungeon_generator_integration_test.dart
 
 import 'package:test/test.dart';
+import 'package:dungeon_forge/mappers/dungeon_mapper.dart';
 import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
 import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/room.dart';
@@ -369,11 +370,15 @@ void main() {
             expect(dungeon.type, isNotEmpty);
             expect(dungeon.rooms.length, equals(5));
 
-            // Verifica se todas as salas têm tesouro do nível 2-3
+            // Heroico (3º-5º) → faixa 4º-5º da 9.3: PO sempre (1d6 x 200)
+            // e PP sempre (1d6 x 1.000) nas salas com tesouro.
             for (final room in dungeon.rooms) {
               expect(room.treasure, isNotEmpty);
-              expect(room.treasure, contains('PP:'));
-              expect(room.treasure, contains('Nenhum Item Mágico'));
+              if (room.treasure == DungeonMapper.noTreasureText) continue;
+              expect(
+                room.treasure,
+                matches(RegExp(r'^[\d.]+ PO \+ [\d.]+ PP')),
+              );
             }
           },
         );
@@ -395,12 +400,16 @@ void main() {
             expect(dungeon.type, isNotEmpty);
             expect(dungeon.rooms.length, equals(3));
 
-            // Verifica se todas as salas têm tesouro do nível 6-7
+            // Avançado (6º+) → faixa 6º-7º: PO sempre (1d6 x 500).
             for (final room in dungeon.rooms) {
               expect(room.treasure, isNotEmpty);
-              expect(room.treasure, contains('PO:'));
-              expect(room.treasure, contains('PP:'));
-              expect(room.treasure, contains('Itens Mágicos:'));
+              if (room.treasure == DungeonMapper.noTreasureText) continue;
+              expect(
+                room.treasure,
+                matches(RegExp(r'^[\d.]+ PO \+ [\d.]+ PP')),
+              );
+              expect(room.specialTreasure, isEmpty);
+              expect(room.magicItem, isEmpty);
             }
           },
         );
@@ -423,12 +432,12 @@ void main() {
             expect(dungeon.type, isNotEmpty);
             expect(dungeon.rooms.length, equals(4));
 
-            // Verifica se todas as salas têm tesouro do nível 10+ (manual)
+            // 10º ou mais (manual): PO múltiplo de 2.000.
             for (final room in dungeon.rooms) {
               expect(room.treasure, isNotEmpty);
-              expect(room.treasure, contains('PO:'));
-              expect(room.treasure, contains('PP:'));
-              expect(room.treasure, contains('Itens Mágicos:'));
+              if (room.treasure == DungeonMapper.noTreasureText) continue;
+              final po = RegExp(r'^([\d.]+) PO').firstMatch(room.treasure)!;
+              expect(int.parse(po.group(1)!.replaceAll('.', '')) % 2000, 0);
             }
           },
         );

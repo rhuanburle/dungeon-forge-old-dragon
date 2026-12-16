@@ -1,0 +1,192 @@
+// test/data/monstros_lb3_test.dart
+//
+// Índice do OD2 Livro III – Monstros & Inimigos (páginas impressas) e
+// grupos de humanos do Apêndice VI (pp. 180-191).
+
+import 'package:dungeon_forge/data/monstros_lb3.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/models/encounter_generation.dart';
+import 'package:dungeon_forge/services/encounter_generation_service.dart';
+import 'package:dungeon_forge/tables/table_manager.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Rolador com resultados predefinidos.
+class _Dados extends DiceRoller {
+  _Dados(List<int> resultados) : _resultados = List.of(resultados);
+  final List<int> _resultados;
+
+  @override
+  int roll(DiceRoll diceRoll) {
+    final v = _resultados.removeAt(0);
+    expect(v, inInclusiveRange(diceRoll.min, diceRoll.max));
+    return v;
+  }
+}
+
+/// Todas as criaturas que as tabelas A13 podem sortear.
+Set<MonsterType> _sorteaveis() {
+  final tm = TableManager();
+  final tabelas = [
+    tm.subterraneanEncounterTable,
+    tm.plainsEncounterTable,
+    tm.hillsEncounterTable,
+    tm.mountainsEncounterTable,
+    tm.swampsEncounterTable,
+    tm.glaciersEncounterTable,
+    tm.desertsEncounterTable,
+    tm.forestsEncounterTable,
+    tm.anyHabitatTable,
+    tm.extraplanarTable,
+    tm.humansTable,
+    tm.animalsTable,
+  ];
+  return {
+    for (final t in tabelas)
+      for (final coluna in t.columns)
+        for (final celula in coluna)
+          if (celula.monster != null) celula.monster!,
+  };
+}
+
+EncounterGeneration _humanos(List<int> dados, {PartyLevel? nivel}) {
+  final servico = EncounterGenerationService(diceRoller: _Dados(dados));
+  return servico.generateEncounter(
+    EncounterGenerationRequest(
+      terrainType: TerrainType.plains,
+      difficultyLevel: DifficultyLevel.challenging,
+      partyLevel: nivel ?? PartyLevel.beginners,
+      quantityAdjustment: 0.5,
+    ),
+  );
+}
+
+void main() {
+  test('toda criatura sorteável tem página no Livro III', () {
+    final faltando = _sorteaveis().where((m) => !monstrosLb3.containsKey(m));
+    expect(faltando, isEmpty);
+  });
+
+  test('páginas dentro do bestiário e do Apêndice VI (pp. 12-191)', () {
+    for (final e in monstrosLb3.entries) {
+      expect(e.value.pagina, inInclusiveRange(12, 191), reason: '${e.key}');
+    }
+  });
+
+  test('páginas conferidas no livro', () {
+    expect(monstrosLb3[MonsterType.giantEagle]!.pagina, 12);
+    expect(
+      monstrosLb3[MonsterType.refractoryBeast]!.referencia,
+      'Livro III, p. 81',
+    );
+    expect(monstrosLb3[MonsterType.iceGiant]!.pagina, 94);
+    expect(monstrosLb3[MonsterType.owlbear]!.pagina, 169);
+    expect(monstrosLb3[MonsterType.oldRedDragon]!.pagina, 60);
+    expect(monstrosLb3[MonsterType.fireElementalGreater]!.pagina, 69);
+    expect(monstrosLb3[MonsterType.werebear]!.pagina, 126);
+    expect(monstrosLb3[MonsterType.zombie]!.pagina, 178);
+    expect(
+      monstrosLb3[MonsterType.sabertooth]!.referencia,
+      'Livro III, p. 19, Tigre Dente-de-Sabre',
+    );
+    expect(
+      monstrosLb3[MonsterType.hunterSpiderGiant]!.referencia,
+      'Livro III, p. 114, Aranha Caçadora',
+    );
+  });
+
+  test('nomes corrigidos para os do LB3', () {
+    expect(MonsterType.refractoryBeast.description, 'Fera Refratora');
+    expect(MonsterType.iceGiant.description, 'Gigante do Gelo');
+    expect(MonsterType.owlbear.description, 'Urso-Coruja');
+  });
+
+  test('todo grupo da A13.11 tem composição no LB3', () {
+    final humanos = TableManager().humansTable.columns
+        .expand((c) => c)
+        .where((e) => e.monster != null)
+        .map((e) => e.monster!)
+        .toSet();
+    expect(humanos.where((m) => !gruposLb3.containsKey(m)), isEmpty);
+  });
+
+  group('Grupos rolados (LB3, Apêndice VI)', () {
+    test(
+      'Cultistas: 2d4 = 8, 2 adeptos entre eles e um sacerdote (p. 184)',
+      () {
+        // Planícies 5 → Humanos 2d6 = 3 (Cultistas) → 2d4 = 8.
+        final e = _humanos([5, 3, 8]);
+        expect(e.monsterType, MonsterType.cultists);
+        expect(e.group.map((m) => m.label), [
+          'Cultistas: 8, 2d4 = 8',
+          'Cultista Sacerdote: 1',
+          'Cultista Adepto: 2, entre os 8, 1 a cada 4',
+        ]);
+        expect(e.quantity, 9);
+        expect(e.quantityLabel, '9 no grupo');
+        expect(e.bookReference, 'Livro III, p. 184');
+        // Grupos não recebem o ajuste de 50%.
+        expect(e.adjustedQuantity, 9);
+      },
+    );
+
+    test('Patrulha: Capitão só com 1-2 em 1d6 (p. 190)', () {
+      // 2d6 = 6 (Patrulhas) → 2d6 guardas = 5, Capitão 1d6 = 5.
+      final sem = _humanos([5, 6, 5, 5]);
+      expect(sem.monsterType, MonsterType.patrols);
+      expect(sem.quantity, 6);
+      expect(
+        sem.group.last.label,
+        'Capitão da Guarda: não veio, 5 em 1d6 e a chance era 1-2',
+      );
+      final com = _humanos([5, 6, 5, 2]);
+      expect(com.quantity, 7);
+    });
+
+    test('Mercadores: 4d6+10 e 1 guarda-costas a cada 4 (p. 184)', () {
+      // 2d6 = 8 (Mercadores) → 4d6 = 4 → 14.
+      final e = _humanos([5, 8, 4]);
+      expect(e.monsterType, MonsterType.merchants);
+      expect(e.group.first.label, 'Mercadores: 14, 4d6+10 = 14');
+      expect(e.group.last.label, 'Guarda-Costas: 3, entre os 14, 1 a cada 4');
+      expect(e.quantity, 15);
+    });
+
+    test('Mercenários: cavaleiro de guerra a mais a cada 20 (p. 188)', () {
+      // 2d6 = 5 (Mercenários) → soldados 12, arqueiros 12, besteiros 6,
+      // piqueiros 6, cavaleiros leves 6 = 42 → 2 Cavaleiros de Guerra.
+      final e = _humanos([5, 5, 12, 12, 6, 6, 6]);
+      expect(e.monsterType, MonsterType.mercenaries);
+      expect(e.group.map((m) => m.name), contains('Cavaleiro de Guerra'));
+      expect(e.quantity, 44);
+    });
+
+    test('Aventureiros Iniciantes: Tabela A6.1, 1d6 = 6 dá 5 (p. 181)', () {
+      final e = _humanos([5, 4, 6]);
+      expect(e.monsterType, MonsterType.noviceAdventurers);
+      expect(e.quantity, 5);
+      expect(e.group.single.detail, '1d6 deu 6 na Tabela A6.1');
+    });
+
+    test('Nômades anotam a tribo de 3d10 × 10 (p. 189)', () {
+      final e = _humanos([5, 11, 5]);
+      expect(e.monsterType, MonsterType.nomads);
+      expect(e.quantity, 5);
+      expect(e.groupCamp, '3d10x10');
+      expect(
+        EncounterGenerationService.expressaoLegivel(e.groupCamp!),
+        '3d10 × 10',
+      );
+    });
+  });
+
+  test('expressões do LB3: (1d6+1) × 10 e 4d6+10', () {
+    final s = EncounterGenerationService(diceRoller: _Dados([3, 10]));
+    expect(s.rollExpression('1d6+1x10'), 40);
+    expect(s.rollExpression('4d6+10'), 20);
+    expect(
+      EncounterGenerationService.expressaoLegivel('1d6+1x10'),
+      '(1d6+1) × 10',
+    );
+  });
+}

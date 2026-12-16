@@ -1,5 +1,6 @@
 // services/encounter_generation_service.dart
 
+import '../data/monstros_lb3.dart';
 import '../enums/dice_enums.dart';
 import '../enums/table_enums.dart';
 import '../models/encounter_generation.dart';
@@ -104,10 +105,17 @@ class EncounterGenerationService {
       }
     }
 
-    // 3. Quantidade da célula final.
-    final quantityUnspecified = fromHumans;
-    final isSolitary = entry.isSolitary && !quantityUnspecified;
-    final quantity = entry.quantity != null
+    // 3. Quantidade da célula final. Grupos de humanos não têm número na
+    // A13.11: o tamanho vem do LB3, Apêndice VI (pp. 180-191).
+    final grupoLb3 = fromHumans ? gruposLb3[entry.monster] : null;
+    final group = grupoLb3 != null
+        ? _rollGroup(grupoLb3)
+        : const <GroupMember>[];
+    final quantityUnspecified = fromHumans && grupoLb3 == null;
+    final isSolitary = entry.isSolitary && !fromHumans;
+    final quantity = group.isNotEmpty
+        ? group.fold(0, (soma, m) => m.included ? soma : soma + m.quantity)
+        : entry.quantity != null
         ? rollExpression(entry.quantity!)
         : 1;
     final heads = entry.heads != null ? rollExpression(entry.heads!) : null;
@@ -126,8 +134,89 @@ class EncounterGenerationService {
       chain: List.unmodifiable(chain),
       hydraHeadsExpression: entry.heads,
       hydraHeads: heads,
+      quantityAdjustment: request.quantityAdjustment,
+      group: group,
+      groupCamp: grupoLb3?.acampamento,
     );
   }
+
+  /// Rola a composição de um grupo de humanos pelo LB3: cada parte, as
+  /// chances de presença e as variações "a cada N, um deles será ...".
+  List<GroupMember> _rollGroup(GrupoLb3 grupo) {
+    final membros = <GroupMember>[];
+    var primeira = 0;
+    for (var i = 0; i < grupo.partes.length; i++) {
+      final parte = grupo.partes[i];
+      final int n;
+      final String detalhe;
+      if (parte.chance > 0) {
+        final dado = _rollDie(6);
+        final chances = parte.chance == 1 ? '1' : '1-${parte.chance}';
+        if (dado > parte.chance) {
+          membros.add(
+            GroupMember(
+              parte.nome,
+              0,
+              'não veio, $dado em 1d6 e a chance era $chances',
+            ),
+          );
+          continue;
+        }
+        n = int.parse(parte.quantidade);
+        detalhe = 'veio, $dado em 1d6 e a chance era $chances';
+      } else if (i == 0 && grupo.membrosPorD6 != null) {
+        final dado = _rollDie(6);
+        n = grupo.membrosPorD6![dado - 1];
+        detalhe = '1d6 deu $dado na Tabela A6.1';
+      } else if (parte.quantidade.contains('d')) {
+        n = rollExpression(parte.quantidade);
+        detalhe = '${expressaoLegivel(parte.quantidade)} = $n';
+      } else {
+        n = int.parse(parte.quantidade);
+        detalhe = '';
+      }
+      if (i == 0) primeira = n;
+      membros.add(GroupMember(parte.nome, n, detalhe));
+    }
+    var total = membros.fold(0, (soma, m) => soma + m.quantity);
+    for (final v in grupo.variacoes) {
+      final base = v.adicional ? total : primeira;
+      final k = base ~/ v.aCada;
+      if (k == 0) continue;
+      if (v.adicional) {
+        membros.add(GroupMember(v.nome, k, 'a mais, 1 a cada ${v.aCada}'));
+        total += k;
+      } else {
+        membros.add(
+          GroupMember(
+            v.nome,
+            k,
+            'entre os $primeira, 1 a cada ${v.aCada}',
+            included: true,
+          ),
+        );
+      }
+    }
+    return membros;
+  }
+
+  /// Expressão como se lê: "1d6+1x10" vira "(1d6+1) × 10".
+  static String expressaoLegivel(String expressao) {
+    final m = RegExp(r'^(.+)x(\d+)$').firstMatch(expressao);
+    if (m == null) return expressao;
+    final base = m[1]!.contains('+') ? '(${m[1]})' : m[1]!;
+    return '$base × ${m[2]}';
+  }
+
+  /// Um encontro para cada teste positivo, na ordem dos testes (Guia Ermos
+  /// p. 39: cada teste extra pode trazer o seu encontro).
+  List<EncounterGeneration> encountersForChecks(
+    List<EncounterCheck> checks,
+    EncounterGenerationRequest request,
+  ) => [
+    for (final check in checks)
+      if (check.hasEncounter) generateEncounter(request),
+  ];
 
   /// Terreno cuja tabela é usada. Oceanos não têm tabela: usa-se a do
   /// terreno vizinho ou a A13.9 (Guia Ermos p. 86, "Encontros em Oceanos").
@@ -142,16 +231,20 @@ class EncounterGenerationService {
     return neighborTerrain;
   }
 
-  /// Rola uma expressão de quantidade do livro: "3", "2d4", "10d4" ou
-  /// "5+1d3".
+  /// Rola uma expressão de quantidade do livro: "3", "2d4", "10d4",
+  /// "5+1d3", "4d6+10" ou "1d6+1x10", que é (1d6+1) × 10 (LB3 p. 185).
   int rollExpression(String expression) {
     final exp = expression.replaceAll(' ', '').toLowerCase();
-    final match = RegExp(r'^(?:(\d+)\+)?(\d+)d(\d+)$').firstMatch(exp);
+    final match = RegExp(
+      r'^(?:(\d+)\+)?(\d+)d(\d+)(?:\+(\d+))?(?:x(\d+))?$',
+    ).firstMatch(exp);
     if (match != null) {
       final base = int.parse(match[1] ?? '0');
       final times = int.parse(match[2]!);
       final sides = int.parse(match[3]!);
-      return base + _roll(times, sides);
+      final plus = int.parse(match[4] ?? '0');
+      final multiplier = int.parse(match[5] ?? '1');
+      return (base + _roll(times, sides) + plus) * multiplier;
     }
     final fixed = int.tryParse(exp);
     if (fixed != null) return fixed;
@@ -205,7 +298,25 @@ class EncounterGenerationService {
       danger: danger,
       reason: reason,
       dieSides: sides,
+      chances: danger.chances,
       roll: _rollDie(sides),
+    );
+  }
+
+  /// Chances em 1d6 do teste de masmorra (LB1 p. 72): 1, ou 1-2 com
+  /// barulhos altos ou luz de tochas, fogueiras, lanternas ou lamparinas.
+  static int dungeonCheckChances({bool noiseOrLight = false}) =>
+      noiseOrLight ? 2 : 1;
+
+  /// Teste de encontro aleatório na masmorra (LB1 p. 72): 1d6 a cada 2
+  /// turnos. Vale para o Subterrâneo, que a Tabela 3.1 não cobre.
+  EncounterCheck checkDungeon({bool noiseOrLight = false}) {
+    return EncounterCheck(
+      terrain: TerrainType.subterranean,
+      reason: EncounterCheckReason.dungeonTurns,
+      dieSides: 6,
+      chances: dungeonCheckChances(noiseOrLight: noiseOrLight),
+      roll: _rollDie(6),
     );
   }
 

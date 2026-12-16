@@ -95,7 +95,9 @@ void main() {
       expect(
         six,
         matches(
-          RegExp(r'^4 torres, [2-4] balestra, 1 fosso, 1 muralha, 1 cidadela$'),
+          RegExp(
+            r'^4 torres, [2-4] balestras, 1 fosso, 1 muralha, 1 cidadela$',
+          ),
         ),
       );
     });
@@ -110,9 +112,7 @@ void main() {
 
     test('rumores: 3 = 1d3, 4-5 = 1d3+1, 6 = 1d4+1, demais nenhum', () {
       int rumors(int type) {
-        final m = RegExp(
-          r'Tem (\d+) rumores',
-        ).firstMatch(castle(type: type).rumors);
+        final m = RegExp(r'^(\d+) rumor').firstMatch(castle(type: type).rumors);
         return m == null ? 0 : int.parse(m.group(1)!);
       }
 
@@ -137,7 +137,10 @@ void main() {
         garrison: 1,
         special: 2,
       );
-      expect(result.age, 'Construído em eras ancestrais');
+      expect(
+        result.age,
+        matches(RegExp(r'^Construíd[oa] em eras ancestrais$')),
+      );
       expect(result.condition, 'Em ruínas');
       expect(result.occupants, 'Humanos');
       expect(result.lord, 'Humano nobre');
@@ -158,7 +161,7 @@ void main() {
       for (var i = 0; i < 30; i++) {
         final lord = castle(lord: 4).lord;
         final level = int.parse(
-          RegExp(r'(\d+) níveis').firstMatch(lord)!.group(1)!,
+          RegExp(r'de nível (\d+)').firstMatch(lord)!.group(1)!,
         );
         expect(lord, startsWith('Guerreiro'));
         expect(level, inInclusiveRange(11, 20));

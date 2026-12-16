@@ -380,7 +380,10 @@ enum SpecialTrap {
 /// Enum para representar tesouros (Coluna 13 - Tabela 9.2)
 enum Treasure {
   noTreasure('Nenhum Tesouro'),
-  copperSilver('1d6 x 100 PP + 1d6 x 10 PO', formula: '1d6 x 100 PP + 1d6 x 10 PO'),
+  copperSilver(
+    '1d6 x 100 PP + 1d6 x 10 PO',
+    formula: '1d6 x 100 PP + 1d6 x 10 PO',
+  ),
   silverGems('1d6 x 10 PO + 1d4 Gemas', formula: '1d6 x 10 PO + 1d4 Gemas'),
   specialTreasure('Tesouro Especial…'),
   magicItem('Item Mágico', magicItems: 1);
@@ -498,9 +501,9 @@ enum DifficultyLevel {
 /// nível", mas os cabeçalhos de todas as tabelas (pp. 87-96) dizem
 /// "3º a 5º nível". Seguimos as tabelas.
 enum PartyLevel {
-  beginners('Iniciantes', '1º a 2º Nível'),
-  heroic('Heroicos', '3º a 5º Nível'),
-  advanced('Avançado', '6º Nível ou Maior');
+  beginners('Iniciantes', '1º e 2º nível'),
+  heroic('Heroicos', '3º a 5º nível'),
+  advanced('Avançado', '6º nível ou maior');
 
   const PartyLevel(this.description, this.levelRange);
   final String description;
@@ -512,20 +515,23 @@ enum PartyLevel {
 /// `oceans` não tem tabela própria: o Guia Ermos (p. 86, "Encontros em
 /// Oceanos") manda usar a tabela de um terreno vizinho ou a A13.9.
 enum TerrainType {
-  subterranean('Subterrâneo'),
-  plains('Planícies'),
-  hills('Colinas'),
-  mountains('Montanhas'),
-  swamps('Pântanos'),
-  glaciers('Geleiras'),
-  deserts('Desertos'),
-  forests('Florestas'),
-  any('Qualquer Habitat'),
-  extraplanar('Extraplanar'),
-  oceans('Oceanos');
+  subterranean('Subterrâneo', 'no Subterrâneo'),
+  plains('Planícies', 'nas Planícies'),
+  hills('Colinas', 'nas Colinas'),
+  mountains('Montanhas', 'nas Montanhas'),
+  swamps('Pântanos', 'nos Pântanos'),
+  glaciers('Geleiras', 'nas Geleiras'),
+  deserts('Desertos', 'nos Desertos'),
+  forests('Florestas', 'nas Florestas'),
+  any('Qualquer Habitat', 'em qualquer habitat'),
+  extraplanar('Extraplanar', 'em outro plano'),
+  oceans('Oceanos', 'no oceano');
 
-  const TerrainType(this.description);
+  const TerrainType(this.description, this.lugar);
   final String description;
+
+  /// Onde o encontro acontece, para frases como "Encontro nas Colinas".
+  final String lugar;
 }
 
 /// Periculosidade do Hex (Guia Ermos p. 38): número de chances de
@@ -608,7 +614,9 @@ enum MonsterType {
   youngRedDragon('Dragão Vermelho Jovem'),
   oldRedDragon('Dragão Vermelho Velho'),
   // Grafia do Guia Ermos (p. 90). Provável errata de "Fera Refratora".
-  refractoryBeast('Ferra Refratora'),
+  // As tabelas A13 imprimem "Ferra Refratora"; a entrada do LB3 (p. 81) é
+  // "Fera Refratora".
+  refractoryBeast('Fera Refratora'),
   harpy('Harpia'),
   deathKnight('Cavaleiro da Morte'),
   manticore('Mantícora'),
@@ -636,7 +644,8 @@ enum MonsterType {
   youngWhiteDragon('Dragão Branco Jovem'),
   oldWhiteDragon('Dragão Branco Velho'),
   werebear('Licantropo, Homem-Urso'),
-  iceGiant('Gigante de Gelo'),
+  // As tabelas imprimem "Gigante de Gelo"; o LB3 (p. 94) usa "do Gelo".
+  iceGiant('Gigante do Gelo'),
   remorhaz('Remorhaz'),
 
   // Desertos
@@ -651,7 +660,8 @@ enum MonsterType {
   greenDragon('Dragão Verde'),
   youngGreenDragon('Dragão Verde Jovem'),
   oldGreenDragon('Dragão Verde Velho'),
-  owlbear('Urso Coruja'),
+  // Com hífen como no LB3 (p. 169) e na sua Tabela A13.8.
+  owlbear('Urso-Coruja'),
   cursedTree('Árvore Maldita'),
   deadlyVine('Vinha Mortal'),
   worg('Worg'),

@@ -35,12 +35,12 @@ void main() {
         expect(
           cave.inhabitant,
           anyOf(
-            contains('Fungo Pigmeu'),
-            contains('Aranha Negra Gigante'),
-            contains('Urso Pardo'),
-            contains('Urso-Coruja'),
-            contains('Ettin'),
-            contains('Dragão'),
+            matches(RegExp(r'^\d+ Fungos? Pigmeus?$')),
+            matches(RegExp(r'^\d+ Aranhas? Negras? Gigantes?$')),
+            matches(RegExp(r'^\d+ Ursos? Pardos?$')),
+            matches(RegExp(r'^\d+ Ursos?-Corujas?$')),
+            matches(RegExp(r'^\d+ Ettins?$')),
+            matches(RegExp(r'^\d+ (Dragão|Dragões)$')),
           ),
         );
 
@@ -141,7 +141,7 @@ void main() {
               .where((c) => c.contains('Sem saída'))
               .length;
           final newDirections = cave.chambers.fold<int>(0, (sum, c) {
-            final m = RegExp(r'Encruzilhada para (\d+) novas').firstMatch(c);
+            final m = RegExp(r'Encruzilhada para (\d+) nova').firstMatch(c);
             return sum + (m == null ? 0 : int.parse(m.group(1)!));
           });
           final stillOpen = cave.chambers.last.startsWith('• Ainda há');

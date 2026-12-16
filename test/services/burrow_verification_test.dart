@@ -157,11 +157,15 @@ void main() {
 
         expect(
           burrow.occupant,
-          matches(RegExp(r'Aranha Caçadora Gigante \(\d+\)')),
+          matches(
+            RegExp(
+              r'^\d+ (Aranha Caçadora Gigante|Aranhas Caçadoras Gigantes)$',
+            ),
+          ),
         );
 
         // Verificar se o número está entre 1 e 2
-        final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+        final number = int.parse(burrow.occupant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(2));
 
@@ -176,11 +180,15 @@ void main() {
 
         expect(
           burrow.occupant,
-          matches(RegExp(r'Aranha Camufladora Gigante \(\d+\)')),
+          matches(
+            RegExp(
+              r'^\d+ (Aranha Camufladora Gigante|Aranhas Camufladoras Gigantes)$',
+            ),
+          ),
         );
 
         // Verificar se o número está entre 1 e 4
-        final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+        final number = int.parse(burrow.occupant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
 
@@ -193,10 +201,13 @@ void main() {
         print('Entry: ${burrow.entry}');
         print('Occupant: ${burrow.occupant}');
 
-        expect(burrow.occupant, matches(RegExp(r'Formiga Gigante \(\d+\)')));
+        expect(
+          burrow.occupant,
+          matches(RegExp(r'^\d+ (Formiga Gigante|Formigas Gigantes)$')),
+        );
 
         // Verificar se o número está entre 1 e 6
-        final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+        final number = int.parse(burrow.occupant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
 
@@ -211,11 +222,13 @@ void main() {
 
         expect(
           burrow.occupant,
-          matches(RegExp(r'Aranha Peluda Gigante \(\d+\)')),
+          matches(
+            RegExp(r'^\d+ (Aranha Peluda Gigante|Aranhas Peludas Gigantes)$'),
+          ),
         );
 
         // Verificar se o número está entre 1 e 2
-        final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+        final number = int.parse(burrow.occupant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(2));
 
@@ -230,11 +243,15 @@ void main() {
 
         expect(
           burrow.occupant,
-          matches(RegExp(r'Besouro de Fogo Gigante \(\d+\)')),
+          matches(
+            RegExp(
+              r'^\d+ (Besouro de Fogo Gigante|Besouros de Fogo Gigantes)$',
+            ),
+          ),
         );
 
         // Verificar se o número está entre 1 e 4
-        final number = int.parse(burrow.occupant.split('(')[1].split(')')[0]);
+        final number = int.parse(burrow.occupant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
 
@@ -242,141 +259,58 @@ void main() {
       });
     });
 
+    // Tabela 4.20 (Guia Ermos p. 58): os achados já vêm rolados nas
+    // tabelas 4.6, 4.8, 4.11 e 4.12.
     group('Table 4.20 - Tesouros em Fundo de Tocas Tests', () {
-      test('Roll 1: Nada Encontrado', () {
+      int itens(String tesouro, String rotulo) {
+        final m = RegExp('$rotulo: ([^.]+)').firstMatch(tesouro);
+        return m == null ? 0 : m.group(1)!.split('; ').length;
+      }
+
+      test('Roll 1: Nada encontrado', () {
         final burrow = service.generateBurrowWithRoll(1, 1, 1);
-        print('=== TABELA 4.20 ROLL 1 VERIFICATION ===');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
-
-        // Verificar se o tesouro pode ser "Nada Encontrado"
-        expect(
-          burrow.treasure,
-          anyOf(
-            equals('Nada Encontrado'),
-            matches(RegExp(r'\d+ Relíquias \(tabela 4\.6\)')),
-            matches(
-              RegExp(
-                r'\d+ Relíquias \(tabela 4\.6\) \+ \d+ Objetos \(tabela 4\.8\)',
-              ),
-            ),
-            matches(
-              RegExp(
-                r'\d+ Relíquias \(tabela 4\.6\) \+ \d+ Objetos \(tabela 4\.8\) \+ \d+ Ossadas \(tabela 4\.11\)',
-              ),
-            ),
-            matches(
-              RegExp(
-                r'\d+ Relíquias \(tabela 4\.6\) \+ 1 Item Mágico \(tabela 4\.12\)',
-              ),
-            ),
-          ),
-        );
-
-        print('✅ Roll 1 verification passed!');
+        expect(burrow.treasure, equals('Nada encontrado'));
       });
 
-      test('Roll 2: 1d2 Relíquias (tabela 4.6)', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 2);
-        print('=== TABELA 4.20 ROLL 2 VERIFICATION ===');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
-
-        // Verificar se o tesouro é "X Relíquias (tabela 4.6)"
-        expect(
-          burrow.treasure,
-          matches(RegExp(r'\d+ Relíquias \(tabela 4\.6\)')),
-        );
-
-        // Verificar se o número está entre 1 e 2
-        final number = int.parse(burrow.treasure.split(' ')[0]);
-        expect(number, greaterThanOrEqualTo(1));
-        expect(number, lessThanOrEqualTo(2));
-
-        print('✅ Roll 2 verification passed!');
+      test('Roll 2: 1d2 Relíquias', () {
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 2).treasure;
+          expect(t, matches(RegExp(r'^Relíquias?: ')));
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(t, isNot(contains('tabela')));
+        }
       });
 
-      test('Roll 3: 1d3 Relíquias (tabela 4.6)', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 3);
-        print('=== TABELA 4.20 ROLL 3 VERIFICATION ===');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
-
-        // Verificar se o tesouro é "X Relíquias (tabela 4.6)"
-        expect(
-          burrow.treasure,
-          matches(RegExp(r'\d+ Relíquias \(tabela 4\.6\)')),
-        );
-
-        // Verificar se o número está entre 1 e 3
-        final number = int.parse(burrow.treasure.split(' ')[0]);
-        expect(number, greaterThanOrEqualTo(1));
-        expect(number, lessThanOrEqualTo(3));
-
-        print('✅ Roll 3 verification passed!');
+      test('Roll 3: 1d3 Relíquias', () {
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 3).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 3));
+        }
       });
 
       test('Roll 4: 1d2 Relíquias + 1d2 Objetos', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 4);
-        print('=== TABELA 4.20 ROLL 4 VERIFICATION ===');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
-
-        // Verificar se o tesouro é "X Relíquias (tabela 4.6) + X Objetos (tabela 4.8)"
-        expect(
-          burrow.treasure,
-          matches(
-            RegExp(
-              r'\d+ Relíquias \(tabela 4\.6\) \+ \d+ Objetos \(tabela 4\.8\)',
-            ),
-          ),
-        );
-
-        print('✅ Roll 4 verification passed!');
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 4).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(itens(t, 'Objetos?'), inInclusiveRange(1, 2));
+        }
       });
 
       test('Roll 5: 1d2 Relíquias + 1d2 Objetos + 1d2 Ossadas', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 5);
-        print('=== TABELA 4.20 ROLL 5 VERIFICATION ===');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
-
-        // Verificar se o tesouro é "X Relíquias (tabela 4.6) + X Objetos (tabela 4.8) + X Ossadas (tabela 4.11)"
-        expect(
-          burrow.treasure,
-          matches(
-            RegExp(
-              r'\d+ Relíquias \(tabela 4\.6\) \+ \d+ Objetos \(tabela 4\.8\) \+ \d+ Ossadas \(tabela 4\.11\)',
-            ),
-          ),
-        );
-
-        print('✅ Roll 5 verification passed!');
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 5).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(itens(t, 'Objetos?'), inInclusiveRange(1, 2));
+          expect(itens(t, 'Ossadas'), inInclusiveRange(1, 2));
+        }
       });
 
       test('Roll 6: 1d2 Relíquias + 1 Item Mágico', () {
-        final burrow = service.generateBurrowWithRoll(1, 1, 6);
-        print('=== TABELA 4.20 ROLL 6 VERIFICATION ===');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
-
-        // Verificar se o tesouro é "X Relíquias (tabela 4.6) + 1 Item Mágico (tabela 4.12)"
-        expect(
-          burrow.treasure,
-          matches(
-            RegExp(
-              r'\d+ Relíquias \(tabela 4\.6\) \+ 1 Item Mágico \(tabela 4\.12\)',
-            ),
-          ),
-        );
-
-        print('✅ Roll 6 verification passed!');
+        for (var i = 0; i < 30; i++) {
+          final t = service.generateBurrowWithRoll(1, 1, 6).treasure;
+          expect(itens(t, 'Relíquias?'), inInclusiveRange(1, 2));
+          expect(t, contains('Item mágico: '));
+        }
       });
     });
   });

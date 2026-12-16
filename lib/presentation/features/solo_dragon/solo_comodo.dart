@@ -12,17 +12,23 @@ import 'solo_widgets.dart';
 class PainelComodo extends StatelessWidget {
   final SoloRoom sala;
   final int numero;
-  final VoidCallback aoInvestigar;
-  final VoidCallback aoProcurarPorta;
+
+  /// Sobrou um trecho por coluna: em vez de seguir, abre-se a Câmara Final.
+  final bool misterioDesvendado;
+
+  /// Procura a porta secreta; `true` quando é um elfo que procura.
+  final ValueChanged<bool> aoProcurarPorta;
   final VoidCallback aoAvancar;
+  final VoidCallback aoAbrirCamaraFinal;
 
   const PainelComodo({
     super.key,
     required this.sala,
     required this.numero,
-    required this.aoInvestigar,
+    required this.misterioDesvendado,
     required this.aoProcurarPorta,
     required this.aoAvancar,
+    required this.aoAbrirCamaraFinal,
   });
 
   @override
@@ -68,15 +74,16 @@ class PainelComodo extends StatelessWidget {
             LinhaRolagem(
               'Conteúdo',
               s.content,
-              dado: 'd6+d6: ${s.contentRoll}',
+              dado: [
+                'd6+d6: ${s.contentRoll}',
+                if (s.contentDice != null) s.contentDice!,
+              ].join(', '),
             ),
           if (t != null) _Tesouro(t),
           if (s.trapRoll != null)
             LinhaRolagem(
               'Armadilha',
-              s.encounterFromTrapText
-                  ? 'Nenhuma. Algo vem ao encontro.'
-                  : s.trap,
+              textoArmadilha(s),
               dado: 'd6+d6: ${s.trapRoll}',
               nota: s.encounterFromTrapText ? null : _detalhe(s.trap),
             ),
@@ -98,18 +105,36 @@ class PainelComodo extends StatelessWidget {
             const Divider(),
             _PortaSecreta(sala: s, aoProcurar: aoProcurarPorta),
           ],
-          if (s.isChamber) ...[
+          if (s.investigation != null) ...[
             const Divider(),
-            _Investigacao(sala: s, aoInvestigar: aoInvestigar),
+            _Investigacao(s.investigation!),
           ],
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: aoAvancar,
-              child: const Text('Seguir para o próximo cômodo'),
+          if (misterioDesvendado) ...[
+            Text(
+              'Sobrou um trecho em cada coluna dos rumores. '
+              'A câmara do clímax está logo adiante.',
+              style: tema.textTheme.bodyMedium?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: aoAbrirCamaraFinal,
+                child: const Text('Abrir a Câmara Final'),
+              ),
+            ),
+          ] else
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: aoAvancar,
+                child: const Text('Seguir para o próximo cômodo'),
+              ),
+            ),
         ],
       ),
     );
@@ -140,8 +165,10 @@ class _Tesouro extends StatelessWidget {
         children: [
           LinhaRolagem(
             'Tesouro',
-            t.isEmpty ? 'Procura-se bem, e nada.' : t.summary,
-            dado: '2d6: ${t.roll}, ${t.type.toLowerCase()}',
+            t.isEmpty ? 'Nada de valor.' : t.summary,
+            dado: t.checks.isEmpty
+                ? '2d6: ${t.roll}'
+                : '2d6: ${t.roll}, ${tipoDeTesouro(t)}',
           ),
           for (final c in t.checks)
             Padding(
@@ -163,7 +190,7 @@ class _Tesouro extends StatelessWidget {
 
 class _PortaSecreta extends StatelessWidget {
   final SoloRoom sala;
-  final VoidCallback aoProcurar;
+  final ValueChanged<bool> aoProcurar;
   const _PortaSecreta({required this.sala, required this.aoProcurar});
 
   @override
@@ -177,48 +204,36 @@ class _PortaSecreta extends StatelessWidget {
           busca == null
               ? 'Algo neste cômodo sugere uma passagem escondida.'
               : textoPortaSecreta(busca),
-          dado: '1 em 1d6',
+          dado: busca == null ? '1 em 1d6, elfo 1-2' : null,
         ),
         if (busca == null)
-          OutlinedButton(
-            onPressed: aoProcurar,
-            child: const Text('Procurar na parede'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(
+                onPressed: () => aoProcurar(false),
+                child: const Text('Procurar na parede'),
+              ),
+              OutlinedButton(
+                onPressed: () => aoProcurar(true),
+                child: const Text('Um elfo procura'),
+              ),
+            ],
           ),
       ],
     );
   }
 }
 
+/// Teste de Investigação, feito ao entrar na câmara (LB2 p.166).
 class _Investigacao extends StatelessWidget {
-  final SoloRoom sala;
-  final VoidCallback aoInvestigar;
-  const _Investigacao({required this.sala, required this.aoInvestigar});
+  final InvestigationResult r;
+  const _Investigacao(this.r);
 
   @override
-  Widget build(BuildContext context) {
-    final r = sala.investigation;
-    if (r == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const LinhaRolagem(
-            'Investigação',
-            'Toda câmara pede um teste antes de seguir.',
-            dado: '1-2 em 1d6',
-          ),
-          OutlinedButton(
-            onPressed: aoInvestigar,
-            child: const Text('Investigar a câmara'),
-          ),
-        ],
-      );
-    }
-    final cela = r.eliminated;
-    return LinhaRolagem(
-      cela == null ? 'Investigação' : 'Investigação, cai ${cela.label}',
-      textoInvestigacao(r),
-    );
-  }
+  Widget build(BuildContext context) =>
+      LinhaRolagem('Investigação', textoInvestigacao(r), dado: '1-2 em 1d6');
 }
 
 /// Vinheta que combina com o que há no cômodo.

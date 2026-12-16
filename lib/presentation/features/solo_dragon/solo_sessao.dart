@@ -1,4 +1,5 @@
 import '../../../services/solo_dragon/solo_dragon_service.dart';
+import '../../../utils/texto.dart';
 
 /// Uma linha do diário da aventura.
 class EntradaDiario {
@@ -9,6 +10,10 @@ class EntradaDiario {
 
 /// Estado de uma aventura de Solo Dragon e as ações que o jogador faz nela.
 /// A página só desenha; as regras ficam no [SoloDragonService].
+///
+/// Ciclo: entrar, seguir de cômodo em cômodo (câmaras são investigadas ao
+/// entrar, LB2 p.166) até sobrar um trecho por coluna nos rumores; então a
+/// Câmara Final (p.167) e a aventura termina.
 class SessaoSolo {
   final SoloDragonService _dados;
 
@@ -18,6 +23,10 @@ class SessaoSolo {
   final List<EntradaDiario> diario = [];
   FinalChamberResult? camaraFinal;
   int turnos = 0;
+
+  /// Tochas acesas ou barulho: o encontro aleatório sobe para 1-2 em 1d6
+  /// (LB1 p.72).
+  bool luzOuBarulho = false;
 
   SoloPartyComposition composicao = SoloPartyComposition.helperGroup;
   final List<SoloHelper> ajudantes = [];
@@ -31,6 +40,16 @@ class SessaoSolo {
   SoloRoom? get comodoAtual => atual < 0 ? null : comodos[atual];
   RumorBoard get quadro => masmorra.rumorBoard;
 
+  /// Sobrou um trecho por coluna: o próximo passo é a Câmara Final.
+  bool get misterioDesvendado => quadro.isFinalMysteryRevealed;
+
+  /// A Câmara Final já foi aberta: não há mais cômodos a explorar.
+  bool get terminada => camaraFinal != null;
+
+  bool get podeSeguir => !misterioDesvendado && !terminada;
+  bool get podeAbrirCamaraFinal => misterioDesvendado && !terminada;
+  bool get podePassarTurno => comodoAtual != null && !terminada;
+
   void _anotar(String titulo, String texto) =>
       diario.insert(0, EntradaDiario(titulo, texto));
 
@@ -42,11 +61,16 @@ class SessaoSolo {
     camaraFinal = null;
     turnos = 0;
     danoNoAventureiro = 0;
-    _anotar(
-      'A entrada',
-      '${masmorra.entrance}. Masmorra ${masmorra.type.toLowerCase()}, '
-          '2d6: ${masmorra.typeRoll}.',
-    );
+    // O grupo segue para a próxima masmorra: quem caiu fica para trás e
+    // os demais voltam inteiros.
+    final vivos = [
+      for (final h in ajudantes)
+        if (h.isActive) h.withHp(SoloParty.helperHp),
+    ];
+    ajudantes
+      ..clear()
+      ..addAll(vivos);
+    _anotar('A entrada', textoEntrada(masmorra));
     final linha = masmorra.entranceEliminatedRow;
     if (linha != null) {
       _anotar(
@@ -69,32 +93,47 @@ class SessaoSolo {
     return r;
   }
 
-  SoloRoom avancar() {
+  /// Entra no próximo cômodo. Câmaras pedem o Teste de Investigação ao
+  /// entrar (LB2 p.166), então ele é feito aqui e não pode ser pulado.
+  /// Com o mistério desvendado ou a aventura encerrada, não faz nada.
+  SoloRoom? avancar() {
+    if (!podeSeguir) return null;
     final contexto = SoloDragonService.nextRoomContext(comodoAtual);
     final sala = _dados.generateRoom(contexto);
     comodos.add(sala);
     atual = comodos.length - 1;
     _anotar('Sala ${atual + 1}', resumoDoComodo(sala));
-    return sala;
+    if (sala.isChamber) investigar();
+    return comodos[atual];
   }
 
-  void voltarPara(int indice) => atual = indice;
+  void voltarPara(int indice) {
+    if (terminada) return;
+    atual = indice;
+  }
 
+  /// Teste de Investigação na câmara atual, uma vez por câmara e só
+  /// enquanto houver mistério.
   InvestigationResult? investigar() {
     final sala = comodoAtual;
-    if (sala == null) return null;
+    if (sala == null || misterioDesvendado) return null;
     final feita = _dados.investigateRoom(sala, quadro);
     if (feita == null) return null;
     comodos[atual] = feita;
     final r = feita.investigation!;
     _anotar('Investigação na sala ${atual + 1}', textoInvestigacao(r));
+    if (misterioDesvendado) {
+      _anotar('O mistério se abre', fraseDoMisterio(quadro));
+    }
     return r;
   }
 
-  SecretDoorSearchResult? procurarPortaSecreta() {
+  /// Procura a porta secreta sugerida pela célula azul. Um elfo que procura
+  /// tem 1-2 em 1d6 (LB1 p.74).
+  SecretDoorSearchResult? procurarPortaSecreta({bool elfo = false}) {
     final sala = comodoAtual;
-    if (sala == null) return null;
-    final feita = _dados.searchSecretDoorInRoom(sala);
+    if (sala == null || terminada) return null;
+    final feita = _dados.searchSecretDoorInRoom(sala, chanceIn6: elfo ? 2 : 1);
     if (identical(feita, sala)) return null;
     comodos[atual] = feita;
     final r = feita.secretDoorSearch!;
@@ -102,7 +141,10 @@ class SessaoSolo {
     return r;
   }
 
-  FinalChamberResult abrirCamaraFinal() {
+  /// Rola a Câmara Final (A5.7). Só depois de desvendado o mistério, e uma
+  /// vez: a aventura termina aqui.
+  FinalChamberResult? abrirCamaraFinal() {
+    if (!podeAbrirCamaraFinal) return camaraFinal;
     final r = _dados.rollFinalChamber();
     camaraFinal = r;
     _anotar('A Câmara Final', textoCamaraFinal(r));
@@ -110,23 +152,29 @@ class SessaoSolo {
   }
 
   /// Um turno de exploração. A cada 2 turnos, 1 em 1d6 de encontro
-  /// aleatório (LB1 p.71); o monstro sai da coluna Encontros da A5.5.
-  String passarTurno() {
+  /// aleatório, ou 1-2 com luz ou barulho (LB1 p.72). O LB1 deixa o monstro
+  /// a cargo do Mestre; aqui ele sai da coluna Encontros da A5.5.
+  String? passarTurno() {
+    if (!podePassarTurno) return null;
     turnos++;
     String texto;
     if (turnos % 2 != 0) {
       texto = 'Nada se move.';
     } else {
-      final d6 = _dados.rollD6();
-      if (d6 == 1) {
+      final chance = luzOuBarulho ? '1-2 em 1d6' : '1 em 1d6';
+      final antes = _dados.rollD6();
+      final veio = luzOuBarulho ? antes <= 2 : antes == 1;
+      if (veio) {
         final rolagem = _dados.rollD6D6();
         final monstro = _dados.getEventTextForRoll(
           rolagem,
           EventColumn.encounter,
         );
-        texto = '1d6: 1. Monstro errante, d6+d6: $rolagem. $monstro.';
+        texto =
+            '$chance, saiu $antes. Monstro errante da coluna Encontros, '
+            'd6+d6: $rolagem. $monstro.';
       } else {
-        texto = '1d6: $d6. Nada se move.';
+        texto = '$chance, saiu $antes. Nada se move.';
       }
     }
     _anotar('Turno $turnos', texto);
@@ -144,7 +192,7 @@ class SessaoSolo {
     ajudantes.add(
       SoloHelper(
         name: 'Ajudante ${ajudantes.length + 1}',
-        hp: 4,
+        hp: SoloParty.helperHp,
         stance: HelperStance.offensive,
       ),
     );
@@ -185,11 +233,58 @@ class SessaoSolo {
     if (r.adventurerDamage > 0) {
       partes.add('o aventureiro sofre ${r.adventurerDamage}');
     }
-    _anotar('Ferimentos, $dano de dano', '${partes.join(', ')}.');
+    _anotar('Ferimentos, $dano de dano', ajustarTexto('${partes.join(', ')}.'));
   }
 }
 
 // Textos compartilhados pela página e pelo documento.
+
+/// Resultado 7 da A5.3: tipo e entrada à escolha do jogador (LB2 p.161).
+bool entradaLivre(DungeonSetup m) => m.typeRoll == 7;
+
+String nomeDaEntrada(DungeonSetup m) =>
+    entradaLivre(m) ? 'Entrada à sua escolha' : m.entrance;
+
+String tipoDaMasmorra(DungeonSetup m) =>
+    entradaLivre(m) ? 'à sua escolha' : m.type.toLowerCase();
+
+String textoEntrada(DungeonSetup m) => entradaLivre(m)
+    ? 'Tipo e entrada à sua escolha, 2d6: 7. Decida ou pergunte ao oráculo.'
+    : '${m.entrance}. Masmorra ${m.type.toLowerCase()}, 2d6: ${m.typeRoll}.';
+
+/// "A masmorra foi criada por um Antigo Vilão para esconder um opositor."
+/// Usa o trecho que restou em cada coluna.
+String fraseDoMisterio(RumorBoard q) {
+  final a = semPonto(q.remainingA ?? '');
+  final b = semPonto(q.remainingB ?? '').toLowerCase();
+  final c = semPonto(q.remainingC ?? '');
+  return 'A masmorra foi criada ${porQuem(a)} para $b ${comArtigo(c)}.';
+}
+
+/// "por a Arak-Takna" → "pela Arak-Takna"; "por o próprio" → "pelo próprio".
+String porQuem(String criador) {
+  if (criador.startsWith('a ')) return 'pela ${criador.substring(2)}';
+  if (criador.startsWith('o ')) return 'pelo ${criador.substring(2)}';
+  return 'por $criador';
+}
+
+String comArtigo(String alvo) {
+  final artigo = SoloDragonTables.targetArticles[alvo];
+  return artigo == null ? alvo : '$artigo $alvo';
+}
+
+/// Texto de um trecho do quadro dentro de uma frase.
+String trechoNaFrase(RumorCell cela, String texto) {
+  final t = semPonto(texto);
+  return cela.column == ColumnId.b ? t.toLowerCase() : t;
+}
+
+String semPonto(String s) => s.endsWith('.') ? s.substring(0, s.length - 1) : s;
+
+/// O que a armadilha mostra: "Encontro! Jogue na coluna ao lado!" é uma
+/// instrução do livro, não uma armadilha.
+String textoArmadilha(SoloRoom s) =>
+    s.encounterFromTrapText ? 'Nenhuma. Algo vem ao encontro.' : s.trap;
 
 String resumoDoComodo(SoloRoom s) {
   final partes = <String>[s.type];
@@ -199,7 +294,7 @@ String resumoDoComodo(SoloRoom s) {
   final t = s.treasureResult;
   if (t != null && !t.isEmpty) partes.add('Tesouro: ${t.summary}');
   if (s.secretDoorPossible) partes.add('Talvez uma porta secreta');
-  return '${partes.join('. ')}.';
+  return ajustarTexto('${partes.map(semPonto).join('. ')}.');
 }
 
 String textoInvestigacao(InvestigationResult r) {
@@ -209,20 +304,28 @@ String textoInvestigacao(InvestigationResult r) {
       '1d6: ${r.testRoll}. Pista! Coluna 1d6: ${r.columnRoll}, '
       'linha 1d6: ${r.rowRoll}.';
   if (cela == null) return '$base Não resta trecho a descartar.';
+  final trecho = trechoNaFrase(cela, r.eliminatedText ?? '');
   if (r.migrated) {
     return '$base ${r.target!.label} já não valia; cai ${cela.label}, '
-        '${r.eliminatedText}.';
+        '$trecho.';
   }
-  return '$base Cai ${cela.label}, ${r.eliminatedText}.';
+  return '$base Cai ${cela.label}, $trecho.';
 }
 
-String textoPortaSecreta(SecretDoorSearchResult r) => r.found
-    ? '1d6: ${r.roll}. A parede cede: há uma porta secreta.'
-    : '1d6: ${r.roll}. Só pedra fria.';
+String textoPortaSecreta(SecretDoorSearchResult r) {
+  final chance = r.chanceIn6 == 1 ? '1 em 1d6' : '1-${r.chanceIn6} em 1d6';
+  return r.found
+      ? '$chance, saiu ${r.roll}. A parede cede: há uma porta secreta.'
+      : '$chance, saiu ${r.roll}. Nada se revela.';
+}
 
 String textoCamaraFinal(FinalChamberResult r) =>
-    'Subtabela A, 1d6: ${r.aRoll}. A masmorra ${r.aText.replaceAll(RegExp(r'\s*\([BCD]\)'), '')}. '
+    'Subtabela A, 1d6: ${r.aRoll}. A masmorra ${resultadoDaMasmorra(r)}. '
     'Subtabela ${r.subTable}, 1d6: ${r.subRoll}. ${_capitalizar(r.subText)}';
+
+/// "não deu nada certo (B)" → "não deu nada certo".
+String resultadoDaMasmorra(FinalChamberResult r) =>
+    r.aText.replaceAll(RegExp(r'\s*\([BCD]\)'), '');
 
 String _capitalizar(String s) {
   if (s.isEmpty) return s;
@@ -230,12 +333,36 @@ String _capitalizar(String s) {
   return t.endsWith('.') ? t : '$t.';
 }
 
+/// Tipo sorteado na A5.6, como entra numa frase.
+String tipoDeTesouro(TreasureResult t) => switch (t.type) {
+  'Peças de Ouro + Peças de Prata' => 'peças de ouro e de prata',
+  _ => t.type.toLowerCase(),
+};
+
+/// Ex.: "2d6: 5, peças de ouro e de prata. 4 PO, 11 PP."
+/// O 7 aponta peças de ouro, mas a célula é "-": não há o que rolar.
+String textoTesouro(TreasureResult t) {
+  final tipo = t.checks.isEmpty ? '' : ', ${tipoDeTesouro(t)}';
+  final achado = t.isEmpty ? 'Nada de valor' : t.summary;
+  return '2d6: ${t.roll}$tipo. $achado.';
+}
+
 String textoTesouroCheck(TreasureCheck c) {
-  final base = '${c.column}, ${c.chanceIn6} em 1d6, saiu ${c.roll}';
+  final base = '${c.column}: ${c.chanceIn6} em 1d6, saiu ${c.roll}';
   if (!c.success) return '$base. Nada.';
-  if (c.amount != null) return '$base. ${c.quantityDice}: ${c.amount}.';
+  if (c.amount != null) return '$base. ${c.quantityDice}: ${c.reward}.';
   return '$base. ${c.reward}.';
 }
 
 String nomePostura(HelperStance s) =>
     s == HelperStance.offensive ? 'Ofensiva' : 'Defensiva';
+
+/// O que cada resposta do oráculo quer dizer (LB2 p.158).
+String sentidoDoOraculo(int d6) => switch (d6) {
+  1 => 'Não, e a coisa ainda piora.',
+  2 => 'Não, sem mais nada.',
+  3 => 'Não, mas resta uma saída ou um consolo.',
+  4 => 'Sim, mas algo vai custar caro.',
+  5 => 'Sim, sem mais nada.',
+  _ => 'Sim, e vem algo além do esperado.',
+};

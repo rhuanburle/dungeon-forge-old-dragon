@@ -7,16 +7,18 @@ Documento sessaoParaDocumento(SessaoSolo s) {
   final m = s.masmorra;
   final q = s.quadro;
   return Documento(
-    titulo: 'Solo Dragon: ${m.entrance}',
+    titulo: 'Solo Dragon: ${nomeDaEntrada(m)}',
     subtitulo:
-        'Masmorra ${m.type.toLowerCase()}, ${s.comodos.length} '
+        'Masmorra ${tipoDaMasmorra(m)}, ${s.comodos.length} '
         '${s.comodos.length == 1 ? 'cômodo explorado' : 'cômodos explorados'}',
     blocos: [
       Bloco(
         'A masmorra',
         campos: campos({
-          'Tipo': '${m.type}, 2d6: ${m.typeRoll}',
-          'Entrada': m.entrance,
+          'Tipo':
+              '${entradaLivre(m) ? 'À sua escolha' : m.type}, '
+              '2d6: ${m.typeRoll}',
+          'Entrada': entradaLivre(m) ? 'À sua escolha' : m.entrance,
           'Rumor eliminado na entrada': m.entranceEliminatedRow == null
               ? null
               : 'Linha ${m.entranceEliminatedRow! + 1}, 1d6: '
@@ -43,15 +45,15 @@ Documento sessaoParaDocumento(SessaoSolo s) {
         ],
         paragrafos: [
           if (q.isFinalMysteryRevealed)
-            'Mistério desvendado: a masmorra foi criada por ${q.remainingA} '
-                'para ${q.remainingB?.toLowerCase()} ${q.remainingC}',
+            'Mistério desvendado. ${fraseDoMisterio(q)}',
         ],
       ),
       if (s.camaraFinal != null)
         Bloco('A Câmara Final', paragrafos: [textoCamaraFinal(s.camaraFinal!)]),
       for (int i = 0; i < s.comodos.length; i++)
         comodoParaBloco(i, s.comodos[i]),
-      if (s.ajudantes.isNotEmpty)
+      if (s.composicao == SoloPartyComposition.helperGroup &&
+          s.ajudantes.isNotEmpty)
         Bloco(
           'Ajudantes',
           campos: [
@@ -81,11 +83,12 @@ Bloco comodoParaBloco(int i, SoloRoom r) {
       'Portas': '${r.doors}, d6+d6: ${r.doorsRoll}',
       'Conteúdo': r.contentRoll == null
           ? null
-          : '${r.content}, d6+d6: ${r.contentRoll}',
-      'Tesouro': t == null ? null : '${t.type}, 2d6: ${t.roll}. ${t.summary}',
+          : '${semPonto(r.content)}, d6+d6: ${r.contentRoll}'
+                '${r.contentDice == null ? '' : ', ${r.contentDice}'}',
+      'Tesouro': t == null ? null : textoTesouro(t),
       'Armadilha': r.trapRoll == null
           ? null
-          : '${r.trap}, d6+d6: ${r.trapRoll}',
+          : '${semPonto(textoArmadilha(r))}, d6+d6: ${r.trapRoll}',
       'Encontro': r.encounterRoll == null
           ? null
           : '${r.encounter}, d6+d6: ${r.encounterRoll}',

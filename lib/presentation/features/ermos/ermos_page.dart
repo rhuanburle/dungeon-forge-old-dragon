@@ -145,7 +145,7 @@ class _ErmosPageState extends State<ErmosPage> {
       return FichaAchado(
         achado: achado,
         hex: identical(_hexAtual?.achado, achado) ? _hexAtual : null,
-        aoSeguir: achado.curso == null ? null : _seguir,
+        aoSeguir: achado.curso == null || achado.encerrado ? null : _seguir,
       );
     }
     final hex = _hexAtual;
@@ -155,7 +155,7 @@ class _ErmosPageState extends State<ErmosPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Hex ${hex.numero} em ${hex.terreno.description}',
+              'Hex ${hex.numero}, ${noTerreno(hex.terreno)}',
               style: AppTheme.display(15, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 4),

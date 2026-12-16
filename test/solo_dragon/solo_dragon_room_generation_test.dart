@@ -98,11 +98,13 @@ void main() {
           3, 4, // tipo 7
           1, 1, // porta 11
           1, 5, // conteúdo 15
+          3, // 1d3 caixões: 3 no d6 → 2
           3, 4, // tesouro 2d6 = 7 (sem colunas a checar)
           2, 4, // armadilha 24
         ]);
         expect(room.doors, '1 Porta de madeira apodrecida');
-        expect(room.content, 'Uma cripta com 1d3 caixões de pedra');
+        expect(room.content, 'Uma cripta com 2 caixões de pedra');
+        expect(room.contentDice, '1d3: 2');
         expect(room.contentColor, CellColor.yellow);
         expect(room.treasureTriggeredFromContent, isTrue);
         expect(room.treasureRoll, 7);
@@ -115,13 +117,14 @@ void main() {
     test('yellow content with treasure found gives readable result', () {
       final room = _room([
         3, 4, 1, 1, 1, 5, // tipo, porta 11, conteúdo 15
-        3, 3, // tesouro 6
+        1, // 1d3 caixões: 1 no d6 → 1
+        3, 3, // tesouro 6: Peças de Ouro → só a coluna PO
         1, 4, // PO: chance 1 em 1d6 → 1 (sim), 1d6 → 4
-        5, // PP: chance 1 em 1d6 → 5 (não)
         2, 4, // armadilha 24
       ]);
+      expect(room.content, 'Uma cripta com 1 caixão de pedra');
       expect(room.treasureResult!.type, 'Peças de Ouro');
-      expect(room.treasure, 'PO: 4');
+      expect(room.treasure, '4 PO');
     });
 
     test(
@@ -164,8 +167,8 @@ void main() {
   });
 
   group('@test solo dragon secret doors', () {
-    // LB1 p.73: encontrar porta secreta = 1 em 1d6
-    test('secret door search is 1 in 1d6 (LB1 p.73)', () {
+    // LB1 p.74: encontrar porta secreta = 1 em 1d6; elfo procurando, 1-2
+    test('secret door search is 1 in 1d6, 1-2 for an elf (LB1 p.74)', () {
       expect(SoloDragonService.scripted([1]).searchSecretDoor().found, isTrue);
       expect(SoloDragonService.scripted([2]).searchSecretDoor().found, isFalse);
       expect(
@@ -193,38 +196,54 @@ void main() {
   });
 
   group('@test solo dragon treasure (A5.6, LB2 p.165)', () {
-    test('row 2: each "X em 1d6" is rolled and quantities are rolled', () {
-      final t = SoloDragonService.scripted([
-        3, 5, // PO: 3 ≤ 3 → 1d6 = 5
-        3, 6, 6, 6, // PP: 3 ≤ 3 → 3d6 = 18
-        4, // Gemas: 4 > 3
-        2, // Arte: 2 ≤ 2
-        3, // Mágicos: 3 > 2
-      ]).resolveTreasure(2);
+    // Leitura literal da p.165: o 2d6 dá o tipo na 1ª coluna e só a coluna
+    // correspondente é rolada.
+    test('row 2 (Itens Mágicos) rolls only the magic column', () {
+      final t = SoloDragonService.scripted([2]).resolveTreasure(2);
       expect(t.type, 'Itens Mágicos');
-      expect(t.gold, 5);
-      expect(t.silver, 18);
-      expect(t.summary, 'PO: 5, PP: 18, Objetos de arte');
-      expect(t.checks.length, 5);
+      expect(t.checks.map((c) => c.column), ['Itens Mágicos']);
+      expect(t.checks.single.chanceIn6, 2);
+      expect(t.checks.single.success, isTrue);
+      expect(t.summary, isNotEmpty);
+      expect(t.summary, isNot(contains('Item mágico')));
     });
 
-    test('row 4: potion column and 2d6 PP', () {
-      final t = SoloDragonService.scripted([
-        4, // PO: 4 > 3
-        2, 1, 1, // PP: 2 ≤ 2 → 2d6 = 2
-        1, // Gemas: 1 ≤ 1
-        2, // Arte: 2 > 1
-        2, // Mágicos: 2 ≤ 2 → 1 poção
-      ]).resolveTreasure(4);
+    test('row 4 (Gemas) rolls the gem column and values the gem (LB1)', () {
+      final t = SoloDragonService.scripted([1]).resolveTreasure(4);
       expect(t.type, 'Gemas');
-      expect(t.summary, 'PP: 2, Gemas, 1 poção');
+      expect(t.checks.single.column, 'Gemas');
+      expect(t.summary, startsWith('Gema '));
+      expect(t.summary, contains('PO)'));
+    });
+
+    test('row 3 (Objetos de Arte) gives an art object with value', () {
+      final t = SoloDragonService.scripted([2]).resolveTreasure(3);
+      expect(t.checks.single.column, 'Objetos de Arte');
+      expect(t.summary, contains(' PO'));
+    });
+
+    test('row 5 rolls gold and silver with quantities', () {
+      final t = SoloDragonService.scripted([
+        2, 5, // PO: 2 ≤ 2 → 1d6 = 5
+        1, 3, // PP: 1 ≤ 2 → 1d6 = 3
+      ]).resolveTreasure(5);
+      expect(t.type, 'Peças de Ouro + Peças de Prata');
+      expect(t.gold, 5);
+      expect(t.silver, 3);
+      expect(t.summary, '5 PO, 3 PP');
+    });
+
+    test('row 6 fails its 1 in 1d6', () {
+      final t = SoloDragonService.scripted([4]).resolveTreasure(6);
+      expect(t.isEmpty, isTrue);
+      expect(t.summary, 'Nada encontrado');
     });
 
     test('row 7 has no chances: nothing found', () {
       final t = SoloDragonService.scripted([]).resolveTreasure(7);
       expect(t.type, 'Peças de Ouro');
+      expect(t.checks, isEmpty);
       expect(t.isEmpty, isTrue);
-      expect(t.summary, 'Nada encontrado');
     });
 
     test('summary never contains raw formulas', () {
@@ -233,6 +252,7 @@ void main() {
         final s = svc.rollTreasure().summary;
         expect(s, isNot(contains('em 1d6')));
         expect(s, isNot(matches(RegExp(r'\dd6'))));
+        expect(s, isNot(contains('PO: ')));
       }
     });
   });

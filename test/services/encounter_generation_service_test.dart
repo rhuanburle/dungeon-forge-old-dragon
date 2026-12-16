@@ -199,19 +199,24 @@ void main() {
 
     test('Humanos usa a coluna do nível do grupo (pp. 88, 96)', () {
       final e = generate(
-        [5, 4],
+        // 5 Humanos, 2d6 = 4, e 1d6 = 3 na Tabela A6.1 do LB3 (p. 181).
+        [5, 4, 3],
         terrain: TerrainType.plains,
         level: PartyLevel.advanced,
       );
       expect(e.monsterType, MonsterType.experiencedAdventurers);
       expect(e.chain[1].dice, '2d6');
-      expect(e.quantityUnspecified, isTrue);
+      expect(e.quantityUnspecified, isFalse);
       expect(e.isSolitary, isFalse);
-      expect(e.quantityLabel, 'Grupo (tamanho no LB3)');
+      expect(e.quantity, 4);
+      expect(e.quantityLabel, '4 no grupo');
+      expect(e.bookReference, 'Livro III, p. 181');
     });
 
     test('Humanos 12 manda para a coluna Especial (p. 96)', () {
-      final e = generate([5, 12, 2], terrain: TerrainType.plains);
+      // Homens das Cavernas: 2d4 = 7 e um Campeão (LB3 p. 187).
+      final e = generate([5, 12, 2, 7], terrain: TerrainType.plains);
+      expect(e.quantity, 8);
       expect(e.monsterType, MonsterType.caveMen);
       expect(e.chain.map((s) => s.shortName), [
         'Planícies',
@@ -221,7 +226,8 @@ void main() {
     });
 
     test('cadeia longa: Qualquer I → Humanos → Especial (pp. 89, 95, 96)', () {
-      final e = generate([4, 5, 2, 7], terrain: TerrainType.hills);
+      // Fanáticos: (1d6+1) × 10 com 1d6 = 3, mais o Líder (LB3 p. 185).
+      final e = generate([4, 5, 2, 7, 3], terrain: TerrainType.hills);
       expect(e.monsterType, MonsterType.fanatics);
       expect(e.chain.length, 4);
       expect(
@@ -489,6 +495,184 @@ void main() {
         ),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('Extraplanar usa 1d8 fixo (Guia Ermos p. 96)', () {
+    test('a dificuldade não muda o dado e o encontro diz 1d8', () {
+      for (final d in [DifficultyLevel.easy, DifficultyLevel.challenging]) {
+        final e = generate(
+          [8],
+          terrain: TerrainType.extraplanar,
+          difficulty: d,
+          level: PartyLevel.advanced,
+        );
+        expect(e.monsterType, MonsterType.cerberus);
+        expect(e.usesDifficulty, isFalse);
+        expect(e.tableDice, '1d8');
+        expect(e.generateDescription(), contains('Dado da tabela: 1d8'));
+      }
+    });
+
+    test('nos demais terrenos o dado é o da dificuldade', () {
+      final e = generate(
+        [3, 2],
+        terrain: TerrainType.plains,
+        difficulty: DifficultyLevel.easy,
+      );
+      expect(e.usesDifficulty, isTrue);
+      expect(e.tableDice, '1d6');
+    });
+  });
+
+  group('Ajuste gravado na rolagem (Guia Ermos p. 86)', () {
+    EncounterGeneration rolar(double ajuste, List<int> dados) {
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller(dados),
+      );
+      return service.generateEncounter(
+        EncounterGenerationRequest(
+          terrainType: TerrainType.plains,
+          difficultyLevel: DifficultyLevel.challenging,
+          partyLevel: PartyLevel.beginners,
+          quantityAdjustment: ajuste,
+        ),
+      );
+    }
+
+    test('o encontro guarda o ajuste e a quantidade ajustada', () {
+      final e = rolar(0.5, [8, 6]); // Orc (2d4) = 6
+      expect(e.quantityAdjustment, 0.5);
+      expect(e.adjustedQuantity, 9);
+      expect(e.isAdjusted, isTrue);
+      final menos = rolar(-0.5, [8, 6]);
+      expect(menos.adjustedQuantity, 3);
+    });
+
+    test('solitários não mudam', () {
+      final e = rolar(0.5, [12]); // Dragão Azul Jovem
+      expect(e.isSolitary, isTrue);
+      expect(e.adjustedQuantity, 1);
+      expect(e.isAdjusted, isFalse);
+    });
+
+    test('o pedido não aceita mais que 50%', () {
+      expect(
+        () => EncounterGenerationRequest(
+          terrainType: TerrainType.plains,
+          difficultyLevel: DifficultyLevel.easy,
+          partyLevel: PartyLevel.beginners,
+          quantityAdjustment: 0.6,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    test('copyWith consegue tirar o terreno vizinho', () {
+      const pedido = EncounterGenerationRequest(
+        terrainType: TerrainType.oceans,
+        difficultyLevel: DifficultyLevel.easy,
+        partyLevel: PartyLevel.beginners,
+        neighborTerrain: TerrainType.hills,
+      );
+      expect(pedido.copyWith().neighborTerrain, TerrainType.hills);
+      expect(
+        pedido.copyWith(clearNeighborTerrain: true).neighborTerrain,
+        isNull,
+      );
+    });
+  });
+
+  group('Fonte cobre a cadeia inteira', () {
+    test('Planícies → Animais cita pp. 88 e 97', () {
+      final e = generate([1, 3], terrain: TerrainType.plains);
+      expect(e.source, 'Guia de Campanha: Ermos, pp. 88 e 97');
+    });
+
+    test('uma tabela só cita uma página', () {
+      final e = generate([8, 6], terrain: TerrainType.plains);
+      expect(e.source, 'Guia de Campanha: Ermos, p. 88');
+    });
+
+    test('cadeia de quatro tabelas', () {
+      // Fanáticos: (1d6+1) × 10 com 1d6 = 3, mais o Líder (LB3 p. 185).
+      final e = generate([4, 5, 2, 7, 3], terrain: TerrainType.hills);
+      expect(e.source, 'Guia de Campanha: Ermos, pp. 89, 95 e 96');
+    });
+  });
+
+  group('Um encontro por teste positivo (Guia Ermos p. 39)', () {
+    test('dois testes positivos trazem dois encontros', () {
+      // Testes: Hex 1 (encontro), Explorar 5 (nada), Caçar 2 (encontro).
+      // Encontros: Orc (2d4) = 6 e Goblin (1d6) = 4.
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller([1, 5, 2, 8, 6, 3, 4]),
+      );
+      final testes = service.checksForHex(
+        terrain: TerrainType.plains,
+        danger: DangerLevel.dangerous,
+        exploring: true,
+        hunting: true,
+      );
+      expect(testes.map((t) => t.hasEncounter), [true, false, true]);
+      final encontros = service.encountersForChecks(
+        testes,
+        const EncounterGenerationRequest(
+          terrainType: TerrainType.plains,
+          difficultyLevel: DifficultyLevel.challenging,
+          partyLevel: PartyLevel.beginners,
+        ),
+      );
+      expect(encontros.map((e) => e.monsterType), [
+        MonsterType.orc,
+        MonsterType.goblin,
+      ]);
+    });
+
+    test('nenhum teste positivo, nenhum encontro', () {
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller([6]),
+      );
+      final testes = service.checksForHex(
+        terrain: TerrainType.plains,
+        danger: DangerLevel.normal,
+      );
+      expect(
+        service.encountersForChecks(
+          testes,
+          const EncounterGenerationRequest(
+            terrainType: TerrainType.plains,
+            difficultyLevel: DifficultyLevel.easy,
+            partyLevel: PartyLevel.beginners,
+          ),
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('Masmorra: 1 em 1d6 a cada 2 turnos (LB1 p. 72)', () {
+    test('sem barulho nem luz, só o 1 traz encontro', () {
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller([1, 2]),
+      );
+      final hit = service.checkDungeon();
+      expect(hit.dice, '1d6');
+      expect(hit.chanceLabel, '1 chance em 1d6');
+      expect(hit.reason, EncounterCheckReason.dungeonTurns);
+      expect(hit.danger, isNull);
+      expect(hit.hasEncounter, isTrue);
+      expect(service.checkDungeon().hasEncounter, isFalse);
+    });
+
+    test('barulho alto ou luz sobe para 1-2', () {
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller([2, 3]),
+      );
+      final hit = service.checkDungeon(noiseOrLight: true);
+      expect(hit.chanceLabel, '1-2 chances em 1d6');
+      expect(hit.hasEncounter, isTrue);
+      expect(service.checkDungeon(noiseOrLight: true).hasEncounter, isFalse);
     });
   });
 }

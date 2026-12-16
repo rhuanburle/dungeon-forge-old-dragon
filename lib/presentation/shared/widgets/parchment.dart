@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
+import '../../../utils/texto.dart';
 
 /// Ilustração em nanquim. Os arquivos já vêm com fundo transparente e
 /// tinta sépia, então assentam sobre qualquer tom de papel.
@@ -169,7 +170,7 @@ class LinhaFicha extends StatelessWidget {
             style: AppTheme.display(14, color: AppColors.primary),
           ),
           const SizedBox(height: 2),
-          Text(valor, style: theme.textTheme.bodyMedium),
+          Text(ajustarTexto(valor), style: theme.textTheme.bodyMedium),
           if (nota != null) ...[
             const SizedBox(height: 4),
             Text(

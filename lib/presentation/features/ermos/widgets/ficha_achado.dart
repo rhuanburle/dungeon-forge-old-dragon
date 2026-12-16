@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../enums/exploration_enums.dart';
 import '../../../../models/documento.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
@@ -28,7 +29,7 @@ class FichaAchado extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${a.tipo.description} em ${a.terreno.description}',
+          '${a.tipo.description} ${noTerreno(a.terreno)}',
           style: AppTheme.display(15, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 4),
@@ -153,7 +154,15 @@ class _Seguir extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 6),
-        OutlinedButton(onPressed: aoSeguir, child: Text('Seguir $artigo')),
+        if (achado.encerrado)
+          Text(
+            achado.curso == RiversRoadsIslandsType.road
+                ? 'A estrada acaba aqui.'
+                : 'O rio acaba aqui.',
+            style: tema.textTheme.bodyMedium,
+          )
+        else
+          OutlinedButton(onPressed: aoSeguir, child: Text('Seguir $artigo')),
       ],
     );
   }

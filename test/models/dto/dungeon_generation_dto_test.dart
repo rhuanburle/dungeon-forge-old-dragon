@@ -109,9 +109,80 @@ void main() {
       expect(
         dto.fullRumor,
         equals(
-          'Um/uma Kobolds decapitada/o foi visto próximo a aldeia vizinha próxima',
+          'Um dos Kobolds decapitado foi visto próximo à aldeia vizinha próxima',
         ),
       );
+    });
+
+    // Colunas 13 a 15 da Tabela 9.1 (LB1 p. 143): o modelo do livro
+    // ("Um/uma", "na/no", "a/o") sai concordando com o sorteio.
+    DungeonGenerationDto rumor(
+      RumorSubject sujeito,
+      RumorAction acao,
+      RumorLocation lugar, {
+      String ocupante = 'Orcs',
+      String lider = 'Hobgoblin',
+    }) => DungeonGenerationDto(
+      type: DungeonType.lostConstruction,
+      builderOrInhabitant: DungeonBuilder.unknown,
+      status: DungeonStatus.lost,
+      objective: DungeonObjective.defend,
+      target: DungeonTarget.treasure,
+      targetStatus: DungeonTargetStatus.intact,
+      location: DungeonLocation.wildForest,
+      entry: DungeonEntry.secretTunnel,
+      sizeFormula: '1d6 + 4 salas',
+      occupantI: ocupante,
+      occupantII: ocupante,
+      leader: lider,
+      rumorSubject: sujeito,
+      rumorAction: acao,
+      rumorLocation: lugar,
+    );
+
+    test('rumor concorda em gênero e número', () {
+      expect(
+        rumor(
+          RumorSubject.primaryOccupant,
+          RumorAction.capturedIn,
+          RumorLocation.farmWhenSheepDisappeared,
+        ).fullRumor,
+        'Um dos Orcs foi capturado na fazenda quando uma ovelha sumiu',
+      );
+      expect(
+        rumor(
+          RumorSubject.primaryOccupant,
+          RumorAction.capturedIn,
+          RumorLocation.autumnReligiousFestival,
+          ocupante: 'Sombra',
+        ).fullRumor,
+        'Uma Sombra foi capturada no festival religioso do outono',
+      );
+      expect(
+        rumor(
+          RumorSubject.leader,
+          RumorAction.cursed,
+          RumorLocation.autumnReligiousFestival,
+        ).fullRumor,
+        'O líder da masmorra, um Hobgoblin, amaldiçoou o festival religioso '
+        'do outono',
+      );
+      expect(
+        rumor(
+          RumorSubject.drunkPeasant,
+          RumorAction.seenNear,
+          RumorLocation.autumnReligiousFestival,
+        ).fullRumor,
+        'Um camponês bêbado foi visto próximo ao festival religioso do outono',
+      );
+      for (final s in RumorSubject.values) {
+        for (final a in RumorAction.values) {
+          for (final l in RumorLocation.values) {
+            final t = rumor(s, a, l).fullRumor;
+            expect(t, isNot(matches(RegExp(r'/|\[|\]|  '))), reason: t);
+          }
+        }
+      }
     });
 
     test('should create a copy with new values', () {
@@ -283,6 +354,193 @@ void main() {
       expect(dto.valuableObjects, equals(2));
       expect(dto.magicItem, equals('Ring of Power'));
       expect(dto.hasValue, isTrue);
+    });
+  });
+
+  group('Rumor com os nomes das tabelas 9.1 e A13', () {
+    DungeonGenerationDto dto(
+      RumorSubject subject,
+      RumorAction action,
+      RumorLocation location, {
+      String occupantI = 'Orcs',
+      String occupantII = 'Kobolds',
+      String leader = 'Hobgoblin',
+    }) => DungeonGenerationDto(
+      type: DungeonType.naturalCaves,
+      builderOrInhabitant: DungeonBuilder.dwarves,
+      status: DungeonStatus.lost,
+      objective: DungeonObjective.hide,
+      target: DungeonTarget.book,
+      targetStatus: DungeonTargetStatus.disappeared,
+      location: DungeonLocation.frozenMountain,
+      entry: DungeonEntry.smallCave,
+      sizeFormula: '1d6 + 6 salas',
+      occupantI: occupantI,
+      occupantII: occupantII,
+      leader: leader,
+      rumorSubject: subject,
+      rumorAction: action,
+      rumorLocation: location,
+    );
+
+    String visto(
+      String nome, {
+      RumorSubject s = RumorSubject.primaryOccupant,
+    }) => dto(
+      s,
+      RumorAction.seenNear,
+      RumorLocation.nearbyVillage,
+      occupantI: nome,
+      occupantII: nome,
+      leader: nome,
+    ).fullRumor;
+
+    test('gênero e número dos casos difíceis', () {
+      expect(
+        visto('Fantasma'),
+        'Um Fantasma foi visto próximo à aldeia vizinha próxima',
+      );
+      expect(
+        visto('Esfinge'),
+        'Uma Esfinge foi vista próximo à aldeia vizinha próxima',
+      );
+      expect(
+        visto('Cultista'),
+        'Um Cultista foi visto próximo à aldeia vizinha próxima',
+      );
+      expect(
+        visto('Patrulhas', s: RumorSubject.decapitatedOccupant),
+        'Uma das Patrulhas decapitada foi vista próximo à aldeia vizinha '
+        'próxima',
+      );
+      expect(
+        visto('Hidra (5 cabeças)'),
+        'Uma Hidra de 5 cabeças foi vista próximo à aldeia vizinha próxima',
+      );
+      expect(
+        visto('Licantropo, Homem-Lobo'),
+        'Um Homem-Lobo foi visto próximo à aldeia vizinha próxima',
+      );
+      expect(
+        visto('Sombra', s: RumorSubject.leader),
+        'A líder da masmorra, uma Sombra, foi vista próximo à aldeia vizinha '
+        'próxima',
+      );
+      expect(
+        visto('Homens Lagartos', s: RumorSubject.decapitatedOccupant),
+        'Um dos Homens Lagartos decapitado foi visto próximo à aldeia '
+        'vizinha próxima',
+      );
+    });
+
+    test('todas as combinações com os ocupantes da Tabela 9.1', () {
+      final table = DungeonOccupant.values.map((o) => o.description);
+      for (final s in RumorSubject.values) {
+        for (final a in RumorAction.values) {
+          for (final l in RumorLocation.values) {
+            for (final nome in table) {
+              final t = dto(
+                s,
+                a,
+                l,
+                occupantI: nome,
+                occupantII: nome,
+                leader: nome,
+              ).fullRumor;
+              expect(t, isNot(matches(RegExp(r'/|\[|\]|  |\(|\)'))), reason: t);
+              expect(t, isNot(contains('null')), reason: t);
+              expect(t[0], t[0].toUpperCase(), reason: t);
+            }
+          }
+        }
+      }
+    });
+
+    test('todos os monstros das tabelas A13 viram uma frase sem sobras', () {
+      for (final m in MonsterType.values) {
+        for (final s in [
+          RumorSubject.primaryOccupant,
+          RumorSubject.decapitatedOccupant,
+          RumorSubject.leader,
+        ]) {
+          final t = visto(m.description, s: s);
+          expect(t, isNot(matches(RegExp(r'/|\[|\]|  |\(|\)'))), reason: t);
+          final feminino = DungeonGenerationDto.ehFeminino(m.description);
+          expect(
+            t.contains('foi vista'),
+            feminino,
+            reason: '${m.description}: $t',
+          );
+        }
+      }
+    });
+
+    test('femininos da lista batem com as palavras do livro', () {
+      for (final nome in [
+        'Gosma Ocre',
+        'Lesma Mangual',
+        'Quimera',
+        'Cocatriz',
+        'Harpia',
+        'Mantícora',
+        'Medusa',
+        'Bruxa',
+        'Naga Negra',
+        'Múmia',
+        'Aranha Negra Gigante',
+        'Árvore Maldita',
+        'Vinha Mortal',
+        'Gárgula',
+        'Aparição',
+        'Banshee',
+        'Esfera da Aniquilação',
+        'Centopeia Gigante',
+        'Hiena',
+        'Raposa',
+        'Formiga Gigante',
+        'Cobra Venenosa',
+        'Mosca Gigante',
+        'Águia Gigante',
+        'Víbora Gigante',
+        'Fera Refratora',
+      ]) {
+        expect(DungeonGenerationDto.ehFeminino(nome), isTrue, reason: nome);
+      }
+      for (final nome in [
+        'Fantasma',
+        'Cultista',
+        'Troglodita',
+        'Puma',
+        'Dragão',
+        'Necromante',
+        'Oni Mago',
+        'Elemental do Fogo',
+      ]) {
+        expect(DungeonGenerationDto.ehFeminino(nome), isFalse, reason: nome);
+      }
+    });
+
+    test('porte da masmorra pela Coluna 9 (LB1 p. 143)', () {
+      String porte(String f) => DungeonGenerationDto(
+        type: DungeonType.naturalCaves,
+        builderOrInhabitant: DungeonBuilder.dwarves,
+        status: DungeonStatus.lost,
+        objective: DungeonObjective.hide,
+        target: DungeonTarget.book,
+        targetStatus: DungeonTargetStatus.disappeared,
+        location: DungeonLocation.frozenMountain,
+        entry: DungeonEntry.smallCave,
+        sizeFormula: f,
+        occupantI: '',
+        occupantII: '',
+        leader: '',
+        rumorSubject: RumorSubject.drunkPeasant,
+        rumorAction: RumorAction.cursed,
+        rumorLocation: RumorLocation.nearbyVillage,
+      ).sizeLabel;
+      expect(porte('1d6 + 6 salas'), 'Pequena');
+      expect(porte('2d6 + 4 salas'), 'Média');
+      expect(porte('3d6 + 6 salas'), 'Grande');
     });
   });
 }

@@ -91,10 +91,10 @@ void main() {
       });
     }
 
-    test('Eventos Noturnos (p. 67) cobrem 1–25', () {
+    test('Eventos Noturnos (pp. 67–68) cobrem 1–40', () {
       expect(eventosNoturnos.minimo, 1);
-      expect(eventosNoturnos.maximo, 25);
-      for (var r = 1; r <= 25; r++) {
+      expect(eventosNoturnos.maximo, 40);
+      for (var r = 1; r <= 40; r++) {
         expect(eventosNoturnos.consultar(r).titulo, isNotEmpty);
       }
     });
@@ -403,6 +403,31 @@ void main() {
       expect(eventosNoturnos.consultar(1).titulo, 'Seita');
       expect(eventosNoturnos.consultar(25).titulo, 'Incêndio');
       expect(eventosNoturnos.consultar(25).reiniciaTrajeto, isTrue);
+    });
+    test('p. 68: Noturnos 26 a 40', () {
+      expect(
+        [for (var r = 26; r <= 40; r++) eventosNoturnos.consultar(r).titulo],
+        [
+          'Corpo',
+          'Escravo',
+          'Execução',
+          'Execução',
+          'Morte',
+          'Massacre',
+          'Mercado',
+          'Tributo',
+          'Ruína',
+          'Fome',
+          'Parto',
+          'Execução',
+          'Restos',
+          'Doença',
+          'Desespero',
+        ],
+      );
+      expect(eventosNoturnos.consultar(34).reiniciaTrajeto, isTrue);
+      expect(eventosNoturnos.consultar(31).texto, endsWith('oito crianças.'));
+      expect(eventosNoturnos.consultar(32).texto, contains('[1d4 – 1. ossos'));
     });
   });
 }

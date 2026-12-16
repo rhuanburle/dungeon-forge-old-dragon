@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/services/room_size_calculator.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
 
 void main() {
   group('RoomSizeCalculator Tests', () {
@@ -96,6 +97,43 @@ void main() {
       expect(results.contains(4), isTrue); // Deve ter valores intermediários
 
       print('Valores gerados com min=2, max=5: $results');
+    });
+  });
+
+  group('Mínimo e máximo fora de ordem e faixas grandes', () {
+    test('mínimo maior que o máximo vira a faixa invertida, sem travar', () {
+      final calc = RoomSizeCalculator(dice: DiceRoller.withSeed(3));
+      for (int i = 0; i < 200; i++) {
+        final n = calc.calculateRoomCount(
+          '3d6 + 6 salas',
+          minRooms: 10,
+          maxRooms: 4,
+        );
+        expect(n, inInclusiveRange(4, 10));
+      }
+    });
+
+    test('mínimo igual ao máximo dá esse número', () {
+      final calc = RoomSizeCalculator(dice: DiceRoller.withSeed(1));
+      expect(
+        calc.calculateRoomCount('3d6 + 6 salas', minRooms: 7, maxRooms: 7),
+        7,
+      );
+    });
+
+    test('faixa maior que 100 cobre toda a faixa', () {
+      final calc = RoomSizeCalculator(dice: DiceRoller.withSeed(5));
+      final valores = <int>{};
+      for (int i = 0; i < 500; i++) {
+        final n = calc.calculateRoomCount(
+          '1d6 + 4 salas',
+          minRooms: 30,
+          maxRooms: 250,
+        );
+        expect(n, inInclusiveRange(30, 250));
+        valores.add(n);
+      }
+      expect(valores.any((v) => v > 130), isTrue);
     });
   });
 }

@@ -69,7 +69,7 @@ void main() {
         expect(
           special.chamberDetails!,
           matches(
-            RegExp(r'Túnel para cima \(\d+ metros e \d+ metros de diâmetro\)'),
+            RegExp(r'Túnel para cima \(\d+ metros e \d+ metros? de diâmetro\)'),
           ),
         );
 
@@ -100,7 +100,7 @@ void main() {
 
         // Verificar se tem relíquias
         expect(special.chamberDetails!, contains('Relíquias'));
-        expect(special.chamberDetails!, contains('tabela 4.6'));
+        expect(special.chamberDetails!, contains('Relíquias: '));
 
         print('✅ Roll 3 verification passed!');
       });
@@ -200,7 +200,9 @@ void main() {
         expect(special.chamberDetails!, contains('Encruzilhada'));
         expect(
           special.chamberDetails!,
-          matches(RegExp(r'Encruzilhada para \d+ novas direções')),
+          matches(
+            RegExp(r'Encruzilhada para (1 nova direção|\d+ novas direções)'),
+          ),
         );
 
         print('✅ Roll 6 verification passed!');
@@ -215,7 +217,7 @@ void main() {
         print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Buraco no chão'));
-        expect(cave.inhabitant, matches(RegExp(r'\d+ Fungo Pigmeu')));
+        expect(cave.inhabitant, matches(RegExp(r'\d+ Fungos? Pigmeus?')));
 
         final number = int.parse(cave.inhabitant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
@@ -231,7 +233,10 @@ void main() {
         print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Fissura numa grande rocha'));
-        expect(cave.inhabitant, matches(RegExp(r'\d+ Aranha Negra Gigante')));
+        expect(
+          cave.inhabitant,
+          matches(RegExp(r'\d+ Aranhas? Negras? Gigantes?')),
+        );
 
         final number = int.parse(cave.inhabitant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
@@ -247,7 +252,7 @@ void main() {
         print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Abertura em arco'));
-        expect(cave.inhabitant, matches(RegExp(r'\d+ Urso Pardo')));
+        expect(cave.inhabitant, matches(RegExp(r'\d+ Ursos? Pardos?')));
 
         final number = int.parse(cave.inhabitant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
@@ -263,7 +268,7 @@ void main() {
         print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Abertura estreita sob rocha'));
-        expect(cave.inhabitant, matches(RegExp(r'\d+ Urso-Coruja')));
+        expect(cave.inhabitant, matches(RegExp(r'\d+ Ursos?-Corujas?')));
 
         final number = int.parse(cave.inhabitant.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));

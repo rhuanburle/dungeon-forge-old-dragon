@@ -208,6 +208,90 @@ final galeriaCaracteristica = TabelaUrbana<String>.sequencial(
   ],
 );
 
+/// Característica (Tabela 2.14) concordando com o marco: o livro escreve
+/// tudo no masculino; aqui a forma feminina e a feminina plural servem para
+/// "Câmara de Tortura", "Prisão Improvisada", "Entrada de Masmorra" e
+/// "Ruínas Ancestrais".
+const Map<String, (String, String, String)> caracteristicaPorGenero = {
+  '… abandonado há muito tempo': (
+    'abandonado há muito tempo',
+    'abandonada há muito tempo',
+    'abandonadas há muito tempo',
+  ),
+  '… recém-construído': (
+    'recém-construído',
+    'recém-construída',
+    'recém-construídas',
+  ),
+  '… finamente decorado': (
+    'finamente decorado',
+    'finamente decorada',
+    'finamente decoradas',
+  ),
+  '… com armadilhas ocultas': (
+    'com armadilhas ocultas',
+    'com armadilhas ocultas',
+    'com armadilhas ocultas',
+  ),
+  '… repleto de lixo e lodo seco': (
+    'repleto de lixo e lodo seco',
+    'repleta de lixo e lodo seco',
+    'repletas de lixo e lodo seco',
+  ),
+  '…recém-abandonado': (
+    'recém-abandonado',
+    'recém-abandonada',
+    'recém-abandonadas',
+  ),
+  '…trancado com cadeado': (
+    'trancado com cadeado',
+    'trancada com cadeado',
+    'trancadas com cadeado',
+  ),
+  '… estranhamente limpo': (
+    'estranhamente limpo',
+    'estranhamente limpa',
+    'estranhamente limpas',
+  ),
+  '… oculto por trepadeiras': (
+    'oculto por trepadeiras',
+    'oculta por trepadeiras',
+    'ocultas por trepadeiras',
+  ),
+  '…magicamente protegido': (
+    'magicamente protegido',
+    'magicamente protegida',
+    'magicamente protegidas',
+  ),
+};
+
+/// Marcos femininos (singular) da Tabela 2.14.
+const Set<String> marcosFemininos = {
+  'Câmara de Tortura…',
+  'Prisão Improvisada…',
+  'Entrada de Masmorra…',
+};
+
+/// Marcos femininos no plural da Tabela 2.14.
+const Set<String> marcosFemininosPlural = {'Ruínas Ancestrais…'};
+
+/// Marco com a característica concordando em gênero e número
+/// (ex.: "Câmara de Tortura finamente decorada").
+String marcoComCaracteristica(String marco, String caracteristica) {
+  final formas = caracteristicaPorGenero[caracteristica];
+  final base = marco.replaceAll('…', '').trim();
+  if (formas == null) {
+    return '$base ${caracteristica.replaceAll('…', '').trim()}';
+  }
+  final (masc, fem, femPl) = formas;
+  final adj = marcosFemininosPlural.contains(marco)
+      ? femPl
+      : marcosFemininos.contains(marco)
+      ? fem
+      : masc;
+  return '$base $adj';
+}
+
 /// Um Evento de galeria (Tabela 2.14) e suas Regras Especiais.
 class EventoGaleria {
   final String evento;
@@ -399,7 +483,9 @@ const Map<String, int> ladosPorDificuldadeEsgoto = {
   'Desafiador': 12,
 };
 
-/// Níveis de água das galerias, em ordem, Guia Urbano pp. 49–50.
+/// Níveis de água das galerias, em ordem, Guia Urbano pp. 49–50. A água
+/// sobe e desce nesta sequência: Seco <> Tíbia <> Cintura <> Pescoço <>
+/// Enxurrada (p. 50).
 const List<String> niveisDeAgua = [
   'Seco',
   'Tíbia',
@@ -407,3 +493,35 @@ const List<String> niveisDeAgua = [
   'Pescoço',
   'Enxurrada',
 ];
+
+/// Efeito de cada nível de água, Guia Urbano pp. 49–50.
+const Map<String, String> efeitoNivelDeAgua = {
+  'Seco':
+      'O chão está úmido, com poças aqui ou ali, mas sem causar nenhum '
+      'contratempo.',
+  'Tíbia':
+      'Atrapalha um pouco a movimentação dentro das galerias, mas sem grande '
+      'impacto. É o nível padrão das galerias de esgoto.',
+  'Cintura':
+      'Diminui o ritmo de deslocamento à metade: cada reconhecimento gasta o '
+      'dobro de turnos. Afeta os combates realizados dentro da água.',
+  'Pescoço':
+      'Diminui o ritmo de deslocamento a um quarto do normal: cada '
+      'reconhecimento gasta quatro vezes mais turnos. Afeta os combates '
+      'realizados dentro da água.',
+  'Enxurrada':
+      'Os personagens não conseguem fazer nada a não ser tentar nadar. '
+      'Sofrem 1d4 de dano pelas pancadas no trajeto, tochas são perdidas e '
+      'equipamentos suscetíveis se danificam. Quem não nadar em águas '
+      'turbulentas se afoga (LB1 p. 69).',
+};
+
+/// Turnos gastos por reconhecimento em cada nível (p. 51: 1 turno;
+/// pp. 49–50: dobra na Cintura, quadruplica no Pescoço).
+const Map<String, int> turnosPorReconhecimento = {
+  'Seco': 1,
+  'Tíbia': 1,
+  'Cintura': 2,
+  'Pescoço': 4,
+  'Enxurrada': 1,
+};

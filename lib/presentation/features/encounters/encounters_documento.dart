@@ -2,6 +2,7 @@ import '../../../constants/image_path.dart';
 import '../../../enums/table_enums.dart';
 import '../../../models/documento.dart';
 import '../../../models/encounter_generation.dart';
+import '../../../services/encounter_generation_service.dart';
 
 /// Caminho das tabelas com os dados, por exemplo
 /// "Planícies 1d12: 7 → Animais 1d6: 3 → Hiena".
@@ -10,20 +11,32 @@ String caminhoComDados(EncounterGeneration e) => [
   e.monsterName,
 ].join(' → ');
 
-/// Quantidade final, já com o ajuste do Mestre quando ele se aplica.
-String quantidadeComAjuste(EncounterGeneration e, double ajuste) {
-  if (e.isSolitary || e.quantityUnspecified || ajuste == 0) {
-    return e.quantityLabel;
-  }
-  final ajustada = e.getAdjustedQuantity(ajuste);
-  return '$ajustada, ${e.quantityLabel} com ajuste de ${porcentagem(ajuste)}';
+/// Quantidade final, com o ajuste gravado na rolagem quando ele mudou o
+/// número, por exemplo "9: 2d4 deu 6, mais 50%".
+String quantidadeComAjuste(EncounterGeneration e) {
+  if (!e.isAdjusted) return e.quantityLabel;
+  final rolado = e.quantityExpression != null
+      ? '${e.quantityExpression} deu ${e.quantity}'
+      : 'eram ${e.quantity}';
+  return '${e.adjustedQuantity}: $rolado, ${ajusteEmPalavras(e.quantityAdjustment)}';
 }
 
-/// Ajuste em porcentagem com sinal, por exemplo "+20%" ou "-50%".
-String porcentagem(double ajuste) {
-  final p = (ajuste * 100).round();
-  return p > 0 ? '+$p%' : '$p%';
+/// Tamanho do acampamento para exibir, por exemplo "3d10 × 10".
+String acampamentoLegivel(EncounterGeneration e) =>
+    EncounterGenerationService.expressaoLegivel(e.groupCamp!);
+
+/// Ajuste em palavras, por exemplo "mais 50%" ou "menos 50%".
+String ajusteEmPalavras(double ajuste) {
+  final p = (ajuste.abs() * 100).round();
+  if (p == 0) return 'como saiu no dado';
+  return ajuste > 0 ? 'mais $p%' : 'menos $p%';
 }
+
+/// Dado da primeira tabela e a dificuldade que o escolheu, por exemplo
+/// "Desafiador, 1d12". A tabela extraplanar usa sempre 1d8.
+String dadoDaTabela(EncounterGeneration e) => e.usesDifficulty
+    ? '${e.difficultyLevel.description}, ${e.tableDice}'
+    : '${e.tableDice}, fixo na tabela extraplanar';
 
 /// Vinheta do terreno. Qualquer Habitat e Extraplanar não têm vinheta
 /// própria e usam os dados.
@@ -40,26 +53,24 @@ String vinhetaDoTerreno(TerrainType t) => switch (t) {
   TerrainType.any || TerrainType.extraplanar => Ilustracoes.dados,
 };
 
-Bloco _encontroParaBloco(
-  String titulo,
-  EncounterGeneration e,
-  double ajuste,
-) => Bloco(
+Bloco _encontroParaBloco(String titulo, EncounterGeneration e) => Bloco(
   titulo,
   campos: campos({
     'Monstro': e.monsterName,
-    'Quantidade': quantidadeComAjuste(e, ajuste),
+    'Quantidade': quantidadeComAjuste(e),
     'Terreno': e.terrainType.description,
     'Tabela usada': e.tableTerrain != e.terrainType
         ? e.tableTerrain.description
         : null,
     'Nível do grupo': '${e.partyLevel.description}, ${e.partyLevel.levelRange}',
-    'Dificuldade':
-        '${e.difficultyLevel.description}, 1d${e.difficultyLevel.diceSides}',
+    e.usesDifficulty ? 'Dificuldade' : 'Dado da tabela': dadoDaTabela(e),
     'Caminho': caminhoComDados(e),
     'Fonte': e.source,
+    'Ficha': e.bookReference,
   }),
   paragrafos: [
+    for (final m in e.group) '${m.label}.',
+    if (e.groupCamp != null) 'Num acampamento seriam ${acampamentoLegivel(e)}.',
     for (final s in e.chain)
       '${s.tableName}: ${s.dice} deu ${s.roll}, ${s.result}.',
   ],
@@ -68,24 +79,23 @@ Bloco _encontroParaBloco(
 /// Encontro atual e os anteriores da sessão em forma de documento.
 Documento encontrosParaDocumento(
   EncounterGeneration atual,
-  List<EncounterGeneration> historico, {
-  double ajuste = 0,
-}) {
+  List<EncounterGeneration> historico,
+) {
   final anteriores = historico.where((e) => !identical(e, atual)).toList();
   return Documento(
     titulo: atual.monsterName,
     subtitulo:
-        'Encontro em ${atual.terrainType.description}, '
+        'Encontro ${atual.terrainType.lugar}, '
         '${atual.partyLevel.description.toLowerCase()}',
     blocos: [
-      _encontroParaBloco('O encontro', atual, ajuste),
+      _encontroParaBloco('O encontro', atual),
       if (anteriores.isNotEmpty)
         Bloco(
           'Encontros anteriores',
           paragrafos: [
             for (final e in anteriores)
               '${e.terrainType.description}: ${caminhoComDados(e)}, '
-                  '${e.quantityLabel}.',
+                  '${quantidadeComAjuste(e)}.',
           ],
         ),
     ],

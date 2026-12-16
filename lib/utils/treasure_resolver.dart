@@ -4,12 +4,13 @@ import '../enums/table_enums.dart';
 import 'dice_roller.dart';
 import 'gem_resolver.dart';
 import 'magic_item_resolver.dart';
+import 'money_format.dart';
 import 'valuable_object_resolver.dart';
 
 /// Resolve fórmulas de tesouro dos livros em valores concretos.
 ///
 /// Ex.: "1d6 x 1.000 PP + 1d6 x 200 PO + 1d6 Gemas" →
-/// "3000 PP + 800 PO + 2 Gemas: Decorativa (10 PO), Joia (1.000 PO)".
+/// "3.000 PP + 800 PO + 2 Gemas: Decorativa (10 PO), Joia (1.000 PO)".
 /// Entende PP, PO, Gemas (Tabela 9.8), Objetos de Valor (Tabela 9.7) e as
 /// descrições da Coluna 15 da Tabela 9.2 ("1 Qualquer", "2 Qualquer"...).
 class TreasureResolver {
@@ -61,12 +62,11 @@ class TreasureResolver {
 
     switch (unit.toLowerCase()) {
       case 'gemas':
-        return '$value Gemas: ${GemResolver.resolve(value, dice: roller)}';
+        return _gems(value, roller);
       case 'objetos de valor':
-        return '$value Objetos de Valor: '
-            '${ValuableObjectResolver.resolve(value, dice: roller)}';
+        return _objects(value, roller);
       default:
-        return '$value ${unit.toUpperCase()}';
+        return formatMoedas(value, unit.toUpperCase());
     }
   }
 
@@ -77,51 +77,53 @@ class TreasureResolver {
   /// Tesouro pela Tabela 9.3 – Tesouros Aleatórios de Masmorras
   /// (OD2 Livro I – Regras Básicas, p. 149).
   ///
-  /// Formato: "PO: … + PP: … + Gemas: … + Objetos de Valor: … +
-  /// Itens Mágicos: …".
+  /// Lista só o que saiu, ex.: "40 PO + 300 PP + 1 Gema: Decorativa
+  /// (10 PO) + Item mágico: Poção de Cura". As peças de prata não têm
+  /// chance na tabela, então sempre aparecem.
   static String resolveByLevel(TreasureLevel level, {DiceRoller? dice}) {
     final roller = dice ?? DiceRoller();
     final row = _levelRows[level]!;
+    final parts = <String>[];
 
-    final gold = _chance(roller, row.goldChance)
-        ? '${roller.rollDice(1, 6) * row.goldMultiplier} PO'
-        : 'Nenhum PO';
-    final silver =
-        '${roller.rollDice(row.silverDice, 6) * row.silverMultiplier} PP';
+    if (_chance(roller, row.goldChance)) {
+      parts.add(formatMoedas(roller.rollDice(1, 6) * row.goldMultiplier, 'PO'));
+    }
+    parts.add(
+      formatMoedas(
+        roller.rollDice(row.silverDice, 6) * row.silverMultiplier,
+        'PP',
+      ),
+    );
 
-    final gems = _chance(roller, row.gemsChance)
-        ? _gems(roller.rollDice(1, row.gemsSides), roller)
-        : 'Nenhuma Gema';
+    if (_chance(roller, row.gemsChance)) {
+      parts.add(_gems(roller.rollDice(1, row.gemsSides), roller));
+    }
 
-    String objects = 'Nenhum Objeto de Valor';
     if (_chance(roller, row.objectsChance)) {
       final count = row.objectsSides == 1
           ? 1
           : roller.rollDice(1, row.objectsSides);
-      final label = count == 1 ? 'Objeto de Valor' : 'Objetos de Valor';
-      objects =
-          '$count $label: ${ValuableObjectResolver.resolve(count, dice: roller)}';
+      parts.add(_objects(count, roller));
     }
 
-    String magic = 'Nenhum Item Mágico';
     if (row.magicChance > 0 && _chance(roller, row.magicChance)) {
-      magic = MagicItemResolver.resolveCategory(
+      final item = MagicItemResolver.resolveCategory(
         MagicItemCategory.any,
         dice: roller,
       );
+      parts.add('Item mágico: $item');
     }
 
-    return [
-      'PO: $gold',
-      'PP: $silver',
-      'Gemas: $gems',
-      'Objetos de Valor: $objects',
-      'Itens Mágicos: $magic',
-    ].join(' + ');
+    return parts.join(' + ');
   }
 
   static String _gems(int count, DiceRoller roller) =>
-      '$count Gemas: ${GemResolver.resolve(count, dice: roller)}';
+      '${GemResolver.countLabel(count)}: '
+      '${GemResolver.resolve(count, dice: roller)}';
+
+  static String _objects(int count, DiceRoller roller) =>
+      '${ValuableObjectResolver.countLabel(count)}: '
+      '${ValuableObjectResolver.resolve(count, dice: roller)}';
 
   /// "X em 1d6": verdadeiro se 1d6 ≤ [inSix]. 6 = sempre (sem jogada).
   static bool _chance(DiceRoller roller, int inSix) {

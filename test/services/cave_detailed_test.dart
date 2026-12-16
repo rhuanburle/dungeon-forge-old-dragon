@@ -53,7 +53,7 @@ void main() {
         () {
           final cave = service.generateCaveWithRoll(1);
           print('Testing inhabitant roll 1 - Inhabitant: ${cave.inhabitant}');
-          expect(cave.inhabitant, matches(RegExp(r'\d+ Fungo Pigmeu')));
+          expect(cave.inhabitant, matches(RegExp(r'\d+ Fungos? Pigmeus?')));
 
           // Verificar se o número está entre 1 e 10
           final number = int.parse(cave.inhabitant.split(' ')[0]);
@@ -67,7 +67,10 @@ void main() {
         () {
           final cave = service.generateCaveWithRoll(2);
           print('Testing inhabitant roll 2 - Inhabitant: ${cave.inhabitant}');
-          expect(cave.inhabitant, matches(RegExp(r'\d+ Aranha Negra Gigante')));
+          expect(
+            cave.inhabitant,
+            matches(RegExp(r'\d+ Aranhas? Negras? Gigantes?')),
+          );
 
           // Verificar se o número está entre 1 e 6
           final number = int.parse(cave.inhabitant.split(' ')[0]);
@@ -81,7 +84,7 @@ void main() {
         () {
           final cave = service.generateCaveWithRoll(3);
           print('Testing inhabitant roll 3 - Inhabitant: ${cave.inhabitant}');
-          expect(cave.inhabitant, matches(RegExp(r'\d+ Urso Pardo')));
+          expect(cave.inhabitant, matches(RegExp(r'\d+ Ursos? Pardos?')));
 
           // Verificar se o número está entre 1 e 2
           final number = int.parse(cave.inhabitant.split(' ')[0]);
@@ -95,7 +98,7 @@ void main() {
         () {
           final cave = service.generateCaveWithRoll(4);
           print('Testing inhabitant roll 4 - Inhabitant: ${cave.inhabitant}');
-          expect(cave.inhabitant, matches(RegExp(r'\d+ Urso-Coruja')));
+          expect(cave.inhabitant, matches(RegExp(r'\d+ Ursos?-Corujas?')));
 
           // Verificar se o número está entre 1 e 6
           final number = int.parse(cave.inhabitant.split(' ')[0]);
@@ -290,7 +293,7 @@ void main() {
         expect(
           special.chamberDetails!,
           matches(
-            RegExp(r'Túnel para cima \(\d+ metros e \d+ metros de diâmetro\)'),
+            RegExp(r'Túnel para cima \(\d+ metros e \d+ metros? de diâmetro\)'),
           ),
         );
       });
@@ -303,7 +306,7 @@ void main() {
         expect(cave.chamberDetails!, isNot(contains('Relíquias')));
         print('Testing special roll 3 - Special: ${cave.chamberDetails}');
         expect(special.chamberDetails!, contains('Relíquias'));
-        expect(special.chamberDetails!, contains('tabela 4.6'));
+        expect(special.chamberDetails!, contains('Relíquias: '));
       });
 
       test(
@@ -353,7 +356,9 @@ void main() {
         // Verificar se tem número de direções correto (1d3)
         expect(
           special.chamberDetails!,
-          matches(RegExp(r'Encruzilhada para \d+ novas direções')),
+          matches(
+            RegExp(r'Encruzilhada para (1 nova direção|\d+ novas direções)'),
+          ),
         );
       });
     });

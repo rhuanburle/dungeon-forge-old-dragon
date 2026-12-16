@@ -41,7 +41,7 @@ void main() {
       s.novoAjudante();
       s.novoAjudante();
       s.trocarPostura(1);
-      s.ferir(6);
+      s.ferir(4);
       s.perguntar('A porta está trancada?');
       s.passarTurno();
       s.passarTurno();
@@ -102,10 +102,13 @@ void main() {
                         PainelComodo(
                           sala: sessao.comodoAtual!,
                           numero: sessao.atual + 1,
-                          aoInvestigar: () => set(() => sessao.investigar()),
-                          aoProcurarPorta: () =>
-                              set(() => sessao.procurarPortaSecreta()),
+                          misterioDesvendado: sessao.misterioDesvendado,
+                          aoProcurarPorta: (elfo) => set(
+                            () => sessao.procurarPortaSecreta(elfo: elfo),
+                          ),
                           aoAvancar: () => set(() => sessao.avancar()),
+                          aoAbrirCamaraFinal: () =>
+                              set(() => sessao.abrirCamaraFinal()),
                         )
                       else
                         TextButton(
@@ -137,12 +140,7 @@ void main() {
         expect(find.text('Sala 1'), findsOneWidget);
 
         for (int i = 0; i < 8; i++) {
-          final investigar = find.text('Investigar a câmara');
-          if (investigar.evaluate().isNotEmpty) {
-            await tester.ensureVisible(investigar);
-            await tester.tap(investigar);
-            await tester.pump();
-          }
+          expect(find.text('Investigar a câmara'), findsNothing);
           final seguir = find.text('Seguir para o próximo cômodo');
           await tester.ensureVisible(seguir);
           await tester.tap(seguir);

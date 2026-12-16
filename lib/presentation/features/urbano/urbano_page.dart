@@ -22,19 +22,41 @@ class _UrbanoPageState extends State<UrbanoPage> {
   final _servico = UrbanService();
 
   TipoLocalidade _tipo = TipoLocalidade.pequenaAleatoria;
+
+  /// Dado (1 a 7) que caiu fora da Ficha de Cidades; 0 = nenhum (p. 88).
+  int _dadoFora = 0;
   StatusDistrito _statusRua = StatusDistrito.status3;
   PeriodoDoDia _periodo = PeriodoDoDia.dia;
   bool _testarChance = true;
+  bool _crimeNaListaDiurna = false;
   StatusDistrito _statusConstrucao = StatusDistrito.status3;
   bool _procurar = true;
   NivelDoGrupo _nivel = NivelDoGrupo.iniciante;
   DificuldadeEncontro _dificuldade = DificuldadeEncontro.mediano;
+  NivelDaAgua _nivelDaAgua = NivelDaAgua.tibia;
   StatusDistrito _statusTelhado = StatusDistrito.status3;
 
   final Map<String, List<ResultadoUrbano>> _resultados = {};
 
   void _rolar(String chave, List<ResultadoUrbano> Function() gerar) {
     setState(() => _resultados[chave] = gerar());
+  }
+
+  List<ResultadoUrbano> _localidade() => [
+    _servico.gerarLocalidade(
+      tipo: _tipo,
+      dadoForaDaFolha: _dadoFora == 0 ? null : _dadoFora,
+    ),
+  ];
+
+  List<ResultadoUrbano> _galeria() {
+    final r = _servico.gerarGaleria(
+      nivel: _nivel,
+      dificuldade: _dificuldade,
+      nivelDaAgua: _nivelDaAgua,
+    );
+    _nivelDaAgua = r.nivelDaAguaDepois;
+    return [r];
   }
 
   Documento _documento(String nome, List<ResultadoUrbano> rs) => Documento(
@@ -61,10 +83,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
             'esquina. Tabelas do Guia de Campanha Urbana.',
         acoes: [
           FilledButton(
-            onPressed: () => _rolar(
-              'localidade',
-              () => [_servico.gerarLocalidade(tipo: _tipo)],
-            ),
+            onPressed: () => _rolar('localidade', _localidade),
             child: const Text('Nova localidade'),
           ),
         ],
@@ -84,12 +103,23 @@ class _UrbanoPageState extends State<UrbanoPage> {
                 nome: (t) => t.rotulo,
                 aoMudar: (v) => setState(() => _tipo = v),
               ),
+              if (_tipo == TipoLocalidade.cidade) ...[
+                const SizedBox(height: 10),
+                Seletor<int>(
+                  rotulo: 'Dado que caiu fora da folha',
+                  valor: _dadoFora,
+                  opcoes: const [0, 1, 2, 3, 4, 5, 6, 7],
+                  nome: (n) => switch (n) {
+                    0 => 'Nenhum, os sete caíram na folha',
+                    1 => 'Dado 1, o diferente',
+                    _ => 'Dado $n',
+                  },
+                  aoMudar: (v) => setState(() => _dadoFora = v),
+                ),
+              ],
             ],
             botoes: {
-              'Rolar localidade': () => _rolar(
-                'localidade',
-                () => [_servico.gerarLocalidade(tipo: _tipo)],
-              ),
+              'Rolar localidade': () => _rolar('localidade', _localidade),
             },
             resultados: _resultados['localidade'],
             documento: (rs) => _documento('Localidade', rs),
@@ -119,7 +149,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
           ),
           _Gerador(
             titulo: 'Quadro de avisos',
-            fonte: 'Anúncios e serviços, p. 32 e 33',
+            fonte: 'Tavernas rústicas e padrão, p. 31 a 33',
             botoes: {
               'Um anúncio': () =>
                   _rolar('avisos', () => [_servico.gerarAnuncio()]),
@@ -131,7 +161,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
           ),
           _Gerador(
             titulo: 'Pelas ruas',
-            fonte: 'Eventos urbanos, p. 58 a 66',
+            fonte: 'Eventos urbanos, p. 58 a 68',
             controles: [
               Seletor<StatusDistrito>(
                 rotulo: 'Distrito',
@@ -153,6 +183,12 @@ class _UrbanoPageState extends State<UrbanoPage> {
                 _testarChance,
                 (v) => setState(() => _testarChance = v),
               ),
+              if (_periodo == PeriodoDoDia.noite)
+                _Chave(
+                  'Crime noturno na lista de Crime do dia',
+                  _crimeNaListaDiurna,
+                  (v) => setState(() => _crimeNaListaDiurna = v),
+                ),
             ],
             botoes: {
               'Rolar evento': () => _rolar(
@@ -162,6 +198,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
                     status: _statusRua,
                     periodo: _periodo,
                     testarChance: _testarChance,
+                    crimeNoturnoNaListaDiurna: _crimeNaListaDiurna,
                   ),
                 ],
               ),
@@ -202,7 +239,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
           ),
           _Gerador(
             titulo: 'Galerias e esgotos',
-            fonte: 'Reconhecimento e encontros, p. 51 a 55',
+            fonte: 'Reconhecimento, água e encontros, p. 49 a 55',
             controles: [
               Seletor<NivelDoGrupo>(
                 rotulo: 'Nível do grupo',
@@ -213,21 +250,24 @@ class _UrbanoPageState extends State<UrbanoPage> {
               ),
               const SizedBox(height: 10),
               Seletor<DificuldadeEncontro>(
-                rotulo: 'Perigo',
+                rotulo: 'Dificuldade',
                 valor: _dificuldade,
                 opcoes: DificuldadeEncontro.values,
                 nome: (d) => d.rotulo,
                 aoMudar: (v) => setState(() => _dificuldade = v),
               ),
-            ],
-            botoes: {
-              'Reconhecer galeria': () => _rolar(
-                'galeria',
-                () => [
-                  _servico.gerarGaleria(nivel: _nivel, dificuldade: _dificuldade),
-                ],
+              const SizedBox(height: 10),
+              Seletor<NivelDaAgua>(
+                // A chave refaz o campo quando um evento muda o nível.
+                key: ValueKey('agua-${_nivelDaAgua.name}'),
+                rotulo: 'Nível da água',
+                valor: _nivelDaAgua,
+                opcoes: NivelDaAgua.values,
+                nome: (n) => n.rotulo,
+                aoMudar: (v) => setState(() => _nivelDaAgua = v),
               ),
-            },
+            ],
+            botoes: {'Reconhecer galeria': () => _rolar('galeria', _galeria)},
             resultados: _resultados['galeria'],
             documento: (rs) => _documento('Galerias', rs),
           ),
@@ -328,7 +368,10 @@ class _Gerador extends StatelessWidget {
           if (rs != null && rs.isNotEmpty) ...[
             const Divider(height: 28),
             for (final r in rs) ...[
-              Text(r.titulo, style: AppTheme.display(19, color: AppColors.primary)),
+              Text(
+                r.titulo,
+                style: AppTheme.display(19, color: AppColors.primary),
+              ),
               const SizedBox(height: 8),
               for (final c in r.campos()) LinhaFicha(c.key, c.value),
               if (r != rs.last) const SizedBox(height: 8),

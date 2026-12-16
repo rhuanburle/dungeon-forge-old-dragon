@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:dungeon_forge/presentation/features/urbano/urbano_page.dart';
+import 'package:dungeon_forge/theme/app_theme.dart';
+
+Future<void> _abrir(WidgetTester tester, Size tamanho) async {
+  tester.view.physicalSize = tamanho;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: const Scaffold(body: UrbanoPage()),
+    ),
+  );
+  await tester.pump();
+}
+
+Future<void> _tocar(WidgetTester tester, String texto) async {
+  final f = find.text(texto).first;
+  await tester.ensureVisible(f);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  for (final tamanho in const [Size(1400, 1000), Size(420, 900)]) {
+    testWidgets('todos os geradores rolam sem erro em $tamanho', (
+      tester,
+    ) async {
+      await _abrir(tester, tamanho);
+      expect(find.text('Eventos urbanos, p. 58 a 68'), findsOneWidget);
+      expect(find.text('Dificuldade'), findsOneWidget);
+      expect(find.text('Perigo'), findsNothing);
+      expect(find.text('Nível da água'), findsOneWidget);
+      for (final botao in const [
+        'Rolar localidade',
+        'Rolar habitante',
+        'Rumor',
+        'Sussurro',
+        'Quadro inteiro',
+        'Rolar evento',
+        'Rolar construção',
+        'Reconhecer galeria',
+        'Rolar telhado',
+      ]) {
+        for (var i = 0; i < 3; i++) {
+          await _tocar(tester, botao);
+        }
+      }
+      expect(find.textContaining('['), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('noite mostra a opção de crime na lista do dia', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    const chave = 'Crime noturno na lista de Crime do dia';
+    expect(find.text(chave), findsNothing);
+    await _tocar(tester, 'Dia');
+    await _tocar(tester, 'Noite');
+    expect(find.text(chave), findsOneWidget);
+  });
+
+  testWidgets('cidade mostra o dado fora da folha e os Status', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    const rotulo = 'Dado que caiu fora da folha';
+    expect(find.text(rotulo), findsNothing);
+    await _tocar(tester, 'Grupo urbano pequeno (aleatório)');
+    await _tocar(tester, 'Cidade ou Metrópole');
+    expect(find.text(rotulo), findsOneWidget);
+    await _tocar(tester, 'Rolar localidade');
+    expect(find.textContaining('Status 5 – Distrito Nobre'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -1,0 +1,225 @@
+// Página e documento de Masmorras (Tabelas 9.1 a 9.3 do LB1).
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/models/dungeon.dart';
+import 'package:dungeon_forge/models/room.dart';
+import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
+import 'package:dungeon_forge/presentation/features/dungeon/dungeon_page.dart';
+import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/theme/app_theme.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
+
+Room _sala({
+  String type = 'Sala Comum (cripta)',
+  String common = '',
+  String special = '',
+  String special2 = '',
+  String trap = '',
+  String specialTrap = '',
+  String treasure = 'Nenhum',
+  String specialTreasure = '',
+  String magicItem = '',
+}) => Room(
+  index: 1,
+  type: type,
+  air: 'sem corrente de ar',
+  smell: 'sem cheiro especial',
+  sound: 'nenhum som especial',
+  item: 'móveis velhos',
+  specialItem: '',
+  monster1: '',
+  monster2: '',
+  trap: trap,
+  specialTrap: specialTrap,
+  roomCommon: common,
+  roomSpecial: special,
+  roomSpecial2: special2,
+  treasure: treasure,
+  specialTreasure: specialTreasure,
+  magicItem: magicItem,
+);
+
+void main() {
+  group('Campos da sala (mesma lista na tela e no documento)', () {
+    test('detalhe que já está no título não se repete', () {
+      final campos = camposDaSala(
+        _sala(
+          type: 'Sala Comum (laboratório mágico)',
+          common: 'laboratório mágico',
+          special: 'laboratório mágico',
+          special2: 'laboratório mágico',
+        ),
+      );
+      expect(campos.map((c) => c.valor), isNot(contains('laboratório mágico')));
+    });
+
+    test('armadilha aparece uma vez, com o texto do livro (LB1 p. 148)', () {
+      final campos = camposDaSala(
+        _sala(type: 'Armadilha (Bloco que Cai)', trap: 'Bloco que Cai'),
+      );
+      final armadilhas = campos.where((c) => c.rotulo.contains('Armadilha'));
+      expect(armadilhas, hasLength(1));
+      final a = armadilhas.single;
+      expect(
+        a.nota,
+        'Bloco que Cai do teto da masmorra. Causa 1d10 de dano aos atingidos.',
+      );
+      expect(a.destaque, 'Bloco que Cai');
+      expect(a.textoCompleto, a.nota);
+    });
+
+    test(
+      'toda armadilha das colunas 11 e 12 tem texto começando pelo nome',
+      () {
+        for (final nome in [
+          ...Trap.values
+              .where((t) => t != Trap.specialTrap)
+              .map((t) => t.description),
+          ...SpecialTrap.values.map((t) => t.description),
+        ]) {
+          final texto = descricaoArmadilha(nome);
+          expect(texto, isNotNull, reason: nome);
+          expect(texto!.startsWith(nome), isTrue, reason: texto);
+        }
+      },
+    );
+
+    test('"Tesouro Especial" e "Item Mágico" não repetem o rótulo', () {
+      final campos = camposDaSala(
+        _sala(
+          treasure: 'Tesouro Especial',
+          specialTreasure: '300 PP + 20 PO',
+          magicItem: 'Poção de Cura',
+        ),
+      );
+      expect(campos.map((c) => c.rotulo), isNot(contains('Tesouro')));
+      expect(campos.map((c) => c.rotulo), contains('Tesouro especial'));
+      expect(campos.map((c) => c.rotulo), contains('Item mágico'));
+    });
+
+    test('documento exportado sem valores repetidos nem reticências', () {
+      for (int seed = 0; seed < 40; seed++) {
+        final d = DungeonGeneratorRefactored(
+          dice: DiceRoller.withSeed(seed),
+        ).generate(level: 3, theme: '');
+        final doc = dungeonParaDocumento(d);
+        for (final bloco in doc.blocos.skip(1)) {
+          final valores = bloco.campos.map((c) => c.valor).toList();
+          expect(valores.toSet().length, valores.length, reason: '$valores');
+          for (final v in valores) {
+            expect(v, isNot(contains('…')), reason: bloco.titulo);
+            expect(v, isNot(matches(RegExp(r'\b1 (Gemas|Objetos)\b'))));
+            expect(v, isNot(matches(RegExp(r'\d{4,} P[OP]'))), reason: v);
+          }
+        }
+      }
+    });
+  });
+
+  group('Ficha da masmorra', () {
+    test('a coluna 3 fala dos construtores', () {
+      final d = Dungeon(
+        type: 'Cavernas Naturais',
+        builderOrInhabitant: 'Anões',
+        status: 'Em outro local',
+        objective: 'Esconder um livro que está desaparecido',
+        location: 'Montanha Gelada',
+        entry: 'Pequena Gruta',
+        roomsCount: 9,
+        occupant1: 'Orc',
+        occupant2: 'Lobo',
+        leader: 'Hidra (5 cabeças)',
+        occupant1Quantity: '5',
+        occupant2Quantity: 'solitário',
+        leaderQuantity: 'solitária',
+        size: 'Pequena',
+        rumor1: 'Um camponês bêbado amaldiçoou a aldeia vizinha próxima',
+        rooms: const [],
+      );
+      final campos = {for (final c in camposDaMasmorra(d)) c.rotulo: c.valor};
+      expect(campos['Construída ou habitada por'], 'Anões');
+      expect(campos['Os construtores estão'], 'em outro local');
+      expect(campos['Porte'], 'Pequena');
+      expect(campos['Ocupantes'], 'Orc (5) e Lobo (solitário)');
+      expect(campos['Líder'], 'Hidra (5 cabeças, solitária)');
+      expect(campos.containsKey('Estado'), isFalse);
+    });
+
+    test(
+      'com encontros, ocupantes têm quantidade e o monstro novo é sorteado',
+      () {
+        var algumNovo = false;
+        for (int seed = 0; seed < 20; seed++) {
+          final d = DungeonGeneratorRefactored(dice: DiceRoller.withSeed(seed))
+              .generate(
+                level: 3,
+                theme: '',
+                terrainType: TerrainType.subterranean,
+                difficultyLevel: DifficultyLevel.medium,
+                partyLevel: PartyLevel.heroic,
+                useEncounterTables: true,
+              );
+          expect(d.occupant1Quantity, isNotEmpty);
+          expect(d.occupant2Quantity, isNotEmpty);
+          expect(d.leaderQuantity, isNotEmpty);
+          for (final r in d.rooms) {
+            expect(r.monster1, isNot('Um monstro novo à escolha do Mestre'));
+            if (r.type == 'Monstro' && r.monster1.contains('(')) {
+              algumNovo = true;
+            }
+          }
+        }
+        expect(algumNovo, isTrue);
+      },
+    );
+  });
+
+  group('Página', () {
+    Future<void> abrir(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: DungeonPage()),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('mínimo maior que o máximo troca os dois e avisa', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'Mínimo'), '10');
+      await tester.enterText(find.widgetWithText(TextField, 'Máximo'), '4');
+      final gerar = find.text('Gerar com estes ajustes');
+      await tester.ensureVisible(gerar);
+      await tester.tap(gerar);
+      await tester.pump();
+      expect(
+        find.textContaining('O mínimo era maior que o máximo'),
+        findsOneWidget,
+      );
+      expect(find.text('Os construtores estão'), findsOneWidget);
+      expect(find.text('Estado'), findsNothing);
+    });
+
+    testWidgets('encontros não ligam o tesouro por nível', (tester) async {
+      await abrir(tester);
+      final chave = find.byType(Switch);
+      expect(chave, findsNWidgets(2));
+      await tester.ensureVisible(chave.first);
+      await tester.tap(chave.first);
+      await tester.pump();
+      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
+      expect(switches.first.value, isTrue);
+      expect(switches.last.value, isFalse);
+      expect(find.text('Dificuldade da tabela'), findsOneWidget);
+      expect(find.text('Perigo'), findsNothing);
+    });
+  });
+}

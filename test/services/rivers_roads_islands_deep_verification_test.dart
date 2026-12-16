@@ -235,28 +235,68 @@ void main() {
         expect(trails / trials, closeTo(4 / 6, 5 * sigma));
       });
 
-      test('Continuação: só "Especial…" consulta a coluna Especial', () {
-        const riverSpecials = [
-          'Corredeiras',
-          'Cachoeira',
-          'Deságua em rio maior',
-          'Recebe um afluente',
-          'Deságua em lago',
-          'Forma um cânion',
-        ];
-        for (var i = 0; i < 200; i++) {
-          final next = service.continueRiverOrRoad(
-            RiversRoadsIslandsType.river,
-          );
-          if (next.startsWith('Especial: ')) {
-            expect(riverSpecials, contains(next.substring(10)));
-          } else {
+      // 4.26/4.27 (Guia Ermos p. 63-65): "Especial…" consulta a coluna
+      // Especial; o que não encerra o curso volta à Continuação.
+      test('Continuação: Especial complementa e o curso segue', () {
+        const fim = ['Mesma direção.', 'Curva à esquerda.', 'Curva à direita.'];
+        for (var i = 0; i < 300; i++) {
+          final next = service.continueCourse(RiversRoadsIslandsType.river);
+          expect(next.text, isNot(contains('Especial')));
+          if (next.ended) {
             expect(
-              next,
-              anyOf('Mesma Direção', 'Curva Esquerda', 'Curva Direita'),
+              next.text.toLowerCase(),
+              endsWith('deságua em um lago e termina aqui.'),
+            );
+          } else if (!next.text.contains('rio maior')) {
+            expect(
+              fim.any((f) => next.text.toLowerCase().endsWith(f.toLowerCase())),
+              isTrue,
+              reason: next.text,
             );
           }
         }
+      });
+
+      test('Continuação com dados fixos', () {
+        ({String text, bool ended}) run(
+          RiversRoadsIslandsType type,
+          List<int> dice,
+        ) {
+          var i = 0;
+          return service.continueCourse(type, roll: () => dice[i++]);
+        }
+
+        const river = RiversRoadsIslandsType.river;
+        const road = RiversRoadsIslandsType.road;
+        expect(run(river, [1]), (text: 'Mesma direção.', ended: false));
+        expect(run(river, [4]), (text: 'Curva à esquerda.', ended: false));
+        // Cachoeira, e o rio segue: nova jogada na Continuação.
+        expect(run(river, [6, 2, 5]), (
+          text: 'Cachoeira, depois curva à direita.',
+          ended: false,
+        ));
+        // Deságua em lago: o rio acaba.
+        expect(run(river, [6, 5]), (
+          text: 'Deságua em um lago e termina aqui.',
+          ended: true,
+        ));
+        // Rio maior: segue o novo rio, com direção da coluna Encontrando Rios.
+        final maior = run(river, [6, 3, 1]);
+        expect(maior.ended, isFalse);
+        expect(maior.text, startsWith('Deságua em um rio maior'));
+        // Estradas acabam no ermo, em ruína ou em aldeia.
+        expect(run(road, [6, 4]).ended, isTrue);
+        expect(run(road, [6, 5]).text, 'A estrada termina em uma ruína.');
+        expect(run(road, [6, 6]).text, 'A estrada termina em uma aldeia.');
+        // Bifurcação não acaba a estrada.
+        expect(run(road, [6, 1, 1]), (
+          text: 'Bifurcação para 1 nova direção, depois mesma direção.',
+          ended: false,
+        ));
+        // Cruza um rio: ponte em 5-6, e o rio ganha direção.
+        final cruza = run(road, [6, 3, 6, 2, 1]);
+        expect(cruza.text, startsWith('Cruza um rio com ponte, que corre'));
+        expect(cruza.text, endsWith('depois mesma direção.'));
       });
     });
 

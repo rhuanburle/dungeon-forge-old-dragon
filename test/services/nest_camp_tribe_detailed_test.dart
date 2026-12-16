@@ -16,14 +16,14 @@ void main() {
         print('=== TABELA 4.21 ROLL 1 DETAILED ===');
         print('Owner: ${nest.owner}');
         print('Characteristic: ${nest.characteristic}');
-        
-        expect(nest.owner, matches(RegExp(r'\d+ Águia Gigante')));
+
+        expect(nest.owner, matches(RegExp(r'\d+ Águias? Gigantes?')));
         expect(nest.characteristic, equals('Plataforma rochosa'));
-        
+
         final number = int.parse(nest.owner.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
-        
+
         print('✅ Roll 1 detailed verification passed!');
       });
 
@@ -32,14 +32,14 @@ void main() {
         print('=== TABELA 4.21 ROLL 2 DETAILED ===');
         print('Owner: ${nest.owner}');
         print('Characteristic: ${nest.characteristic}');
-        
-        expect(nest.owner, matches(RegExp(r'\d+ Pégaso')));
+
+        expect(nest.owner, matches(RegExp(r'\d+ Pégasos?')));
         expect(nest.characteristic, equals('Oco no topo de árvores'));
-        
+
         final number = int.parse(nest.owner.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
-        
+
         print('✅ Roll 2 detailed verification passed!');
       });
 
@@ -48,14 +48,14 @@ void main() {
         print('=== TABELA 4.21 ROLL 3 DETAILED ===');
         print('Owner: ${nest.owner}');
         print('Characteristic: ${nest.characteristic}');
-        
-        expect(nest.owner, matches(RegExp(r'\d+ Wyvern')));
+
+        expect(nest.owner, matches(RegExp(r'\d+ Wyverns?')));
         expect(nest.characteristic, equals('Grutas de pedra'));
-        
+
         final number = int.parse(nest.owner.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
-        
+
         print('✅ Roll 3 detailed verification passed!');
       });
 
@@ -64,14 +64,14 @@ void main() {
         print('=== TABELA 4.21 ROLL 4 DETAILED ===');
         print('Owner: ${nest.owner}');
         print('Characteristic: ${nest.characteristic}');
-        
-        expect(nest.owner, matches(RegExp(r'\d+ Grifo')));
+
+        expect(nest.owner, matches(RegExp(r'\d+ Grifos?')));
         expect(nest.characteristic, equals('Ninho de gravetos'));
-        
+
         final number = int.parse(nest.owner.split(' ')[0]);
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
-        
+
         print('✅ Roll 4 detailed verification passed!');
       });
 
@@ -80,18 +80,18 @@ void main() {
         print('=== TABELA 4.21 ROLL 5 DETAILED ===');
         print('Owner: ${nest.owner}');
         print('Characteristic: ${nest.characteristic}');
-        
-        expect(nest.owner, matches(RegExp(r'\d+ Harpia')));
-        expect(nest.characteristic, matches(RegExp(r'Contém \d+ ovos')));
-        
+
+        expect(nest.owner, matches(RegExp(r'\d+ Harpias?')));
+        expect(nest.characteristic, matches(RegExp(r'Contém \d+ ovos?')));
+
         final ownerNumber = int.parse(nest.owner.split(' ')[0]);
         expect(ownerNumber, greaterThanOrEqualTo(1));
         expect(ownerNumber, lessThanOrEqualTo(4));
-        
+
         final eggNumber = int.parse(nest.characteristic.split(' ')[1]);
         expect(eggNumber, greaterThanOrEqualTo(1));
         expect(eggNumber, lessThanOrEqualTo(3));
-        
+
         print('✅ Roll 5 detailed verification passed!');
       });
 
@@ -100,18 +100,18 @@ void main() {
         print('=== TABELA 4.21 ROLL 6 DETAILED ===');
         print('Owner: ${nest.owner}');
         print('Characteristic: ${nest.characteristic}');
-        
-        expect(nest.owner, matches(RegExp(r'\d+ Mantícora')));
-        expect(nest.characteristic, matches(RegExp(r'Contém \d+ filhotes')));
-        
+
+        expect(nest.owner, matches(RegExp(r'\d+ Mantícoras?')));
+        expect(nest.characteristic, matches(RegExp(r'Contém \d+ filhotes?')));
+
         final ownerNumber = int.parse(nest.owner.split(' ')[0]);
         expect(ownerNumber, greaterThanOrEqualTo(1));
         expect(ownerNumber, lessThanOrEqualTo(4));
-        
+
         final babyNumber = int.parse(nest.characteristic.split(' ')[1]);
         expect(babyNumber, greaterThanOrEqualTo(1));
         expect(babyNumber, lessThanOrEqualTo(2));
-        
+
         print('✅ Roll 6 detailed verification passed!');
       });
     });
@@ -128,21 +128,21 @@ void main() {
         print('Tents: ${camp.tents}');
         print('Watch: ${camp.watch}');
         print('Defenses: ${camp.defenses}');
-        
-        expect(camp.type, matches(RegExp(r'\d+ Bandidos')));
-        expect(special, matches(RegExp(r'\d+ Elfos')));
+
+        expect(camp.type, matches(RegExp(r'\d+ bandidos')));
+        expect(special, matches(RegExp(r'\d+ elfos')));
         expect(camp.tents, equals('1 a cada 25 membros'));
         expect(camp.watch, equals('Guardas dormindo'));
         expect(camp.defenses, equals('Paliçada'));
-        
+
         final banditNumber = int.parse(camp.type.split(' ')[0]);
         expect(banditNumber, greaterThanOrEqualTo(20));
         expect(banditNumber, lessThanOrEqualTo(80));
-        
+
         final elfNumber = int.parse(special.split(' ')[0]);
         expect(elfNumber, greaterThanOrEqualTo(20));
         expect(elfNumber, lessThanOrEqualTo(200));
-        
+
         print('✅ Roll 1 detailed verification passed!');
       });
 
@@ -157,73 +157,79 @@ void main() {
         print('Tents: ${camp.tents}');
         print('Watch: ${camp.watch}');
         print('Defenses: ${camp.defenses}');
-        
-        expect(camp.type, matches(RegExp(r'\d+ Bárbaros')));
-        expect(special, matches(RegExp(r'\d+ Anões')));
+
+        expect(camp.type, matches(RegExp(r'\d+ bárbaros')));
+        expect(special, matches(RegExp(r'\d+ anões')));
         expect(camp.tents, equals('1 a cada 10 membros'));
         expect(camp.watch, equals('Sentinelas alertas'));
         expect(camp.defenses, equals('Muro de terra'));
-        
+
         final barbarianNumber = int.parse(camp.type.split(' ')[0]);
         expect(barbarianNumber, greaterThanOrEqualTo(30));
         expect(barbarianNumber, lessThanOrEqualTo(300));
-        
+
         final dwarfNumber = int.parse(special.split(' ')[0]);
         expect(dwarfNumber, greaterThanOrEqualTo(40));
         expect(dwarfNumber, lessThanOrEqualTo(400));
-        
+
         print('✅ Roll 2 detailed verification passed!');
       });
 
-      test('Roll 3: Cultistas (2d4) + Jogue na tabela 4.23 + Forte abandonado', () {
-        final camp = service.generateCampWithRolls(3, 3, 3, 3, 3);
-        // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
-        final special = service.generateCampWithRolls(6, 3, 3, 3, 3).special;
-        expect(camp.special, startsWith('Não se aplica'));
-        print('=== TABELA 4.22 ROLL 3 DETAILED ===');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
-        
-        expect(camp.type, matches(RegExp(r'\d+ Cultistas')));
-        expect(special, equals('Jogue na tabela 4.23'));
-        expect(camp.tents, equals('1 a cada 5 membros'));
-        expect(camp.watch, equals('Vigias em ronda'));
-        expect(camp.defenses, equals('Forte abandonado'));
-        
-        final cultistNumber = int.parse(camp.type.split(' ')[0]);
-        expect(cultistNumber, greaterThanOrEqualTo(2));
-        expect(cultistNumber, lessThanOrEqualTo(8));
-        
-        print('✅ Roll 3 detailed verification passed!');
-      });
+      test(
+        'Roll 3: Cultistas (2d4) + Jogue na tabela 4.23 + Forte abandonado',
+        () {
+          final camp = service.generateCampWithRolls(3, 3, 3, 3, 3);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 3, 3, 3, 3).special;
+          expect(camp.special, startsWith('Não se aplica'));
+          print('=== TABELA 4.22 ROLL 3 DETAILED ===');
+          print('Type: ${camp.type}');
+          print('Special: ${camp.special}');
+          print('Tents: ${camp.tents}');
+          print('Watch: ${camp.watch}');
+          print('Defenses: ${camp.defenses}');
 
-      test('Roll 4: Mercenários (7d6) + Jogue na tabela 4.23 + Torre de vigília', () {
-        final camp = service.generateCampWithRolls(4, 4, 4, 4, 4);
-        // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
-        final special = service.generateCampWithRolls(6, 4, 4, 4, 4).special;
-        expect(camp.special, startsWith('Não se aplica'));
-        print('=== TABELA 4.22 ROLL 4 DETAILED ===');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
-        
-        expect(camp.type, matches(RegExp(r'\d+ Mercenários')));
-        expect(special, equals('Jogue na tabela 4.23'));
-        expect(camp.tents, equals('Apenas uma grande tenda'));
-        expect(camp.watch, equals('Cães de guarda'));
-        expect(camp.defenses, equals('Torre de vigília'));
-        
-        final mercenaryNumber = int.parse(camp.type.split(' ')[0]);
-        expect(mercenaryNumber, greaterThanOrEqualTo(7));
-        expect(mercenaryNumber, lessThanOrEqualTo(42));
-        
-        print('✅ Roll 4 detailed verification passed!');
-      });
+          expect(camp.type, matches(RegExp(r'\d+ cultistas')));
+          expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
+          expect(camp.tents, equals('1 a cada 5 membros'));
+          expect(camp.watch, equals('Vigias em ronda'));
+          expect(camp.defenses, equals('Forte abandonado'));
+
+          final cultistNumber = int.parse(camp.type.split(' ')[0]);
+          expect(cultistNumber, greaterThanOrEqualTo(2));
+          expect(cultistNumber, lessThanOrEqualTo(8));
+
+          print('✅ Roll 3 detailed verification passed!');
+        },
+      );
+
+      test(
+        'Roll 4: Mercenários (7d6) + Jogue na tabela 4.23 + Torre de vigília',
+        () {
+          final camp = service.generateCampWithRolls(4, 4, 4, 4, 4);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 4, 4, 4, 4).special;
+          expect(camp.special, startsWith('Não se aplica'));
+          print('=== TABELA 4.22 ROLL 4 DETAILED ===');
+          print('Type: ${camp.type}');
+          print('Special: ${camp.special}');
+          print('Tents: ${camp.tents}');
+          print('Watch: ${camp.watch}');
+          print('Defenses: ${camp.defenses}');
+
+          expect(camp.type, matches(RegExp(r'\d+ mercenários')));
+          expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
+          expect(camp.tents, equals('Apenas uma grande tenda'));
+          expect(camp.watch, equals('Cães de guarda'));
+          expect(camp.defenses, equals('Torre de vigília'));
+
+          final mercenaryNumber = int.parse(camp.type.split(' ')[0]);
+          expect(mercenaryNumber, greaterThanOrEqualTo(7));
+          expect(mercenaryNumber, lessThanOrEqualTo(42));
+
+          print('✅ Roll 4 detailed verification passed!');
+        },
+      );
 
       test('Roll 5: Patrulha (2d6) + Jogue na tabela 4.23 + Sem defesas', () {
         final camp = service.generateCampWithRolls(5, 5, 5, 5, 5);
@@ -236,17 +242,17 @@ void main() {
         print('Tents: ${camp.tents}');
         print('Watch: ${camp.watch}');
         print('Defenses: ${camp.defenses}');
-        
-        expect(camp.type, matches(RegExp(r'\d+ Patrulha')));
-        expect(special, equals('Jogue na tabela 4.23'));
+
+        expect(camp.type, matches(RegExp(r'^uma patrulha de \d+ membros?$')));
+        expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
         expect(camp.tents, equals('Não há tendas'));
         expect(camp.watch, equals('Patrulha montada'));
         expect(camp.defenses, equals('Sem defesas'));
-        
-        final patrolNumber = int.parse(camp.type.split(' ')[0]);
+
+        final patrolNumber = int.parse(camp.type.split(' ')[3]);
         expect(patrolNumber, greaterThanOrEqualTo(2));
         expect(patrolNumber, lessThanOrEqualTo(12));
-        
+
         print('✅ Roll 5 detailed verification passed!');
       });
 
@@ -260,13 +266,13 @@ void main() {
         print('Tents: ${camp.tents}');
         print('Watch: ${camp.watch}');
         print('Defenses: ${camp.defenses}');
-        
+
         expect(camp.type, equals(camp.special));
-        expect(special, equals('Jogue na tabela 4.23'));
+        expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
         expect(camp.tents, equals('Não há tendas'));
         expect(camp.watch, equals('Sem vigília'));
         expect(camp.defenses, equals('Sem defesas'));
-        
+
         print('✅ Roll 6 detailed verification passed!');
       });
     });
@@ -281,7 +287,7 @@ void main() {
         print('Leaders: ${tribe.leaders}');
         print('Religious: ${tribe.religious}');
         print('Special: ${tribe.special}');
-        
+
         expect(tribe.type, equals('Orc'));
         expect(tribe.members, greaterThanOrEqualTo(30));
         expect(tribe.members, lessThanOrEqualTo(300));
@@ -292,7 +298,7 @@ void main() {
         expect(tribe.religious, lessThanOrEqualTo(3));
         expect(tribe.special, greaterThanOrEqualTo(0));
         expect(tribe.special, lessThanOrEqualTo(6));
-        
+
         print('✅ Subterranean Roll 1 detailed verification passed!');
       });
 
@@ -305,7 +311,7 @@ void main() {
         print('Leaders: ${tribe.leaders}');
         print('Religious: ${tribe.religious}');
         print('Special: ${tribe.special}');
-        
+
         expect(tribe.type, equals('Orc'));
         expect(tribe.members, greaterThanOrEqualTo(30));
         expect(tribe.members, lessThanOrEqualTo(300));
@@ -316,7 +322,7 @@ void main() {
         expect(tribe.religious, lessThanOrEqualTo(3));
         expect(tribe.special, greaterThanOrEqualTo(0));
         expect(tribe.special, lessThanOrEqualTo(6));
-        
+
         print('✅ Forests Roll 1 detailed verification passed!');
       });
 
@@ -329,7 +335,7 @@ void main() {
         print('Leaders: ${tribe.leaders}');
         print('Religious: ${tribe.religious}');
         print('Special: ${tribe.special}');
-        
+
         expect(tribe.type, equals('Ogro'));
         expect(tribe.members, greaterThanOrEqualTo(2));
         expect(tribe.members, lessThanOrEqualTo(20));
@@ -338,7 +344,7 @@ void main() {
         expect(tribe.leaders, equals(1));
         expect(tribe.religious, equals(0));
         expect(tribe.special, equals(0));
-        
+
         print('✅ Deserts Roll 1 detailed verification passed!');
       });
 
@@ -351,7 +357,7 @@ void main() {
         print('Leaders: ${tribe.leaders}');
         print('Religious: ${tribe.religious}');
         print('Special: ${tribe.special}');
-        
+
         expect(tribe.type, equals('Goblin'));
         expect(tribe.members, greaterThanOrEqualTo(40));
         expect(tribe.members, lessThanOrEqualTo(400));
@@ -362,7 +368,7 @@ void main() {
         expect(tribe.religious, lessThanOrEqualTo(4));
         expect(tribe.special, greaterThanOrEqualTo(0));
         expect(tribe.special, lessThanOrEqualTo(8));
-        
+
         print('✅ Hills Roll 1 detailed verification passed!');
       });
 
@@ -375,7 +381,7 @@ void main() {
         print('Leaders: ${tribe.leaders}');
         print('Religious: ${tribe.religious}');
         print('Special: ${tribe.special}');
-        
+
         expect(tribe.type, equals('Ogro'));
         expect(tribe.members, greaterThanOrEqualTo(2));
         expect(tribe.members, lessThanOrEqualTo(20));
@@ -384,9 +390,9 @@ void main() {
         expect(tribe.leaders, equals(1));
         expect(tribe.religious, equals(0));
         expect(tribe.special, equals(0));
-        
+
         print('✅ Mountains Roll 1 detailed verification passed!');
       });
     });
   });
-} 
+}

@@ -4,6 +4,7 @@ import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
+import '../../../utils/texto.dart';
 import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
@@ -31,17 +32,7 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
 
   void _avancar() => setState(() => _sessao.avancar());
 
-  void _investigar() {
-    final r = _sessao.investigar();
-    setState(() {});
-    if (r == null) return;
-    final aviso = r.eliminated == null
-        ? 'Nada a descobrir aqui.'
-        : 'Cai ${r.eliminated!.label}: ${semPonto(r.eliminatedText ?? '')}.';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(r.found ? aviso : 'A câmara não revela nada.')),
-    );
-  }
+  void _abrirCamaraFinal() => setState(() => _sessao.abrirCamaraFinal());
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +72,7 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _comodo(),
-              if (_sessao.comodos.length > 1) ...[
+              if (_sessao.comodos.length > 1 && !_sessao.terminada) ...[
                 const SizedBox(height: 16),
                 _Caminho(
                   sessao: _sessao,
@@ -113,6 +104,9 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
 
   Widget _comodo() {
     final sala = _sessao.comodoAtual;
+    if (_sessao.terminada) {
+      return PainelFim(sessao: _sessao, aoRecomecar: _novaAventura);
+    }
     if (sala == null) {
       return Painel(
         child: Vazio(
@@ -128,14 +122,16 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
     return PainelComodo(
       sala: sala,
       numero: _sessao.atual + 1,
-      aoInvestigar: _investigar,
-      aoProcurarPorta: () => setState(() => _sessao.procurarPortaSecreta()),
+      misterioDesvendado: _sessao.misterioDesvendado,
+      aoProcurarPorta: (elfo) =>
+          setState(() => _sessao.procurarPortaSecreta(elfo: elfo)),
       aoAvancar: _avancar,
+      aoAbrirCamaraFinal: _abrirCamaraFinal,
     );
   }
 }
 
-/// Tipo, entrada, turnos e, no fim, a Câmara Final.
+/// Tipo, entrada, turnos e, quando desvendado, o mistério.
 class _Masmorra extends StatelessWidget {
   final SessaoSolo sessao;
   final VoidCallback aoMudar;
@@ -145,16 +141,23 @@ class _Masmorra extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = sessao.masmorra;
     final q = sessao.quadro;
-    final fim = sessao.camaraFinal;
     final linha = m.entranceEliminatedRow;
+    final tema = Theme.of(context);
 
     return Painel(
       destaque: q.isFinalMysteryRevealed,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TituloSecao(m.entrance),
-          LinhaRolagem('Masmorra', m.type, dado: '2d6: ${m.typeRoll}'),
+          TituloSecao(nomeDaEntrada(m)),
+          LinhaRolagem(
+            'Masmorra',
+            entradaLivre(m)
+                ? 'Tipo e entrada à sua escolha. Decida ou pergunte ao '
+                      'oráculo.'
+                : m.type,
+            dado: '2d6: ${m.typeRoll}',
+          ),
           if (linha != null)
             LinhaRolagem(
               'Pista na entrada',
@@ -167,13 +170,34 @@ class _Masmorra extends StatelessWidget {
               Expanded(child: Marcador('${sessao.comodos.length}', 'cômodos')),
               Expanded(child: Marcador('${sessao.turnos}', 'turnos')),
               TextButton(
-                onPressed: () {
-                  sessao.passarTurno();
-                  aoMudar();
-                },
+                onPressed: sessao.podePassarTurno
+                    ? () {
+                        sessao.passarTurno();
+                        aoMudar();
+                      }
+                    : null,
                 child: const Text('Passar um turno'),
               ),
             ],
+          ),
+          CheckboxListTile(
+            value: sessao.luzOuBarulho,
+            onChanged: (v) {
+              sessao.luzOuBarulho = v ?? false;
+              aoMudar();
+            },
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text('Tochas acesas ou barulho'),
+          ),
+          Text(
+            sessao.luzOuBarulho
+                ? 'A cada 2 turnos, 1-2 em 1d6 de um monstro errante, '
+                      'tirado da coluna Encontros.'
+                : 'A cada 2 turnos, 1 em 1d6 de um monstro errante, '
+                      'tirado da coluna Encontros.',
+            style: tema.textTheme.bodySmall,
           ),
           if (q.isFinalMysteryRevealed) ...[
             const Divider(),
@@ -182,35 +206,83 @@ class _Masmorra extends StatelessWidget {
               style: AppTheme.display(20, color: AppColors.primary),
             ),
             const SizedBox(height: 6),
-            Text(
-              'Criada por ${semPonto(q.remainingA ?? '')} para '
-              '${semPonto(q.remainingB ?? '').toLowerCase()} '
-              '${semPonto(q.remainingC ?? '')}.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 12),
-            if (fim == null)
-              FilledButton(
-                onPressed: () {
-                  sessao.abrirCamaraFinal();
-                  aoMudar();
-                },
-                child: const Text('Abrir a Câmara Final'),
-              )
-            else ...[
-              LinhaRolagem(
-                'A masmorra',
-                fim.aText.replaceAll(RegExp(r'\s*\([BCD]\)'), ''),
-                dado: 'Subtabela A, 1d6: ${fim.aRoll}',
-              ),
-              LinhaRolagem(
-                'E então',
-                fim.subText,
-                dado: 'Subtabela ${fim.subTable}, 1d6: ${fim.subRoll}',
-                nota: 'Monte a câmara com isso e use o oráculo no que faltar.',
-              ),
-            ],
+            Text(fraseDoMisterio(q), style: tema.textTheme.bodyLarge),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A aventura acabou: o mistério, a Câmara Final e o recomeço.
+class PainelFim extends StatelessWidget {
+  final SessaoSolo sessao;
+  final VoidCallback aoRecomecar;
+  const PainelFim({super.key, required this.sessao, required this.aoRecomecar});
+
+  @override
+  Widget build(BuildContext context) {
+    final fim = sessao.camaraFinal!;
+    final tema = Theme.of(context);
+    return Painel(
+      destaque: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'A Câmara Final',
+                      style: AppTheme.display(24, color: AppColors.primary),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      fraseDoMisterio(sessao.quadro),
+                      style: tema.textTheme.titleMedium,
+                    ),
+                  ],
+                ),
+              ),
+              Ilustracao(Ilustracoes.salaCovil, width: 96, height: 96),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Fio(largura: 120),
+          const SizedBox(height: 14),
+          LinhaRolagem(
+            'A masmorra',
+            resultadoDaMasmorra(fim),
+            dado: 'Subtabela A, 1d6: ${fim.aRoll}',
+          ),
+          LinhaRolagem(
+            'E então',
+            fim.subText,
+            dado: 'Subtabela ${fim.subTable}, 1d6: ${fim.subRoll}',
+            nota: 'Monte a câmara com isso e use o oráculo no que faltar.',
+          ),
+          Text(
+            ajustarTexto(
+              'A exploração termina aqui, depois de '
+              '${sessao.comodos.length} cômodos e ${sessao.turnos} turnos.',
+            ),
+            style: tema.textTheme.bodyMedium?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: aoRecomecar,
+              child: const Text('Nova masmorra'),
+            ),
+          ),
         ],
       ),
     );
@@ -299,7 +371,10 @@ class _Diario extends StatelessWidget {
             ),
           if (sessao.diario.length > 40)
             Text(
-              'Mais ${sessao.diario.length - 40} entradas no documento salvo.',
+              ajustarTexto(
+                'Mais ${sessao.diario.length - 40} entradas no documento '
+                'salvo.',
+              ),
               style: tema.textTheme.bodySmall,
             ),
         ],

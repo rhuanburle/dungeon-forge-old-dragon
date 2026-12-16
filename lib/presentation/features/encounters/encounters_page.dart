@@ -42,6 +42,10 @@ class _EncountersPageState extends State<EncountersPage> {
     DifficultyLevel.challenging,
   ];
 
+  /// O livro deixa o Mestre aumentar ou diminuir em 50% o número sorteado
+  /// (Guia Ermos p. 86).
+  static const _opcoesAjuste = [0.0, 0.5, -0.5];
+
   final _servico = EncounterGenerationService();
 
   TerrainType _terreno = TerrainType.plains;
@@ -56,43 +60,78 @@ class _EncountersPageState extends State<EncountersPage> {
   DangerLevel _periculosidade = DangerLevel.normal;
   bool _explorar = false;
   bool _cacar = false;
+  bool _barulhoOuLuz = false;
   List<EncounterCheck>? _testes;
 
+  /// Encontro rolado para cada teste positivo, na posição do teste.
+  final Map<int, EncounterGeneration> _encontrosDosTestes = {};
+
+  EncounterGenerationRequest _pedido() => EncounterGenerationRequest(
+    terrainType: _terreno,
+    difficultyLevel: _dificuldade,
+    partyLevel: _nivel,
+    quantityAdjustment: _ajuste,
+    neighborTerrain: _terreno == TerrainType.oceans ? _vizinho : null,
+  );
+
+  void _guardar(List<EncounterGeneration> novos) {
+    for (final e in novos.reversed) {
+      _historico.insert(0, e);
+    }
+    while (_historico.length > _limiteHistorico) {
+      _historico.removeLast();
+    }
+    _atual = novos.first;
+  }
+
   void _rolar() {
-    final encontro = _servico.generateEncounter(
-      EncounterGenerationRequest(
-        terrainType: _terreno,
-        difficultyLevel: _dificuldade,
-        partyLevel: _nivel,
-        quantityAdjustment: _ajuste,
-        neighborTerrain: _terreno == TerrainType.oceans ? _vizinho : null,
-      ),
-    );
-    setState(() {
-      _atual = encontro;
-      _historico.insert(0, encontro);
-      if (_historico.length > _limiteHistorico) _historico.removeLast();
-    });
+    final encontro = _servico.generateEncounter(_pedido());
+    setState(() => _guardar([encontro]));
   }
 
   void _testarHex() {
     setState(() {
-      _testes = _servico.checksForHex(
-        terrain: _terreno,
-        danger: _periculosidade,
-        exploring: _explorar,
-        hunting: _cacar,
-      );
+      _encontrosDosTestes.clear();
+      _testes = _terreno == TerrainType.subterranean
+          ? [_servico.checkDungeon(noiseOrLight: _barulhoOuLuz)]
+          : _servico.checksForHex(
+              terrain: _terreno,
+              danger: _periculosidade,
+              exploring: _explorar,
+              hunting: _cacar,
+            );
     });
+  }
+
+  /// Um encontro para cada teste que deu encontro.
+  void _rolarDosTestes() {
+    final testes = _testes!;
+    final encontros = _servico.encountersForChecks(testes, _pedido());
+    final positivos = [
+      for (var i = 0; i < testes.length; i++)
+        if (testes[i].hasEncounter) i,
+    ];
+    setState(() {
+      _encontrosDosTestes
+        ..clear()
+        ..addAll({
+          for (var k = 0; k < positivos.length; k++) positivos[k]: encontros[k],
+        });
+      _guardar(encontros);
+    });
+  }
+
+  void _limparTestes() {
+    _testes = null;
+    _encontrosDosTestes.clear();
   }
 
   void _mudarTerreno(TerrainType t) => setState(() {
     _terreno = t;
-    _testes = null;
+    _limparTestes();
   });
 
-  Documento _documento() =>
-      encontrosParaDocumento(_atual!, _historico, ajuste: _ajuste);
+  Documento _documento() => encontrosParaDocumento(_atual!, _historico);
 
   @override
   Widget build(BuildContext context) {
@@ -184,13 +223,20 @@ class _EncountersPageState extends State<EncountersPage> {
             ),
           ],
           const SizedBox(height: 10),
-          Seletor<DifficultyLevel>(
-            rotulo: 'Dificuldade da tabela',
-            valor: _dificuldade,
-            opcoes: _dificuldades,
-            nome: (d) => '${d.description}, 1d${d.diceSides}',
-            aoMudar: (v) => setState(() => _dificuldade = v),
-          ),
+          if (_terreno == TerrainType.extraplanar)
+            Text(
+              'Fora deste plano a tabela usa sempre 1d8, e o nível do grupo '
+              'escolhe a coluna.',
+              style: tema.textTheme.bodySmall,
+            )
+          else
+            Seletor<DifficultyLevel>(
+              rotulo: 'Dificuldade da tabela',
+              valor: _dificuldade,
+              opcoes: _dificuldades,
+              nome: (d) => '${d.description}, 1d${d.diceSides}',
+              aoMudar: (v) => setState(() => _dificuldade = v),
+            ),
           const SizedBox(height: 10),
           Seletor<PartyLevel>(
             rotulo: 'Nível do grupo',
@@ -199,32 +245,22 @@ class _EncountersPageState extends State<EncountersPage> {
             nome: (l) => '${l.description}, ${l.levelRange}',
             aoMudar: (v) => setState(() => _nivel = v),
           ),
-          const Divider(height: 32),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Ajuste do número',
-                  style: tema.textTheme.titleSmall,
-                ),
-              ),
-              Text(
-                _ajuste == 0 ? 'Nenhum' : porcentagem(_ajuste),
-                style: AppTheme.display(16, color: AppColors.primary),
-              ),
-            ],
+          const SizedBox(height: 10),
+          Seletor<double>(
+            rotulo: 'Número sorteado',
+            valor: _ajuste,
+            opcoes: _opcoesAjuste,
+            nome: (a) => a == 0
+                ? 'Como saiu no dado'
+                : a > 0
+                ? '50% a mais'
+                : '50% a menos',
+            aoMudar: (v) => setState(() => _ajuste = v),
           ),
-          Slider(
-            value: _ajuste,
-            min: -EncounterGeneration.maxAdjustment,
-            max: EncounterGeneration.maxAdjustment,
-            divisions: 10,
-            label: porcentagem(_ajuste),
-            onChanged: (v) => setState(() => _ajuste = v),
-          ),
+          const SizedBox(height: 6),
           Text(
-            'O Mestre pode aumentar ou diminuir em até 50% o número sorteado. '
-            'Solitários não mudam.',
+            'O Mestre pode aumentar ou diminuir em 50% a quantidade sorteada '
+            'no dado. Solitários e grupos de humanos não mudam.',
             style: tema.textTheme.bodySmall,
           ),
         ],
@@ -244,10 +280,34 @@ class _EncountersPageState extends State<EncountersPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const TituloSecao('O encontro acontece?'),
-          if (dado == null)
+          if (_terreno == TerrainType.subterranean) ...[
             Text(
-              'O Guia Ermos não traz teste de encontro para '
-              '${_terreno.description}.',
+              'Na masmorra, um teste a cada 2 turnos: 1 chance em 1d6. '
+              'Barulho alto ou luz de tocha, fogueira ou lanterna sobe para '
+              '1-2.',
+              style: tema.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            _chave('Barulho alto ou luz acesa', _barulhoOuLuz, (v) {
+              setState(() {
+                _barulhoOuLuz = v;
+                _limparTestes();
+              });
+            }),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: _testarHex,
+                child: const Text('Testar os 2 turnos'),
+              ),
+            ),
+            if (_testes != null) ..._resultadoTestes(_testes!),
+          ] else if (dado == null)
+            Text(
+              'A Tabela 3.1 não dá chance de encontro ${_terreno.lugar}. '
+              'Teste com o dado do terreno mais parecido com o lugar onde o '
+              'grupo está.',
               style: tema.textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary,
                 fontStyle: FontStyle.italic,
@@ -267,20 +327,20 @@ class _EncountersPageState extends State<EncountersPage> {
               nome: (p) => '${p.description}, ${_chances(p, dado)}',
               aoMudar: (v) => setState(() {
                 _periculosidade = v;
-                _testes = null;
+                _limparTestes();
               }),
             ),
             const SizedBox(height: 8),
             _chave('O grupo explora o Hex', _explorar, (v) {
               setState(() {
                 _explorar = v;
-                _testes = null;
+                _limparTestes();
               });
             }),
             _chave('Alguém sai para caçar', _cacar, (v) {
               setState(() {
                 _cacar = v;
-                _testes = null;
+                _limparTestes();
               });
             }),
             const SizedBox(height: 12),
@@ -304,44 +364,73 @@ class _EncountersPageState extends State<EncountersPage> {
 
   List<Widget> _resultadoTestes(List<EncounterCheck> testes) {
     final tema = Theme.of(context);
-    final algum = testes.any((t) => t.hasEncounter);
+    final positivos = testes.where((t) => t.hasEncounter).length;
+    final rolados = _encontrosDosTestes.isNotEmpty;
     return [
       const SizedBox(height: 14),
-      for (final t in testes)
+      for (var i = 0; i < testes.length; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text.rich(
-            TextSpan(
-              style: tema.textTheme.bodyMedium,
-              children: [
-                TextSpan(text: '${t.reason.description}: ${t.dice} deu '),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
                 TextSpan(
-                  text: '${t.roll}',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: tema.textTheme.bodyMedium,
+                  children: [
+                    TextSpan(
+                      text:
+                          '${testes[i].reason.description}: '
+                          '${testes[i].dice} deu ',
+                    ),
+                    TextSpan(
+                      text: '${testes[i].roll}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const TextSpan(text: ', '),
+                    TextSpan(
+                      text: testes[i].hasEncounter ? 'encontro.' : 'nada.',
+                      style: testes[i].hasEncounter
+                          ? AppTheme.display(16, color: AppColors.primary)
+                          : null,
+                    ),
+                  ],
                 ),
-                const TextSpan(text: ', '),
-                TextSpan(
-                  text: t.hasEncounter ? 'encontro.' : 'nada.',
-                  style: t.hasEncounter
-                      ? AppTheme.display(16, color: AppColors.primary)
-                      : null,
+              ),
+              if (_encontrosDosTestes[i] case final e?)
+                InkWell(
+                  onTap: () => setState(() => _atual = e),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12, top: 2),
+                    child: Text(
+                      'Aparece: ${e.monsterName}, ${quantidadeComAjuste(e)}.',
+                      style: tema.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       const SizedBox(height: 6),
-      if (algum)
+      if (positivos > 0 && !rolados)
         SizedBox(
           width: double.infinity,
           child: FilledButton(
-            onPressed: _rolar,
-            child: const Text('Rolar quem aparece'),
+            onPressed: _rolarDosTestes,
+            child: Text(
+              positivos == 1
+                  ? 'Rolar quem aparece'
+                  : 'Rolar os $positivos encontros',
+            ),
           ),
         )
-      else
+      else if (positivos == 0)
         Text(
-          'O dia passa sem visitas.',
+          _terreno == TerrainType.subterranean
+              ? 'Os corredores seguem quietos.'
+              : 'O dia passa sem visitas.',
           style: tema.textTheme.bodySmall?.copyWith(
             fontStyle: FontStyle.italic,
           ),
@@ -378,7 +467,7 @@ class _EncountersPageState extends State<EncountersPage> {
         ),
       );
     }
-    return _CartaoEncontro(encontro: e, ajuste: _ajuste);
+    return _CartaoEncontro(encontro: e);
   }
 
   Widget _listaHistorico() {
@@ -415,9 +504,8 @@ class _EncountersPageState extends State<EncountersPage> {
 
 class _CartaoEncontro extends StatelessWidget {
   final EncounterGeneration encontro;
-  final double ajuste;
 
-  const _CartaoEncontro({required this.encontro, required this.ajuste});
+  const _CartaoEncontro({required this.encontro});
 
   @override
   Widget build(BuildContext context) {
@@ -429,7 +517,7 @@ class _CartaoEncontro extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Encontro em ${e.terrainType.description}',
+          'Encontro ${e.terrainType.lugar}',
           style: AppTheme.display(15, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 4),
@@ -438,22 +526,26 @@ class _CartaoEncontro extends StatelessWidget {
         const Fio(largura: 72),
         const SizedBox(height: 10),
         Text(
-          quantidadeComAjuste(e, ajuste),
+          quantidadeComAjuste(e),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: AppFonts.body,
             fontWeight: FontWeight.w700,
             color: AppColors.primary,
           ),
         ),
-        if (e.quantityUnspecified)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              'A tabela de Humanos não dá número. O tamanho do grupo está no '
-              'Livro de Monstros.',
-              style: tema.textTheme.bodySmall,
+        if (e.isGroup) ...[
+          const SizedBox(height: 6),
+          for (final m in e.group)
+            Text(m.label, style: tema.textTheme.bodyMedium),
+          if (e.groupCamp != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'Num acampamento seriam ${acampamentoLegivel(e)}.',
+                style: tema.textTheme.bodySmall,
+              ),
             ),
-          ),
+        ],
       ],
     );
 
@@ -491,11 +583,11 @@ class _CartaoEncontro extends StatelessWidget {
             '${e.partyLevel.description}, ${e.partyLevel.levelRange}',
           ),
           LinhaFicha(
-            'Dificuldade',
-            '${e.difficultyLevel.description}, '
-                '1d${e.difficultyLevel.diceSides}',
+            e.usesDifficulty ? 'Dificuldade' : 'Dado da tabela',
+            dadoDaTabela(e),
           ),
           if (e.source != null) LinhaFicha('Fonte', e.source!),
+          if (e.bookReference != null) LinhaFicha('Ficha', e.bookReference!),
         ],
       ),
     );
@@ -533,7 +625,7 @@ class _LinhaHistorico extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text(e.quantityLabel, style: tema.textTheme.bodyMedium),
+            Text(quantidadeComAjuste(e), style: tema.textTheme.bodyMedium),
           ],
         ),
       ),

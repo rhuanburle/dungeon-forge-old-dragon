@@ -48,8 +48,8 @@ enum AncestralThingType {
 
 /// Enum para representar condições de coisa ancestral
 enum AncestralCondition {
-  partiallyCovered('Parcialmente coberto(a)'),
-  totallyCovered('Totalmente coberta'),
+  partiallyCovered('Parcialmente coberto'),
+  totallyCovered('Totalmente coberto'),
   overgrown('Sobre'),
   inCrevice('Dentro de uma fenda'),
   inCrater('Em uma enorme cratera'),

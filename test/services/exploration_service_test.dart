@@ -794,8 +794,8 @@ void main() {
         expect(result.type, isA<CastleFortType>());
         expect(result.description, isNotEmpty);
         expect(result.details, isNotEmpty);
-        expect(result.size, isNotEmpty);
-        expect(result.defenses, isNotEmpty);
+        // 4.30: a Torre só tem andares e o Forte só tem defesas.
+        expect('${result.size}${result.defenses}', isNotEmpty);
         expect(result.occupants, isNotEmpty);
       });
 
@@ -839,7 +839,9 @@ void main() {
         // Verifica se as informações estão separadas em seções
         expect(result.description, contains('Tipo:'));
         expect(result.description, contains('Condição:'));
-        expect(result.description, contains('Material:'));
+        // O material da 4.4 entra na própria Condição ("Parcialmente
+        // cobertas de cinzas"), sem linha à parte (Guia Ermos p. 50).
+        expect(result.description, isNot(contains('Material:')));
         expect(result.description, contains('Estado:'));
         expect(result.description, contains('Guardião:'));
       });

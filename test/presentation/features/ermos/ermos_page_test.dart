@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dungeon_forge/enums/exploration_enums.dart';
+import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_page.dart';
 import 'package:dungeon_forge/presentation/features/ermos/widgets/ficha_achado.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
@@ -73,5 +75,29 @@ void main() {
     await tester.tap(seguir());
     await tester.pump();
     expect(find.textContaining('Hex 2'), findsWidgets);
+  });
+
+  testWidgets('rio que acabou não tem botão de seguir', (tester) async {
+    final gerador = GeradorDeAchados();
+    final r = gerador.servico.generateRiversRoadsIslandsWithRolls(
+      isOcean: false,
+      hasRiver: false,
+      typeRoll: 6,
+      directionRoll: 1,
+    );
+    final a = gerador.curso(r, HexTerrain.forest)..encerrado = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: FichaAchado(achado: a, aoSeguir: () {}),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('O rio acaba aqui.'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Seguir o rio'), findsNothing);
+    expect(find.textContaining('na floresta'), findsWidgets);
   });
 }

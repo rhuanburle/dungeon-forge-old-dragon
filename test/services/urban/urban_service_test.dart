@@ -1,4 +1,5 @@
 import 'package:dungeon_forge/services/urban/urban_service.dart';
+import 'package:dungeon_forge/tables/urban/evento_tables.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
 import 'package:test/test.dart';
 
@@ -22,7 +23,7 @@ void main() {
       expect(l.governo.valor, 'Comuna/Conselho');
       expect(l.alinhamento.valor, 'Caótico');
       expect(l.titulo, 'Assentamento');
-      expect(l.campos().first.key, 'População (1d6: 4)');
+      expect(l.campos().first.key, 'População, 1d6: 4');
       expect(d.esgotado, isTrue);
     });
 
@@ -82,12 +83,14 @@ void main() {
       expect(c.distritos.last.dado, isNull); // > 50 mil habitantes
       expect(c.atividade, 'Serviços'); // dado diferente 6
       expect(c.resultadoMaisRepetido, 3);
+      // p. 92: Especialidade = maior número que se repete (6, duas vezes).
+      expect(c.resultadoEspecialidade, 6);
       expect(
         c.especialidade,
-        'Atividades Militares (sede de esquadra, exército, etc.)',
+        'Atividades Financeiras (bancos, pregões e cunhagem)',
       );
       expect(c.estatutoPolitico, 'Domínio');
-      expect(c.combinacao, 'Uma Trinca');
+      expect(c.combinacao, 'uma trinca');
       expect(c.alinhamento, 'Neutro');
       expect(c.muralhas, contains('parcial'));
       expect(c.portoes, 2);
@@ -151,7 +154,7 @@ void main() {
       expect(d.pedidos, ['1d100', '1d100']);
       expect(n.classeSocial.valor, 'Homem Livre');
       expect(n.ocupacao!.valor, 'Trabalhador Livre');
-      expect(n.campos()[1].key, 'Ocupação (1d100: 30)');
+      expect(n.campos()[1].key, 'Ocupação, 1d100: 30');
     });
     test('p. 16: Clero e Nobreza', () {
       expect(
@@ -194,13 +197,21 @@ void main() {
       expect(
         s.fraseInicial,
         startsWith(
-          '“Dizem que [SUJEITO] da O CONSELHO REAL/MINISTROS DO REI planeja '
-          '[AÇÃO]',
+          '“Dizem que alguém do Conselho Real (ou dos ministros do rei) '
+          'planeja algo contra alguém da Igreja de… Ninguém',
         ),
       );
-      expect(s.fraseCompleta, contains('O CONSELHEIRO MAIS ANTIGO'));
-      expect(s.fraseCompleta, endsWith('UM JULGAMENTO INJUSTO.”'));
-      expect(s.campos(), hasLength(12));
+      expect(
+        s.fraseCompleta,
+        '“Dizem que o conselheiro mais antigo do Conselho Real (ou dos '
+        'ministros do rei) planeja roubar documentos de um diplomata '
+        'estrangeiro da Igreja de…, por conta de uma corrupção revelada, mas '
+        'houve um incêndio inesperado, e, se ninguém agir, o povo vai se '
+        'rebelar. Segundo um sargento de folga, tudo começou por causa de '
+        'um julgamento injusto.”',
+      );
+      expect(s.lacunas, ['Pista 5, facção: igreja de qual divindade?']);
+      expect(s.campos(), hasLength(14));
     });
   });
 
@@ -309,14 +320,55 @@ void main() {
       expect(e.evento, isNull);
       expect(e.notas.single, contains('cancelado'));
     });
-    test('p. 66: noite, Status 1, acima de 25 usa o evento 25', () {
+    test('p. 68: noite, Status 1: 1d20+20 = 30 → 30. Morte', () {
       final e = servico(DadosFixos([1, 10])).gerarEncontro(
         status: StatusDistrito.status1,
         periodo: PeriodoDoDia.noite,
       );
-      expect(e.numeroEvento, 25);
-      expect(e.evento!.titulo, 'Incêndio');
-      expect(e.notas.single, contains('30'));
+      expect(e.numeroEvento, 30);
+      expect(e.evento!.titulo, 'Morte');
+      expect(e.notas, isEmpty);
+    });
+    test('p. 68: noite, Status 1: 1d20 = 20 → 40. Desespero', () {
+      final e = servico(DadosFixos([4, 20])).gerarEncontro(
+        status: StatusDistrito.status1,
+        periodo: PeriodoDoDia.noite,
+      );
+      expect(e.numeroEvento, 40);
+      expect(e.evento!.titulo, 'Desespero');
+    });
+    test('p. 68: noite, Status 2: 1d20+10 = 28 → Execução; 38 com 1d4', () {
+      final e = servico(DadosFixos([3, 18])).gerarEncontro(
+        status: StatusDistrito.status2,
+        periodo: PeriodoDoDia.noite,
+      );
+      expect(e.numeroEvento, 28);
+      expect(e.evento!.titulo, 'Execução');
+      final r = servico(DadosFixos([3, 18, 4])).gerarEncontro(
+        status: StatusDistrito.status1,
+        periodo: PeriodoDoDia.noite,
+      );
+      expect(r.numeroEvento, 38);
+      expect(r.texto, contains('disputam violentamente ratos mortos'));
+    });
+    test('p. 66: noite, cada Status cai dentro da lista de 1 a 40', () {
+      final faixas = {1: (21, 40), 2: (11, 30), 3: (6, 25), 4: (-4, 15)};
+      for (final MapEntry(key: st, value: (lo, hi)) in faixas.entries) {
+        for (var d20 = 1; d20 <= 20; d20++) {
+          final e = servico(DadosFixos([1, d20, 1])).gerarEncontro(
+            status: StatusDistrito.deValor(st),
+            periodo: PeriodoDoDia.noite,
+          );
+          final total = d20 + modificadorEventoNoturnoPorStatus[st]!;
+          expect(total, inInclusiveRange(lo, hi));
+          if (total < 1) {
+            expect(e.ocorreu, isFalse);
+          } else {
+            expect(e.numeroEvento, total);
+            expect(e.evento, isNotNull);
+          }
+        }
+      }
     });
     test('p. 66: noite sem crime usa a Tabela 3.1', () {
       final d = DadosFixos([5, 7, 1, 1]);
@@ -327,6 +379,27 @@ void main() {
       expect(e.tipo, 'Cotidiano');
       expect(e.evento!.titulo, 'Carregadores');
       expect(e.texto, contains('transportar caixa pela rua'));
+    });
+    test('p. 66: noite sem crime nunca vira Crime (2d6 de novo)', () {
+      // Status 2: 2d6 = 4 é Crime; joga de novo: 7 Cotidiano.
+      final d = DadosFixos([6, 4, 7, 1, 1]);
+      final e = servico(d).gerarEncontro(
+        status: StatusDistrito.status2,
+        periodo: PeriodoDoDia.noite,
+      );
+      expect(d.pedidos, ['1d6', '2d6', '2d6', '1d20', '1d4']);
+      expect(e.tipo, 'Cotidiano');
+      expect(e.notas.single, contains('(4)'));
+      for (var seed = 0; seed < 400; seed++) {
+        final r = UrbanService(roller: DiceRoller.withSeed(seed)).gerarEncontro(
+          status: StatusDistrito.values[seed % 5],
+          periodo: PeriodoDoDia.noite,
+        );
+        if (r.dadoCrimeNoturno! > chanceCrimeNoturnoEm1d6) {
+          expect(r.tipo, isNot(contains('Crime')));
+          expect(r.notas.join(), isNot(contains('Enfrentar')));
+        }
+      }
     });
     test('p. 66: crime noturno na lista diurna de Crime (p. 64)', () {
       final e = servico(DadosFixos([2, 9])).gerarEncontro(
@@ -350,7 +423,7 @@ void main() {
         'Jogue 1d10 em Marcos Especiais',
         'Entrada de Masmorra…',
       ]);
-      expect(g.marcoCompleto, 'Entrada de Masmorra abandonado há muito tempo');
+      expect(g.marcoCompleto, 'Entrada de Masmorra abandonada há muito tempo');
     });
     test('p. 54: Marco sem "…" não joga Característica', () {
       final g = servico(DadosFixos([8, 1])).gerarGaleria();

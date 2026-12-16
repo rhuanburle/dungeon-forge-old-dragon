@@ -1,5 +1,11 @@
 import 'dart:math';
 
+import '../../enums/table_enums.dart';
+import '../../utils/dice_roller.dart';
+import '../../utils/gem_resolver.dart';
+import '../../utils/magic_item_resolver.dart';
+import '../../utils/texto.dart';
+import '../../utils/valuable_object_resolver.dart';
 import 'solo_dragon_models.dart';
 import 'solo_dragon_tables.dart';
 
@@ -13,15 +19,26 @@ class SoloDragonService {
   final Random _random;
   final List<int>? _scripted;
 
-  SoloDragonService() : _random = Random(), _scripted = null;
-  SoloDragonService.withSeed(int seed)
+  /// Dados das tabelas do LB1 usadas para detalhar o tesouro (gemas,
+  /// objetos de valor, itens mágicos).
+  final DiceRoller _lb1;
+
+  SoloDragonService({DiceRoller? lb1Dice})
+    : _random = Random(),
+      _scripted = null,
+      _lb1 = lb1Dice ?? DiceRoller();
+  SoloDragonService.withSeed(int seed, {DiceRoller? lb1Dice})
     : _random = Random(seed),
-      _scripted = null;
+      _scripted = null,
+      _lb1 = lb1Dice ?? DiceRoller.withSeed(seed);
 
   /// Dados pré-definidos (1..6), consumidos em ordem por [rollD6]. Para testes.
-  SoloDragonService.scripted(List<int> d6Rolls)
+  /// As tabelas do LB1 usam [lb1Dice] (ou uma semente fixa), sem consumir
+  /// esta lista.
+  SoloDragonService.scripted(List<int> d6Rolls, {DiceRoller? lb1Dice})
     : _random = Random(0),
-      _scripted = List<int>.from(d6Rolls);
+      _scripted = List<int>.from(d6Rolls),
+      _lb1 = lb1Dice ?? DiceRoller.withSeed(0);
 
   int rollD6() {
     final s = _scripted;
@@ -37,14 +54,28 @@ class SoloDragonService {
   /// d6+d6 como dezena e unidade (11..66).
   int rollD6D6() => rollD6() * 10 + rollD6();
 
+  /// Rola "Nd6" ou "Nd3" (o d3 sai de um d6: 1-2, 3-4, 5-6).
   int rollDice(String dice) {
-    final m = RegExp(r'^(\d+)d6$').firstMatch(dice);
+    final m = RegExp(r'^(\d+)d([36])$').firstMatch(dice);
     if (m == null) throw ArgumentError('Dado não suportado: $dice');
+    final d3 = m.group(2) == '3';
     var total = 0;
     for (int i = 0; i < int.parse(m.group(1)!); i++) {
-      total += rollD6();
+      final d6 = rollD6();
+      total += d3 ? (d6 + 1) ~/ 2 : d6;
     }
     return total;
+  }
+
+  /// Resolve um dado escrito no texto de uma célula, como o "1d3 caixões"
+  /// do conteúdo 15. Devolve o texto com o número e a rolagem ('1d3: 2').
+  (String, String?) resolveDiceInText(String text) {
+    final m = RegExp(r'(\d+d[36])').firstMatch(text);
+    if (m == null) return (text, null);
+    final dice = m.group(1)!;
+    final value = rollDice(dice);
+    final resolved = ajustarTexto(text.replaceFirst(dice, '$value'));
+    return (resolved, '$dice: $value');
   }
 
   /// Todos os resultados de d6+d6 (11..66) em ordem crescente.
@@ -140,7 +171,7 @@ class SoloDragonService {
   static bool isChamber(String roomType) =>
       roomType.toLowerCase().contains('câmara');
 
-  /// Coluna da A5.4 a usar para o próximo cômodo.
+  /// Coluna da A5.4 a usar para o próximo cômodo (LB2 p.162).
   static RoomContext nextRoomContext(SoloRoom? lastRoom) {
     if (lastRoom == null) return RoomContext.enteringDungeon;
     final t = lastRoom.type.toLowerCase();
@@ -187,13 +218,16 @@ class SoloDragonService {
     int? contentRoll, trapRoll, encounterRoll;
     CellColor? contentColor, trapColor;
     String content = '', trap = '', encounter = '';
+    String? contentDice;
     TreasureResult? treasure;
     var encounterFromTrapText = false;
 
     if (doorsColor.isColored) {
       contentRoll = rollD6D6();
       contentColor = contentColorFor(contentRoll);
-      content = getEventTextForRoll(contentRoll, EventColumn.content);
+      (content, contentDice) = resolveDiceInText(
+        getEventTextForRoll(contentRoll, EventColumn.content),
+      );
 
       if (contentColor == CellColor.yellow) treasure = rollTreasure();
 
@@ -214,6 +248,7 @@ class SoloDragonService {
       type: roomType,
       doors: getEventTextForRoll(doorsRoll, EventColumn.doors),
       content: content,
+      contentDice: contentDice,
       trap: trap,
       encounter: encounter,
       treasure: treasure?.summary ?? '',
@@ -236,8 +271,8 @@ class SoloDragonService {
     );
   }
 
-  /// Procurar porta secreta: 1 em 1d6 (LB1 p.73). Use [chanceIn6] maior para
-  /// bônus de raça/classe.
+  /// Procurar porta secreta: 1 em 1d6 (LB1 p.74). Um elfo que procura tem
+  /// 1-2 em 1d6 ([chanceIn6] = 2).
   SecretDoorSearchResult searchSecretDoor({int chanceIn6 = 1}) {
     final roll = rollD6();
     return SecretDoorSearchResult(
@@ -259,43 +294,78 @@ class SoloDragonService {
   // ==========================
   // A5.6 Tesouros (p.165)
   // ==========================
-  /// Rola 2d6 na A5.6 e resolve cada coluna "X em 1d6 para ...": rola 1d6 e,
-  /// se sair ≤ X, ganha o item (PO/PP com a quantidade rolada).
+  /// Rola 2d6 na A5.6 e resolve o tesouro.
   TreasureResult rollTreasure() => resolveTreasure(roll2d6());
 
+  /// O 2d6 dá o tipo (1ª coluna); depois rola-se só a(s) coluna(s) desse
+  /// tipo (ver [TreasureRow]). Cada "X em 1d6" é um 1d6: com ≤ X, o tesouro
+  /// está lá. PO e PP rolam a quantidade; gema, objeto de arte e item mágico
+  /// são detalhados pelas tabelas do LB1 (Tabela 9.8 de gemas, Tabela 9.7
+  /// de objetos de valor na coluna Obras de Arte, Tabela A1.1 de itens
+  /// mágicos), um de cada, porque a A5.6 não dá quantidade.
   TreasureResult resolveTreasure(int roll) {
     final row = SoloDragonTables.treasures[roll]!;
     final checks = <TreasureCheck>[];
 
-    void check(
-      String column,
-      TreasureChance? chance,
-      String Function(int?) reward,
-    ) {
-      if (chance == null) return;
+    for (final column in row.columnsForType) {
+      final chance = row.chanceFor(column);
+      if (chance == null) continue;
       final d6 = rollD6();
       final ok = d6 <= chance.chanceIn6;
       final amount = ok && chance.dice != null ? rollDice(chance.dice!) : null;
       checks.add(
         TreasureCheck(
-          column: column,
+          column: _treasureColumnNames[column]!,
           chanceIn6: chance.chanceIn6,
           roll: d6,
           success: ok,
           quantityDice: chance.dice,
           amount: amount,
-          reward: chance.fixedReward ?? reward(amount),
+          reward: ok ? _treasureReward(column, chance, amount) : '',
         ),
       );
     }
 
-    check('Peças de Ouro', row.gold, (n) => 'PO: ${n ?? 0}');
-    check('Peças de Prata', row.silver, (n) => 'PP: ${n ?? 0}');
-    check('Gemas', row.gems, (_) => 'Gemas');
-    check('Objetos de Arte', row.art, (_) => 'Objetos de arte');
-    check('Itens Mágicos', row.magic, (_) => 'Item mágico');
-
     return TreasureResult(roll: roll, type: row.type, checks: checks);
+  }
+
+  static const Map<TreasureColumn, String> _treasureColumnNames = {
+    TreasureColumn.gold: 'Peças de Ouro',
+    TreasureColumn.silver: 'Peças de Prata',
+    TreasureColumn.gems: 'Gemas',
+    TreasureColumn.art: 'Objetos de Arte',
+    TreasureColumn.magic: 'Itens Mágicos',
+  };
+
+  String _treasureReward(
+    TreasureColumn column,
+    TreasureChance chance,
+    int? amount,
+  ) {
+    if (chance.fixedReward != null) return chance.fixedReward!;
+    switch (column) {
+      case TreasureColumn.gold:
+        return '$amount PO';
+      case TreasureColumn.silver:
+        return '$amount PP';
+      case TreasureColumn.gems:
+        final gem = GemResolver.gemFor(_lb1.rollDice(2, 6));
+        final uncut = _lb1.rollDice(1, 6) <= 2;
+        final damaged = _lb1.rollDice(1, 6) == 1;
+        final text = GemResolver.describe(gem, uncut: uncut, damaged: damaged);
+        return 'Gema ${text[0].toLowerCase()}${text.substring(1)}';
+      case TreasureColumn.art:
+        final item = ValuableObjectResolver.itemFor(
+          'Obras de Arte',
+          _lb1.rollDice(2, 6),
+        );
+        return ValuableObjectResolver.describe(item, _lb1.rollDice(2, 6) * 100);
+      case TreasureColumn.magic:
+        return MagicItemResolver.resolveCategory(
+          MagicItemCategory.any,
+          dice: _lb1,
+        );
+    }
   }
 
   // ==========================
@@ -368,25 +438,9 @@ class SoloDragonService {
   }
 
   // ==========================
-  // Opcional (fora do LB2; fonte: "Suplemento Solo Dragon Dungeon",
-  // não verificada). Só o encontro 1 em 1d6 a cada 2 turnos vem do LB1 p.71.
+  // Encontro aleatório (LB1 p.72)
   // ==========================
-  OptionalEncounterResult rollOptionalEncounter1d20() {
-    final r = _random.nextInt(20) + 1;
-    var leader = false;
-    var base = r;
-    if (r == 19 || r == 20) {
-      leader = true;
-      base = _random.nextInt(18) + 1;
-    }
-    final name = _optionalEncounter1d20[base] ?? 'Criatura';
-    return OptionalEncounterResult(roll: r, name: name, isLeader: leader);
-  }
-
-  String rollTravelEventD6() => _travelEvents[rollD6()] ?? '';
-  String rollCityEventD6() => _cityEvents[rollD6()] ?? '';
-
-  bool shouldCheckRandomEncounter(int turnCount) => turnCount % 2 == 0;
+  /// A cada 2 turnos, 1 em 1d6; com luz de tochas ou barulho, 1-2 em 1d6.
   bool rollRandomEncounterChance({required bool noisyLight}) {
     final r = rollD6();
     return noisyLight ? r <= 2 : r == 1;
@@ -394,7 +448,8 @@ class SoloDragonService {
 }
 
 // ==========================
-// Detalhes de armadilhas: descrições do LB1 (Tabela 9.2, colunas 11-12).
+// Detalhes de armadilhas, das descrições do LB1 (p.148, "Coluna 11-12:
+// Armadilhas"). Só as armadilhas da A5.5 que batem com uma delas.
 // ==========================
 String getTrapDetail(String trapText) {
   final lower = trapText.toLowerCase();
@@ -404,117 +459,53 @@ String getTrapDetail(String trapText) {
 
   if (lower.contains('alarme') || lower.contains('sinet')) {
     return fmt('Alarme', [
-      'Sinetas ocultas por toda a sala soam ao serem ativadas',
-      'Alcance do alerta: ~50 m',
-      'Efeito: ninguém nessa área pode ser surpreendido',
+      'Sinetas escondidas soam por toda a sala',
+      'O alerta chega a 50 metros',
+      'Ninguém nesse raio pode ser surpreendido pelo grupo',
     ]);
   }
   if (lower.contains('bloco') && lower.contains('cai')) {
-    return fmt('Bloco que Cai', [
-      'Dano: 1d10 em alvos atingidos',
-      'Origem: teto',
-    ]);
+    return fmt('Bloco que Cai', ['Causa 1d10 de dano a quem for atingido']);
   }
   // Só os dardos envenenados (resultado 34) usam a descrição do LB1;
   // "Dardo sai de fissura na parede" não menciona veneno.
   if (lower.contains('dardo') && lower.contains('venen')) {
     return fmt('Dardos Envenenados', [
-      'Quantidade: 1d6 dardos por disparo',
-      'Dano: 1d4 por dardo',
-      'Efeito do veneno definido por você',
+      '1d6 dardos saem dos buracos nas paredes',
+      'Cada um causa 1d4 de dano',
+      'O efeito do veneno fica a seu critério',
     ]);
   }
-  if (lower.contains('desmoronament')) {
-    return fmt('Desmoronamento', [
-      'Efeito: interrompe o caminho atual',
-      'Remoção: 3d6+10 turnos para liberar a passagem',
-      'Alternativa: retornar e tentar outra rota',
-    ]);
+  if (lower.contains('fosso') && lower.contains('estaca')) {
+    return fmt('Fosso', ['Quem cai nas estacas sofre 2d6 de dano']);
   }
   if (lower.contains('fosso')) {
     return fmt('Fosso', [
-      'Dano: 2d6 ao cair sobre estacas',
-      'Variante: 1-2 em 1d6 não há estacas; há passagem para nível inferior',
-    ]);
-  }
-  if (lower.contains('guilhotina')) {
-    return fmt('Guilhotina Oculta', [
-      'Dano: 1d8',
-      'Gatilho: fio/placa de pressão',
-    ]);
-  }
-  if ((lower.contains('poço') || lower.contains('poco')) &&
-      (lower.contains('água') || lower.contains('agua'))) {
-    return fmt('Poço de Água', [
-      'Efeito: fonte no centro da sala',
-      'Pode ser inofensiva, profana, benta ou envenenada',
-    ]);
-  }
-  if (lower.contains('porta secreta')) {
-    return fmt('Porta Secreta', [
-      'Só revele se os personagens a descobrirem',
-      'Caso contrário, trate a sala como vazia',
+      'Estacas no fundo causam 2d6 de dano a quem cai',
+      'Com 1-2 em 1d6 não há estacas, e sim uma passagem para um nível '
+          'abaixo',
     ]);
   }
   if (lower.contains('portal')) {
     return fmt('Portal Dimensional', [
-      'Efeito: teleporta a salas aleatórias da mesma masmorra',
-      'Impacto: dificulta mapeamento',
+      'Leva o grupo a uma sala aleatória da mesma masmorra',
+      'O mapa feito até aqui deixa de ajudar',
     ]);
   }
   if (lower.contains('spray') ||
       lower.contains('ácido') ||
       lower.contains('acido')) {
     return fmt('Spray Ácido', [
-      'Alcance: até 6 m da armadilha',
-      'Dano: 1d4 ácido',
+      'Atinge todos até 6 metros da armadilha',
+      'Causa 1d4 de dano ácido',
     ]);
   }
   if (lower.contains('teto') &&
       (lower.contains('retr') || lower.contains('desce'))) {
     return fmt('Teto Retrátil', [
-      'Efeito: teto desce até esmagar todos na sala',
-      'Contramedida: Desarmar Armadilhas por um Ladrão em até 1d8 turnos',
+      'O teto desce até esmagar todos na sala',
+      'Só um Ladrão pode desarmar; sem isso, todos morrem em 1d8 turnos',
     ]);
   }
   return trapText;
 }
-
-const Map<int, String> _optionalEncounter1d20 = {
-  1: 'BUGBEAR',
-  2: 'CUBO GELATINOSO',
-  3: 'DRAGÃO VERMELHO',
-  4: 'ESQUELETO',
-  5: 'FUNGO PIGMEU',
-  6: 'GHOUL',
-  7: 'GIGANTE DA COLINA',
-  8: 'GOBLINS',
-  9: 'HOBGOBLIN',
-  10: 'HOMEM LAGARTO',
-  11: 'KOBOLDS',
-  12: 'OGRO',
-  13: 'ORC',
-  14: 'RATO GIGANTE',
-  15: 'SOMBRA',
-  16: 'TROLL',
-  17: 'URSO-CORUJA',
-  18: 'ZUMBIS',
-};
-
-const Map<int, String> _travelEvents = {
-  1: 'Encontro (role na Tabela 6).',
-  2: 'Obstáculo no Caminho: +1 dia de viagem; consuma 1 ração.',
-  3: 'Tempestade ou Clima Hostil: -1 PV.',
-  4: 'Pegadas frescas: teste de Sabedoria para evitar surpresa na próxima batalha.',
-  5: 'Viagem tranquila.',
-  6: 'Encontram abrigo seguro: Cura 1d4 PV.',
-};
-
-const Map<int, String> _cityEvents = {
-  1: 'Nova caravana: 10% de desconto na compra de itens.',
-  2: 'Aumento de impostos: preços sobem 25% nesta estadia.',
-  3: 'Festa/feira: chance de NPC amigável que oferece ajuda.',
-  4: 'Bando de ladrões: 1d6 em 1-2 perde 1d6x10 PO; 3-6 nada acontece.',
-  5: 'Recompensa por criatura específica: se surgir na próxima masmorra, vale o dobro do tesouro.',
-  6: 'Pequena epidemia: cura custa o dobro.',
-};

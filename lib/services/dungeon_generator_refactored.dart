@@ -67,7 +67,23 @@ class DungeonGeneratorRefactored {
     // Auto-configura o nível de tesouro baseado no PartyLevel se useTreasureByLevel é true
     TreasureLevel? finalTreasureLevel = treasureLevel;
     if (useTreasureByLevel && treasureLevel == null && partyLevel != null) {
-      finalTreasureLevel = _mapPartyLevelToTreasureLevel(partyLevel);
+      finalTreasureLevel = mapPartyLevelToTreasureLevel(partyLevel);
+    }
+
+    // "Novo Monstro" da Coluna 10: com as tabelas de encontro ligadas, sai
+    // delas (mesmo terreno e nível dos ocupantes).
+    String Function()? newMonster;
+    if (useEncounterTables &&
+        terrainType != null &&
+        difficultyLevel != null &&
+        partyLevel != null) {
+      newMonster = () => _dungeonDataService
+          .rollEncounterMonster(
+            terrainType: terrainType,
+            difficultyLevel: difficultyLevel,
+            partyLevel: partyLevel,
+          )
+          .label;
     }
 
     // Gera as salas
@@ -77,6 +93,7 @@ class DungeonGeneratorRefactored {
       dungeonData,
       finalTreasureLevel,
       useTreasureByLevel,
+      newMonster,
     );
 
     // Converte para o modelo final
@@ -90,6 +107,7 @@ class DungeonGeneratorRefactored {
     DungeonGenerationDto dungeonData,
     TreasureLevel? treasureLevel,
     bool useTreasureByLevel,
+    String Function()? newMonster,
   ) {
     final rooms = <Room>[];
 
@@ -102,6 +120,7 @@ class DungeonGeneratorRefactored {
         treasureLevel: treasureLevel,
         useTreasureByLevel: useTreasureByLevel,
         dice: _dice,
+        newMonster: newMonster,
       );
       rooms.add(room);
     }
@@ -122,13 +141,15 @@ class DungeonGeneratorRefactored {
     );
   }
 
-  /// Mapeia PartyLevel para TreasureLevel
-  TreasureLevel _mapPartyLevelToTreasureLevel(PartyLevel partyLevel) {
+  /// Faixa da Tabela 9.3 mais próxima do nível do grupo das tabelas de
+  /// encontro (só quando o nível do tesouro não foi escolhido): 1º-2º → 1º,
+  /// 3º-5º → 4º-5º, 6º ou mais → 6º-7º.
+  static TreasureLevel mapPartyLevelToTreasureLevel(PartyLevel partyLevel) {
     switch (partyLevel) {
       case PartyLevel.beginners:
         return TreasureLevel.level1;
       case PartyLevel.heroic:
-        return TreasureLevel.level2to3;
+        return TreasureLevel.level4to5;
       case PartyLevel.advanced:
         return TreasureLevel.level6to7;
     }

@@ -24,7 +24,8 @@ Em dezembro de 2026 cada gerador foi comparado, tabela por tabela, com os livros
 
 Onde o livro deixa margem, ficou a leitura mais literal, com um comentário no código:
 
-- o bônus de tesouro de armadilha e monstro vale só na coluna 13;
+- o bônus de tesouro de armadilha e monstro vale nas colunas 13, 14 e 15, que têm o asterisco da nota e a linha "12-14" (LB1 p. 146);
+- com a Tabela 9.3 ligada, a coluna 13 decide se a sala tem tesouro e a 9.3 dá o valor;
 - "Jogue Novamente" rola a mesma coluna;
 - a sobreposição de faixas da A1.1 segue a tabela impressa;
 - nas tabelas de encontro, animais sem número saem solitários, como manda a p. 86;

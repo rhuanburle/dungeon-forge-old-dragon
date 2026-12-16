@@ -1,3 +1,5 @@
+import '../utils/texto.dart';
+
 /// Forma comum de qualquer resultado gerado, para guardar, mostrar e exportar.
 ///
 /// Cada gerador converte o seu resultado num [Documento]; a aba Salvos,
@@ -71,7 +73,7 @@ class Campo {
   final String rotulo;
   final String valor;
 
-  const Campo(this.rotulo, this.valor);
+  Campo(this.rotulo, String valor) : valor = ajustarTexto(valor);
 
   Map<String, dynamic> toJson() => {'rotulo': rotulo, 'valor': valor};
 

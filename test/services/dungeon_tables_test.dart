@@ -45,10 +45,7 @@ void main() {
         // A 4.14 dá salas "por andar" (Guia Ermos p. 56): o total soma os
         // níveis, cada um com no máximo 35 salas (5d6+5).
         expect(dungeon.roomsPerFloor.length, equals(dungeon.floors));
-        expect(
-          dungeon.roomsPerFloor.every((r) => r >= 1 && r <= 35),
-          isTrue,
-        );
+        expect(dungeon.roomsPerFloor.every((r) => r >= 1 && r <= 35), isTrue);
         expect(
           dungeon.rooms,
           equals(dungeon.roomsPerFloor.fold<int>(0, (a, b) => a + b)),
@@ -89,7 +86,7 @@ void main() {
           // Verificar se a descrição contém os números resolvidos
           expect(
             dungeon.description,
-            matches(RegExp(r'\d+ andar(es)? e \d+ salas')),
+            matches(RegExp(r'\d+ andar(es)?.*, com \d+ salas?$')),
           );
         }
 
@@ -183,8 +180,10 @@ void main() {
         final roomLines = roomDetails.split('\n');
 
         // Verificar se há variação nos detalhes das salas
+        // Cada linha traz "Nível N, Sala M", então só repete se houver uma
+        // sala só (a 4.13 permite).
         final uniqueDetails = roomLines.toSet();
-        expect(uniqueDetails.length, greaterThan(1));
+        expect(uniqueDetails.length, roomLines.length);
 
         print(
           'Unique room details: ${uniqueDetails.length} out of ${roomLines.length}',

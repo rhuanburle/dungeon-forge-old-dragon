@@ -193,6 +193,221 @@ final sussurroOrigem = _pista('Pista 10 – Origem', const [
   'Um banquete envenenado',
 ]);
 
+// ---------------------------------------------------------------------------
+// Frase do Sussurro em texto corrido
+// ---------------------------------------------------------------------------
+//
+// O modelo da p. 20 junta as pistas como impressas ("Dizem que [SUJEITO] da
+// [FACÇÃO] planeja [AÇÃO] contra [ALVO]..."), o que gera "da A Guilda",
+// "planeja subornar contra" e "pode fazer com que ... pode queimar". Abaixo,
+// cada entrada da Tabela 2.1 ganha a forma que cabe na frase, em caixa
+// normal, e os conectivos mudam o mínimo para a frase ler bem com qualquer
+// combinação. O sentido de cada pista é o do livro.
+
+/// Pista 1 – Sujeito, como sujeito da frase.
+const List<String> sussurroSujeitoNaFrase = [
+  'o conselheiro mais antigo',
+  'o mestre de uma guilda',
+  'um espião estrangeiro',
+  'uma cortesã misteriosa',
+  'um sacerdote influente',
+  'um jovem capitão da guarda',
+  'o comandante dos portos',
+  'um magistrado severo',
+  'um viajante recém-chegado',
+  'um artista prestigiado',
+  'um mercenário poderoso',
+  'um nobre insuspeito',
+];
+
+/// Pistas 2 e 5 – Facção, já com a preposição "de" contraída
+/// ("da Guilda dos Mercadores", "de uma guilda de ladrões").
+const List<String> sussurroFaccaoComDe = [
+  'da Coroa Real (ou do governo da cidade)',
+  'do Conselho Real (ou dos ministros do rei)',
+  'da Guilda dos Mercadores',
+  'de um culto secreto de…',
+  'da Igreja de…',
+  'da Irmandade dos Assassinos',
+  'da Ordem dos Cavaleiros',
+  'da Guarda Local',
+  'de uma guilda de aventureiros',
+  'de uma guilda de ladrões',
+  'dos estivadores das docas',
+  'da Guilda dos…',
+];
+
+/// Pista 3 – Ação: o verbo e a preposição que liga ao alvo
+/// ('' = objeto direto, 'de', 'a' ou 'contra').
+const List<(String, String)> sussurroAcaoNaFrase = [
+  ('subornar', ''),
+  ('envenenar', ''),
+  ('roubar documentos', 'de'),
+  ('organizar um atentado', 'contra'),
+  ('criar uma lei', 'contra'),
+  ('sabotar os planos', 'de'),
+  ('contratar assassinos', 'contra'),
+  ('contratar mercenários', 'contra'),
+  ('sequestrar os herdeiros', 'de'),
+  ('infiltrar espiões junto', 'a'),
+  ('forjar provas', 'contra'),
+  ('manipular', ''),
+];
+
+/// Pista 4 – Alvo, com artigo.
+const List<String> sussurroAlvoNaFrase = [
+  'um capitão pirata',
+  'os cobradores de impostos',
+  'o mestre dos ladrões',
+  'um diplomata estrangeiro',
+  'o líder de uma facção rival',
+  'um grupo de camponeses',
+  'o comandante da guarda',
+  'o herdeiro legítimo',
+  'um comerciante rico',
+  'o chefe da guilda rival',
+  'um militar famoso',
+  'um líder religioso',
+];
+
+/// Pista 6 – Motivo, com artigo quando a frase pede ("por conta de ...").
+const List<String> sussurroMotivoNaFrase = [
+  'dívidas impagáveis',
+  'uma herança contestada',
+  'um oráculo sombrio',
+  'um assassinato encoberto',
+  'um segredo obscuro',
+  'uma corrupção revelada',
+  'contrabando de…',
+  'influência mágica',
+  'uma disputa religiosa',
+  'vingança pessoal',
+  'uma rivalidade familiar',
+  'um casamento arranjado',
+];
+
+/// Pista 7 – Reviravolta, como oração ("mas o líder adoeceu").
+const List<String> sussurroReviravoltaNaFrase = [
+  'um informante traiu',
+  'o plano já foi descoberto',
+  'o mago rival interferiu',
+  'um traidor interno atrapalha',
+  'o alvo já está morto',
+  'um culto se envolveu',
+  'houve um incêndio inesperado',
+  'um espião revelou tudo',
+  'um assassino contratado sumiu',
+  'o documento desapareceu',
+  'o líder adoeceu',
+  'um aliado mudou de lado',
+];
+
+/// Pista 8 – Consequência, como oração com verbo próprio, para seguir
+/// "e, se ninguém agir," sem repetir o "pode" do modelo.
+const List<String> sussurroConsequenciaNaFrase = [
+  'a cidade cairá no caos',
+  'o comércio será arruinado',
+  'uma guilda ganhará o monopólio',
+  'o templo principal será tomado',
+  'um bairro inteiro pode queimar',
+  'um tratado será rompido',
+  'um golpe de Estado será dado',
+  'o povo vai se rebelar',
+  'os cofres ficarão vazios',
+  'o exército (ou a guarda) pode se dividir',
+  'o trono ficará vazio',
+  'uma guerra civil pode irromper',
+];
+
+/// Pista 9 – Fonte ("Segundo ...").
+const List<String> sussurroFonteNaFrase = [
+  'um taverneiro que ouviu demais',
+  'um cocheiro que tudo vê',
+  'um capanga arrependido',
+  'um escriba do tribunal',
+  'um sábio de reputação duvidosa',
+  'um mendigo “invisível”',
+  'uma velha fofoqueira do beco',
+  'um nobre bêbado de língua solta',
+  'um sargento de folga',
+  'um bardo estrangeiro',
+  'um mercador bem relacionado',
+  'uma cortesã muito bem paga',
+];
+
+/// Pista 10 – Origem, com artigo ("por causa de ...").
+const List<String> sussurroOrigemNaFrase = [
+  'um tesouro perdido',
+  'a descoberta de uma magia poderosa',
+  'um navio afundado',
+  'um incêndio criminoso',
+  'a traição de um general',
+  'um duelo fatal',
+  'uma profecia esquecida',
+  'um casamento arruinado',
+  'um assassinato não resolvido',
+  'um julgamento injusto',
+  'a perda de uma batalha',
+  'um banquete envenenado',
+];
+
+/// Pergunta ao Mestre para cada entrada da Tabela 2.1 que termina em "…".
+const Map<String, String> sussurroLacunas = {
+  'Um Culto Secreto de…': 'culto secreto de quem?',
+  'A Igreja de…': 'igreja de qual divindade?',
+  'A Guilda dos…': 'guilda de qual ofício?',
+  'Contrabando de…': 'contrabando de quê?',
+};
+
+/// Junta a preposição [prep] ao [sintagma], contraindo com o artigo inicial
+/// ("de" + "o mestre" = "do mestre"; "a" + "os cobradores" = "aos
+/// cobradores").
+String contrairPreposicao(String prep, String sintagma) {
+  if (prep.isEmpty) return sintagma;
+  final espaco = sintagma.indexOf(' ');
+  final artigo = espaco < 0 ? '' : sintagma.substring(0, espaco);
+  final resto = espaco < 0 ? sintagma : sintagma.substring(espaco + 1);
+  const de = {'o': 'do', 'a': 'da', 'os': 'dos', 'as': 'das'};
+  const a = {'o': 'ao', 'a': 'à', 'os': 'aos', 'as': 'às'};
+  final tabela = switch (prep) {
+    'de' => de,
+    'a' => a,
+    _ => const <String, String>{},
+  };
+  final contraido = tabela[artigo];
+  return contraido == null ? '$prep $sintagma' : '$contraido $resto';
+}
+
+/// Frase completa do Sussurro (Mestre) a partir dos dez resultados de 1d12
+/// (Pistas 1 a 10, na ordem).
+String fraseSussurro(List<int> r) {
+  assert(r.length == 10, 'O Sussurro tem 10 pistas');
+  String pick(List<String> lista, int resultado) => lista[resultado - 1];
+  final (verbo, prep) = sussurroAcaoNaFrase[r[2] - 1];
+  final alvo = contrairPreposicao(prep, pick(sussurroAlvoNaFrase, r[3]));
+  return '“Dizem que ${pick(sussurroSujeitoNaFrase, r[0])} '
+      '${pick(sussurroFaccaoComDe, r[1])} planeja $verbo $alvo '
+      '${pick(sussurroFaccaoComDe, r[4])}, por conta '
+      '${contrairPreposicao('de', pick(sussurroMotivoNaFrase, r[5]))}, mas '
+      '${pick(sussurroReviravoltaNaFrase, r[6])}, e, se ninguém agir, '
+      '${pick(sussurroConsequenciaNaFrase, r[7])}. Segundo '
+      '${pick(sussurroFonteNaFrase, r[8])}, tudo começou por causa '
+      '${contrairPreposicao('de', pick(sussurroOrigemNaFrase, r[9]))}.”';
+}
+
+/// Frase entregue aos jogadores (pp. 20 e 31): só as Pistas 2 e 5 (as
+/// facções) aparecem; o resto fica vago até ser descoberto em missões.
+String fraseSussurroInicial(int faccao1, int faccao2) {
+  final f2 = sussurroFaccaoComDe[faccao2 - 1];
+  // "da Igreja de…" já termina a frase; evita "…."
+  final fim = f2.endsWith('…') ? '' : '.';
+  return '“Dizem que alguém ${sussurroFaccaoComDe[faccao1 - 1]} planeja algo '
+      'contra alguém $f2$fim Ninguém sabe dizer '
+      'por quê, nem o que pode dar errado, mas, se ninguém agir, coisa pior '
+      'virá. Quem espalhou a história e como tudo começou também é '
+      'mistério.”';
+}
+
 TabelaUrbana<String> _quadro(int coluna, List<String> valores) =>
     TabelaUrbana<String>.sequencial(
       nome:

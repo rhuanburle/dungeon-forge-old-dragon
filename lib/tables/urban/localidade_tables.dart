@@ -322,6 +322,20 @@ const Map<String, String> governoPorEstatuto = {
   'Cidade-Estado': 'Nobreza Local',
 };
 
+/// Governo típico de uma cidade do Gotejamento (pp. 13–14): no Domínio, a
+/// Cidade é governada por um Duque ou Duquesa e a Metrópole vira capital,
+/// com Rei ou Imperador (p. 14).
+String governoTipicoDaCidade(String estatuto, String tipo) {
+  if (estatuto != 'Domínio') return governoPorEstatuto[estatuto]!;
+  return switch (tipo) {
+    'Cidade' => 'Duque ou Duquesa',
+    'Metrópole' => 'Rei ou Imperador; a metrópole é a capital',
+    _ =>
+      'Duque ou Duquesa; se for metrópole, é a capital, com Rei ou '
+          'Imperador',
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Dados & Tabelas (Grupos Urbanos Pequenos), Guia Urbano pp. 93–95
 // ---------------------------------------------------------------------------

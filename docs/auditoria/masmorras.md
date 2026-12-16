@@ -199,7 +199,7 @@ Veredito:
 
 ## Correções aplicadas (branch `repaginada`, sem commit)
 
-Decisões aplicadas: fonte = Livro I (9.1/9.2/9.3/A1.1); bônus +1 armadilha / +2 monstro só na Coluna 13 (jogadas acima de 12 caem na linha "12-14"); "Sala Armadilha Especial" conta como armadilha; "Jogue Novamente" = nova jogada na própria Coluna 14 (cadeia com limite de segurança de 50); sobreposição Não Arma 4-6/5-6 segue a tabela impressa (primeira linha vence: Acolchoada), com comentário; nota sobre LB2 Tabela 8.2 só em comentário.
+Decisões aplicadas: fonte = Livro I (9.1/9.2/9.3/A1.1); bônus +1 armadilha / +2 monstro só na Coluna 13 (jogadas acima de 12 caem na linha "12-14"; revisto na 3ª rodada: vale nas colunas 13 a 15); "Sala Armadilha Especial" conta como armadilha; "Jogue Novamente" = nova jogada na própria Coluna 14 (cadeia com limite de segurança de 50); sobreposição Não Arma 4-6/5-6 segue a tabela impressa (primeira linha vence: Acolchoada), com comentário; nota sobre LB2 Tabela 8.2 só em comentário.
 
 ### Geração (A1-A6)
 - `lib/services/dungeon_data_service.dart`: Ocupante II = coluna 11, Líder = coluna 12 (`_getOccupant(column, roll, …)`); dado injetável `DungeonDataService({DiceRoller? dice})`. Não toquei no trecho de encontros (A13) do outro agente.
@@ -249,3 +249,17 @@ Decisões aplicadas: fonte = Livro I (9.1/9.2/9.3/A1.1); bônus +1 armadilha / +
 - Porta Secreta: "haja como se" → livro "aja como se".
 - Spray Ácido: "até 6 metros" → livro "até 6 m" (equivalente).
 - Demais (Alarme, Bloco que Cai, Dardos Envenenados, Desmoronamento, Guilhotina Oculta, Poço de Água, Portal Dimensional, Teto Retrátil): idênticos ao livro.
+
+### Correções aplicadas (3ª rodada, revisão independente)
+- **Bônus de tesouro nas colunas 13, 14 e 15.** Conferido de novo pela imagem do LB1 p. 146 (PDF 148): o "2D6*" e os três cabeçalhos (TESOURO*, TESOURO ESPECIAL*, ITEM MÁGICO*) têm o asterisco da nota "Para determinar seus tesouros, some +1 para salas de armadilhas e +2 para salas de monstros", e as três colunas terminam na linha "12-14". O +1/+2 agora vale também nas jogadas da coluna 14 (incluindo cada "Jogue Novamente") e da 15 (`room_generation_service.dart`). Com isso, a chance de item mágico fica em 6,3% (comum), 14,3% (armadilha) e 27,1% (monstro), conferida no teste estatístico.
+- **Mínimo maior que o máximo** travava a página num laço infinito (`room_size_calculator.dart`). Agora a faixa é invertida, o sorteio usa um dado uniforme (d2 a d100, ou duas jogadas de d100 acima de 100) e a página avisa: "O mínimo era maior que o máximo; os dois foram trocados." Os ajustes ficam limitados a 100 salas.
+- **Uma armadilha só por sala.** Em "Armadilha Especial…" o nome não aparece mais em `trap` e `specialTrap` ao mesmo tempo. O texto do livro (p. 148) volta completo, começando pelo nome, que a tela mostra em negrito como no livro.
+- **"itens encontrados especial…"** é trocado pelo item da coluna 6.
+- **Tela e documento exportado usam a mesma lista de campos** (`camposDaSala`/`camposDaMasmorra` em `dungeon_documento.dart`). Ela não repete o detalhe que já está no título nem o rótulo "Tesouro Especial"/"Item Mágico" quando o valor vem nas colunas 14 e 15.
+- **Textos de tesouro.** "1 Gema", "1 Objeto de Valor", gemas iguais agrupadas ("2 Decorativas brutas (7,5 PO cada)") e objetos iguais em "n unidades". Os números saem com ponto de milhar ("6.000 PP", via `formatMilhar`/`formatMoedas`). A Tabela 9.3 lista só o que saiu ("40 PO + 300 PP + 1 Gema: … + Item mágico: …").
+- **Ficha da masmorra.** O porte vem da coluna 9 (Pequena/Média/Grande). "Construída ou habitada por" (cabeçalho da coluna 2), e a coluna 3 aparece como "Os construtores estão: em outro local". O exemplo da p. 144 mostra que ela fala dos construtores.
+- **Rumor.** A concordância usa uma lista de nomes femininos (9.1 e A13): "Um Fantasma", "Uma Esfinge", "Uma das Patrulhas decapitada", "A líder da masmorra, uma Sombra,". "Hidra (5 cabeças)" vira "Hidra de 5 cabeças" e "Licantropo, Homem-Lobo" vira "Homem-Lobo". Os testes cobrem todas as combinações das colunas 13-15 com os ocupantes da 9.1 e todos os monstros das A13.
+- **Encontros (A13).** O ocupante guarda a quantidade sorteada ("Orc (5)", "Lobo (solitário)"). O "Novo Monstro" da coluna 10 sai da mesma tabela de encontro. Sem ela, o texto é "Um monstro novo à escolha do Mestre" (p. 148: "escolha um de acordo com o nível e poder de sua aventura").
+- **Ajustes.** Ligar os encontros não liga mais o tesouro por nível. "Perigo" virou "Dificuldade da tabela". O nível do grupo heroico (3º-5º) usa a faixa 4º-5º da 9.3 quando o nível do tesouro não foi escolhido, e as seis faixas continuam selecionáveis.
+- **Tesouro por nível (9.3).** A coluna 13 continua decidindo se a sala tem tesouro, e a 9.3 dá o valor de quem tem. O livro só diz "adotar um padrão de equivalência como a apresentada na tabela 9-3" (p. 148, "Equilibrando Tesouros").
+- `Dungeon.toString`/`Room.toString` em português.

@@ -18,21 +18,23 @@ class GemResolver {
   GemResolver._();
 
   /// Sorteia [count] gemas (2d6 categoria, 1d6 lapidação, 1d6 dano cada) e
-  /// agrupa as iguais, ex.: "2 Decorativa (10 PO), Preciosa bruta (375 PO)".
+  /// agrupa as iguais, ex.: "2 Decorativas (10 PO cada), Preciosa bruta
+  /// (375 PO)".
   static String resolve(int count, {DiceRoller? dice}) {
     final roller = dice ?? DiceRoller();
-    final counts = <String, int>{};
+    final groups = <String, _GemGroup>{};
     for (int i = 0; i < count; i++) {
       final gem = gemFor(roller.rollDice(2, 6));
       final uncut = roller.rollDice(1, 6) <= 2;
       final damaged = roller.rollDice(1, 6) == 1;
-      final text = describe(gem, uncut: uncut, damaged: damaged);
-      counts[text] = (counts[text] ?? 0) + 1;
+      final key = describe(gem, uncut: uncut, damaged: damaged);
+      groups.putIfAbsent(key, () => _GemGroup(gem, uncut, damaged)).count++;
     }
-    return counts.entries
-        .map((e) => e.value == 1 ? e.key : '${e.value} ${e.key}')
-        .join(', ');
+    return groups.values.map((g) => g.text).join(', ');
   }
+
+  /// "1 Gema" ou "3 Gemas".
+  static String countLabel(int count) => count == 1 ? '1 Gema' : '$count Gemas';
 
   /// Linha da Tabela 9.8 para um resultado de 2d6.
   static GemData gemFor(int roll) {
@@ -87,4 +89,32 @@ class GemData {
 
   @override
   String toString() => '$category ($value)';
+}
+
+class _GemGroup {
+  final GemData gem;
+  final bool uncut;
+  final bool damaged;
+  int count = 0;
+
+  _GemGroup(this.gem, this.uncut, this.damaged);
+
+  static const Map<String, String> _plurals = {
+    'Preciosa': 'Preciosas',
+    'Ornamental': 'Ornamentais',
+    'Decorativa': 'Decorativas',
+    'Semipreciosa': 'Semipreciosas',
+    'Joia': 'Joias',
+  };
+
+  String get text {
+    if (count == 1) {
+      return GemResolver.describe(gem, uncut: uncut, damaged: damaged);
+    }
+    final states = [if (uncut) 'brutas', if (damaged) 'danificadas'];
+    final category = _plurals[gem.category] ?? gem.category;
+    final name = states.isEmpty ? category : '$category ${states.join(' e ')}';
+    final value = GemResolver.valueOf(gem, uncut: uncut, damaged: damaged);
+    return '$count $name (${formatPo(value)} cada)';
+  }
 }

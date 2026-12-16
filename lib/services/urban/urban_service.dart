@@ -33,13 +33,15 @@ class UrbanService {
 
   /// Gera um grupo urbano. Grupos pequenos usam Dados & Tabelas
   /// (Tabelas 5.2–5.5, pp. 93–95); [TipoLocalidade.cidade] usa o
-  /// Gotejamento de Dados (pp. 88–93).
+  /// Gotejamento de Dados (pp. 88–93). [dadoForaDaFolha] (1 a 7) diz qual
+  /// dado caiu fora da Ficha de Cidades (p. 88); só vale para a cidade.
   LocalidadeGerada gerarLocalidade({
     TipoLocalidade tipo = TipoLocalidade.pequenaAleatoria,
+    int? dadoForaDaFolha,
   }) {
     switch (tipo) {
       case TipoLocalidade.cidade:
-        return _gerarCidade();
+        return _gerarCidade(dadoForaDaFolha);
       case TipoLocalidade.pequenaAleatoria:
         final sorteio = _dados.consultar(grupoUrbanoPequeno);
         return _gerarPequena(sorteio.valor, sorteio);
@@ -108,27 +110,52 @@ class UrbanService {
     );
   }
 
-  CidadeGotejada _gerarCidade() {
+  CidadeGotejada _gerarCidade(int? dadoFora) {
     final dados = List<int>.generate(7, (_) => _dados.rolar(6));
-    return montarCidade(dados);
+    return montarCidade(dados, dadoForaDaFolha: dadoFora);
   }
 
   /// Aplica os passos 4 a 10 do Gotejamento de Dados (pp. 89–93) a 7 dados
   /// já rolados. O primeiro dado é o dado diferente.
-  CidadeGotejada montarCidade(List<int> dados) {
+  ///
+  /// [dadoForaDaFolha] (1 a 7): o dado que caiu fora da Ficha de Cidades.
+  /// Ele "está eliminado, não sendo usado mais no Gotejamento" (p. 88); se
+  /// for o dado diferente, seu valor ainda decide a Economia, como se
+  /// tivesse sido jogado de novo na mesa (p. 92). Com dois ou mais dados
+  /// fora o livro manda jogar tudo de novo, então só um dado pode sair.
+  /// Onde cada dado cai na folha só o Mestre vê, por isso é ele quem diz.
+  CidadeGotejada montarCidade(List<int> dados, {int? dadoForaDaFolha}) {
     assert(dados.length == 7, 'O Gotejamento usa 7 dados');
+    assert(
+      dadoForaDaFolha == null || (dadoForaDaFolha >= 1 && dadoForaDaFolha <= 7),
+      'Dado fora da folha vai de 1 a 7',
+    );
     final notas = <String>[];
+    final fora = dadoForaDaFolha == null ? null : dadoForaDaFolha - 1;
+    // Posições (0 a 6) dos dados que ficaram na folha.
+    final naFolha = [
+      for (var i = 0; i < 7; i++)
+        if (i != fora) i,
+    ];
+    final valores = [for (final i in naFolha) dados[i]];
+    if (fora != null) {
+      notas.add(
+        'O dado ${fora + 1} (${dados[fora]}) caiu fora da folha e foi '
+        'eliminado do Gotejamento (p. 88)'
+        '${fora == 0 ? '; como é o dado diferente, seu valor ainda decide a Economia (p. 92)' : ''}.',
+      );
+    }
 
     // Passo 4 — Habitantes.
-    final seis = dados.where((d) => d == 6).length;
-    final soma = dados.where((d) => d <= 3).fold<int>(0, (a, b) => a + b) + 1;
+    final seis = valores.where((d) => d == 6).length;
+    final soma = valores.where((d) => d <= 3).fold<int>(0, (a, b) => a + b) + 1;
     final multiplicador = multiplicadorHabitantesPorSeis[seis];
     final int? habitantes = multiplicador == null ? null : soma * multiplicador;
     final calculo = multiplicador == null
         ? '7 resultados 6: largue este livro e vá jogar na loteria. '
               'Sério, a chance disso acontecer é 1 em 280 mil. Sortudo!'
-        : 'dados 1, 2 e 3 somados + 1 = $soma; × $multiplicador por '
-              '$seis dado(s) com resultado 6';
+        : 'dados 1, 2 e 3 somados + 1 = $soma, vezes '
+              '${_milhar(multiplicador)} por ${_seis(seis)}';
     if (seis == 6) {
       notas.add(
         '6 resultados 6: a cidade passou por um grande problema como uma '
@@ -149,12 +176,11 @@ class UrbanService {
     }
 
     // Passos 5–7 — Distritos, Status e Tema.
-    final ordem = List<int>.generate(7, (i) => i)
-      ..sort((a, b) => dados[b].compareTo(dados[a]));
+    final ordem = [...naFolha]..sort((a, b) => dados[b].compareTo(dados[a]));
     final maior = dados[ordem.first];
     final menor = dados[ordem.last];
-    final status = List<int>.filled(7, 2);
-    var proximo = dados.where((d) => d == maior).length > 1 ? 3 : 4;
+    final status = <int, int>{};
+    var proximo = valores.where((d) => d == maior).length > 1 ? 3 : 4;
     for (var pos = 0; pos < ordem.length; pos++) {
       final i = ordem[pos];
       if (pos == 0) {
@@ -171,11 +197,11 @@ class UrbanService {
       }
     }
     final distritos = <DistritoGerado>[
-      for (var i = 0; i < 7; i++)
+      for (final i in naFolha)
         DistritoGerado(
           numero: i + 1,
           dado: dados[i],
-          status: status[i],
+          status: status[i]!,
           tema: temaDistritoPorStatus[status[i]] ?? temaDistritoMisto,
           dadoDiferente: i == 0,
         ),
@@ -187,27 +213,51 @@ class UrbanService {
           tema: temaDistritoMisto,
         ),
     ];
-    if (dados.toSet().length < 7) {
+    final empateNasPontas =
+        valores.where((d) => d == maior).length > 1 ||
+        valores.where((d) => d == menor).length > 1;
+    if (empateNasPontas) {
       notas.add(
-        'Empates de Status: o livro desempata pela soma dos dados vizinhos '
-        'na Ficha de Cidades; aqui foi usada a ordem de rolagem.',
+        'Empate no maior ou no menor dado: o livro desempata pela soma dos '
+        'dados vizinhos na Ficha de Cidades; aqui vale a ordem dos dados.',
       );
     }
 
-    // Passo 8 — Economia.
+    // Passo 8 — Economia. O dado diferente decide a atividade mesmo fora
+    // da folha (p. 92).
     final atividade = economiaGotejamento.consultar(dados.first);
     final contagem = <int, int>{};
-    for (final d in dados) {
+    for (final d in valores) {
       contagem[d] = (contagem[d] ?? 0) + 1;
     }
+    // Especialidade, p. 92: "é dada pelo maior número que se repete entre
+    // os resultados ... Em caso de empate, escolha o resultado mais alto".
+    // Leitura literal: o maior valor que aparece em dois ou mais dados.
+    // Sem nenhum valor repetido (só possível com um dado fora da folha), o
+    // livro não define; usa-se o maior resultado.
+    final repetidos = [
+      for (final e in contagem.entries)
+        if (e.value >= 2) e.key,
+    ];
+    final numeroEspecialidade = repetidos.isEmpty
+        ? maior
+        : repetidos.reduce((a, b) => a > b ? a : b);
+    if (repetidos.isEmpty) {
+      notas.add(
+        'Nenhum resultado se repete: o livro não diz qual especialidade '
+        'usar; foi usado o maior resultado.',
+      );
+    }
+    final especialidade = tabelaEspecialidadeCidade[atividade]!.consultar(
+      numeroEspecialidade,
+    );
+    // Alinhamento e Esgoto, pp. 92–93: o resultado que MAIS se repete;
+    // empate, o mais alto.
     final maxRepeticoes = contagem.values.reduce((a, b) => a > b ? a : b);
     final maisRepetido = contagem.entries
         .where((e) => e.value == maxRepeticoes)
         .map((e) => e.key)
         .reduce((a, b) => a > b ? a : b);
-    final especialidade = tabelaEspecialidadeCidade[atividade]!.consultar(
-      maisRepetido,
-    );
 
     // Passo 9 — Governo.
     final trincas = contagem.values.where((c) => c == 3).length;
@@ -215,28 +265,29 @@ class UrbanService {
     final String combinacao;
     if (trincas >= 2) {
       estatuto = 'Cidade-Estado';
-      combinacao = 'Duas Trincas';
+      combinacao = 'duas trincas';
     } else if (contagem.values.any((c) => c >= 5)) {
       estatuto = 'Cidade Livre';
-      combinacao = 'Uma Quina';
+      combinacao = 'uma quina';
     } else if (contagem.values.any((c) => c == 4)) {
       estatuto = 'Burgo';
-      combinacao = 'Uma Quadra';
+      combinacao = 'uma quadra';
     } else if (trincas == 1) {
       estatuto = 'Domínio';
-      combinacao = 'Uma Trinca';
+      combinacao = 'uma trinca';
     } else if (contagem.values.any((c) => c == 2)) {
       estatuto = 'Domínio';
-      combinacao = 'Um Par';
+      combinacao = 'um par';
     } else {
       estatuto = 'Domínio';
-      combinacao = 'Nenhum Par';
+      combinacao = 'nenhum par';
     }
     final alinhamento = alinhamentoGotejamento.consultar(maisRepetido);
 
-    // Passo 10 — Infraestrutura.
-    final pares = dados.where((d) => d.isEven).length;
-    final impares = dados.length - pares;
+    // Passo 10 — Infraestrutura. Muralhas pela paridade dos dados na
+    // folha (p. 92): empate só acontece com um dado fora da folha.
+    final pares = valores.where((d) => d.isEven).length;
+    final impares = valores.length - pares;
     final muralhas = pares > impares
         ? 'Sim, há uma muralha.'
         : impares > pares
@@ -245,23 +296,43 @@ class UrbanService {
 
     return CidadeGotejada(
       dados: List.unmodifiable(dados),
+      dadoForaDaFolha: dadoForaDaFolha,
       tipo: tipo,
       habitantes: habitantes,
       calculoHabitantes: calculo,
       distritos: distritos,
       atividade: atividade,
       especialidade: especialidade,
+      resultadoEspecialidade: numeroEspecialidade,
       resultadoMaisRepetido: maisRepetido,
       estatutoPolitico: estatuto,
       combinacao: combinacao,
-      governoTipico: governoPorEstatuto[estatuto]!,
+      governoTipico: governoTipicoDaCidade(estatuto, tipo),
       alinhamento: alinhamento,
       muralhas: muralhas,
+      pares: pares,
+      impares: impares,
       portoes: menor + 1,
       esgoto: maisRepetido != 6,
       notas: notas,
     );
   }
+
+  static String _milhar(int n) {
+    final s = '$n';
+    final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+      b.write(s[i]);
+    }
+    return b.toString();
+  }
+
+  static String _seis(int n) => switch (n) {
+    0 => 'nenhum dado 6',
+    1 => 'um dado 6',
+    _ => '$n dados 6',
+  };
 
   // -------------------------------------------------------------------------
   // NPC
@@ -396,14 +467,16 @@ class UrbanService {
   // Eventos Urbanos
   // -------------------------------------------------------------------------
 
-  /// Evento Urbano (pp. 58–67) no distrito de [status].
+  /// Evento Urbano (pp. 58–68) no distrito de [status].
   ///
   /// - [testarChance]: faz antes a Chance de Evento em 1d10 (p. 58).
-  /// - À noite, 1–4 em 1d6 indica crime: por padrão usa a lista de Eventos
-  ///   Noturnos com 1d20 modificado pelo Status; com
-  ///   [crimeNoturnoNaListaDiurna] usa a lista diurna de Crime (p. 66).
-  ///   Se não for crime, o livro não diz o que jogar; aqui usa-se a
-  ///   Tabela 3.1 normalmente.
+  /// - À noite, 1–4 em 1d6 indica crime (p. 66): por padrão usa a lista de
+  ///   Eventos Noturnos (pp. 67–68) com 1d20 modificado pelo Status; com
+  ///   [crimeNoturnoNaListaDiurna] usa a lista diurna de Crime (p. 64),
+  ///   como o livro também permite.
+  /// - Com 5–6 o evento noturno não é ligado ao crime. O livro não diz em
+  ///   que lista jogar; aqui usa-se a Tabela 3.1 e, se ela apontar Crime,
+  ///   joga-se o 2d6 de novo até sair outro tipo.
   EventoUrbanoGerado gerarEncontro({
     required StatusDistrito status,
     PeriodoDoDia periodo = PeriodoDoDia.dia,
@@ -425,6 +498,7 @@ class UrbanService {
 
     final notas = <String>[];
     int? dadoCrime;
+    final tabelaTipo = tabelaTipoEventoDiurno[status.valor]!;
     if (periodo == PeriodoDoDia.noite) {
       dadoCrime = _dados.rolar(6);
       if (dadoCrime <= chanceCrimeNoturnoEm1d6) {
@@ -441,13 +515,33 @@ class UrbanService {
         }
         return _eventoNoturno(status, dadoChance, dadoCrime);
       }
+      // Não é crime: Tabela 3.1, descartando os resultados Crime.
+      final descartados = <int>[];
+      var tipo = _dados.consultar(tabelaTipo);
+      while (tipo.valor == 'Crime') {
+        descartados.add(tipo.resultado);
+        tipo = _dados.consultar(tabelaTipo);
+      }
       notas.add(
-        'Evento noturno não ligado ao crime: o livro não define a lista; '
-        'usada a Tabela 3.1 Tipo de Evento Diurno.',
+        descartados.isEmpty
+            ? 'Sem crime nesta noite: o livro não indica a lista, então o '
+                  'tipo vem da Tabela 3.1.'
+            : 'Sem crime nesta noite: o tipo vem da Tabela 3.1, com o 2d6 '
+                  'jogado de novo quando deu Crime (${descartados.join(', ')}).',
+      );
+      return _eventoDaLista(
+        status: status,
+        periodo: periodo,
+        dadoChance: dadoChance,
+        dadoCrime: dadoCrime,
+        tipoDiurno: tipo,
+        tipo: tipo.valor,
+        lista: listasEventosDiurnos[tipo.valor]!,
+        notas: notas,
       );
     }
 
-    final tipo = _dados.consultar(tabelaTipoEventoDiurno[status.valor]!);
+    final tipo = _dados.consultar(tabelaTipo);
     return _eventoDaLista(
       status: status,
       periodo: periodo,
@@ -523,15 +617,7 @@ class UrbanService {
         ],
       );
     }
-    final notas = <String>[];
-    var numero = total;
-    if (numero > eventosNoturnos.maximo) {
-      numero = eventosNoturnos.maximo;
-      notas.add(
-        'Resultado $total acima de ${eventosNoturnos.maximo}: o livro não '
-        'define; usado o evento ${eventosNoturnos.maximo}.',
-      );
-    }
+    final numero = total;
     final info = eventosNoturnos.consultar(numero);
     final resolvido = _dados.resolverVariacoes(info.texto);
     return EventoUrbanoGerado(
@@ -547,7 +633,6 @@ class UrbanService {
       texto: resolvido.texto,
       variacoes: resolvido.variacoes,
       reiniciaTrajeto: info.reiniciaTrajeto,
-      notas: notas,
     );
   }
 
@@ -557,16 +642,40 @@ class UrbanService {
 
   /// Uma jogada de Reconhecimento de Galerias (Tabela 2.13, 2d6, p. 51) com
   /// o desdobramento na Tabela 2.14 (p. 54) ou na Tabela 2.15 (p. 55).
+  ///
+  /// [nivelDaAgua] é o nível atual (p. 50, "um marcador sobre o nível da
+  /// água atual"); os Eventos 1–2, 7 e 9–10 o alteram e o resultado traz o
+  /// novo nível. Uma Enxurrada dura 1d2 turnos, termina num Marco
+  /// aleatório com a água no nível Seco e deixa os personagens perdidos
+  /// (p. 50).
   ReconhecimentoGaleria gerarGaleria({
     NivelDoGrupo nivel = NivelDoGrupo.iniciante,
     DificuldadeEncontro dificuldade = DificuldadeEncontro.mediano,
+    NivelDaAgua nivelDaAgua = NivelDaAgua.tibia,
   }) {
     final reconhecimento = _dados.consultar(tabelaReconhecimentoGalerias);
     switch (reconhecimento.valor.resultado) {
       case 'Evento':
+        final evento = _dados.consultar(galeriaEventos);
+        final numero = evento.resultado;
+        var depois = nivelDaAgua;
+        if (numero <= 2) depois = nivelDaAgua.acima;
+        if (numero == 7) depois = NivelDaAgua.enxurrada;
+        if (numero >= 9) depois = nivelDaAgua.abaixo;
+        EnxurradaGaleria? enxurrada;
+        if (depois == NivelDaAgua.enxurrada) {
+          enxurrada = EnxurradaGaleria(
+            turnos: _dados.rolar(2),
+            marco: _rolarMarco(),
+          );
+          depois = NivelDaAgua.seco;
+        }
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
-          evento: _dados.consultar(galeriaEventos),
+          nivelDaAgua: nivelDaAgua,
+          nivelDaAguaDepois: depois,
+          evento: evento,
+          enxurrada: enxurrada,
         );
       case 'Achado':
         final cadeia = [_dados.consultar(galeriaAchadosSemValor)];
@@ -578,29 +687,45 @@ class UrbanService {
         }
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
+          nivelDaAgua: nivelDaAgua,
           cadeia: cadeia,
           quantidades: _dados.rolarQuantidades(cadeia.last.valor),
         );
       case 'Marco':
-        final cadeia = [_dados.consultar(galeriaMarcos)];
-        if (cadeia.last.valor == jogueMarcosEspeciais) {
-          cadeia.add(_dados.consultar(galeriaMarcosEspeciais));
-        }
+        final marco = _rolarMarco();
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
-          cadeia: cadeia,
-          caracteristica: cadeia.last.valor.endsWith('…')
-              ? _dados.consultar(galeriaCaracteristica)
-              : null,
+          nivelDaAgua: nivelDaAgua,
+          cadeia: marco.cadeia,
+          caracteristica: marco.caracteristica,
         );
       case 'Encontro':
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
+          nivelDaAgua: nivelDaAgua,
           encontro: gerarEncontroEsgoto(nivel: nivel, dificuldade: dificuldade),
         );
       default:
-        return ReconhecimentoGaleria(reconhecimento: reconhecimento);
+        return ReconhecimentoGaleria(
+          reconhecimento: reconhecimento,
+          nivelDaAgua: nivelDaAgua,
+        );
     }
+  }
+
+  /// Marco (Tabela 2.14, p. 54): 1d10 em Marcos, Marcos Especiais se
+  /// indicado e Característica quando o marco termina em "…".
+  MarcoGaleria _rolarMarco() {
+    final cadeia = [_dados.consultar(galeriaMarcos)];
+    if (cadeia.last.valor == jogueMarcosEspeciais) {
+      cadeia.add(_dados.consultar(galeriaMarcosEspeciais));
+    }
+    return MarcoGaleria(
+      cadeia: cadeia,
+      caracteristica: cadeia.last.valor.endsWith('…')
+          ? _dados.consultar(galeriaCaracteristica)
+          : null,
+    );
   }
 
   static const Map<NivelDoGrupo, String> _nomesNivel = {

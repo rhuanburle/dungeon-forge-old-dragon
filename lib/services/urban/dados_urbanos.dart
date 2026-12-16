@@ -120,7 +120,14 @@ class RoladorUrbano {
         final ate = om[2] == null ? de : int.parse(om[2]!);
         if (resultado >= de && resultado <= ate) {
           variacoes.add(VariacaoResolvida(dado, resultado, om[3]!));
-          return om[3]!;
+          // No começo de uma frase ("... fumaça. [1d4 – ...]") a opção
+          // sorteada ganha maiúscula.
+          final antes = texto.substring(0, m.start).trimRight();
+          final inicio = RegExp(r'[.!?]$').hasMatch(antes);
+          final escolha = om[3]!;
+          return inicio
+              ? escolha[0].toUpperCase() + escolha.substring(1)
+              : escolha;
         }
       }
       throw StateError('Sem opção para $dado = $resultado em "${m[0]}"');

@@ -71,6 +71,39 @@ void main() {
         startsWith('Dardos Envenenados'),
       );
     });
+
+    // LB1 p.148: o fosso com estacas causa 2d6; a variante sem estacas não
+    // cabe quando a armadilha já diz "com estacas".
+    test('trap detail: pit and ceiling follow LB1 p.148', () {
+      final comEstacas = getTrapDetail('Um fosso com estacas se abre ao pisar');
+      expect(comEstacas, contains('2d6'));
+      expect(comEstacas, isNot(contains('não há estacas')));
+      expect(
+        getTrapDetail('Um fosso escondido magicamente'),
+        contains('passagem para um nível abaixo'),
+      );
+      expect(
+        getTrapDetail('Vagarosamente, o teto começa a descer'),
+        contains('todos morrem em 1d8 turnos'),
+      );
+    });
+
+    test('book typos are fixed in the event and final tables', () {
+      expect(
+        SoloDragonTables.events[36]!.trap,
+        'A sala começa a se encher de água',
+      );
+      expect(
+        SoloDragonTables.events[31]!.doors,
+        '2 Portas de madeira apodrecidas',
+      );
+      expect(SoloDragonTables.finalD[3], contains('à imortalidade'));
+      for (final e in SoloDragonTables.rumors.values) {
+        final alvo = e.target.substring(0, e.target.length - 1);
+        if (alvo == 'Orcus' || alvo == 'Cthulhu') continue;
+        expect(SoloDragonTables.targetArticles, contains(alvo));
+      }
+    });
   });
 
   group('@test solo dragon party (LB2 p.157-158)', () {
@@ -85,6 +118,8 @@ void main() {
       expect(b.attack, 2);
       expect(b.armorClass, 1);
       expect(SoloParty.maxHelpers, 4);
+      // LB1 p.77: AJUDANTE, DV ½ (3pv).
+      expect(SoloParty.helperHp, 3);
     });
 
     test(

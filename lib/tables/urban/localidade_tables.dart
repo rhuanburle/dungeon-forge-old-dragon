@@ -19,47 +19,26 @@ const Map<int, String> statusDistrito = {
 /// Texto descritivo de cada Status, Guia Urbano pp. 11–12.
 const Map<int, String> descricaoStatusDistrito = {
   1:
-      'As ruas fedem a urina e lixo acumulado, despejado diretamente das '
-      'janelas das casas. As construções estão podres, cheias de rachaduras '
-      'e janelas tapadas por tábuas quebradas. O calçamento é inexistente ou '
-      'tomado por lama e detritos. Passam figuras esfarrapadas, rostos '
-      'marcados pela fome e violência, sempre atentos às presas fáceis. É '
-      'uma zona em que a cidade já desistiu, onde gangues de marginais fazem '
-      'a lei.',
+      'Lama, lixo e esgoto a céu aberto. Casebres caindo aos pedaços, gente '
+      'faminta de olho em quem parece fraco. A guarda não entra; quem manda '
+      'são as gangues.',
   2:
-      'As ruas são estreitas e mal iluminadas, com becos cheios de lixo e '
-      'prédios velhos e inclinados uns contra os outros. O calçamento existe, '
-      'mas é irregular, com pedras soltas e buracos cheios de água. Quem '
-      'circula por aqui veste roupas puídas, com marcas de trabalho duro ou '
-      'de uma vida de pequenos crimes. O perigo está sempre à espreita, com '
-      'ladrões, batedores de carteira e vigaristas misturados à multidão.',
+      'Vielas apertadas e escuras, prédios velhos escorados uns nos outros, '
+      'pedras soltas e poças. O povo é pobre e calejado, e no meio dele '
+      'andam ladrões, punguistas e trapaceiros.',
   3:
-      'As construções são simples, feitas de pedra ou madeira, desgastadas '
-      'pelo tempo, mas ainda firmes. A pavimentação é irregular, com alguns '
-      'trechos cobertos de pedras e outros apenas de terra batida. A sujeira '
-      'é visível em cantos e becos, mas não domina a paisagem. As pessoas que '
-      'transitam aqui são trabalhadores, mercadores e viajantes, usando '
-      'roupas modestas, mas limpas quando possível. O ambiente é movimentado, '
-      'com uma sensação de normalidade, ainda que pequenos problemas urbanos '
-      'surjam a todo instante.',
+      'Casas simples de pedra ou madeira, gastas mas de pé. Rua meio '
+      'calçada, meio de terra, alguma sujeira nos cantos. Gente de trabalho, '
+      'mercadores e viajantes; vida normal, com os incômodos de sempre.',
   4:
-      'As ruas são largas, pavimentadas com pedras bem encaixadas e '
-      'relativamente limpas. Casas e prédios mostram sinais de manutenção '
-      'constante: janelas envidraçadas, fachadas pintadas e telhados bem '
-      'cuidados. A presença de guardas é ocasional, mas suficiente para '
-      'manter ordem. Os habitantes e transeuntes vestem roupas bem-feitas, de '
-      'tecidos simples, mas em bom estado, emanando prosperidade. A atmosfera '
-      'é organizada, transmitindo segurança e confiança a quem passa por aqui.',
+      'Ruas largas, calçadas e limpas, casas bem conservadas, com vidro nas '
+      'janelas e fachadas pintadas. Uma patrulha passa de vez em quando. O '
+      'povo anda bem vestido e o lugar passa segurança.',
   5:
-      'Este é o coração da riqueza e do prestígio urbano. As ruas são '
-      'impecavelmente pavimentadas com pedras polidas, limpas por '
-      'trabalhadores que mantêm a ordem diariamente. Os prédios são '
-      'magníficos: palacetes de pedra clara, mansões de madeira entalhada e '
-      'construções com vitrais coloridos que brilham à luz. Pessoas '
-      'bem-vestidas circulam com confiança — nobres em mantos caros, '
-      'mercadores com roupas refinadas e servos carregando mercadorias para '
-      'seus senhores. Guardas vigiam cada esquina, garantindo que nenhum '
-      'traço de desordem perturbe a aparência perfeita deste distrito.',
+      'Onde moram o dinheiro e o poder. Calçamento polido e varrido todo '
+      'dia, palacetes, mansões e vitrais. Nobres, mercadores ricos e seus '
+      'criados por toda parte, e guarda em cada esquina para manter tudo em '
+      'ordem.',
 };
 
 /// Faixas de habitantes de cada tipo de grupo urbano, Guia Urbano pp. 8–10.
@@ -92,7 +71,7 @@ class AtividadeEconomicaInfo {
 /// Guia Urbano p. 13.
 const atividadeExtrativista = AtividadeEconomicaInfo(
   nome: 'Extrativista',
-  descricao: 'Ligada à retirada e obtenção direta de recursos da natureza.',
+  descricao: 'Vive do que tira direto da natureza.',
   disponivelEm: ['Assentamentos', 'Povoados', 'Aldeias', 'Vilas'],
   especialidades: TabelaUrbana(
     nome: 'Tabela 1.1 Atividade Econômica (Extrativista)',
@@ -116,9 +95,7 @@ const atividadeExtrativista = AtividadeEconomicaInfo(
 /// Guia Urbano p. 13.
 const atividadeAgricola = AtividadeEconomicaInfo(
   nome: 'Agrícola',
-  descricao:
-      'Ligada ao cultivo, criação de animais e transformação básica de '
-      'alimentos',
+  descricao: 'Plantio, criação de animais e o primeiro preparo dos alimentos',
   disponivelEm: ['Assentamentos', 'Povoados', 'Aldeias', 'Vilas', 'Cidades'],
   especialidades: TabelaUrbana(
     nome: 'Tabela 1.1 Atividade Econômica (Agrícola)',
@@ -143,7 +120,7 @@ const atividadeAgricola = AtividadeEconomicaInfo(
 /// Tabela 5.1 Especialidade, p. 91.
 const atividadeManufatura = AtividadeEconomicaInfo(
   nome: 'Manufatura',
-  descricao: 'Transformação de matérias-primas em bens de maior valor.',
+  descricao: 'Pega a matéria-prima e a transforma em produto de mais valor.',
   disponivelEm: ['Aldeias', 'Vilas', 'Cidades'],
   especialidades: TabelaUrbana(
     nome: 'Tabela 1.1 Atividade Econômica (Manufatura)',
@@ -165,7 +142,7 @@ const atividadeManufatura = AtividadeEconomicaInfo(
 /// Tabela 5.1 Especialidade, p. 91.
 const atividadeServicos = AtividadeEconomicaInfo(
   nome: 'Serviços',
-  descricao: 'Circulação de bens, hospitalidade e administrações.',
+  descricao: 'Comércio, hospedagem, governo e outros serviços.',
   disponivelEm: ['Cidades', 'Metrópoles'],
   especialidades: TabelaUrbana(
     nome: 'Tabela 1.1 Atividade Econômica (Serviços)',
@@ -205,8 +182,8 @@ const List<AtividadeEconomicaInfo> tabelaAtividadeEconomica = [
 
 /// Passo 4 — Habitantes: multiplicador da soma dos dados 1, 2 e 3 (+1) de
 /// acordo com a quantidade de dados com resultado 6, Guia Urbano pp. 89–90.
-/// Com 7 resultados 6 o livro não define um multiplicador ("vá jogar na
-/// loteria"), por isso a chave 7 não existe.
+/// Com 7 resultados 6 o livro não define um multiplicador, por isso a
+/// chave 7 não existe.
 const Map<int, int> multiplicadorHabitantesPorSeis = {
   0: 2000,
   1: 5000,
@@ -315,8 +292,8 @@ const alinhamentoGotejamento = TabelaUrbana<String>(
 const Map<String, String> governoPorEstatuto = {
   'Comuna': 'Conselho ou Líder eleito',
   'Domínio':
-      'Cidades por Duque/Duquesa; Metrópoles são alçadas à categoria de '
-      'Capital, sendo governada por um Rei ou Imperador',
+      'Cidade: Duque ou Duquesa. Metrópole: vira capital, com Rei ou '
+      'Imperador',
   'Burgo': 'Burgomestre, Prefeito ou Conselho',
   'Cidade Livre': 'Líder Eleito ou Nobre Local',
   'Cidade-Estado': 'Nobreza Local',

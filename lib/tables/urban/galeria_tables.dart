@@ -64,26 +64,21 @@ const Map<int, TabelaUrbana<String>> tabelaTelhadosPorStatus = {
 /// Descrição de cada tipo de telhado, Guia Urbano p. 48.
 const Map<String, String> descricaoTelhado = {
   'Telhado de Junco/Palha':
-      'Barato e comum em casas de camponeses ou distritos pobres. Fácil de '
-      'incendiar, mas relativamente fácil para subir e ser usado passagem. '
-      'São considerados um telhado inclinado.',
+      'Cobertura de gente pobre. Pega fogo à toa, mas dá para subir e '
+      'atravessar sem muito esforço. Conta como telhado inclinado.',
   'Telhado de Madeira':
-      'Comuns em pequenas oficinas ou casas pobres. Podem ranger ao pisar e '
-      'deslizar quando molhados.',
+      'Típico de oficinas e casebres. Range sob os pés e escorrega na '
+      'chuva.',
   'Terraço de Madeira':
-      'Tábua ao lado de tábua, usados como o último andar da construção '
-      'para reuniões, secagem de roupas ou armazenamento geral.',
-  'Terraço de Pedra':
-      'Idêntico ao terraço de madeira, mas construído sobre laje de pedra.',
+      'Piso de tábuas no alto do prédio, onde se estende roupa, se guarda '
+      'tralha ou se junta gente.',
+  'Terraço de Pedra': 'Como o terraço de madeira, só que em laje de pedra.',
   'Telhado de Ardósia/Pedra':
-      'Pesados e resistentes, vistos em casas mais abastadas ou em prédios '
-      'oficiais e igrejas. Não pegam fogo e não quebram ao pisar. Por serem '
-      'pregados uns sobre os outros, não deslizam. São considerados um '
-      'telhado inclinado.',
+      'Coisa de casa rica, prédio público e templo. Não queima, não quebra '
+      'e, pregado em camadas, não escorrega. Conta como telhado inclinado.',
   'Telhado de Cerâmica':
-      'Muito usado em distritos mais ricos. As telhas quebram com o peso '
-      'errado, podendo denunciar intrusos ou pior, podem deslizar rumo ao '
-      'beiral derrubando dos telhados quem pisa. São considerados um '
+      'Comum nos bairros ricos. Telha pisada errado racha e faz barulho, ou '
+      'escorrega e leva quem estiver em cima beiral abaixo. Conta como '
       'telhado inclinado.',
 };
 
@@ -97,8 +92,8 @@ class EntradaReconhecimento {
 
 const _perdido = EntradaReconhecimento(
   'Perdido!',
-  'Impede que o reconhecimento seja encerrado com o retorno ao acesso de '
-      'onde começou. Faça uma nova jogada de reconhecimento.',
+  'O grupo não acha o caminho de volta ao acesso por onde entrou. Role o '
+      'reconhecimento de novo.',
 );
 const _evento = EntradaReconhecimento(
   'Evento',
@@ -106,9 +101,8 @@ const _evento = EntradaReconhecimento(
 );
 const _acesso = EntradaReconhecimento(
   'Acesso',
-  'Escolha aleatoriamente um novo acesso às galerias de esgoto e marque na '
-      'Folha de Esgotos da sua campanha. O Reconhecimento foi Encerrado, e '
-      'agora os aventureiros possuem um novo Atalho',
+  'Sorteie um acesso novo e anote no mapa dos esgotos. Fim do '
+      'reconhecimento: o grupo ganhou um Atalho.',
 );
 const _achado = EntradaReconhecimento(
   'Achado',
@@ -116,15 +110,14 @@ const _achado = EntradaReconhecimento(
 );
 const _encontro = EntradaReconhecimento(
   'Encontro',
-  'Jogue um encontro na tabela de Encontros. Veja a seção Encontros, '
-      'abaixo.',
+  'Role na tabela de Encontros (seção Encontros, abaixo).',
 );
 const _marco = EntradaReconhecimento('Marco', 'Veja a seção Marcos, abaixo.');
 
 /// Tabela 2.13 Reconhecimento de Galerias (2d6), Guia Urbano p. 51.
 ///
-/// O texto da p. 51 diz "jogue 1d6 na tabela Reconhecimento de Galerias",
-/// mas a tabela impressa usa 2d6 (resultados 2 a 12); seguimos a tabela.
+/// O texto da p. 51 fala em 1d6, mas a tabela impressa vai de 2 a 12
+/// (2d6); seguimos a tabela.
 const tabelaReconhecimentoGalerias = TabelaUrbana<EntradaReconhecimento>(
   nome: 'Tabela 2.13 Reconhecimento de Galerias',
   pagina: 51,
@@ -314,30 +307,29 @@ final galeriaEventos = TabelaUrbana<EventoGaleria>.sequencial(
     EventoGaleria('Nível da Água sobe 1 nível', _sequenciaNivelAgua),
     EventoGaleria(
       'Fim do Túnel',
-      'Esta exploração não resulta na descoberta de um Atalho. Retorne ao '
-          'Acesso de Entrada.',
+      'Beco sem saída: nenhum Atalho desta vez. Voltem ao acesso de '
+          'entrada.',
     ),
     EventoGaleria(
       'Acesso Bloqueado com Barras',
-      'Enquanto não for desbloqueado, esse acesso não gera a descoberta de '
-          'um Atalho.',
+      'Este acesso não vira Atalho enquanto as barras não forem '
+          'removidas.',
     ),
     EventoGaleria(
       'Porta de Drenagem Fecha',
-      'Caminho bloqueado. Atalhos não podem ser usados neste momento. Volte '
-          'para o acesso de entrada ou jogue um novo turno de '
-          'Reconhecimento.',
+      'Passagem fechada e Atalhos inutilizáveis por ora. Voltem ao acesso '
+          'de entrada ou rolem outro turno de Reconhecimento.',
     ),
     EventoGaleria(
       'Corrente de Ar Repentina',
-      'Uma lufada de ar vinda de um respiro apaga todas as chamas '
-          'desprotegidas. Jogue um novo turno de Reconhecimento.',
+      'Um sopro forte apaga toda chama sem proteção. Rolem outro turno de '
+          'Reconhecimento.',
     ),
     EventoGaleria('Enxurrada!', 'Personagem é levado por enxurrada surpresa.'),
     EventoGaleria(
       'Fim do Túnel',
-      'Esta exploração não resulta na descoberta de um Atalho. Retorne ao '
-          'Acesso de Entrada.',
+      'Beco sem saída: nenhum Atalho desta vez. Voltem ao acesso de '
+          'entrada.',
     ),
     EventoGaleria('Nível da Água desce 1 nível', _sequenciaNivelAgua),
     EventoGaleria('Nível da Água desce 1 nível', _sequenciaNivelAgua),
@@ -382,7 +374,7 @@ final galeriaAchadosUteis = TabelaUrbana<String>.sequencial(
     'Escudo em ótimo estado',
     'Adaga em ótimo estado',
     'Espada Curta em ótimo estado',
-    '10 metros de corda nova e resistente, porém molhada.',
+    '10 m de corda boa, mas encharcada',
     jogueAchadosValiosos,
     jogueAchadosValiosos,
   ],
@@ -496,24 +488,18 @@ const List<String> niveisDeAgua = [
 
 /// Efeito de cada nível de água, Guia Urbano pp. 49–50.
 const Map<String, String> efeitoNivelDeAgua = {
-  'Seco':
-      'O chão está úmido, com poças aqui ou ali, mas sem causar nenhum '
-      'contratempo.',
-  'Tíbia':
-      'Atrapalha um pouco a movimentação dentro das galerias, mas sem grande '
-      'impacto. É o nível padrão das galerias de esgoto.',
+  'Seco': 'Só umidade e algumas poças. Nada atrapalha.',
+  'Tíbia': 'Água pela canela, incomoda mas não pesa. Nível normal dos esgotos.',
   'Cintura':
-      'Diminui o ritmo de deslocamento à metade: cada reconhecimento gasta o '
-      'dobro de turnos. Afeta os combates realizados dentro da água.',
+      'Deslocamento cai à metade: cada reconhecimento leva o dobro de '
+      'turnos. Combate na água sofre os efeitos.',
   'Pescoço':
-      'Diminui o ritmo de deslocamento a um quarto do normal: cada '
-      'reconhecimento gasta quatro vezes mais turnos. Afeta os combates '
-      'realizados dentro da água.',
+      'Deslocamento cai a 1/4: cada reconhecimento leva o quádruplo de '
+      'turnos. Combate na água sofre os efeitos.',
   'Enxurrada':
-      'Os personagens não conseguem fazer nada a não ser tentar nadar. '
-      'Sofrem 1d4 de dano pelas pancadas no trajeto, tochas são perdidas e '
-      'equipamentos suscetíveis se danificam. Quem não nadar em águas '
-      'turbulentas se afoga (LB1 p. 69).',
+      'A correnteza arrasta todos; só resta nadar. Cada um leva 1d4 de dano '
+      'das pancadas, as tochas se vão e o equipamento frágil estraga. Quem '
+      'não souber nadar em água agitada se afoga (LB1 p. 69).',
 };
 
 /// Turnos gastos por reconhecimento em cada nível (p. 51: 1 turno;

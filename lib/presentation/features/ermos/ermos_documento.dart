@@ -44,7 +44,7 @@ Documento ermosParaDocumento(Achado? atual, List<HexExplorado> diario) {
               : 'Seguindo ${artigoDoCurso(atual)}',
           paragrafos: [
             for (var i = 0; i < atual.trechos.length; i++)
-              'Hex ${i + 2}: ${atual.trechos[i]}.',
+              'Hex ${i + 2}: ${_comPonto(atual.trechos[i])}',
           ],
         ),
       if (diario.isNotEmpty)
@@ -55,3 +55,8 @@ Documento ermosParaDocumento(Achado? atual, List<HexExplorado> diario) {
 
 String _maiuscula(String s) =>
     s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+String _comPonto(String t) {
+  final s = t.trimRight();
+  return s.endsWith('.') || s.endsWith('!') || s.endsWith('?') ? s : '$s.';
+}

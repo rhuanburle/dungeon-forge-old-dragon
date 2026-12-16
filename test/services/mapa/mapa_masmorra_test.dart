@@ -74,6 +74,60 @@ void main() {
     }
   });
 
+  test('a porta secreta é achada de dentro da sala e quase nunca esconde salas (LB1 p. 148)', () {
+    var mapas = 0, comSalaEscondida = 0;
+    for (final porte in ['Pequena', 'Média', 'Grande']) {
+      for (var semente = 1; semente <= 60; semente++) {
+        for (final salas in [4, 9, 16]) {
+          final secretas = {1, salas ~/ 2, salas};
+          final m = gerarMapa(
+            salas: salas,
+            porte: porte,
+            salasComPortaSecreta: secretas,
+            semente: semente,
+          );
+          final fechadas = {
+            for (final p in m.portas.where((p) => p.tipo == TipoPorta.secreta))
+              (p.x, p.y, p.vertical),
+          };
+          final s1 = m.salas.first;
+          final inicio = s1.y * m.largura + s1.x;
+          final visto = {inicio};
+          final fila = [inicio];
+          while (fila.isNotEmpty) {
+            final c = fila.removeLast();
+            final x = c % m.largura, y = c ~/ m.largura;
+            for (final (vx, vy, aresta) in [
+              (x + 1, y, (x + 1, y, true)),
+              (x - 1, y, (x, y, true)),
+              (x, y + 1, (x, y + 1, false)),
+              (x, y - 1, (x, y, false)),
+            ]) {
+              if (fechadas.contains(aresta)) continue;
+              if (m.temPiso(vx, vy) && visto.add(vy * m.largura + vx)) {
+                fila.add(vy * m.largura + vx);
+              }
+            }
+          }
+          mapas++;
+          final alcanca = [
+            for (final s in m.salas) visto.contains(s.y * m.largura + s.x),
+          ];
+          if (alcanca.contains(false)) comSalaEscondida++;
+          // A sala que tirou Porta Secreta nunca fica atrás dela.
+          for (final n in secretas) {
+            expect(alcanca[n - 1], isTrue,
+                reason: '$porte, semente $semente, $salas salas, sala $n');
+          }
+          expect(fechadas.length, secretas.length,
+              reason: '$porte, semente $semente, $salas salas');
+        }
+      }
+    }
+    // Só a sala cercada, sem atalho nem espaço para nicho, esconde a seguinte.
+    expect(comSalaEscondida / mapas, lessThan(0.02));
+  });
+
   test('portas comuns ficam em vãos, sem parede por cima', () {
     final m = gerarMapa(salas: 25, semente: 5);
     for (final p in m.portas.where((p) => p.tipo == TipoPorta.porta)) {

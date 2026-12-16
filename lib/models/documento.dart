@@ -88,10 +88,14 @@ class Campo {
 
   Campo(this.rotulo, String valor) : valor = ajustarTexto(valor);
 
+  /// Sem ajuste: para o que já foi ajustado (salvo) ou escrito pelo Mestre.
+  /// O ajuste não pode rodar duas vezes ("1 meses" vira "1 mes", depois "1 me").
+  const Campo.bruto(this.rotulo, this.valor);
+
   Map<String, dynamic> toJson() => {'rotulo': rotulo, 'valor': valor};
 
   factory Campo.fromJson(Map<String, dynamic> json) =>
-      Campo(json['rotulo'] as String, json['valor'] as String);
+      Campo.bruto(json['rotulo'] as String, json['valor'] as String);
 }
 
 /// Campos com valor vazio ficam de fora.

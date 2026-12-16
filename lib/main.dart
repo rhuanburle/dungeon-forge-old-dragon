@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
-import 'app/secoes.dart';
-import 'presentation/features/main/main_page.dart';
+import 'app/rotas.dart';
 import 'services/salvos_service.dart';
 import 'theme/app_theme.dart';
 
@@ -15,20 +14,30 @@ Future<void> main() async {
   runApp(const DungeonForgeApp());
 }
 
-class DungeonForgeApp extends StatelessWidget {
+class DungeonForgeApp extends StatefulWidget {
   const DungeonForgeApp({super.key});
 
   @override
+  State<DungeonForgeApp> createState() => _DungeonForgeAppState();
+}
+
+class _DungeonForgeAppState extends State<DungeonForgeApp> {
+  final _rotas = RotasSecao();
+
+  @override
+  void dispose() {
+    _rotas.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Dungeon Forge',
       theme: AppTheme.light,
-      onGenerateRoute: (settings) => PageRouteBuilder(
-        settings: settings,
-        pageBuilder: (_, _, _) =>
-            MainPage(inicial: Secao.porCaminho(settings.name)),
-      ),
+      routerDelegate: _rotas,
+      routeInformationParser: const LeitorDeSecao(),
     );
   }
 }

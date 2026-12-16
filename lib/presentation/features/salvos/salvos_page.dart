@@ -261,7 +261,7 @@ class _DocumentoViewState extends State<DocumentoView> {
     final campos = <Campo>[];
     for (var k = 0; k < b.campos.length; k++) {
       if (valores[k].isNotEmpty) {
-        campos.add(Campo(b.campos[k].rotulo, valores[k]));
+        campos.add(Campo.bruto(b.campos[k].rotulo, valores[k]));
       }
     }
     var k = b.campos.length;
@@ -275,7 +275,7 @@ class _DocumentoViewState extends State<DocumentoView> {
       k++;
     }
     if (k < valores.length && valores[k].isNotEmpty) {
-      campos.add(Campo(rotuloAnotacoes, valores[k]));
+      campos.add(Campo.bruto(rotuloAnotacoes, valores[k]));
     }
     final novo = Bloco(
       titulo == null || titulo.isEmpty ? b.titulo : titulo,

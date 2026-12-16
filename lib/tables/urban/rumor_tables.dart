@@ -15,30 +15,29 @@ const exemplosRumorTradicional = TabelaUrbana<String>(
   faixas: [
     FaixaUrbana.unico(
       1,
-      'Um culto secreto se reúne sob o antigo poço da praça do mercado.',
+      'Tem uma seita que se encontra debaixo do poço velho do mercado.',
     ),
     FaixaUrbana.unico(
       2,
-      'O barão planeja dobrar os impostos no próximo inverno.',
+      'O barão quer cobrar o dobro de imposto quando o inverno chegar.',
     ),
-    FaixaUrbana.unico(3, 'Um monstro foi visto rondando os esgotos da cidade.'),
+    FaixaUrbana.unico(3, 'Viram uma criatura andando pelos esgotos.'),
     FaixaUrbana.unico(
       4,
-      'Mercadores dizem que ouro maldito chegou no último navio.',
+      'Os mercadores juram que o último navio trouxe ouro amaldiçoado.',
     ),
   ],
 );
 
-/// Verdadeiro ou Falso: "assuma que existem 1–2 chances em 1d6 de um rumor
-/// ser falso", Guia Urbano p. 19.
+/// Verdadeiro ou Falso: o rumor é falso com 1–2 em 1d6, Guia Urbano p. 19.
 const int chanceRumorFalsoEm1d6 = 2;
 
-/// Estrutura da frase do Sussurro com as 10 Pistas, Guia Urbano p. 20.
+/// Ordem das 10 Pistas na frase do Sussurro, Guia Urbano p. 20. A frase
+/// pronta sai de [fraseSussurro].
 const String modeloSussurro =
-    '“Dizem que [SUJEITO] da [FACÇÃO] planeja [AÇÃO] contra [ALVO] da '
-    '[FACÇÃO], porque [MOTIVO], mas [REVIRAVOLTA] pode fazer com que '
-    '[CONSEQUÊNCIA]. Segundo [FONTE], isso tudo começou por causa de '
-    '[ORIGEM].”';
+    '“Dizem que [SUJEITO] [FACÇÃO] planeja [AÇÃO] [ALVO] [FACÇÃO], por '
+    'conta de [MOTIVO], mas [REVIRAVOLTA], e, se ninguém agir, '
+    '[CONSEQUÊNCIA]. Segundo [FONTE], tudo começou com [ORIGEM].”';
 
 TabelaUrbana<String> _pista(String coluna, List<String> valores) =>
     TabelaUrbana<String>.sequencial(
@@ -197,9 +196,8 @@ final sussurroOrigem = _pista('Pista 10 – Origem', const [
 // Frase do Sussurro em texto corrido
 // ---------------------------------------------------------------------------
 //
-// O modelo da p. 20 junta as pistas como impressas ("Dizem que [SUJEITO] da
-// [FACÇÃO] planeja [AÇÃO] contra [ALVO]..."), o que gera "da A Guilda",
-// "planeja subornar contra" e "pode fazer com que ... pode queimar". Abaixo,
+// Encaixar as pistas na frase da p. 20 do jeito que estão na tabela gera
+// "da A Guilda", "planeja subornar contra" e um "pode" repetido. Abaixo,
 // cada entrada da Tabela 2.1 ganha a forma que cabe na frase, em caixa
 // normal, e os conectivos mudam o mínimo para a frase ler bem com qualquer
 // combinação. O sentido de cada pista é o do livro.
@@ -419,97 +417,96 @@ TabelaUrbana<String> _quadro(int coluna, List<String> valores) =>
     );
 
 /// Tabela 2.7 Quadro de Anúncios & Serviços (1d4 coluna, 1d20 conteúdo),
-/// Guia Urbano pp. 32–33. "Sempre existirá em qualquer taverna ao menos
-/// 1d4+1 anúncios com utilidades diversas" (p. 31).
+/// Guia Urbano pp. 32–33. Toda taverna tem pelo menos 1d4+1 anúncios
+/// (p. 31).
 final Map<int, TabelaUrbana<String>> tabelaQuadroAnuncios = {
   1: _quadro(1, const [
-    'Curandeira e Parteira oferece seus serviços.',
-    'Venda de mapas da região',
-    'Aulas de idiomas. Ensina-se élfico e anão.',
-    'Serviços de adivinhação e leitura de mãos',
-    'Venda de unguentos e pomadas',
-    'Ferreiro faz reparos rápidos em armas e armaduras',
-    'Ensino de esgrima básica',
-    'Cura mágica por clérigo viajante',
-    'Tradição local de descobrir genealogias familiares',
-    'Alquimista compra ingredientes raros',
-    'Ofereço transporte marítimo ou fluvial nesta cidade.',
-    'Escriba e tradutor redige cartas e documentos',
-    'Curandeiro troca ervas por favores',
-    'Treinador de animais oferece adestramento',
-    'Comerciante troca armas usadas por mantimentos',
-    'Oferece serviço de guarda-costas e segurança',
-    'Serviço de transporte de carroças e cuidados com animais',
-    'Avalia-se obras de arte e joias sem compromisso.',
+    'Parteira e curandeira atende em casa',
+    'Vendem-se mapas da região',
+    'Aulas de élfico e de anão',
+    'Leio a sorte nas mãos',
+    'Unguentos e pomadas à venda',
+    'Ferreiro conserta armas e armaduras na hora',
+    'Aulas de esgrima para iniciantes',
+    'Clérigo de passagem cura com magia',
+    'Pesquiso a árvore genealógica da sua família',
+    'Alquimista paga bem por ingredientes raros',
+    'Levo passageiros por rio ou mar',
+    'Escrevo e traduzo cartas e papéis',
+    'Curandeiro aceita favores em troca de ervas',
+    'Adestro animais',
+    'Troco mantimentos por armas usadas',
+    'Guarda-costas à disposição',
+    'Frete de carroça; também cuido de animais',
+    'Avaliação de joias e obras de arte, de graça',
     'Compro ouro!',
-    'Serviço de Guia na cidade. Conheço tudo e todos.',
+    'Guia da cidade: conheço cada beco e cada pessoa',
   ]),
   2: _quadro(2, const [
-    'Precisa-se de carregadores para descarregar navios',
-    'Contratam-se guardas para caravana em viagem.',
-    'Contrata-se Caçadores para eliminar lobos em aldeia',
-    'Precisa-se de batedores para explorar pântano',
-    'Contratam-se músicos para festival local',
-    'Precisa-se de trabalhadores para construção de muralha',
-    'Contratam-se aventureiros para escoltar mercador',
-    'Busca-se exploradores para mina recém-descoberta',
-    'Precisa-se de mensageiro rápido e discreto',
-    'Contratam-se pescadores e marinheiros para expedição',
-    'Precisa-se de guardas para proteger um baile nobre',
-    'Busca-se trabalhadores para limpar esgoto da cidade',
-    'Contratam-se aventureiros para escoltar um clérigo',
-    'Precisa-se de vigias noturnos para docas',
-    'Busca-se mão de obra para minas de sal',
-    'Precisa-se de escolta para transporte de prisioneiro',
-    'Contratam-se aventureiros para exploração de caverna',
-    'Precisa-se de aventureiros para caçar trolls',
-    'Contrata-se soldados para obter carcaças de monstros',
-    'Contratam-se aventureiros para investigar catacumbas',
+    'Estivadores para descarga de navios',
+    'Caravana procura guardas',
+    'Aldeia paga caçadores para dar fim aos lobos',
+    'Batedores para explorar o pântano',
+    'Músicos para o festival da cidade',
+    'Braços para erguer a muralha',
+    'Mercador busca escolta',
+    'Exploradores para uma mina nova',
+    'Mensageiro ligeiro e de boca fechada',
+    'Expedição precisa de pescadores e marujos',
+    'Seguranças para um baile da nobreza',
+    'Gente para limpar os esgotos',
+    'Escolta para um clérigo',
+    'Vigias da noite para as docas',
+    'Trabalhadores para a mina de sal',
+    'Escolta para levar um prisioneiro',
+    'Aventureiros para explorar uma caverna',
+    'Paga-se pela caça a trolls',
+    'Soldados para trazer carcaças de monstros',
+    'Aventureiros para vasculhar as catacumbas',
   ]),
   3: _quadro(3, const [
-    'Nova lei obriga registro de aventureiros na cidade.',
-    'Aumento dos impostos para o próximo mês',
-    'Nova taxa de entrada na cidade entra em vigor amanhã.',
-    'Proibido portar armas no mercado',
-    'Fica decretado o aumento no imposto sobre bebidas',
-    'Restrição de viagens sem salvo-conduto',
-    'Decreto sobre toque de recolher após o pôr do sol no distrito',
-    'Decreto sobre registro obrigatório de estrangeiros',
-    'Imposto extra sobre mercadores de fora',
-    'Aumento de pena para o crime de brigas em tavernas',
-    'Execução pública anunciada para amanhã',
-    'Lei de proibição de cultos não oficiais',
-    'Decreto de censura a bardos e músicas subversivas',
-    'Restrição sobre o porte de magia em público',
-    'Fica proibido beber em público e fora dos estabelecimentos próprios',
-    'Julgamento de criminoso marcado para daqui a dois dias',
-    'Decreto de confisco de bens de traidores',
-    'Lei de execução sumária para ladrões de estrada',
-    'Estabelece taxa para entrada de estrangeiros na cidade',
-    'Decreto de execução por enforcamento anunciado',
+    'Aventureiros agora têm de se registrar',
+    'Impostos sobem no mês que vem',
+    'A partir de amanhã, paga-se para entrar na cidade',
+    'Armas vetadas no mercado',
+    'Bebida mais cara: imposto novo',
+    'Viajar só com salvo-conduto',
+    'Toque de recolher no distrito ao anoitecer',
+    'Estrangeiros devem se registrar',
+    'Mercador de fora paga taxa extra',
+    'Briga de taverna agora dá pena maior',
+    'Execução em praça pública amanhã',
+    'Cultos não reconhecidos estão proibidos',
+    'Bardos censurados; canções subversivas proibidas',
+    'Uso de magia em público sob restrição',
+    'Proibido beber na rua, só dentro das tavernas',
+    'Um criminoso vai a julgamento em dois dias',
+    'Traidores terão os bens confiscados',
+    'Salteador pego será executado na hora',
+    'Estrangeiro paga taxa para entrar',
+    'Enforcamento anunciado',
   ]),
   4: _quadro(4, const [
-    'Gatinho gordo, malhado e cego de um olho chamado Alfredo. 5 PP',
-    'Criminoso fugitivo acusado de roubo a templo. 100 PO',
-    'Mulher fugitiva com marcas de ferro no rosto. 150 PO',
+    'Alfredo, gato malhado, gordo e caolho. 5 PP',
+    'Ladrão de templo em fuga. 100 PO',
+    'Fugitiva com o rosto marcado a ferro. 150 PO',
     'Assassino procurado. 500 PO',
-    'Criança desaparecida, família oferece recompensa. 50 PO',
+    'Criança sumida; a família paga. 50 PO',
     'Desertor da guarda. 200 PO',
-    'Criminoso reincidente de falsificação de moedas. 1.500 PO',
-    'Bandido líder de grupo de saqueadores. 1.000 PO',
-    'Prisioneiro anão. Fugitivo, perigoso e armado. 700 PO',
-    'Pirata famoso com grande recompensa. 5.000 PO',
-    'Bruxa procurada por feitiçaria. 1.000 PO',
-    'Foragido acusado de trair o reino. Oferece-se título de nobreza. '
-        '3.000 PO',
-    'Ladrão de joias com habilidades acrobáticas. 300 PO',
-    'Desertor acusado de matar seu capitão. 1.500 PO, vivo ou morto',
-    'Cultista fugitivo com sinais estranhos no corpo. 800 PO',
+    'Falsário de moedas reincidente. 1.500 PO',
+    'Chefe de um bando de saqueadores. 1.000 PO',
+    'Anão fugido da prisão, armado e perigoso. 700 PO',
+    'Pirata de renome. 5.000 PO',
+    'Bruxa acusada de feitiçaria. 1.000 PO',
+    'Traidor do reino. 3.000 PO e um título de nobreza',
+    'Ladrão de joias acrobata. 300 PO',
+    'Desertor que matou o próprio capitão. 1.500 PO, vivo ou morto',
+    'Cultista fugido, com marcas estranhas no corpo. 800 PO',
     'Contrabandista de especiarias raras. 700 PO',
-    'Alquimista fugitivo após explosão suspeita. 1.500 PO',
-    'Estrangeiro misterioso acusado de espionagem. 1.000 PO',
-    'Criminoso incendiário em fuga. 500 PO',
-    'Criminosa lendária e chefe de Bando. 5.000 PO, viva ou morta',
+    'Alquimista sumido depois de uma explosão suspeita. 1.500 PO',
+    'Forasteiro suspeito de espionagem. 1.000 PO',
+    'Incendiário foragido. 500 PO',
+    'Chefe de bando lendária. 5.000 PO, viva ou morta',
   ]),
 };
 

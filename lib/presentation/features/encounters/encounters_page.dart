@@ -490,7 +490,7 @@ class _EncountersPageState extends State<EncountersPage> {
 
   Widget _listaHistorico() {
     final tema = Theme.of(context);
-    final anteriores = _historico.skip(1).toList();
+    final anteriores = _historico.where((e) => !identical(e, _atual)).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

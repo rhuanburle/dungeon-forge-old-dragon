@@ -195,7 +195,7 @@ void main() {
     const temasPovoados = [
       'Pacata, rural e isolada',
       'Entreposto comercial rural',
-      'Amaldiçoada ou chantageada por inimigos poderosos',
+      'Sob maldição ou chantagem de inimigos fortes',
       'Erguida em torno da torre de um mago',
       'Em reconstrução pós-incêndio',
       'Sofrendo ataques de monstros',

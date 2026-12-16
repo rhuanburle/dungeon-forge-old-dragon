@@ -53,7 +53,11 @@ class SessaoSolo {
   void _anotar(String titulo, String texto) =>
       diario.insert(0, EntradaDiario(titulo, texto));
 
+  /// Conta as aventuras desta sessão; os painéis usam para se limpar.
+  int aventura = 0;
+
   void novaAventura() {
+    aventura++;
     masmorra = _dados.generateDungeonSetupWithRumors();
     comodos.clear();
     atual = -1;
@@ -189,9 +193,14 @@ class SessaoSolo {
 
   void novoAjudante() {
     if (!podeContratar) return;
+    final usados = {for (final a in ajudantes) a.name};
+    var n = 1;
+    while (usados.contains('Ajudante $n')) {
+      n++;
+    }
     ajudantes.add(
       SoloHelper(
-        name: 'Ajudante ${ajudantes.length + 1}',
+        name: 'Ajudante $n',
         hp: SoloParty.helperHp,
         stance: HelperStance.offensive,
       ),
@@ -252,8 +261,8 @@ String textoEntrada(DungeonSetup m) => entradaLivre(m)
     ? 'Tipo e entrada à sua escolha, 2d6: 7. Decida ou pergunte ao oráculo.'
     : '${m.entrance}. Masmorra ${m.type.toLowerCase()}, 2d6: ${m.typeRoll}.';
 
-/// "A masmorra foi criada por um Antigo Vilão para esconder um opositor."
-/// Usa o trecho que restou em cada coluna.
+/// Frase do mistério (quem criou a masmorra, para quê e o quê), com o
+/// trecho que restou em cada coluna.
 String fraseDoMisterio(RumorBoard q) {
   final a = semPonto(q.remainingA ?? '');
   final b = semPonto(q.remainingB ?? '').toLowerCase();

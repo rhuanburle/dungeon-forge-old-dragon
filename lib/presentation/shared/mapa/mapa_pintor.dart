@@ -220,11 +220,12 @@ class MapaPintor extends CustomPainter {
       old.mapa != mapa || old.salaAtual != salaAtual || old.fundo != fundo;
 }
 
-/// Pixels por quadrado na imagem exportada: 70, menos em mapas enormes
-/// para a imagem não passar de 6000 pixels de lado.
+/// Pixels por quadrado na imagem exportada: 70, menos em mapas grandes
+/// para a imagem não passar de 4096 pixels de lado (limite de textura de
+/// muitos celulares).
 int pixelsPorQuadrado(MapaMasmorra m) {
   final maior = m.largura > m.altura ? m.largura : m.altura;
-  final p = 6000 ~/ maior;
+  final p = 4096 ~/ maior;
   return p < 70 ? p : 70;
 }
 

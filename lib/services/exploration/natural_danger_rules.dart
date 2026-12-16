@@ -108,8 +108,8 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
         'Áreas alagadas por enchentes, ou um rio, lago ou braço de mar que '
         'precisa ser atravessado. O efeito varia com a altura da água.',
     effects:
-        'Submerso permite apenas movimento de natação (ver Combate '
-        'Subaquático no LB2).',
+        'Debaixo d’água, só dá para nadar; regras de combate submerso no '
+        'LB2.',
   ),
   NaturalDangerType.altitude: _DangerRule(
     occurs: 'Montanhas',
@@ -159,17 +159,17 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
   NaturalDangerType.avalanches: _DangerRule(
     occurs: 'Geleiras, Colinas e Montanhas',
     details:
-        'Enormes deslizamentos de terra, pedras, neve ou lama, muitas vezes '
-        'iniciados por ruídos altos (gritos, explosões, batalhas).',
+        'Terra, pedra, neve ou lama descendo a encosta em massa. Barulho '
+        'alto, como grito, explosão ou batalha, costuma dar a partida.',
     effects:
         'JPD bem-sucedida: 10d6 de dano e soterramento parcial (teste de '
         'Força ou ajuda externa para sair). Falha: morte por soterramento.',
   ),
   NaturalDangerType.volcanicEruptions: _DangerRule(
-    occurs: 'Montanhas e qualquer terreno próximo a um vulcão',
+    occurs: 'Montanhas, ou perto de um vulcão',
     details:
-        'Vulcão em erupção, com explosão de lava, cinzas e pedras, tremores '
-        'e nuvens de fumaça.',
+        'O vulcão acorda: cospe lava, cinza e pedra, faz a terra tremer e '
+        'cobre tudo de fumaça.',
     effects:
         'Lava, cinzas, pedras, tremores e fumaça alcançam uma extensa área em '
         'torno do vulcão.',
@@ -201,7 +201,7 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
   ),
   NaturalDangerType.thermalSprings: _DangerRule(
     occurs: 'Pântanos, Florestas, Planícies e Montanhas',
-    details: 'Fontes de água quente subterrânea que jorram na superfície.',
+    details: 'Água quente que brota do subsolo.',
     effects: 'Fonte comum: água quente e vapores, sem dano.',
     variations: [
       (
@@ -241,7 +241,7 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
   ),
   NaturalDangerType.fumaroles: _DangerRule(
     occurs: 'Planícies, Colinas e Montanhas',
-    details: 'Colunas de vapor e gases que saem de fendas no solo.',
+    details: 'Fendas no chão soltando vapor e gás.',
     effects: '1d4 de dano pelo vapor.',
     variations: [
       ('Sulfataras', 2, 'gases sulfurosos: 1d4 de dano regressivo'),
@@ -275,7 +275,7 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
         'linha de fogo. Acampamentos são destruídos e há 1-2 chances em 1d6 '
         'de fadiga. Depois, navegação com -4 e, no Hex, impossível '
         'forragear, caçar ou pescar; rios e lagos ficam impróprios.',
-    countermeasures: 'Fugir no sentido contrário ao da linha do fogo.',
+    countermeasures: 'Correr para longe da frente do fogo.',
     unfoldings: [
       (
         'Estouro de manadas',
@@ -295,7 +295,7 @@ const Map<NaturalDangerType, _DangerRule> _naturalDangerRules = {
   ),
   NaturalDangerType.mirage: _DangerRule(
     occurs: 'Oceanos, Geleiras e Desertos',
-    details: 'Imagens ilusórias formadas naturalmente no horizonte.',
+    details: 'Visões falsas no horizonte, sem magia envolvida.',
     effects:
         'Uma JPS fácil desacredita; personagens vulneráveis (sedentos, '
         'exaustos) acreditam nela.',

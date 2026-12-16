@@ -21,9 +21,8 @@ enum TreasureColumn { gold, silver, gems, art, magic }
 
 /// Linha da A5.6 Tesouros em Cômodos (LB2 p.165).
 ///
-/// Leitura adotada (a mais literal do texto da p.165): "determine o tipo de
-/// tesouro encontrado lançando na primeira coluna e depois na
-/// correspondente". O 2d6 dá o tipo, e só a(s) coluna(s) desse tipo são
+/// Leitura adotada (a mais próxima da p.165): primeiro se rola o tipo de
+/// tesouro, depois a coluna dele. O 2d6 dá o tipo, e só a(s) coluna(s) desse tipo são
 /// roladas: "Gemas" rola a coluna Gemas, "Peças de Ouro + Peças de Prata"
 /// rola as duas. As demais células da linha ficam registradas aqui, como no
 /// livro, mas não entram no sorteio.
@@ -387,7 +386,7 @@ class SoloDragonTables {
       doors: '1 Porta dupla de madeira destrancada',
       content: 'Uma piscina com água verde e gosmenta',
       trap:
-          'A porta de entrada ativa um portal para uma sala não explorada e aleatória',
+          'Ao abrir a porta, um portal leva o grupo a alguma sala ainda não explorada',
       encounter: 'Bandidos',
     ),
     26: RoomEvents(
@@ -398,13 +397,13 @@ class SoloDragonTables {
     ),
     31: RoomEvents(
       doors: '2 Portas de madeira apodrecidas',
-      content: 'Um pequeno altar a uma divindade desconhecida',
+      content: 'Pequeno altar de um deus desconhecido',
       trap: 'Vagarosamente, o teto começa a descer',
       encounter: 'Aparição',
     ),
     32: RoomEvents(
       doors: '3 Portas de madeira reforçadas e trancadas',
-      content: 'Parede desabada bloqueia parcialmente a passagem',
+      content: 'Uma parede caída fecha parte da passagem',
       trap: 'A sala começa a ser inundada de areia',
       encounter: 'Kobolds',
     ),
@@ -428,7 +427,7 @@ class SoloDragonTables {
     ),
     36: RoomEvents(
       doors: '1 Porta semioculta na parede',
-      content: 'Parcialmente inundado por infiltração do teto',
+      content: 'Água pinga do teto e alaga parte da sala',
       trap: 'A sala começa a se encher de água',
       encounter: 'Cultistas',
     ),
@@ -453,13 +452,13 @@ class SoloDragonTables {
     44: RoomEvents(
       doors: '1 Porta dupla de madeira trancada',
       content: 'Velas, velas e mais velas. Todas acesas',
-      trap: 'Um cordão no piso ativa centenas de sinetas e alarmes',
+      trap: 'Um fio no chão faz soar centenas de sinetas',
       encounter: 'Troll',
     ),
     45: RoomEvents(
       doors: '1 Porta de madeira apodrecida',
       content: 'Plantas mortas por todos os lados',
-      trap: 'A porta de entrada abre um alçapão com pedras',
+      trap: 'Abrir a porta solta pedras de um alçapão',
       encounter: 'Ogro',
     ),
     46: RoomEvents(
@@ -472,7 +471,7 @@ class SoloDragonTables {
       doors: '1 Porta de madeira reforçada e trancada',
       content: 'Textos em idiomas antigos rabiscados',
       trap:
-          'A porta de entrada ativa um portal para uma sala não explorada e aleatória',
+          'Ao abrir a porta, um portal leva o grupo a alguma sala ainda não explorada',
       encounter: 'Kobolds',
     ),
     52: RoomEvents(
@@ -483,7 +482,7 @@ class SoloDragonTables {
     ),
     53: RoomEvents(
       doors: '2 Portas de aço enferrujado e bloqueadas',
-      content: 'Covil de besta selvagem com muitos ossos roídos',
+      content: 'Toca de fera, cheia de ossos roídos',
       trap: 'Encontro! Jogue na coluna ao lado!',
       encounter: 'Orc',
     ),
@@ -513,7 +512,7 @@ class SoloDragonTables {
     ),
     62: RoomEvents(
       doors: '1 Porta de madeira bloqueada por dentro',
-      content: 'Um pequeno altar a uma divindade do panteão',
+      content: 'Pequeno altar de um deus do panteão',
       trap: 'Fio cortante invisível no nível da canela',
       encounter: 'Goblin',
     ),
@@ -525,8 +524,7 @@ class SoloDragonTables {
     ),
     64: RoomEvents(
       doors: '3 Portas de aço enferrujado e bloqueadas',
-      content:
-          'Depósito de material de escavação. Pás, picaretas e muitas pedras',
+      content: 'Pás, picaretas e pedra amontoada: um depósito de escavação',
       trap: 'Um fosso escondido magicamente',
       encounter: 'Otyugh',
     ),

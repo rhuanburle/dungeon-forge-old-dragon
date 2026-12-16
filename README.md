@@ -36,6 +36,7 @@ Os testes das tabelas citam a página do livro de onde cada valor saiu. O regist
 O GitHub Actions analisa, testa, compila e publica no Firebase Hosting a cada push na `main`; pull requests ganham um canal de pré-visualização. Para publicar à mão:
 
 ```bash
+rm -rf build/web   # o build não limpa a pasta; sobras iriam junto
 flutter build web --release
 firebase deploy --only hosting
 ```

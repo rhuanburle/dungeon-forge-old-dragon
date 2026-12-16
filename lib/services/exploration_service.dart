@@ -641,7 +641,7 @@ Tabelas Utilizadas:
     final occupants = occupantsRoll == 6
         ? _getOtherOccupantsByTerrain(terrain, otherOccupantsRoll)
         : (abandoned ? 'Abandonado' : 'Humanos');
-    // "Castelos Abandonados não possuem Lordes nem Guarnição" (p. 68).
+    // Castelo abandonado não tem Lorde nem Guarnição (p. 68).
     final lord = abandoned ? 'Nenhum' : _getCastleFortLord(lordRoll);
     final garrison = abandoned
         ? 'Nenhuma'
@@ -2902,7 +2902,7 @@ Tabelas Utilizadas:
       case 2:
         return 'Entreposto comercial rural';
       case 3:
-        return 'Amaldiçoada ou chantageada por inimigos poderosos';
+        return 'Sob maldição ou chantagem de inimigos fortes';
       case 4:
         return 'Erguida em torno da torre de um mago';
       case 5:
@@ -4265,12 +4265,11 @@ Tabelas Utilizadas:
   String _getTrapDetails(TrapType trap) {
     switch (trap) {
       case TrapType.poisonedDarts:
-        return 'Dardos são expelidos por buracos nas paredes. O Mestre '
-            'determina o efeito do veneno.';
+        return 'Dardos saem das paredes; o veneno faz o que o Mestre '
+            'decidir.';
       case TrapType.pitWithStakes:
-        return 'Um buraco se abre no chão, com estacas afiadas no fundo. Há '
-            '1-2 chances em 1d6 de não haver estacas, e sim uma passagem que '
-            'leva quem caiu a um nível inferior.';
+        return 'O chão se abre sobre estacas afiadas. Com 1-2 em 1d6 não há '
+            'estacas: o buraco desce a um nível inferior.';
       case TrapType.fallingBlock:
         return 'Um bloco cai do teto sobre quem passa.';
       case TrapType.hiddenGuillotine:

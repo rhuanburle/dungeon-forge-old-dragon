@@ -475,7 +475,7 @@ class _DungeonPageState extends State<DungeonPage> {
       children: [
         PainelMapa(
           receita: _receita,
-          titulo: _dungeon.type,
+          titulo: _edicoes.tituloFicha(_dungeon),
           salaAtual: _salaAtual,
           aoTocarSala: _irPara,
           aoRefazer: () => setState(

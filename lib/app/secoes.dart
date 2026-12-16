@@ -14,8 +14,12 @@ enum Secao {
   const Secao(this.caminho, this.titulo, this.resumo);
 
   static Secao porCaminho(String? caminho) {
+    // Ignora query string (?fbclid=...) e barra no fim.
+    var p = Uri.tryParse(caminho ?? '')?.path ?? '';
+    if (p.length > 1 && p.endsWith('/')) p = p.substring(0, p.length - 1);
+    if (p == '/urbano') return Secao.urbano;
     for (final s in Secao.values) {
-      if (s.caminho == caminho) return s;
+      if (s.caminho == p) return s;
     }
     return Secao.masmorras;
   }

@@ -163,8 +163,8 @@ class DungeonMapper {
   /// Texto de sala sem tesouro.
   static const String noTreasureText = 'Nenhum';
 
-  /// "Novo Monstro" sem tabela de encontro: o livro manda o Mestre escolher
-  /// um "de acordo com o nível e poder de sua aventura" (LB1 p. 148).
+  /// "Novo Monstro" sem tabela de encontro: o Mestre escolhe um que caiba
+  /// no nível da aventura (LB1 p. 148).
   static const String newMonsterText = 'Um monstro novo à escolha do Mestre';
 
   /// Monstros da Coluna 10 com os ocupantes da masmorra substituídos.

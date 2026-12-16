@@ -8,10 +8,8 @@ import 'money_format.dart';
 /// 10-11 Semipreciosa 100 PO; 12 Joia 1.000 PO.
 ///
 /// Estado da gema (mesma página):
-/// - "Há uma chance de 1-2 em 1d6 de uma gema não estar lapidada": em
-///   estado bruto perde 25% do valor.
-/// - "Há uma chance de 1 em 1d6 de uma gema estar danificada": fica com
-///   50% do valor.
+/// - 1-2 em 1d6: a gema está bruta, sem lapidação, e perde 25% do valor.
+/// - 1 em 1d6: a gema está danificada e vale 50%.
 /// As duas jogadas são independentes; se ambas acontecem, os descontos se
 /// acumulam (75% × 50%).
 class GemResolver {

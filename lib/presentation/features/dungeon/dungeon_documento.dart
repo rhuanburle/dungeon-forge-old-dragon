@@ -198,9 +198,8 @@ class EdicoesMasmorra {
   }
 }
 
-/// Uma linha da ficha. [nota] é o texto do livro que explica a linha
-/// (armadilhas); [destaque] é o trecho do começo da nota que o livro põe em
-/// negrito (o nome da armadilha).
+/// Uma linha da ficha. [nota] resume a regra da linha (armadilhas);
+/// [destaque] é o começo da nota, com o nome da armadilha.
 class CampoSala {
   final String rotulo;
   final String valor;
@@ -318,32 +317,31 @@ String vinhetaDaSala(Room s) {
   return Ilustracoes.salaVazia;
 }
 
-/// Texto das armadilhas da Tabela 9.2 como o livro imprime (LB1 p. 148):
-/// começa pelo nome, que no livro vem em negrito.
+/// Resumo das armadilhas da Tabela 9.2 (LB1 p. 148), com as regras de
+/// cada uma. O texto começa pelo nome, que a tela destaca.
 String? descricaoArmadilha(String nome) =>
     nome.trim().isEmpty ? null : _armadilhas[nome.trim()];
 
 const Map<String, String> _armadilhas = {
   'Alarme':
-      'Alarme dispara sinetas escondidas e amarradas com cordões por toda a extensão da sala, alertando a todos num raio de 50 metros e impedindo que todos nesta área sejam surpreendidos pelos personagens.',
+      'Alarme: cordões espalhados pela sala tocam sinetas escondidas. Tudo num raio de 50 m fica alerta e não pode ser surpreendido pelo grupo.',
   'Bloco que Cai':
-      'Bloco que Cai do teto da masmorra. Causa 1d10 de dano aos atingidos.',
+      'Bloco que Cai: uma pedra despenca do teto. 1d10 de dano em quem estiver embaixo.',
   'Dardos Envenenados':
-      'Dardos Envenenados: 1d6 dardos são expelidos por buracos nas paredes e causam 1d4 pontos de dano cada. Você determina o efeito do veneno.',
+      'Dardos Envenenados: 1d6 dardos saem das paredes, 1d4 de dano cada. O veneno faz o que o Mestre decidir.',
   'Desmoronamento':
-      'Desmoronamento de pedras soltas causou a interrupção do caminho atual. Ou os jogadores decidem remover todas as pedras do caminho (levando 3d6+10 turnos) ou simplesmente dão meia volta e tentam outro caminho para explorar.',
+      'Desmoronamento: pedras soltas fecharam a passagem. Limpar leva 3d6+10 turnos; a outra saída é voltar e achar outro caminho.',
   'Fosso':
-      'Fosso é um buraco no chão que se abre revelando a armadilha, formada por estacas afiadas causando 2d6 de dano a todos que caírem dentro do fosso. Há 1-2 chances em 1d6 de não haver estacas, e sim uma passagem levando quem caiu a um nível inferior da masmorra.',
+      'Fosso: o piso se abre sobre estacas, 2d6 de dano em quem cair. Com 1-2 em 1d6 não há estacas, e o buraco leva a um nível de baixo.',
   'Guilhotina Oculta':
-      'Guilhotina Oculta corta com uma rápida lâmina escondida. Causa 1d8 pontos de dano.',
+      'Guilhotina Oculta: uma lâmina escondida desce rápido. 1d8 de dano.',
   'Poço de Água':
-      'Poço de Água suspeita no centro da sala, jorrando inexplicavelmente. Pode ser desde uma fonte inofensiva de água potável a até mesmo água profana, benta ou envenenada.',
+      'Poço de Água: jorra no meio da sala sem explicação. Pode ser água boa de beber, benta, profana ou envenenada.',
   'Porta Secreta':
-      'Porta Secreta escondida em algum ponto da sala. Só revele este resultado caso algum personagem descubra a existência da porta. Caso contrário, aja como se a sala estivesse vazia.',
+      'Porta Secreta: há uma porta oculta na sala. Se ninguém a encontrar, trate a sala como vazia.',
   'Portal Dimensional':
-      'Portal Dimensional pode levar os personagens para outras salas aleatórias da mesma masmorra, acabando de vez com os planos de mapear corretamente o ambiente.',
-  'Spray Ácido':
-      'Spray Ácido atinge todos até 6 m da armadilha. Causa 1d4 de dano ácido aos atingidos.',
+      'Portal Dimensional: joga o grupo numa sala qualquer desta masmorra e bagunça o mapa que fizeram.',
+  'Spray Ácido': 'Spray Ácido: 1d4 de dano ácido em todos até 6 m.',
   'Teto Retrátil':
-      'Teto Retrátil faz o teto da sala descer até esmagar todos dentro da mesma. Um Desarmar Armadilhas precisa ser realizado por um Ladrão ou todos morrerão em até 1d8 turnos.',
+      'Teto Retrátil: o teto começa a descer. Se um Ladrão não Desarmar Armadilhas, todos na sala morrem esmagados em até 1d8 turnos.',
 };

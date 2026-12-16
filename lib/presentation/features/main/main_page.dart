@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
@@ -18,7 +17,12 @@ import '../urbano/urbano_page.dart';
 /// apaga o que já foi gerado.
 class MainPage extends StatefulWidget {
   final Secao inicial;
-  const MainPage({super.key, this.inicial = Secao.masmorras});
+
+  /// Quando presente, a troca de seção passa pelo roteador do app, que
+  /// grava a seção no histórico do navegador e devolve em [inicial].
+  final ValueChanged<Secao>? aoEscolher;
+
+  const MainPage({super.key, this.inicial = Secao.masmorras, this.aoEscolher});
 
   @override
   State<MainPage> createState() => _MainPageState();
@@ -36,13 +40,20 @@ class _MainPageState extends State<MainPage> {
     Secao.salvos: SalvosPage(),
   };
 
+  @override
+  void didUpdateWidget(MainPage antigo) {
+    super.didUpdateWidget(antigo);
+    if (widget.inicial != antigo.inicial) _atual = widget.inicial;
+  }
+
   void _ir(Secao s) {
     if (s == _atual) return;
-    setState(() => _atual = s);
-    SystemNavigator.routeInformationUpdated(
-      uri: Uri(path: s.caminho),
-      replace: true,
-    );
+    final aoEscolher = widget.aoEscolher;
+    if (aoEscolher != null) {
+      aoEscolher(s);
+    } else {
+      setState(() => _atual = s);
+    }
   }
 
   @override

@@ -55,7 +55,7 @@ void main() {
       expect(campos.map((c) => c.valor), isNot(contains('laboratório mágico')));
     });
 
-    test('armadilha aparece uma vez, com o texto do livro (LB1 p. 148)', () {
+    test('armadilha aparece uma vez, com o resumo da regra (LB1 p. 148)', () {
       final campos = camposDaSala(
         _sala(type: 'Armadilha (Bloco que Cai)', trap: 'Bloco que Cai'),
       );
@@ -64,7 +64,7 @@ void main() {
       final a = armadilhas.single;
       expect(
         a.nota,
-        'Bloco que Cai do teto da masmorra. Causa 1d10 de dano aos atingidos.',
+        'Bloco que Cai: uma pedra despenca do teto. 1d10 de dano em quem estiver embaixo.',
       );
       expect(a.destaque, 'Bloco que Cai');
       expect(a.textoCompleto, a.nota);

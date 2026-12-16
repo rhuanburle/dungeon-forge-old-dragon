@@ -193,13 +193,13 @@ enum LairType {
 /// `halfOccupiedNests` é a linha 4 (2 em 1d6); o nome é histórico e não
 /// tem relação com ninhos.
 enum LairOccupation {
-  emptyAndAbandoned('Vazio e Abandonado: provavelmente sem encontros'),
-  empty('Vazio: chance de 1 em 1d6 do ocupante retornar a cada turno'),
+  emptyAndAbandoned('Vazio e Abandonado: dificilmente há encontro'),
+  empty('Vazio: o dono volta com 1 em 1d6 a cada turno'),
   halfOccupied(
-    'Ocupado por Metade dos Monstros: chance de 1 em 1d6 da outra metade retornar a cada turno',
+    'Ocupado por Metade dos Monstros: a outra metade volta com 1 em 1d6 a cada turno',
   ),
   halfOccupiedNests(
-    'Ocupado por Metade dos Monstros: chance de 2 em 1d6 da outra metade retornar a cada turno',
+    'Ocupado por Metade dos Monstros: a outra metade volta com 2 em 1d6 a cada turno',
   ),
   occupied('Ocupado');
 

@@ -22,6 +22,7 @@ class _PainelOraculoState extends State<PainelOraculo> {
   final _pergunta = TextEditingController();
   OracleResult? _ultima;
   String _feita = '';
+  late int _aventura = widget.sessao.aventura;
 
   @override
   void dispose() {
@@ -39,6 +40,12 @@ class _PainelOraculoState extends State<PainelOraculo> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    if (_aventura != widget.sessao.aventura) {
+      // Nova masmorra: a resposta antiga não vale mais.
+      _aventura = widget.sessao.aventura;
+      _ultima = null;
+      _feita = '';
+    }
     final r = _ultima;
     return Painel(
       color: AppColors.surfaceLight,
@@ -82,19 +89,21 @@ class _PainelOraculoState extends State<PainelOraculo> {
                   fontStyle: FontStyle.italic,
                 ),
               ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 Text(
                   r.answer,
                   style: AppTheme.display(26, color: AppColors.primary),
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  '1d6: ${r.roll}',
-                  style: tema.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textTertiary,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Text(
+                    '1d6: ${r.roll}',
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
                   ),
                 ),
               ],

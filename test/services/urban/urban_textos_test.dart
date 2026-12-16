@@ -196,8 +196,8 @@ void main() {
       expect(cidade.tipo, 'Cidade');
       expect(cidade.governoTipico, 'Duque ou Duquesa');
       final campos = Map.fromEntries(cidade.campos());
-      expect(campos['Status 1 – Imundície e Perigo'], startsWith('As ruas'));
-      expect(campos['Status 5 – Distrito Nobre'], startsWith('Este é'));
+      expect(campos['Status 1 – Imundície e Perigo'], contains('gangues'));
+      expect(campos['Status 5 – Distrito Nobre'], contains('guarda'));
     });
   });
 
@@ -283,7 +283,7 @@ void main() {
       final e = servico(
         DadosFixos([7, 12, 2]),
       ).gerarEncontro(status: StatusDistrito.status3);
-      expect(e.texto, contains('fumaça. Sopa derramada espalha-se'));
+      expect(e.texto, contains('fumaça. Sopa derramada se espalha'));
       expect(e.variacoes.single.escolha, 'sopa derramada');
     });
 

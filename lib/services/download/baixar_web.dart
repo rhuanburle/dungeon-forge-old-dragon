@@ -16,5 +16,6 @@ void baixarArquivo(String nome, List<int> bytes, String tipo) {
   web.document.body!.append(a);
   a.click();
   a.remove();
-  web.URL.revokeObjectURL(url);
+  // Safari às vezes cancela o download se a URL some na hora.
+  Future.delayed(const Duration(seconds: 30), () => web.URL.revokeObjectURL(url));
 }

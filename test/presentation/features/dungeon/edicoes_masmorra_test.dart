@@ -88,7 +88,7 @@ void main() {
     final s = _sala(2, trap: 'Bloco que Cai');
     final campos = e.editaveisSala(s);
     final armadilha = campos.firstWhere((c) => c.rotulo == 'Armadilha');
-    expect(armadilha.valor, startsWith('Bloco que Cai do teto'));
+    expect(armadilha.valor, startsWith('Bloco que Cai:'));
     e.gravarSala(s, null, campos, [
       for (final c in campos) c.rotulo == 'Armadilha' ? 'Lâminas giram no piso.' : c.valor,
     ]);

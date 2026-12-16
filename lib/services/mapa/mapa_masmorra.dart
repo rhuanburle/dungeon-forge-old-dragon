@@ -151,6 +151,70 @@ const _dy = [-1, 0, 1, 0];
   _ => (x, y, true),
 };
 
+/// Nicho de dois quadrados saindo de uma parede da sala, ou null se não
+/// couber em lado nenhum. Devolve as células (a primeira encosta na sala)
+/// e a direção em que o nicho sai.
+(List<(int, int)>, int)? _nichoSecreto(
+  _Ret s,
+  int sala,
+  _Sorteio r,
+  bool Function(List<(int, int)>, int, _Ret?, int?) livre,
+  Map<(int, int), int> ocupado,
+) {
+  final lados = [0, 1, 2, 3];
+  for (var i = lados.length - 1; i > 0; i--) {
+    final j = r.ate(i + 1);
+    final t = lados[i];
+    lados[i] = lados[j];
+    lados[j] = t;
+  }
+  for (final d in lados) {
+    final n = d == 0 || d == 2 ? s.w : s.h;
+    for (var k = 0; k < n; k++) {
+      final (int, int) c1, c2;
+      switch (d) {
+        case 0:
+          c1 = (s.x + k, s.y - 1);
+          c2 = (s.x + k, s.y - 2);
+        case 1:
+          c1 = (s.x + s.w, s.y + k);
+          c2 = (s.x + s.w + 1, s.y + k);
+        case 2:
+          c1 = (s.x + k, s.y + s.h);
+          c2 = (s.x + k, s.y + s.h + 1);
+        default:
+          c1 = (s.x - 1, s.y + k);
+          c2 = (s.x - 2, s.y + k);
+      }
+      if (livre([c1, c2], sala, null, null)) return ([c1, c2], d);
+    }
+  }
+  // Sem espaço para dois: um quadrado só, que pode encostar na quina de
+  // outro corredor, mas nunca de lado.
+  for (final d in lados) {
+    final n = d == 0 || d == 2 ? s.w : s.h;
+    for (var k = 0; k < n; k++) {
+      final c = switch (d) {
+        0 => (s.x + k, s.y - 1),
+        1 => (s.x + s.w, s.y + k),
+        2 => (s.x + k, s.y + s.h),
+        _ => (s.x - 1, s.y + k),
+      };
+      if (ocupado.containsKey(c)) continue;
+      final lados4 = [
+        (c.$1 + 1, c.$2),
+        (c.$1 - 1, c.$2),
+        (c.$1, c.$2 + 1),
+        (c.$1, c.$2 - 1),
+      ];
+      if (lados4.every((v) => !ocupado.containsKey(v) || ocupado[v] == sala)) {
+        return ([c], d);
+      }
+    }
+  }
+  return null;
+}
+
 MapaMasmorra gerarMapaDe(ReceitaMapa r) => gerarMapa(
   salas: r.salas,
   porte: r.porte,
@@ -410,20 +474,48 @@ MapaMasmorra gerarMapa({
       portasBrutas.add((ponta.$1, ponta.$2, ponta.$3, tipo, sala));
     }
   }
+  // Porta secreta: num atalho da sala (que nunca é o único caminho) ou num
+  // nicho escondido aberto na parede. Assim ela é achada de dentro da sala,
+  // como no LB1 p. 148, e não tranca o resto da masmorra.
   for (final numero in salasComPortaSecreta) {
     final i = numero - 1;
     if (i < 0 || i >= total) continue;
-    // Prefere o atalho, depois a saída para uma sala seguinte, por fim a entrada.
     int? escolhida;
-    for (var k = 0; k < portasBrutas.length && escolhida == null; k++) {
+    for (var k = 0; k < ligacoes.length * 2 && escolhida == null; k++) {
       final l = ligacoes[k ~/ 2];
       if (portasBrutas[k].$5 == i && l.atalho) escolhida = k;
     }
-    for (var k = 0; k < portasBrutas.length && escolhida == null; k++) {
-      final l = ligacoes[k ~/ 2];
-      if (portasBrutas[k].$5 == i && !l.atalho && l.a == i) escolhida = k;
+    if (escolhida == null) {
+      final nicho = _nichoSecreto(rets[i], i, r, corredorLivre, ocupado);
+      if (nicho != null) {
+        final (celulas, d) = nicho;
+        for (final c in celulas) {
+          ocupado[c] = -2000 - i;
+        }
+        final (fx, fy) = celulas.first;
+        final a = _aresta(fx, fy, (d + 2) % 4);
+        portasBrutas.add((a.$1, a.$2, a.$3, TipoPorta.secreta, i));
+        continue;
+      }
     }
-    for (var k = 0; k < portasBrutas.length && escolhida == null; k++) {
+    // Último recurso (sala cercada, sem atalho nem espaço para nicho): a
+    // saída para a sala seguinte que esconde menos salas atrás dela.
+    int tamanho(int sala) =>
+        1 + (filhos[sala] ?? const <int>[]).fold(0, (t, f) => t + tamanho(f));
+    if (escolhida == null) {
+      var menor = 1 << 30;
+      for (var k = 0; k < ligacoes.length * 2; k++) {
+        final l = ligacoes[k ~/ 2];
+        if (portasBrutas[k].$5 == i && !l.atalho && l.a == i) {
+          final t = tamanho(l.b);
+          if (t < menor) {
+            menor = t;
+            escolhida = k;
+          }
+        }
+      }
+    }
+    for (var k = 0; k < ligacoes.length * 2 && escolhida == null; k++) {
       if (portasBrutas[k].$5 == i) escolhida = k;
     }
     if (escolhida != null) {

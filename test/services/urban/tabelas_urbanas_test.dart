@@ -239,7 +239,7 @@ void main() {
     test('p. 19: quatro exemplos de Rumor Tradicional', () {
       expect(
         exemplosRumorTradicional.consultar(3),
-        'Um monstro foi visto rondando os esgotos da cidade.',
+        'Viram uma criatura andando pelos esgotos.',
       );
       expect(chanceRumorFalsoEm1d6, 2);
     });
@@ -262,15 +262,15 @@ void main() {
       expect(tabelaQuadroAnuncios[1]!.consultar(19), 'Compro ouro!');
       expect(
         tabelaQuadroAnuncios[2]!.consultar(18),
-        'Precisa-se de aventureiros para caçar trolls',
+        'Paga-se pela caça a trolls',
       );
       expect(
         tabelaQuadroAnuncios[3]!.consultar(11),
-        'Execução pública anunciada para amanhã',
+        'Execução em praça pública amanhã',
       );
       expect(
         tabelaQuadroAnuncios[4]!.consultar(10),
-        'Pirata famoso com grande recompensa. 5.000 PO',
+        'Pirata de renome. 5.000 PO',
       );
     });
   });
@@ -288,7 +288,7 @@ void main() {
       expect(construcaoCoisasEncontradas.consultar(6), jogueCoisasEspeciais);
       expect(
         construcaoCoisasEspeciais.consultar(6),
-        startsWith('O estoque secreto de contrabandistas'),
+        startsWith('Esconderijo de contrabandistas'),
       );
     });
   });

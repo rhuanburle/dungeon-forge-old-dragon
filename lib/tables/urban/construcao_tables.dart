@@ -79,24 +79,18 @@ final construcaoEstadoGeral = TabelaUrbana<String>.sequencial(
   pagina: 57,
   dado: '1d6',
   valores: const [
-    'Devastado: pisos e teto já desabados. Apenas paredes externas estão '
-        'de pé.',
-    'Destruído: apenas o andar mais inferior está de pé para ser habitado.',
-    'Péssimo: muito destruído, com andares isolados do térreo pela queda '
-        'de escadas.',
-    'Regular: andar mais baixo tomado por escombros e lixo, mas ainda '
-        'habitável.',
-    'Ruim: ainda inteiro, mas escadas, pisos e telhado podem desabar a '
-        'qualquer momento.',
-    'Decadente: ainda habitável e com estrutura firme, porém muito sujo e '
-        'fétido.',
+    'Devastado: só restam as paredes de fora; piso e teto ruíram.',
+    'Destruído: só o térreo ainda serve de abrigo.',
+    'Péssimo: as escadas caíram e os andares de cima ficaram isolados.',
+    'Regular: térreo cheio de entulho e lixo, mas dá para ficar.',
+    'Ruim: de pé, mas escada, piso e telhado podem ceder a qualquer hora.',
+    'Decadente: firme e habitável, só que imundo e fedendo.',
   ],
 );
 
 /// Resultado da coluna Coisas Encontradas que manda jogar na coluna
 /// Coisas Especiais Encontradas.
-const String jogueCoisasEspeciais =
-    'Jogue 1d6 na Coluna Coisas Especiais Encontradas';
+const String jogueCoisasEspeciais = 'Role 1d6 em Coisas Especiais';
 
 /// Tabela 2.16 Gerando Construções Abandonadas — Coisas Encontradas (1d6),
 /// Guia Urbano p. 57.
@@ -106,14 +100,10 @@ final construcaoCoisasEncontradas = TabelaUrbana<String>.sequencial(
   dado: '1d6',
   valores: const [
     'Ninho com 2d10 Ratos',
-    'Cadáver amarrado de um corpo humano em estado avançado de '
-        'decomposição.',
-    'Parede com riscos em carvão com várias contagens e caralhinhos '
-        'pichados por cima',
-    'Documentos antigos em péssimo estado de conservação e praticamente '
-        'ilegíveis.',
-    'Bancos arrumados em círculo em torno de um altar secreto de alguma '
-        'divindade proibida.',
+    'Corpo humano amarrado, já bem podre',
+    'Parede rabiscada a carvão: contagens e desenhos obscenos por cima',
+    'Papéis velhos, esfarelando, quase impossíveis de ler',
+    'Bancos em roda diante de um altar escondido a um deus proibido',
     jogueCoisasEspeciais,
   ],
 );
@@ -127,15 +117,11 @@ final construcaoCoisasEspeciais = TabelaUrbana<String>.sequencial(
   pagina: 57,
   dado: '1d6',
   valores: const [
-    'Passagem secreta que leva a um Acesso aos esgotos (ver página 50)',
-    'Caixote com 1d4 frascos de poções escondidos sob escombros.',
-    'Buraco na parede que esconde uma algibeira com 2d8 PC, 1d6 PP e '
-        '1d4 PO',
-    'Livro de Contas com registros recentes com 2d10 x 10 PO ainda '
-        'cobráveis.',
-    'Baú com trajes nobres em ótimo estado de conservação no valor de '
-        '300 PO',
-    'O estoque secreto de contrabandistas no valor de 500 PO, armazenado '
-        'em caixotes e barris.',
+    'Passagem oculta para um Acesso aos esgotos (p. 50)',
+    'Sob o entulho, um caixote com 1d4 poções',
+    'Algibeira escondida num buraco da parede: 2d8 PC, 1d6 PP e 1d4 PO',
+    'Livro de contas com dívidas recentes; dá para cobrar 2d10 x 10 PO',
+    'Baú de roupas nobres bem conservadas, valendo 300 PO',
+    'Esconderijo de contrabandistas: caixotes e barris valendo 500 PO',
   ],
 );

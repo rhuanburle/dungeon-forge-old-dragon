@@ -130,13 +130,13 @@ void main() {
     test('p. 90: seis resultados 6 multiplicam por 100', () {
       final c = UrbanService().montarCidade([6, 6, 6, 6, 6, 6, 2]);
       expect(c.habitantes, 300);
-      expect(c.notas.first, contains('diáspora'));
+      expect(c.notas.first, contains('6 resultados 6'));
     });
 
     test('p. 90: sete resultados 6 não têm população definida', () {
       final c = UrbanService().montarCidade(List.filled(7, 6));
       expect(c.habitantes, isNull);
-      expect(c.calculoHabitantes, contains('loteria'));
+      expect(c.calculoHabitantes, contains('280 mil'));
     });
   });
 
@@ -216,12 +216,12 @@ void main() {
   });
 
   group('Quadro de Anúncios — Tabela 2.7, pp. 31–33', () {
-    test('p. 32: 1d4 = 4, 1d20 = 10 → Pirata famoso', () {
+    test('p. 32: 1d4 = 4, 1d20 = 10 → pirata, 5.000 PO', () {
       final d = DadosFixos([4, 10]);
       final a = servico(d).gerarAnuncio();
       expect(d.pedidos, ['1d4', '1d20']);
       expect(a.coluna, ColunaQuadroAnuncios.procuraSe);
-      expect(a.anuncio.valor, startsWith('Pirata famoso'));
+      expect(a.anuncio.valor, startsWith('Pirata de renome'));
     });
     test('p. 32: coluna escolhida não joga 1d4', () {
       final d = DadosFixos([11]);
@@ -229,7 +229,7 @@ void main() {
         d,
       ).gerarAnuncio(coluna: ColunaQuadroAnuncios.decretosLocais);
       expect(a.dadoColuna, isNull);
-      expect(a.anuncio.valor, 'Execução pública anunciada para amanhã');
+      expect(a.anuncio.valor, 'Execução em praça pública amanhã');
     });
     test('p. 31: quadro com 1d4+1 anúncios', () {
       final d = DadosFixos([1, 1, 19, 2, 1]);
@@ -258,7 +258,10 @@ void main() {
       expect(c.andares!.valor, 'Dois andares');
       expect(c.antesDoAbandono!.valor, 'Prédio Público');
       expect(c.estadoGeral!.valor, startsWith('Destruído'));
-      expect(c.coisasEspeciais!.valor, startsWith('O estoque secreto'));
+      expect(
+        c.coisasEspeciais!.valor,
+        startsWith('Esconderijo de contrabandistas'),
+      );
       expect(c.quantidades.single.toString(), '2d4 = 5');
       expect(d.esgotado, isTrue);
     });
@@ -280,7 +283,7 @@ void main() {
       expect(d.pedidos, ['2d6', '1d20', '1d4']);
       expect(e.tipo, 'Drama');
       expect(e.evento!.titulo, 'Briga');
-      expect(e.texto, contains('quebrando barris em plena rua'));
+      expect(e.texto, contains('destroem barris no meio da rua'));
       expect(e.texto, isNot(contains('[')));
       expect(e.variacoes.single.toString(), '1d4: 3 → barris');
       expect(e.reiniciaTrajeto, isTrue);
@@ -308,7 +311,10 @@ void main() {
       expect(d.pedidos, ['1d6', '1d20', '1d4']);
       expect(e.numeroEvento, 7);
       expect(e.evento!.titulo, 'Corrupção');
-      expect(e.texto, contains('recebem moedas de ouro como propina'));
+      expect(
+        e.texto,
+        contains('aceitam moedas de ouro para fazer vista grossa'),
+      );
       expect(e.rolagemEvento, '1d20+5: 2 → 7');
     });
     test('p. 66: noite, Status 5, resultado menor que 1 cancela', () {
@@ -349,7 +355,7 @@ void main() {
         periodo: PeriodoDoDia.noite,
       );
       expect(r.numeroEvento, 38);
-      expect(r.texto, contains('disputam violentamente ratos mortos'));
+      expect(r.texto, contains('brigam por ratos mortos'));
     });
     test('p. 66: noite, cada Status cai dentro da lista de 1 a 40', () {
       final faixas = {1: (21, 40), 2: (11, 30), 3: (6, 25), 4: (-4, 15)};
@@ -378,7 +384,7 @@ void main() {
       );
       expect(e.tipo, 'Cotidiano');
       expect(e.evento!.titulo, 'Carregadores');
-      expect(e.texto, contains('transportar caixa pela rua'));
+      expect(e.texto, contains('rua estreita com uma caixa'));
     });
     test('p. 66: noite sem crime nunca vira Crime (2d6 de novo)', () {
       // Status 2: 2d6 = 4 é Crime; joga de novo: 7 Cotidiano.
@@ -482,7 +488,7 @@ void main() {
       DadosFixos([5]),
     ).gerarTelhado(status: StatusDistrito.status4);
     expect(t.titulo, 'Telhado de Cerâmica');
-    expect(t.descricao, startsWith('Muito usado'));
+    expect(t.descricao, contains('telhado inclinado'));
   });
 
   test('enums têm rótulos para a interface', () {

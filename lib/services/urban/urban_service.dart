@@ -119,7 +119,7 @@ class UrbanService {
   /// já rolados. O primeiro dado é o dado diferente.
   ///
   /// [dadoForaDaFolha] (1 a 7): o dado que caiu fora da Ficha de Cidades.
-  /// Ele "está eliminado, não sendo usado mais no Gotejamento" (p. 88); se
+  /// Ele sai do Gotejamento e não conta mais (p. 88); se
   /// for o dado diferente, seu valor ainda decide a Economia, como se
   /// tivesse sido jogado de novo na mesa (p. 92). Com dois ou mais dados
   /// fora o livro manda jogar tudo de novo, então só um dado pode sair.
@@ -152,15 +152,14 @@ class UrbanService {
     final multiplicador = multiplicadorHabitantesPorSeis[seis];
     final int? habitantes = multiplicador == null ? null : soma * multiplicador;
     final calculo = multiplicador == null
-        ? '7 resultados 6: largue este livro e vá jogar na loteria. '
-              'Sério, a chance disso acontecer é 1 em 280 mil. Sortudo!'
+        ? '7 resultados 6, coisa de 1 em 280 mil. Não há multiplicador '
+              'para isso: o Mestre decide a população.'
         : 'dados 1, 2 e 3 somados + 1 = $soma, vezes '
               '${_milhar(multiplicador)} por ${_seis(seis)}';
     if (seis == 6) {
       notas.add(
-        '6 resultados 6: a cidade passou por um grande problema como uma '
-        'guerra, invasão, peste, evacuação, etc., que causou a diáspora de '
-        'seus antigos habitantes.',
+        '6 resultados 6: uma catástrofe, como guerra, peste ou invasão, '
+        'espalhou os antigos moradores pelo mundo.',
       );
     }
 
@@ -291,7 +290,7 @@ class UrbanService {
     final muralhas = pares > impares
         ? 'Sim, há uma muralha.'
         : impares > pares
-        ? 'Há uma muralha parcial em construção na cidade.'
+        ? 'Muralha parcial, ainda em obras.'
         : 'Não há uma muralha na cidade.';
 
     return CidadeGotejada(
@@ -364,7 +363,7 @@ class UrbanService {
     );
   }
 
-  /// "Conceda 1d4 Rumores a cada noite de bebedeira" (p. 31).
+  /// Uma noite de bebedeira rende 1d4 Rumores (p. 31).
   List<RumorGerado> gerarRumoresDaNoite() {
     final quantidade = _dados.rolar(4);
     return [for (var i = 0; i < quantidade; i++) gerarRumor()];
@@ -568,10 +567,9 @@ class UrbanService {
     final resolvido = _dados.resolverVariacoes(sorteio.valor.texto);
     if (tipo == 'Crime') {
       notas.add(
-        'Enfrentar ou fugir: se optarem por enfrentar os bandidos, podem '
-        'seguir no trajeto após o evento. Se preferirem tentar um jeito de '
-        'escapar, reinicie um novo trajeto. Fichas de Bandidos, Campeões e '
-        'Líderes: LB3 p. 183.',
+        'Enfrentar ou fugir: quem encara os bandidos segue o trajeto depois; '
+        'quem foge começa um trajeto novo. Bandidos, Campeões e Líderes: '
+        'LB3 p. 183.',
       );
     }
     return EventoUrbanoGerado(

@@ -3,27 +3,200 @@ import '../../../data/monstros_lb3.dart';
 import '../../../models/documento.dart';
 import '../../../models/dungeon.dart';
 import '../../../models/room.dart';
+import '../../shared/widgets/edicao.dart';
 
-/// Masmorra em forma de documento, para salvar e exportar.
-Documento dungeonParaDocumento(Dungeon d) => Documento(
-  titulo: d.type,
-  subtitulo: [
-    d.objective,
-    d.location,
-  ].where((s) => s.trim().isNotEmpty).join(', '),
-  blocos: [
-    Bloco(
-      'A masmorra',
-      campos: [for (final c in camposDaMasmorra(d)) Campo(c.rotulo, c.valor)],
-    ),
-    for (final s in d.rooms) salaParaBloco(s),
-  ],
-);
+/// Masmorra em forma de documento, para salvar e exportar, já com o que
+/// o Mestre reescreveu.
+Documento dungeonParaDocumento(Dungeon d, [EdicoesMasmorra? edicoes]) {
+  final e = edicoes ?? EdicoesMasmorra();
+  final ficha = e.ficha(d);
+  String valor(String rotulo) =>
+      ficha.where((c) => c.rotulo == rotulo).map((c) => c.valor).join();
+  return Documento(
+    titulo: e.tituloFicha(d),
+    subtitulo: [
+      valor('Objetivo'),
+      valor('Localização'),
+    ].where((s) => s.trim().isNotEmpty).join(', '),
+    blocos: [
+      Bloco(
+        'A masmorra',
+        campos: [for (final c in ficha) Campo(c.rotulo, c.textoCompleto)],
+      ),
+      for (final s in d.rooms) salaParaBloco(s, e),
+    ],
+  );
+}
 
-Bloco salaParaBloco(Room s) => Bloco(
-  'Sala ${s.index}: ${s.type}',
-  campos: [for (final c in camposDaSala(s)) Campo(c.rotulo, c.textoCompleto)],
-);
+Bloco salaParaBloco(Room s, [EdicoesMasmorra? edicoes]) {
+  final e = edicoes ?? EdicoesMasmorra();
+  return Bloco(
+    'Sala ${s.index}: ${e.tipoSala(s)}',
+    campos: [for (final c in e.sala(s)) Campo(c.rotulo, c.textoCompleto)],
+  );
+}
+
+/// O que o Mestre reescreveu na masmorra, por cima do que saiu nas
+/// tabelas. Texto vazio apaga a linha.
+class EdicoesMasmorra {
+  final Map<String, String> _textos = {};
+
+  static const _titulo = 'título';
+
+  /// Linhas que dá para preencher mesmo quando a tabela não trouxe nada.
+  static const extrasDaSala = ['Monstros', 'Item', 'Tesouro', rotuloAnotacoes];
+
+  /// Ordem das linhas da sala, para as extras entrarem no lugar certo.
+  static const _ordemSala = [
+    'Ar',
+    'Cheiro',
+    'Som',
+    'Detalhe',
+    'Sala especial',
+    'Detalhe especial',
+    'Item',
+    'Item especial',
+    'Monstros',
+    'Armadilha',
+    'Tesouro',
+    'Tesouro especial',
+    'Item mágico',
+    rotuloAnotacoes,
+  ];
+
+  /// Põe [extra] antes da primeira linha que vem depois dele na ficha.
+  static void _inserir<T>(List<T> lista, T extra, String Function(T) rotulo) {
+    final pos = _ordemSala.indexOf(rotulo(extra));
+    final i = lista.indexWhere((c) => _ordemSala.indexOf(rotulo(c)) > pos);
+    if (pos < 0 || i < 0) {
+      lista.add(extra);
+    } else {
+      lista.insert(i, extra);
+    }
+  }
+
+  static const extrasDaFicha = [rotuloAnotacoes];
+
+  static String _chaveFicha(String rotulo) => 'm|$rotulo';
+  static String _chaveSala(int n, String rotulo) => 's$n|$rotulo';
+
+  bool get vazia => _textos.isEmpty;
+  bool salaEditada(int n) => _textos.keys.any((k) => k.startsWith('s$n|'));
+  bool get fichaEditada => _textos.keys.any((k) => k.startsWith('m|'));
+
+  void limpar() => _textos.clear();
+  void limparSala(int n) => _textos.removeWhere((k, _) => k.startsWith('s$n|'));
+  void limparFicha() => _textos.removeWhere((k, _) => k.startsWith('m|'));
+
+  String tituloFicha(Dungeon d) => _textos[_chaveFicha(_titulo)] ?? d.type;
+  String tipoSala(Room s) => _textos[_chaveSala(s.index, _titulo)] ?? s.type;
+
+  List<CampoSala> ficha(Dungeon d) =>
+      _aplicar(camposDaMasmorra(d), _chaveFicha, extrasDaFicha);
+
+  List<CampoSala> sala(Room s) =>
+      _aplicar(camposDaSala(s), (r) => _chaveSala(s.index, r), extrasDaSala);
+
+  /// Campos para o formulário: o que está na ficha agora e as linhas
+  /// extras ainda vazias. "Salas" fica de fora porque o mapa depende dela.
+  List<CampoEditavel> editaveisFicha(Dungeon d) =>
+      _editaveis(camposDaMasmorra(d), ficha(d), extrasDaFicha);
+
+  List<CampoEditavel> editaveisSala(Room s) =>
+      _editaveis(camposDaSala(s), sala(s), extrasDaSala);
+
+  void gravarFicha(
+    Dungeon d,
+    String? titulo,
+    List<CampoEditavel> campos,
+    List<String> valores,
+  ) => _gravar(
+    _chaveFicha,
+    d.type,
+    titulo,
+    {for (final c in camposDaMasmorra(d)) c.rotulo: c.textoCompleto},
+    {for (var i = 0; i < campos.length; i++) campos[i].rotulo: valores[i]},
+  );
+
+  void gravarSala(
+    Room s,
+    String? titulo,
+    List<CampoEditavel> campos,
+    List<String> valores,
+  ) => _gravar(
+    (r) => _chaveSala(s.index, r),
+    s.type,
+    titulo,
+    {for (final c in camposDaSala(s)) c.rotulo: c.textoCompleto},
+    {for (var i = 0; i < campos.length; i++) campos[i].rotulo: valores[i]},
+  );
+
+  void _gravar(
+    String Function(String) chave,
+    String tituloOriginal,
+    String? titulo,
+    Map<String, String> originais,
+    Map<String, String> valores,
+  ) {
+    if (titulo != null) {
+      if (titulo.isEmpty || titulo == tituloOriginal) {
+        _textos.remove(chave(_titulo));
+      } else {
+        _textos[chave(_titulo)] = titulo;
+      }
+    }
+    for (final e in valores.entries) {
+      final original = originais[e.key] ?? '';
+      if (e.value == original.trim()) {
+        _textos.remove(chave(e.key));
+      } else {
+        _textos[chave(e.key)] = e.value;
+      }
+    }
+  }
+
+  List<CampoSala> _aplicar(
+    List<CampoSala> campos,
+    String Function(String) chave,
+    List<String> extras,
+  ) {
+    final saida = <CampoSala>[];
+    for (final c in campos) {
+      final novo = _textos[chave(c.rotulo)];
+      if (novo == null) {
+        saida.add(c);
+      } else if (novo.isNotEmpty) {
+        saida.add(CampoSala(c.rotulo, novo));
+      }
+    }
+    for (final r in extras) {
+      if (campos.any((c) => c.rotulo == r)) continue;
+      final novo = _textos[chave(r)];
+      if (novo != null && novo.isNotEmpty) {
+        _inserir(saida, CampoSala(r, novo), (c) => c.rotulo);
+      }
+    }
+    return saida;
+  }
+
+  List<CampoEditavel> _editaveis(
+    List<CampoSala> originais,
+    List<CampoSala> atuais,
+    List<String> extras,
+  ) {
+    String atual(String r) =>
+        atuais.where((c) => c.rotulo == r).map((c) => c.textoCompleto).join();
+    final lista = [
+      for (final c in originais)
+        if (c.rotulo != 'Salas') CampoEditavel(c.rotulo, atual(c.rotulo)),
+    ];
+    for (final r in extras) {
+      if (originais.any((c) => c.rotulo == r)) continue;
+      _inserir(lista, CampoEditavel(r, atual(r)), (c) => c.rotulo);
+    }
+    return lista;
+  }
+}
 
 /// Uma linha da ficha. [nota] é o texto do livro que explica a linha
 /// (armadilhas); [destaque] é o trecho do começo da nota que o livro põe em

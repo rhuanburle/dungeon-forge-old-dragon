@@ -8,6 +8,7 @@ import '../../../services/salvos_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/mapa/painel_mapa.dart';
+import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 
@@ -200,7 +201,10 @@ class _Linha extends StatelessWidget {
           ),
           if (aberto) ...[
             const Divider(),
-            DocumentoView(item.documento),
+            DocumentoView(
+              item.documento,
+              aoMudar: (novo) => SalvosService.instance.atualizar(item, novo),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -228,13 +232,73 @@ class _Linha extends StatelessWidget {
   }
 }
 
-/// Mostra um [Documento] guardado.
-class DocumentoView extends StatelessWidget {
+/// Mostra um [Documento] guardado. Com [aoMudar], cada bloco pode ser
+/// reescrito pelo Mestre.
+class DocumentoView extends StatefulWidget {
   final Documento doc;
-  const DocumentoView(this.doc, {super.key});
+  final ValueChanged<Documento>? aoMudar;
+  const DocumentoView(this.doc, {super.key, this.aoMudar});
+
+  @override
+  State<DocumentoView> createState() => _DocumentoViewState();
+}
+
+class _DocumentoViewState extends State<DocumentoView> {
+  int? _editando;
+
+  static const _rotuloTexto = 'Texto';
+
+  List<CampoEditavel> _editaveis(Bloco b) => [
+    for (final c in b.campos) CampoEditavel(c.rotulo, c.valor),
+    if (b.paragrafos.isNotEmpty)
+      CampoEditavel(_rotuloTexto, b.paragrafos.join('\n\n')),
+    if (!b.campos.any((c) => c.rotulo == rotuloAnotacoes))
+      const CampoEditavel(rotuloAnotacoes, ''),
+  ];
+
+  void _gravar(int i, String? titulo, List<String> valores) {
+    final b = widget.doc.blocos[i];
+    final campos = <Campo>[];
+    for (var k = 0; k < b.campos.length; k++) {
+      if (valores[k].isNotEmpty) {
+        campos.add(Campo(b.campos[k].rotulo, valores[k]));
+      }
+    }
+    var k = b.campos.length;
+    var paragrafos = <String>[];
+    if (b.paragrafos.isNotEmpty) {
+      paragrafos = valores[k]
+          .split(RegExp(r'\n\s*\n'))
+          .map((p) => p.trim())
+          .where((p) => p.isNotEmpty)
+          .toList();
+      k++;
+    }
+    if (k < valores.length && valores[k].isNotEmpty) {
+      campos.add(Campo(rotuloAnotacoes, valores[k]));
+    }
+    final novo = Bloco(
+      titulo == null || titulo.isEmpty ? b.titulo : titulo,
+      campos: campos,
+      paragrafos: paragrafos,
+    );
+    final d = widget.doc;
+    widget.aoMudar!(
+      Documento(
+        titulo: d.titulo,
+        subtitulo: d.subtitulo,
+        blocos: [
+          for (var j = 0; j < d.blocos.length; j++) j == i ? novo : d.blocos[j],
+        ],
+        mapa: d.mapa,
+      ),
+    );
+    setState(() => _editando = null);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final doc = widget.doc;
     final tema = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,22 +321,44 @@ class DocumentoView extends StatelessWidget {
         Grade(
           larguraMinima: 300,
           children: [
-            for (final b in doc.blocos)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(b.titulo, style: AppTheme.display(16.5, color: AppColors.primary)),
-                  const SizedBox(height: 6),
-                  for (final c in b.campos) LinhaFicha(c.rotulo, c.valor),
-                  for (final p in b.paragrafos)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(p, style: tema.textTheme.bodyMedium),
-                    ),
-                ],
-              ),
+            for (var i = 0; i < doc.blocos.length; i++)
+              _bloco(i, doc.blocos[i], tema),
           ],
         ),
+      ],
+    );
+  }
+
+  Widget _bloco(int i, Bloco b, ThemeData tema) {
+    if (_editando == i) {
+      final editaveis = _editaveis(b);
+      return FormularioEdicao(
+        rotuloTitulo: 'Título',
+        titulo: b.titulo,
+        campos: editaveis,
+        aoConcluir: (titulo, valores) => _gravar(i, titulo, valores),
+        aoCancelar: () => setState(() => _editando = null),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(b.titulo, style: AppTheme.display(16.5, color: AppColors.primary)),
+        const SizedBox(height: 6),
+        for (final c in b.campos) LinhaFicha(c.rotulo, c.valor),
+        for (final p in b.paragrafos)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(p, style: tema.textTheme.bodyMedium),
+          ),
+        if (widget.aoMudar != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => setState(() => _editando = i),
+              child: const Text('Editar'),
+            ),
+          ),
       ],
     );
   }

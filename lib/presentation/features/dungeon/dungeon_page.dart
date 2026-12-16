@@ -16,6 +16,7 @@ import '../../../theme/app_theme.dart';
 import '../../../utils/treasure_resolver.dart';
 import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import 'dungeon_documento.dart';
@@ -47,6 +48,11 @@ class _DungeonPageState extends State<DungeonPage> {
 
   final _sorteio = math.Random();
   late ReceitaMapa _receita;
+
+  /// O que o Mestre reescreveu; some quando sai outra masmorra.
+  final _edicoes = EdicoesMasmorra();
+  bool _editandoFicha = false;
+  int? _editandoSala;
 
   @override
   void initState() {
@@ -122,6 +128,9 @@ class _DungeonPageState extends State<DungeonPage> {
     _visitadas
       ..clear()
       ..add(1);
+    _edicoes.limpar();
+    _editandoFicha = false;
+    _editandoSala = null;
     if (notificar) setState(() {});
   }
 
@@ -131,7 +140,7 @@ class _DungeonPageState extends State<DungeonPage> {
   });
 
   Documento _documento() {
-    final d = dungeonParaDocumento(_dungeon);
+    final d = dungeonParaDocumento(_dungeon, _edicoes);
     return Documento(
       titulo: d.titulo,
       subtitulo: d.subtitulo,
@@ -223,13 +232,50 @@ class _DungeonPageState extends State<DungeonPage> {
 
   Widget _ficha() {
     final d = _dungeon;
+    final tema = Theme.of(context);
+    final editaveis = _edicoes.editaveisFicha(d);
     return Painel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TituloSecao(d.type),
-          for (final c in camposDaMasmorra(d))
-            if (c.rotulo != 'Salas') LinhaFicha(c.rotulo, c.valor),
+          TituloSecao(_edicoes.tituloFicha(d)),
+          if (_editandoFicha)
+            FormularioEdicao(
+              rotuloTitulo: 'Nome da masmorra',
+              titulo: _edicoes.tituloFicha(d),
+              campos: editaveis,
+              aoConcluir: (titulo, valores) => setState(() {
+                _edicoes.gravarFicha(d, titulo, editaveis, valores);
+                _editandoFicha = false;
+              }),
+              aoCancelar: () => setState(() => _editandoFicha = false),
+              aoRestaurar: _edicoes.fichaEditada
+                  ? () => setState(() {
+                      _edicoes.limparFicha();
+                      _editandoFicha = false;
+                    })
+                  : null,
+            )
+          else ...[
+            for (final c in _edicoes.ficha(d))
+              if (c.rotulo != 'Salas') LinhaFicha(c.rotulo, c.valor),
+            Row(
+              children: [
+                if (_edicoes.fichaEditada)
+                  Text(
+                    'Editada',
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => setState(() => _editandoFicha = true),
+                  child: const Text('Editar'),
+                ),
+              ],
+            ),
+          ],
           const Divider(),
           Row(
             children: [
@@ -403,6 +449,26 @@ class _DungeonPageState extends State<DungeonPage> {
     );
   }
 
+  Widget _formularioSala(Room sala) {
+    final editaveis = _edicoes.editaveisSala(sala);
+    return FormularioEdicao(
+      rotuloTitulo: 'O que há na sala',
+      titulo: _edicoes.tipoSala(sala),
+      campos: editaveis,
+      aoConcluir: (titulo, valores) => setState(() {
+        _edicoes.gravarSala(sala, titulo, editaveis, valores);
+        _editandoSala = null;
+      }),
+      aoCancelar: () => setState(() => _editandoSala = null),
+      aoRestaurar: _edicoes.salaEditada(sala.index)
+          ? () => setState(() {
+              _edicoes.limparSala(sala.index);
+              _editandoSala = null;
+            })
+          : null,
+    );
+  }
+
   Widget _salas() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,6 +496,13 @@ class _DungeonPageState extends State<DungeonPage> {
             for (final sala in _dungeon.rooms)
               _CartaoSala(
                 sala: sala,
+                tipo: _edicoes.tipoSala(sala),
+                campos: _edicoes.sala(sala),
+                editada: _edicoes.salaEditada(sala.index),
+                aoEditar: () => setState(() => _editandoSala = sala.index),
+                formulario: _editandoSala != sala.index
+                    ? null
+                    : _formularioSala(sala),
                 entrada: sala.index == 1,
                 ultima: sala.index == _dungeon.roomsCount,
                 atual: sala.index == _salaAtual,
@@ -464,6 +537,13 @@ class _Formulas extends StatelessWidget {
 
 class _CartaoSala extends StatelessWidget {
   final Room sala;
+  final String tipo;
+  final List<CampoSala> campos;
+  final bool editada;
+  final VoidCallback aoEditar;
+
+  /// Formulário de edição aberto no lugar das linhas.
+  final Widget? formulario;
   final bool entrada;
   final bool ultima;
   final bool atual;
@@ -472,6 +552,11 @@ class _CartaoSala extends StatelessWidget {
 
   const _CartaoSala({
     required this.sala,
+    required this.tipo,
+    required this.campos,
+    required this.editada,
+    required this.aoEditar,
+    this.formulario,
     required this.entrada,
     required this.ultima,
     required this.atual,
@@ -510,7 +595,7 @@ class _CartaoSala extends StatelessWidget {
                         color: atual ? AppColors.primary : null,
                       ),
                     ),
-                    Text(sala.type, style: tema.textTheme.titleSmall),
+                    Text(tipo, style: tema.textTheme.titleSmall),
                   ],
                 ),
               ),
@@ -518,21 +603,33 @@ class _CartaoSala extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          for (final c in camposDaSala(sala))
-            if (c.nota != null)
-              _LinhaArmadilha(c)
-            else
-              LinhaFicha(c.rotulo, c.valor),
+          if (formulario != null) ...[
+            formulario!,
+            const SizedBox(height: 8),
+          ] else
+            for (final c in campos)
+              if (c.nota != null)
+                _LinhaArmadilha(c)
+              else
+                LinhaFicha(c.rotulo, c.valor),
           Row(
             children: [
-              if (visitada && !atual)
-                Text(
-                  'Explorada',
-                  style: tema.textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
+              if (visitada && !atual || editada)
+                Flexible(
+                  child: Text(
+                    switch ((visitada && !atual, editada)) {
+                      (true, true) => 'Explorada e editada',
+                      (true, false) => 'Explorada',
+                      _ => 'Editada',
+                    },
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
               const Spacer(),
+              if (formulario == null)
+                TextButton(onPressed: aoEditar, child: const Text('Editar')),
               if (atual)
                 Text(
                   'O grupo está aqui',

@@ -4,7 +4,7 @@ Ferramentas de mestre para **Old Dragon 2**, no navegador: <https://dungeon-forg
 
 | Seção | O que faz | Fonte |
 | --- | --- | --- |
-| Masmorras | Masmorra completa: origem, ocupantes, rumor e cada sala com ar, cheiro, som, armadilhas e tesouro. Mapa desenhado com portas e porta secreta, em PNG ou .dd2vtt (paredes e portas para Foundry e outras mesas virtuais) | Livro I, tabelas 9.1 a 9.3 e A1.1 |
+| Masmorras | Masmorra completa: origem, ocupantes, rumor e cada sala com ar, cheiro, som, armadilhas e tesouro. Mapa desenhado com portas e porta secreta, em PNG ou .dd2vtt (paredes e portas para Foundry e outras mesas virtuais). O Mestre reescreve qualquer linha e acrescenta anotações | Livro I, tabelas 9.1 a 9.3 e A1.1 |
 | Encontros | Encontros por terreno, perigo e nível do grupo, com as subtabelas roladas até o fim | Guia de Campanha Ermos, apêndice C |
 | Ermos | Exploração de hexágonos: descobertas, covis, ruínas, castelos, rios, estradas e perigos naturais | Guia de Campanha Ermos, cap. 4 e apêndice B |
 | Cidades | Localidades, NPCs, rumores, sussurros, construções, encontros e galerias | Guia de Campanha Urbana |

@@ -29,6 +29,14 @@ class ItemSalvo {
     documento: documento,
   );
 
+  ItemSalvo comDocumento(Documento novo) => ItemSalvo(
+    id: id,
+    secao: secao,
+    titulo: titulo,
+    criadoEm: criadoEm,
+    documento: novo,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'secao': secao.name,
@@ -80,7 +88,9 @@ class SalvosService {
     final itens = <ItemSalvo>[];
     for (final bruto in _box.values) {
       try {
-        itens.add(ItemSalvo.fromJson(jsonDecode(bruto) as Map<String, dynamic>));
+        itens.add(
+          ItemSalvo.fromJson(jsonDecode(bruto) as Map<String, dynamic>),
+        );
       } catch (_) {
         // Registro corrompido: ignora em vez de quebrar a lista.
       }
@@ -104,6 +114,9 @@ class SalvosService {
 
   Future<void> renomear(ItemSalvo item, String titulo) =>
       _gravar(item.renomeado(titulo));
+
+  Future<void> atualizar(ItemSalvo item, Documento documento) =>
+      _gravar(item.comDocumento(documento));
 
   Future<void> apagar(ItemSalvo item) async {
     await _box.delete(item.id);

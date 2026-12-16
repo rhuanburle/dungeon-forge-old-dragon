@@ -64,7 +64,10 @@ class Painel extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border.all(color: linha.withValues(alpha: 0.55), width: 0.6),
+            border: Border.all(
+              color: linha.withValues(alpha: 0.55),
+              width: 0.6,
+            ),
           ),
           child: Padding(padding: padding, child: child),
         ),
@@ -91,21 +94,24 @@ class TituloSecao extends StatelessWidget {
           if (trailing == null)
             Text(texto, style: AppTheme.display(20))
           else
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: 12,
-              runSpacing: 4,
-              children: [Text(texto, style: AppTheme.display(20)), trailing!],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  Text(texto, style: AppTheme.display(20)),
+                  trailing!,
+                ],
+              ),
             ),
           const SizedBox(height: 6),
           const Fio(),
           if (subtitulo != null) ...[
             const SizedBox(height: 8),
-            Text(
-              subtitulo!,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(subtitulo!, style: Theme.of(context).textTheme.bodySmall),
           ],
         ],
       ),
@@ -166,10 +172,7 @@ class LinhaFicha extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            rotulo,
-            style: AppTheme.display(14, color: AppColors.primary),
-          ),
+          Text(rotulo, style: AppTheme.display(14, color: AppColors.primary)),
           const SizedBox(height: 2),
           Text(ajustarTexto(valor), style: theme.textTheme.bodyMedium),
           if (nota != null) ...[
@@ -237,9 +240,9 @@ class CapaPagina extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
             abertura,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
           ),
         ),
         if (acoes.isNotEmpty) ...[

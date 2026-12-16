@@ -19,40 +19,60 @@ void main() {
       service = ExplorationService();
     });
 
-    testWidgets('should display detailed civilization information', (WidgetTester tester) async {
-      // Gerar civilização detalhada
-      final civilization = service.generateDetailedCivilization();
-      
+    testWidgets('should display detailed civilization information', (
+      WidgetTester tester,
+    ) async {
+      // Uma aldeia (4.39, linha 3) passa pelas tabelas 4.41 e 4.42
+      // (Guia Ermos p. 73-75).
+      final civilization = service.generateCivilizationWithRolls(
+        typeRoll: 3,
+        columnRoll: 1,
+      );
+
       // Verificar se contém todos os campos esperados
       expect(civilization.details, contains('Nível Tecnológico'));
       expect(civilization.details, contains('Aparência'));
       expect(civilization.details, contains('Alinhamento do Governo'));
       expect(civilization.details, contains('Governante'));
       expect(civilization.details, contains('Raça Dominante'));
-      expect(civilization.details, contains('Especial'));
       expect(civilization.details, contains('Atitude com Visitantes'));
-      expect(civilization.details, contains('Tema (Povoado/Aldeia/Vila)'));
-      expect(civilization.details, contains('Tema (Cidade/Metrópole)'));
+      expect(civilization.details, contains('Tema Central'));
     });
 
-    testWidgets('should extract fields correctly from details', (WidgetTester tester) async {
-      final civilization = service.generateDetailedCivilization();
-      
+    testWidgets('should extract fields correctly from details', (
+      WidgetTester tester,
+    ) async {
+      final civilization = service.generateCivilizationWithRolls(
+        typeRoll: 5,
+        columnRoll: 1,
+      );
+
       // Testar extração de campos
-      final techLevel = _extractField(civilization.details, 'Nível Tecnológico');
+      final techLevel = _extractField(
+        civilization.details,
+        'Nível Tecnológico',
+      );
       final appearance = _extractField(civilization.details, 'Aparência');
-      final alignment = _extractField(civilization.details, 'Alinhamento do Governo');
-      
+      final alignment = _extractField(
+        civilization.details,
+        'Alinhamento do Governo',
+      );
+
       expect(techLevel, isNot('N/A'));
       expect(appearance, isNot('N/A'));
       expect(alignment, isNot('N/A'));
-      
+
       // Verificar se os valores são válidos
-      final validTechLevels = ['Tribal/Selvagem', 'Era do bronze', 'Medieval', 'Renascimento'];
+      final validTechLevels = [
+        'Tribal/Selvagem',
+        'Era do bronze',
+        'Medieval',
+        'Renascimento',
+      ];
       final validAlignments = ['Ordeiro', 'Neutro', 'Caótico'];
-      
+
       expect(validTechLevels.contains(techLevel), isTrue);
       expect(validAlignments.contains(alignment), isTrue);
     });
   });
-} 
+}

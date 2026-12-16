@@ -3582,9 +3582,13 @@ Tabelas Utilizadas:
       case 5:
         return 'Assombrado pelo lorde construtor';
       case 6:
-        return _calculateDiceFormulas(
-          'Construído sobre masmorra de 1d4-1 andares',
-        );
+        // "masmorra de 1d4-1 andares" (Tabela 4.30, Guia Ermos p. 67): 0 é possível.
+        final andares = DiceRoller.rollStatic(1, 4) - 1;
+        return switch (andares) {
+          0 => 'Construído sobre uma masmorra já soterrada, 1d4-1: 0 andares',
+          1 => 'Construído sobre masmorra de 1 andar',
+          _ => 'Construído sobre masmorra de $andares andares',
+        };
       default:
         return 'Nenhum';
     }

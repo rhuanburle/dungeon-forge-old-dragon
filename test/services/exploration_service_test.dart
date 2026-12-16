@@ -1,7 +1,16 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/models/exploration.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
+
+/// Proporção observada dentro de 5 desvios-padrão da probabilidade do livro.
+/// Com 5 sigma, a chance de falha por acaso é menor que 1 em 1 milhão.
+void expectProporcao(int sucessos, int n, double p, {String? reason}) {
+  final sigma = sqrt(p * (1 - p) / n);
+  expect(sucessos / n, closeTo(p, 5 * sigma), reason: reason);
+}
 
 void main() {
   group('ExplorationService', () {
@@ -22,29 +31,23 @@ void main() {
         },
       );
 
-      test(
-        'deve retornar resultado de exploração em áreas civilizadas',
-        () {
-          final result = service.exploreHex(isWilderness: false);
-          expect(result, isA<ExplorationResult>());
-          expect(result.hasDiscovery, isA<bool>());
-          expect(result.description, isA<String>());
-        },
-      );
+      test('deve retornar resultado de exploração em áreas civilizadas', () {
+        final result = service.exploreHex(isWilderness: false);
+        expect(result, isA<ExplorationResult>());
+        expect(result.hasDiscovery, isA<bool>());
+        expect(result.description, isA<String>());
+      });
 
-      test('deve ter 1 chance em 1d6 de descobrir algo em áreas selvagens', () {
-        int discoveries = 0;
-        const trials = 1000;
-
-        for (int i = 0; i < trials; i++) {
-          final result = service.exploreHex(isWilderness: true);
-          if (result.hasDiscovery) discoveries++;
+      test('deve ter 1 chance em 1d6 de descobrir algo em áreas selvagens '
+          '(Guia Ermos p. 46)', () {
+        var discoveries = 0;
+        const trials = 20000;
+        for (var i = 0; i < trials; i++) {
+          if (service.exploreHex(isWilderness: true).hasDiscovery) {
+            discoveries++;
+          }
         }
-
-        final probability = discoveries / trials;
-        // Deve estar entre 1/6 (0.167) com margem de erro
-        expect(probability, greaterThan(0.15));
-        expect(probability, lessThan(0.19));
+        expectProporcao(discoveries, trials, 1 / 6);
       });
 
       // Guia Ermos p. 46 e 49: o Teste de Explorar é sempre 1 chance em 1d6;
@@ -77,15 +80,13 @@ void main() {
           }
         }
         var discoveries = 0;
-        const trials = 3000;
+        const trials = 20000;
         for (var i = 0; i < trials; i++) {
           if (service.exploreHex(isWilderness: false).hasDiscovery) {
             discoveries++;
           }
         }
-        final probability = discoveries / trials;
-        expect(probability, greaterThan(0.13));
-        expect(probability, lessThan(0.21));
+        expectProporcao(discoveries, trials, 1 / 6);
       });
 
       test('tabela 4.3: 7-8 no 1d8 é Civilização (Guia Ermos p. 49)', () {
@@ -551,15 +552,9 @@ void main() {
             if (civilizedResult.hasDiscovery) civilizedDiscoveries++;
           }
 
-          final wildernessRate = wildernessDiscoveries / totalTests;
-          final civilizedRate = civilizedDiscoveries / totalTests;
-
-          // 1/6 ≈ 16.67% nos dois casos
-          expect(wildernessRate, greaterThan(0.14));
-          expect(wildernessRate, lessThan(0.19));
-
-          expect(civilizedRate, greaterThan(0.14));
-          expect(civilizedRate, lessThan(0.19));
+          // 1/6 nos dois casos, com tolerância de 5 sigma
+          expectProporcao(wildernessDiscoveries, totalTests, 1 / 6);
+          expectProporcao(civilizedDiscoveries, totalTests, 1 / 6);
         },
       );
 
@@ -657,30 +652,43 @@ void main() {
         },
       );
 
+      // Tabela 4.3 (Guia Ermos p. 49): cada tipo tem 1 em 1d6 nos ermos.
+      // O dado do tipo é testado direto, sem o filtro de 1 em 1d6, para a
+      // amostra ser grande.
       test('deve ter distribuição equilibrada entre tipos de descoberta', () {
         final distribution = <DiscoveryType, int>{};
-        const trials = 3000;
+        const trials = 12000;
+        final random = Random(42);
 
-        for (int i = 0; i < trials; i++) {
-          final result = service.exploreHex(isWilderness: true);
-          if (result.hasDiscovery && result.discoveryType != null) {
-            distribution[result.discoveryType!] =
-                (distribution[result.discoveryType!] ?? 0) + 1;
-          }
+        for (var i = 0; i < trials; i++) {
+          final result = service.exploreHexWithRolls(
+            isWilderness: true,
+            explorationRoll: 1,
+            discoveryRoll: random.nextInt(6) + 1,
+          );
+          distribution[result.discoveryType!] =
+              (distribution[result.discoveryType!] ?? 0) + 1;
         }
 
-        // Calcula a média esperada (aproximadamente igual para cada tipo)
-        final totalDiscoveries = distribution.values.fold(
-          0,
-          (sum, count) => sum + count,
-        );
-        final expectedAverage =
-            totalDiscoveries / 6; // 6 tipos para áreas selvagens
-
-        // Cada tipo deve ter pelo menos 80% da média esperada
-        for (final count in distribution.values) {
-          expect(count, greaterThan(expectedAverage * 0.8));
+        expect(distribution.length, 6);
+        for (final entry in distribution.entries) {
+          expectProporcao(entry.value, trials, 1 / 6, reason: '${entry.key}');
         }
+      });
+
+      test('cada linha da tabela 4.3 cai num tipo só (Guia Ermos p. 49)', () {
+        final seen = <DiscoveryType>{
+          for (var roll = 1; roll <= 6; roll++)
+            service
+                .exploreHexWithRolls(
+                  isWilderness: true,
+                  explorationRoll: 1,
+                  discoveryRoll: roll,
+                )
+                .discoveryType!,
+        };
+        expect(seen, hasLength(6));
+        expect(seen, isNot(contains(DiscoveryType.civilization)));
       });
     });
 
@@ -778,7 +786,9 @@ void main() {
       });
 
       test('deve gerar detalhes completos para castelos e fortes', () {
-        final result = service.generateDetailedCastleFort(terrain: HexTerrain.hill);
+        final result = service.generateDetailedCastleFort(
+          terrain: HexTerrain.hill,
+        );
 
         expect(result, isNotNull);
         expect(result.type, isA<CastleFortType>());
@@ -801,7 +811,9 @@ void main() {
       });
 
       test('deve gerar detalhes completos para perigos naturais', () {
-        final result = service.generateDetailedNaturalDanger(terrain: HexTerrain.mountain);
+        final result = service.generateDetailedNaturalDanger(
+          terrain: HexTerrain.mountain,
+        );
 
         expect(result, isNotNull);
         expect(result.type, isA<NaturalDangerType>());

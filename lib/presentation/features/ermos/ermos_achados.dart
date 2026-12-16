@@ -1,0 +1,591 @@
+import '../../../constants/image_path.dart';
+import '../../../enums/exploration_enums.dart';
+import '../../../models/documento.dart';
+import '../../../models/exploration.dart';
+import '../../../services/exploration_service.dart';
+import '../../../utils/dice_roller.dart';
+
+/// Vinheta de cada terreno do Hex.
+String vinhetaDoHex(HexTerrain t) => Ilustracoes.terreno(switch (t) {
+  HexTerrain.ocean => 'oceanos',
+  HexTerrain.glacier => 'geleiras',
+  HexTerrain.swamp => 'pantanos',
+  HexTerrain.forest => 'florestas',
+  HexTerrain.plain => 'planicies',
+  HexTerrain.desert => 'desertos',
+  HexTerrain.hill => 'colinas',
+  HexTerrain.mountain => 'montanhas',
+});
+
+/// Uma rolagem mostrada como "1d6: 4".
+class Rolagem {
+  final String tabela;
+  final int lados;
+  final int valor;
+
+  const Rolagem(this.tabela, this.lados, this.valor);
+
+  String get texto => '1d$lados: $valor';
+}
+
+/// O que o grupo encontrou, pronto para mostrar e exportar.
+class Achado {
+  final DiscoveryType tipo;
+  final String titulo;
+  final String resumo;
+  final String imagem;
+  final HexTerrain terreno;
+  final List<(String, String)> marcadores;
+  final List<Bloco> blocos;
+
+  /// Rio ou estrada que o grupo pode seguir pela coluna Continuação.
+  final RiversRoadsIslandsType? curso;
+
+  /// Trechos seguidos depois do primeiro Hex.
+  final List<String> trechos = [];
+
+  Achado({
+    required this.tipo,
+    required this.titulo,
+    required this.resumo,
+    required this.imagem,
+    required this.terreno,
+    this.marcadores = const [],
+    this.blocos = const [],
+    this.curso,
+  });
+}
+
+/// "o rio" ou "a estrada".
+String artigoDoCurso(Achado a) =>
+    a.curso == RiversRoadsIslandsType.road ? 'a estrada' : 'o rio';
+
+/// Um Hex explorado na sessão.
+class HexExplorado {
+  final int numero;
+  final HexTerrain terreno;
+  final bool selvagem;
+  final Rolagem teste;
+  final Rolagem? tipo;
+  final Achado? achado;
+
+  const HexExplorado({
+    required this.numero,
+    required this.terreno,
+    required this.selvagem,
+    required this.teste,
+    this.tipo,
+    this.achado,
+  });
+
+  String get resumo => achado == null
+      ? 'Nada encontrado'
+      : '${achado!.tipo.description}: ${achado!.titulo}';
+}
+
+/// Lê as linhas "• Rótulo: valor" que o serviço escreve nos detalhes.
+/// Linhas de tabela ("• Tabela 4.30: ...") ficam de fora.
+List<Campo> camposDosDetalhes(String texto, {Set<String> ignorar = const {}}) {
+  final lista = <Campo>[];
+  for (final bruta in texto.split('\n')) {
+    final linha = bruta.trim();
+    if (!linha.startsWith('• ')) continue;
+    final corpo = linha.substring(2);
+    if (corpo.startsWith('Tabela')) continue;
+    final i = corpo.indexOf(': ');
+    if (i <= 0) continue;
+    final rotulo = corpo.substring(0, i);
+    if (ignorar.contains(rotulo)) continue;
+    lista.add(Campo(rotulo, corpo.substring(i + 2).trim()));
+  }
+  return lista;
+}
+
+/// Linhas "• texto" sem rótulo, como as instruções de rios e estradas.
+List<String> notasDosDetalhes(String texto) => [
+  for (final bruta in texto.split('\n'))
+    if (bruta.trim().startsWith('• ') && !bruta.contains(': '))
+      bruta.trim().substring(2),
+];
+
+/// Tabelas citadas nos detalhes, por exemplo "Tabela 4.30: Castelos e Fortes".
+List<String> tabelasDosDetalhes(String texto) => [
+  for (final bruta in texto.split('\n'))
+    if (bruta.trim().startsWith('• Tabela')) bruta.trim().substring(2),
+];
+
+/// Gera os achados do Guia de Campanha Ermos e os converte em fichas.
+class GeradorDeAchados {
+  final ExplorationService servico;
+
+  GeradorDeAchados([ExplorationService? servico])
+    : servico = servico ?? ExplorationService();
+
+  /// Teste de Explorar: 1 em 1d6 sempre; o tipo usa 1d6 nos ermos e 1d8
+  /// onde há civilização (tabela 4.3).
+  HexExplorado explorar({
+    required int numero,
+    required HexTerrain terreno,
+    required bool selvagem,
+    required bool comRio,
+  }) {
+    final teste = Rolagem('Teste de Explorar', 6, DiceRoller.rollStatic(1, 6));
+    if (teste.valor != 1) {
+      return HexExplorado(
+        numero: numero,
+        terreno: terreno,
+        selvagem: selvagem,
+        teste: teste,
+      );
+    }
+    final lados = selvagem ? 6 : 8;
+    final tipo = Rolagem('Tabela 4.3', lados, DiceRoller.rollStatic(1, lados));
+    final resultado = servico.exploreHexWithRolls(
+      isWilderness: selvagem,
+      explorationRoll: teste.valor,
+      discoveryRoll: tipo.valor,
+    );
+    return HexExplorado(
+      numero: numero,
+      terreno: terreno,
+      selvagem: selvagem,
+      teste: teste,
+      tipo: tipo,
+      achado: gerar(resultado.discoveryType!, terreno, comRio: comRio),
+    );
+  }
+
+  Achado gerar(DiscoveryType tipo, HexTerrain terreno, {bool comRio = false}) {
+    return switch (tipo) {
+      DiscoveryType.ancestralDiscoveries => ancestral(
+        servico.generateDetailedAncestralDiscovery(),
+        terreno,
+      ),
+      DiscoveryType.lairs => covil(terreno),
+      DiscoveryType.riversRoadsIslands => curso(
+        servico.generateRiversRoadsIslands(
+          isOcean: terreno == HexTerrain.ocean,
+          hasRiver: comRio,
+          terrain: terreno,
+        ),
+        terreno,
+      ),
+      DiscoveryType.castlesForts => castelo(
+        servico.generateCastleFort(terrain: terreno),
+        terreno,
+      ),
+      DiscoveryType.templesSanctuaries => templo(
+        servico.generateTempleSanctuary(),
+        terreno,
+      ),
+      DiscoveryType.naturalDangers => perigo(
+        servico.generateNaturalDanger(terreno),
+        terreno,
+      ),
+      DiscoveryType.civilization => civilizacao(
+        servico.generateCivilization(),
+        terreno,
+      ),
+    };
+  }
+
+  /// Próximo trecho de um rio ou estrada, pela coluna Continuação.
+  String seguir(Achado achado) {
+    final trecho = servico.continueRiverOrRoad(achado.curso!);
+    achado.trechos.add(trecho);
+    return trecho;
+  }
+
+  // -------------------------------------------------------------------------
+  // Descobertas ancestrais (tabelas 4.4 a 4.12)
+  // -------------------------------------------------------------------------
+
+  Achado ancestral(AncestralDiscovery a, HexTerrain terreno) {
+    final linhas = <Campo>[];
+    for (final linha in a.description.split('\n')) {
+      final i = linha.indexOf(': ');
+      if (i <= 0) continue;
+      final rotulo = linha.substring(0, i);
+      final valor = linha.substring(i + 2).trim();
+      if (rotulo == 'Tipo' || rotulo == 'Rolagens') continue;
+      if (valor.isEmpty || valor == '—') continue;
+      linhas.add(Campo(rotulo, valor));
+    }
+    final especifico = campos({
+      'Tipo': a.specificType,
+      'Tamanho': a.specificSize,
+      'Estado': a.specificCondition,
+      'Poder': a.specificPower,
+      'Detalhe': a.specificSubtype,
+    });
+    return Achado(
+      tipo: DiscoveryType.ancestralDiscoveries,
+      titulo: a.type.description,
+      resumo: a.specificType == null
+          ? 'Algo deixado por quem passou antes.'
+          : '${a.specificType}, deixado por quem passou antes.',
+      imagem: vinhetaDoHex(terreno),
+      terreno: terreno,
+      blocos: [
+        Bloco('A descoberta', campos: linhas),
+        if (especifico.isNotEmpty)
+          Bloco('${a.type.description} em detalhe', campos: especifico),
+      ],
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Covis (tabelas 4.13 a 4.24)
+  // -------------------------------------------------------------------------
+
+  Achado covil(HexTerrain terreno) {
+    final lair = servico.generateLairWithRolls(
+      DiceRoller.rollStatic(1, 6),
+      DiceRoller.rollStatic(1, 6),
+      terrain: terreno,
+    );
+    final ocupacao = Bloco(
+      'O covil',
+      campos: [Campo('Ocupação', lair.occupation.description)],
+    );
+    final base = (
+      tipo: DiscoveryType.lairs,
+      titulo: lair.type.description,
+      imagem: Ilustracoes.salaCovil,
+    );
+
+    switch (lair.type) {
+      case LairType.dungeons:
+        final d = servico.generateDungeon();
+        return Achado(
+          tipo: base.tipo,
+          titulo: base.titulo,
+          resumo: 'Entrada por ${d.entry.toLowerCase()}.',
+          imagem: base.imagem,
+          terreno: terreno,
+          marcadores: [
+            ('${d.floors}', d.floors == 1 ? 'nível' : 'níveis'),
+            ('${d.rooms}', 'salas'),
+          ],
+          blocos: [
+            ocupacao,
+            Bloco(
+              'A masmorra',
+              campos: campos({
+                'Entrada': d.entry,
+                'Andares': d.floorsDescription,
+                'Salas por nível': d.roomsPerFloor.join(', '),
+                'Guardião': d.guardianDetails.isEmpty
+                    ? d.guardian
+                    : '${d.guardian}: ${d.guardianDetails}',
+              }),
+            ),
+            Bloco(
+              'Salas',
+              paragrafos: (d.roomDetails ?? '')
+                  .split('\n')
+                  .where((l) => l.trim().isNotEmpty)
+                  .toList(),
+            ),
+          ],
+        );
+      case LairType.caves:
+        final c = servico.generateCave();
+        return Achado(
+          tipo: base.tipo,
+          titulo: base.titulo,
+          resumo: 'Habitada por ${c.inhabitant}.',
+          imagem: base.imagem,
+          terreno: terreno,
+          marcadores: [('${c.chambers.length}', 'câmaras')],
+          blocos: [
+            ocupacao,
+            Bloco(
+              'A caverna',
+              campos: campos({'Entrada': c.entry, 'Morador': c.inhabitant}),
+            ),
+            Bloco(
+              'Câmaras',
+              paragrafos: [
+                for (var i = 0; i < c.chambers.length; i++)
+                  _camara(i + 1, c.chambers[i]),
+              ],
+            ),
+          ],
+        );
+      case LairType.burrows:
+        final b = servico.generateBurrow();
+        return Achado(
+          tipo: base.tipo,
+          titulo: base.titulo,
+          resumo: 'Ocupada por ${b.occupant}.',
+          imagem: base.imagem,
+          terreno: terreno,
+          blocos: [
+            ocupacao,
+            Bloco(
+              'A toca',
+              campos: campos({
+                'Entrada': b.entry,
+                'Ocupante': b.occupant,
+                'Tesouro no fundo': b.treasure,
+              }),
+            ),
+          ],
+        );
+      case LairType.nests:
+        final n = servico.generateNest();
+        return Achado(
+          tipo: base.tipo,
+          titulo: base.titulo,
+          resumo: 'Ninho de ${n.owner}.',
+          imagem: base.imagem,
+          terreno: terreno,
+          blocos: [
+            ocupacao,
+            Bloco(
+              'O ninho',
+              campos: campos({
+                'Dono': n.owner,
+                'Característica': n.characteristic,
+              }),
+            ),
+          ],
+        );
+      case LairType.camps:
+        final a = servico.generateCamp(terrain: terreno);
+        return Achado(
+          tipo: base.tipo,
+          titulo: base.titulo,
+          resumo: '${a.type} acampados.',
+          imagem: base.imagem,
+          terreno: terreno,
+          blocos: [
+            ocupacao,
+            Bloco(
+              'O acampamento',
+              campos: campos({
+                'Quem está lá': a.type,
+                'Tendas': a.tents,
+                'Vigília': a.watch,
+                'Defesas': a.defenses,
+              }),
+            ),
+          ],
+        );
+      case LairType.tribes:
+        final t = servico.generateTribe(terreno);
+        final religiosos = t.religious == 0
+            ? ''
+            : t.religiousTitle.isEmpty
+            ? '${t.religious}'
+            : '${t.religious} ${t.religiousTitle.toLowerCase()}'
+                  '${t.religious == 1 ? '' : 's'}';
+        return Achado(
+          tipo: base.tipo,
+          titulo: 'Tribo de ${t.type}',
+          resumo: '${t.members} membros vivendo em ${terreno.description}.',
+          imagem: base.imagem,
+          terreno: terreno,
+          marcadores: [
+            ('${t.members}', 'membros'),
+            ('${t.soldiers}', 'soldados'),
+          ],
+          blocos: [
+            ocupacao,
+            Bloco(
+              'A tribo',
+              campos: campos({
+                'Povo': t.type,
+                'Membros': '${t.members}',
+                'Soldados': '${t.soldiers}',
+                'Líderes': t.leaders == 0 ? 'Nenhum' : '${t.leaders}',
+                'Religiosos': religiosos,
+                'Especiais': t.specialDescription,
+              }),
+            ),
+          ],
+        );
+    }
+  }
+
+  String _camara(int n, String texto) {
+    final limpo = texto.startsWith('• ') ? texto.substring(2) : texto;
+    if (limpo.startsWith('Ainda há')) return limpo;
+    final partes = limpo.split(' | ');
+    final tipo = partes.first.replaceFirst('Tipo de Câmara: ', '');
+    final conteudo = partes.length > 1
+        ? partes[1].replaceFirst('Conteúdo: ', '')
+        : '';
+    return conteudo.isEmpty
+        ? 'Câmara $n: $tipo.'
+        : 'Câmara $n: $tipo. $conteudo.';
+  }
+
+  // -------------------------------------------------------------------------
+  // Rios, estradas e ilhas (tabelas 4.25 a 4.29)
+  // -------------------------------------------------------------------------
+
+  Achado curso(RiversRoadsIslands r, HexTerrain terreno) {
+    final segue = r.type == RiversRoadsIslandsType.island ? null : r.type;
+    return Achado(
+      tipo: DiscoveryType.riversRoadsIslands,
+      titulo: r.type.description,
+      resumo: segue == null
+          ? 'Terra firme no meio da água.'
+          : 'Corre do lado ${r.direction.replaceFirst(' para ', ' para o lado ')} do Hex.',
+      imagem: vinhetaDoHex(terreno),
+      terreno: terreno,
+      curso: segue,
+      blocos: [
+        Bloco(
+          r.type.description,
+          campos: camposDosDetalhes(r.details),
+          paragrafos: notasDosDetalhes(r.details),
+        ),
+      ],
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Castelos e fortes (tabelas 4.30 a 4.32)
+  // -------------------------------------------------------------------------
+
+  Achado castelo(CastleFort c, HexTerrain terreno) => Achado(
+    tipo: DiscoveryType.castlesForts,
+    titulo: c.type.description,
+    resumo: '${c.condition}. ${c.age}.',
+    imagem: vinhetaDoHex(terreno),
+    terreno: terreno,
+    blocos: [
+      Bloco(
+        'A fortificação',
+        campos: campos({
+          'Tamanho': c.size,
+          'Defesas': c.defenses,
+          'Idade': c.age,
+          'Condições': c.condition,
+        }),
+      ),
+      Bloco(
+        'Quem está lá',
+        campos: campos({
+          'Ocupantes': c.occupants,
+          'Lorde': c.lord,
+          'Guarnição': c.garrison,
+          'Especial': c.special,
+          'Rumores': c.rumors,
+        }),
+      ),
+    ],
+  );
+
+  // -------------------------------------------------------------------------
+  // Templos e santuários (tabelas 4.33 a 4.37)
+  // -------------------------------------------------------------------------
+
+  Achado templo(TempleSanctuary t, HexTerrain terreno) {
+    final divindade = t.deity.split('\n');
+    final deusAntigo = <Campo>[];
+    for (final linha in divindade.skip(1)) {
+      final i = linha.indexOf(': ');
+      if (i > 0) {
+        deusAntigo.add(Campo(linha.substring(0, i), linha.substring(i + 2)));
+      }
+    }
+    return Achado(
+      tipo: DiscoveryType.templesSanctuaries,
+      titulo: t.type.description,
+      resumo: 'Dedicado a ${divindade.first}.',
+      imagem: vinhetaDoHex(terreno),
+      terreno: terreno,
+      blocos: [
+        Bloco(
+          'O templo',
+          campos: [
+            ...camposDosDetalhes(
+              t.details,
+              ignorar: {
+                'Tipo',
+                'Divindade',
+                'Ocupantes',
+                'Seguidores',
+                'Liderança',
+                'Guardião',
+              },
+            ),
+            Campo('Divindade', divindade.first),
+          ],
+        ),
+        if (deusAntigo.isNotEmpty) Bloco('O deus antigo', campos: deusAntigo),
+        Bloco('Ocupação', campos: camposDosDetalhes(t.occupants)),
+      ],
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Perigos naturais (tabela 4.38 e Apêndice B)
+  // -------------------------------------------------------------------------
+
+  Achado perigo(NaturalDanger p, HexTerrain terreno) {
+    final descricao = p.details.split('\n').first;
+    return Achado(
+      tipo: DiscoveryType.naturalDangers,
+      titulo: p.type.description,
+      resumo: descricao,
+      imagem: vinhetaDoHex(terreno),
+      terreno: terreno,
+      marcadores: [
+        (
+          '+${p.journeyPoints}',
+          p.journeyPoints == 1 ? 'ponto de jornada' : 'pontos de jornada',
+        ),
+      ],
+      blocos: [
+        Bloco(
+          'O perigo',
+          campos: campos({
+            'Efeitos': p.effects,
+            'Ocorre em': p.occurs,
+            'Contramedidas': p.countermeasures,
+          }),
+          paragrafos: [
+            'Transpor o perigo custa ${p.journeyPoints} ponto'
+                '${p.journeyPoints == 1 ? '' : 's'} de jornada a mais. Sem '
+                'pontos, o dia de viagem acaba aqui.',
+          ],
+        ),
+        if (p.unfoldings.isNotEmpty)
+          Bloco('Desdobramentos', paragrafos: p.unfoldings),
+      ],
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Civilização (tabelas 4.39 a 4.42)
+  // -------------------------------------------------------------------------
+
+  Achado civilizacao(Civilization c, HexTerrain terreno) {
+    final povoado = c.government != 'Não se aplica';
+    final nome = c.settlementType == null
+        ? c.type.description
+        : c.settlementType == SettlementType.settlement
+        ? 'Povoado'
+        : c.settlementType!.description;
+    return Achado(
+      tipo: DiscoveryType.civilization,
+      titulo: nome,
+      resumo: povoado
+          ? '${c.population}.'
+          : '${c.settlementDetail}, longe de qualquer povoado.',
+      imagem: vinhetaDoHex(terreno),
+      terreno: terreno,
+      blocos: [
+        Bloco(
+          povoado ? 'O povoado' : 'O assentamento',
+          campos: camposDosDetalhes(c.details, ignorar: {'Tipo'}),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:dungeon_forge/presentation/features/ermos/ermos_page.dart';
+import 'package:dungeon_forge/presentation/features/ermos/widgets/ficha_achado.dart';
+import 'package:dungeon_forge/theme/app_theme.dart';
+
+Future<void> _abrir(WidgetTester tester, Size tamanho) async {
+  tester.view.physicalSize = tamanho;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: const Scaffold(body: ErmosPage()),
+    ),
+  );
+  await tester.pump();
+}
+
+void main() {
+  for (final tamanho in const [Size(1400, 1000), Size(420, 900)]) {
+    testWidgets('explora e gera direto sem erro de layout em $tamanho', (
+      tester,
+    ) async {
+      await _abrir(tester, tamanho);
+      expect(find.text('Ermos'), findsWidgets);
+      expect(find.text('Escolha o terreno do Hex e explore.'), findsOneWidget);
+
+      for (var i = 0; i < 8; i++) {
+        await tester.tap(find.text('Explorar o hexágono').first);
+        await tester.pump();
+      }
+      expect(find.text('Diário da jornada'), findsOneWidget);
+      expect(find.textContaining('Teste de Explorar 1d6: '), findsWidgets);
+
+      for (final nome in const [
+        'Descoberta ancestral',
+        'Covil',
+        'Rio, estrada ou ilha',
+        'Castelo ou forte',
+        'Templo ou santuário',
+        'Perigo natural',
+        'Civilização',
+      ]) {
+        final botao = find.widgetWithText(OutlinedButton, nome);
+        await tester.ensureVisible(botao);
+        await tester.tap(botao);
+        await tester.pump();
+        expect(find.byType(FichaAchado), findsOneWidget, reason: nome);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('segue o rio ou a estrada pela coluna Continuação', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    final gerar = find.widgetWithText(OutlinedButton, 'Rio, estrada ou ilha');
+    Finder seguir() => find.byWidgetPredicate(
+      (w) =>
+          w is OutlinedButton &&
+          w.child is Text &&
+          (w.child as Text).data!.startsWith('Seguir '),
+    );
+    for (var i = 0; i < 40 && seguir().evaluate().isEmpty; i++) {
+      await tester.ensureVisible(gerar);
+      await tester.tap(gerar);
+      await tester.pump();
+    }
+    expect(seguir(), findsOneWidget);
+    await tester.ensureVisible(seguir());
+    await tester.tap(seguir());
+    await tester.pump();
+    expect(find.textContaining('Hex 2'), findsWidgets);
+  });
+}

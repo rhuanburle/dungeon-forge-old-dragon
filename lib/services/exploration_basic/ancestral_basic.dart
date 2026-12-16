@@ -14,20 +14,21 @@ AncestralDiscovery generateAncestralDiscoveryBasicImpl(
   final material = service._getAncestralMaterial(materialRoll);
   final state = service._getAncestralState(stateRoll);
   final guardian = service._getAncestralGuardian(guardianRoll);
+  final guardianText = service._resolveAncestralGuardian(guardian);
 
   final description = service._getAncestralDescription(
     type,
     condition,
     material,
     state,
-    guardian,
+    guardianText,
   );
   final details = service._getAncestralDetails(
     type,
     condition,
     material,
     state,
-    guardian,
+    guardianText,
   );
 
   return AncestralDiscovery(

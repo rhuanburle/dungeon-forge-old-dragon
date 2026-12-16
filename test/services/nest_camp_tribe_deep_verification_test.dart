@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
-import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/models/exploration.dart';
 
 void main() {
@@ -136,6 +136,9 @@ void main() {
         
         for (int i = 0; i < 10; i++) {
           final camp = service.generateCampWithRolls(1, 1, 1, 1, 1);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 1, 1, 1, 1).special;
+          expect(camp.special, startsWith('Não se aplica'));
           print('Iteration ${i + 1}:');
           print('  Type: ${camp.type}');
           print('  Special: ${camp.special}');
@@ -151,8 +154,8 @@ void main() {
           expect(banditNumber % 10, equals(0)); // Must be multiple of 10
           
           // Verify elfos calculation: 2d10 x 10
-          expect(camp.special, matches(RegExp(r'^\d+ Elfos$')));
-          final elfNumber = int.parse(camp.special.split(' ')[0]);
+          expect(special, matches(RegExp(r'^\d+ Elfos$')));
+          final elfNumber = int.parse(special.split(' ')[0]);
           expect(elfNumber, greaterThanOrEqualTo(20)); // 2d10 minimum = 2, so 2*10 = 20
           expect(elfNumber, lessThanOrEqualTo(200)); // 2d10 maximum = 20, so 20*10 = 200
           expect(elfNumber % 10, equals(0)); // Must be multiple of 10
@@ -170,6 +173,9 @@ void main() {
         
         for (int i = 0; i < 10; i++) {
           final camp = service.generateCampWithRolls(2, 2, 2, 2, 2);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 2, 2, 2, 2).special;
+          expect(camp.special, startsWith('Não se aplica'));
           print('Iteration ${i + 1}:');
           print('  Type: ${camp.type}');
           print('  Special: ${camp.special}');
@@ -185,8 +191,8 @@ void main() {
           expect(barbarianNumber % 10, equals(0)); // Must be multiple of 10
           
           // Verify anões calculation: 4d10 x 10
-          expect(camp.special, matches(RegExp(r'^\d+ Anões$')));
-          final dwarfNumber = int.parse(camp.special.split(' ')[0]);
+          expect(special, matches(RegExp(r'^\d+ Anões$')));
+          final dwarfNumber = int.parse(special.split(' ')[0]);
           expect(dwarfNumber, greaterThanOrEqualTo(40)); // 4d10 minimum = 4, so 4*10 = 40
           expect(dwarfNumber, lessThanOrEqualTo(400)); // 4d10 maximum = 40, so 40*10 = 400
           expect(dwarfNumber % 10, equals(0)); // Must be multiple of 10
@@ -204,6 +210,9 @@ void main() {
         
         for (int i = 0; i < 10; i++) {
           final camp = service.generateCampWithRolls(3, 3, 3, 3, 3);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 3, 3, 3, 3).special;
+          expect(camp.special, startsWith('Não se aplica'));
           print('Iteration ${i + 1}:');
           print('  Type: ${camp.type}');
           print('  Special: ${camp.special}');
@@ -217,7 +226,7 @@ void main() {
           expect(cultistNumber, greaterThanOrEqualTo(2)); // 2d4 minimum = 2
           expect(cultistNumber, lessThanOrEqualTo(8)); // 2d4 maximum = 8
           
-          expect(camp.special, equals('Jogue na tabela 4.23'));
+          expect(special, equals('Jogue na tabela 4.23'));
           expect(camp.tents, equals('1 a cada 5 membros'));
           expect(camp.watch, equals('Vigias em ronda'));
           expect(camp.defenses, equals('Forte abandonado'));
@@ -231,6 +240,9 @@ void main() {
         
         for (int i = 0; i < 10; i++) {
           final camp = service.generateCampWithRolls(4, 4, 4, 4, 4);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 4, 4, 4, 4).special;
+          expect(camp.special, startsWith('Não se aplica'));
           print('Iteration ${i + 1}:');
           print('  Type: ${camp.type}');
           print('  Special: ${camp.special}');
@@ -244,7 +256,7 @@ void main() {
           expect(mercenaryNumber, greaterThanOrEqualTo(7)); // 7d6 minimum = 7
           expect(mercenaryNumber, lessThanOrEqualTo(42)); // 7d6 maximum = 42
           
-          expect(camp.special, equals('Jogue na tabela 4.23'));
+          expect(special, equals('Jogue na tabela 4.23'));
           expect(camp.tents, equals('Apenas uma grande tenda'));
           expect(camp.watch, equals('Cães de guarda'));
           expect(camp.defenses, equals('Torre de vigília'));
@@ -258,6 +270,9 @@ void main() {
         
         for (int i = 0; i < 10; i++) {
           final camp = service.generateCampWithRolls(5, 5, 5, 5, 5);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 5, 5, 5, 5).special;
+          expect(camp.special, startsWith('Não se aplica'));
           print('Iteration ${i + 1}:');
           print('  Type: ${camp.type}');
           print('  Special: ${camp.special}');
@@ -271,7 +286,7 @@ void main() {
           expect(patrolNumber, greaterThanOrEqualTo(2)); // 2d6 minimum = 2
           expect(patrolNumber, lessThanOrEqualTo(12)); // 2d6 maximum = 12
           
-          expect(camp.special, equals('Jogue na tabela 4.23'));
+          expect(special, equals('Jogue na tabela 4.23'));
           expect(camp.tents, equals('Não há tendas'));
           expect(camp.watch, equals('Patrulha montada'));
           expect(camp.defenses, equals('Sem defesas'));
@@ -285,6 +300,8 @@ void main() {
         
         for (int i = 0; i < 10; i++) {
           final camp = service.generateCampWithRolls(6, 6, 6, 6, 6);
+          // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
+          final special = service.generateCampWithRolls(6, 6, 6, 6, 6).special;
           print('Iteration ${i + 1}:');
           print('  Type: ${camp.type}');
           print('  Special: ${camp.special}');
@@ -292,8 +309,8 @@ void main() {
           print('  Watch: ${camp.watch}');
           print('  Defenses: ${camp.defenses}');
           
-          expect(camp.type, equals('Especial'));
-          expect(camp.special, equals('Jogue na tabela 4.23'));
+          expect(camp.type, equals(camp.special));
+          expect(special, equals('Jogue na tabela 4.23'));
           expect(camp.tents, equals('Não há tendas'));
           expect(camp.watch, equals('Sem vigília'));
           expect(camp.defenses, equals('Sem defesas'));
@@ -310,7 +327,7 @@ void main() {
         final expectedTypes = ['Orc', 'Hobgoblin', 'Goblin', 'Drakold', 'Homem das Cavernas', 'Sahuagin'];
         
         for (int roll = 1; roll <= 6; roll++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.subterranean, roll);
+          final tribe = service.generateTribeWithRoll(HexTerrain.ocean, roll);
           print('Roll $roll: Type: ${tribe.type}, Members: ${tribe.members}');
           
           expect(tribe.type, equals(expectedTypes[roll - 1]));
@@ -328,7 +345,7 @@ void main() {
         final expectedTypes = ['Orc', 'Goblin', 'Ogro', 'Hobgoblin', 'Sibilantes', 'Gnoll'];
         
         for (int roll = 1; roll <= 6; roll++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.forests, roll);
+          final tribe = service.generateTribeWithRoll(HexTerrain.forest, roll);
           print('Roll $roll: Type: ${tribe.type}, Members: ${tribe.members}');
           
           expect(tribe.type, equals(expectedTypes[roll - 1]));
@@ -346,7 +363,7 @@ void main() {
         final expectedTypes = ['Orc', 'Goblin', 'Ogro', 'Hobgoblin', 'Homem Lagarto', 'Gnoll'];
         
         for (int roll = 1; roll <= 6; roll++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.plains, roll);
+          final tribe = service.generateTribeWithRoll(HexTerrain.plain, roll);
           print('Roll $roll: Type: ${tribe.type}, Members: ${tribe.members}');
           
           expect(tribe.type, equals(expectedTypes[roll - 1]));
@@ -364,7 +381,7 @@ void main() {
         final expectedTypes = ['Ogro', 'Goblin', 'Orc', 'Drakold', 'Homem das Cavernas', 'Sibilantes'];
         
         for (int roll = 1; roll <= 6; roll++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.deserts, roll);
+          final tribe = service.generateTribeWithRoll(HexTerrain.desert, roll);
           print('Roll $roll: Type: ${tribe.type}, Members: ${tribe.members}');
           
           expect(tribe.type, equals(expectedTypes[roll - 1]));
@@ -382,7 +399,7 @@ void main() {
         final expectedTypes = ['Goblin', 'Hobgoblin', 'Ogro', 'Orc', 'Kobold', 'Bugbear'];
         
         for (int roll = 1; roll <= 6; roll++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.hills, roll);
+          final tribe = service.generateTribeWithRoll(HexTerrain.hill, roll);
           print('Roll $roll: Type: ${tribe.type}, Members: ${tribe.members}');
           
           expect(tribe.type, equals(expectedTypes[roll - 1]));
@@ -400,7 +417,7 @@ void main() {
         final expectedTypes = ['Ogro', 'Orc', 'Goblin', 'Trogloditas', 'Kobold', 'Bugbear'];
         
         for (int roll = 1; roll <= 6; roll++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.mountains, roll);
+          final tribe = service.generateTribeWithRoll(HexTerrain.mountain, roll);
           print('Roll $roll: Type: ${tribe.type}, Members: ${tribe.members}');
           
           expect(tribe.type, equals(expectedTypes[roll - 1]));
@@ -418,7 +435,7 @@ void main() {
         print('\n=== TABELA 4.24 BUGBEAR DEEP VERIFICATION ===');
         
         for (int i = 0; i < 10; i++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.hills, 6); // Bugbear
+          final tribe = service.generateTribeWithRoll(HexTerrain.hill, 6); // Bugbear
           print('Iteration ${i + 1}:');
           print('  Type: ${tribe.type}');
           print('  Members: ${tribe.members}');
@@ -453,7 +470,7 @@ void main() {
         print('\n=== TABELA 4.24 DRAKOLD DEEP VERIFICATION ===');
         
         for (int i = 0; i < 10; i++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.subterranean, 4); // Drakold
+          final tribe = service.generateTribeWithRoll(HexTerrain.ocean, 4); // Drakold
           print('Iteration ${i + 1}:');
           print('  Type: ${tribe.type}');
           print('  Members: ${tribe.members}');
@@ -472,8 +489,8 @@ void main() {
           // Verify soldiers: 1 a cada 10
           expect(tribe.soldiers, equals(tribe.members ~/ 10));
           
-          // Verify leaders: always 1
-          expect(tribe.leaders, equals(1));
+          // Drakold não tem Líder ("-" na 4.24, Guia Ermos p. 61)
+          expect(tribe.leaders, equals(0));
           
           // Verify religious: 1 a cada 100
           expect(tribe.religious, equals(tribe.members ~/ 100));
@@ -489,7 +506,7 @@ void main() {
         print('\n=== TABELA 4.24 GOBLIN DEEP VERIFICATION ===');
         
         for (int i = 0; i < 10; i++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.hills, 1); // Goblin
+          final tribe = service.generateTribeWithRoll(HexTerrain.hill, 1); // Goblin
           print('Iteration ${i + 1}:');
           print('  Type: ${tribe.type}');
           print('  Members: ${tribe.members}');
@@ -506,7 +523,8 @@ void main() {
           expect(tribe.members % 10, equals(0)); // Must be multiple of 10
           
           // Verify soldiers: 1 a cada 5
-          expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
+          // Goblin: 1 a cada 5 (4.24, Guia Ermos p. 61)
+          expect(tribe.soldiers, equals(tribe.members ~/ 5));
           
           // Verify leaders: always 1
           expect(tribe.leaders, equals(1));
@@ -525,7 +543,7 @@ void main() {
         print('\n=== TABELA 4.24 OGRO DEEP VERIFICATION ===');
         
         for (int i = 0; i < 10; i++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.deserts, 1); // Ogro
+          final tribe = service.generateTribeWithRoll(HexTerrain.desert, 1); // Ogro
           print('Iteration ${i + 1}:');
           print('  Type: ${tribe.type}');
           print('  Members: ${tribe.members}');
@@ -560,7 +578,7 @@ void main() {
         print('\n=== TABELA 4.24 ORC DEEP VERIFICATION ===');
         
         for (int i = 0; i < 10; i++) {
-          final tribe = service.generateTribeWithRoll(TerrainType.subterranean, 1); // Orc
+          final tribe = service.generateTribeWithRoll(HexTerrain.ocean, 1); // Orc
           print('Iteration ${i + 1}:');
           print('  Type: ${tribe.type}');
           print('  Members: ${tribe.members}');
@@ -595,124 +613,48 @@ void main() {
   });
 }
 
+/// Tabela 4.24 (Guia Ermos p. 61): membros (mín., máx., múltiplo),
+/// soldados (n a cada d), líder, religiosos (1 a cada r) e especiais.
+const _table424 = {
+  'Bugbear': (6, 36, 1, 2, 5, 1, 0, <String, int>{}),
+  'Drakold': (40, 400, 10, 1, 10, 0, 100, <String, int>{}),
+  'Gnoll': (20, 200, 10, 1, 5, 1, 0, <String, int>{}),
+  'Goblin': (40, 400, 10, 1, 5, 1, 100, {'Batedor': 50}),
+  'Hobgoblin': (
+    20,
+    200,
+    10,
+    1,
+    5,
+    1,
+    0,
+    {'Batedor': 20, 'Montado': 25, 'Campeão': 25},
+  ),
+  'Homem das Cavernas': (30, 300, 10, 1, 10, 1, 0, <String, int>{}),
+  'Homem Lagarto': (10, 40, 10, 2, 5, 1, 20, {'Campeão': 10}),
+  'Kobold': (40, 400, 10, 1, 10, 0, 100, <String, int>{}),
+  'Ogro': (2, 20, 1, 3, 5, 1, 0, <String, int>{}),
+  'Orc': (30, 300, 10, 3, 5, 1, 100, {'Batedor': 50}),
+  'Sahuagin': (4, 24, 1, 2, 5, 1, 0, {'Campeão': 10}),
+  'Sibilantes': (10, 60, 10, 2, 5, 1, 10, {'Campeão': 15}),
+  'Trogloditas': (10, 40, 10, 2, 5, 1, 20, <String, int>{}),
+};
+
 void _verifyTribeMemberCalculations(Tribe tribe) {
-  // Verify member count ranges based on type
-  switch (tribe.type) {
-    case 'Bugbear':
-      expect(tribe.members, greaterThanOrEqualTo(6)); // 6d6 minimum
-      expect(tribe.members, lessThanOrEqualTo(36)); // 6d6 maximum
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(0));
-      expect(tribe.special, equals(0));
-      break;
-    case 'Drakold':
-      expect(tribe.members, greaterThanOrEqualTo(40)); // 4d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(400)); // 4d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals(tribe.members ~/ 10));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 100));
-      expect(tribe.special, equals(0));
-      break;
-    case 'Gnoll':
-      expect(tribe.members, greaterThanOrEqualTo(20)); // 2d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(200)); // 2d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(0));
-      expect(tribe.special, equals(0));
-      break;
-    case 'Goblin':
-      expect(tribe.members, greaterThanOrEqualTo(40)); // 4d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(400)); // 4d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 100));
-      expect(tribe.special, equals(tribe.members ~/ 50));
-      break;
-    case 'Hobgoblin':
-      expect(tribe.members, greaterThanOrEqualTo(20)); // 2d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(200)); // 2d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(0));
-      expect(tribe.special, equals(tribe.members ~/ 20));
-      break;
-    case 'Homem das Cavernas':
-      expect(tribe.members, greaterThanOrEqualTo(30)); // 3d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(300)); // 3d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals(tribe.members ~/ 10));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(0));
-      expect(tribe.special, equals(0));
-      break;
-    case 'Homem Lagarto':
-      expect(tribe.members, greaterThanOrEqualTo(10)); // 1d4 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(40)); // 1d4 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 20));
-      expect(tribe.special, equals(tribe.members ~/ 10));
-      break;
-    case 'Kobold':
-      expect(tribe.members, greaterThanOrEqualTo(40)); // 4d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(400)); // 4d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals(tribe.members ~/ 10));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 100));
-      expect(tribe.special, equals(0));
-      break;
-    case 'Ogro':
-      expect(tribe.members, greaterThanOrEqualTo(2)); // 2d10 minimum
-      expect(tribe.members, lessThanOrEqualTo(20)); // 2d10 maximum
-      expect(tribe.soldiers, equals((tribe.members * 3) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(0));
-      expect(tribe.special, equals(0));
-      break;
-    case 'Orc':
-      expect(tribe.members, greaterThanOrEqualTo(30)); // 3d10 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(300)); // 3d10 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 3) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 100));
-      expect(tribe.special, equals(tribe.members ~/ 50));
-      break;
-    case 'Sahuagin':
-      expect(tribe.members, greaterThanOrEqualTo(4)); // 4d6 minimum
-      expect(tribe.members, lessThanOrEqualTo(24)); // 4d6 maximum
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(0));
-      expect(tribe.special, equals(tribe.members ~/ 10));
-      break;
-    case 'Sibilantes':
-      expect(tribe.members, greaterThanOrEqualTo(10)); // 1d6 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(60)); // 1d6 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 10));
-      expect(tribe.special, equals(tribe.members ~/ 15));
-      break;
-    case 'Trogloditas':
-      expect(tribe.members, greaterThanOrEqualTo(10)); // 1d4 x 10 minimum
-      expect(tribe.members, lessThanOrEqualTo(40)); // 1d4 x 10 maximum
-      expect(tribe.members % 10, equals(0)); // Must be multiple of 10
-      expect(tribe.soldiers, equals((tribe.members * 2) ~/ 5));
-      expect(tribe.leaders, equals(1));
-      expect(tribe.religious, equals(tribe.members ~/ 20));
-      expect(tribe.special, equals(0));
-      break;
-    default:
-      fail('Unknown tribe type: ${tribe.type}');
+  final row = _table424[tribe.type];
+  expect(row, isNotNull, reason: 'Tipo fora da 4.24: ${tribe.type}');
+  final (min, max, step, n, d, leaders, perReligious, specials) = row!;
+  final m = tribe.members;
+  expect(m, inInclusiveRange(min, max));
+  expect(m % step, 0);
+  expect(tribe.soldiers, (m * n) ~/ d);
+  expect(tribe.leaders, leaders);
+  expect(tribe.religious, perReligious == 0 ? 0 : m ~/ perReligious);
+  var total = 0;
+  for (final entry in specials.entries) {
+    final count = m ~/ entry.value;
+    total += count;
+    expect(tribe.specialDescription, contains('${entry.key}: $count'));
   }
-} 
+  expect(tribe.special, total);
+}

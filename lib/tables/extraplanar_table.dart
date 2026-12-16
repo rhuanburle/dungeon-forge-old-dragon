@@ -5,9 +5,9 @@ import 'base_table.dart';
 
 /// Tabela A13.10 - Encontros Extraplanares
 ///
-/// Esta tabela gera encontros extraplanares,
-/// organizados por nível de dificuldade do grupo de aventureiros.
-class ExtraplanarTable extends MonsterTable<dynamic> {
+/// Fonte: OD2 Guia de Campanha: Ermos, Apêndice C, p. 96. Dado fixo 1d8.
+/// Sem números na tabela: todos os resultados são solitários (p. 86).
+class ExtraplanarTable extends LeveledEncounterTable {
   @override
   String get tableName => 'Tabela A13.10 - Encontros Extraplanares';
 
@@ -15,69 +15,59 @@ class ExtraplanarTable extends MonsterTable<dynamic> {
   String get description => 'Tabela de encontros extraplanares';
 
   @override
-  int get columnCount => 3;
+  String get source => 'Guia de Campanha: Ermos, p. 96';
 
   @override
-  DifficultyLevel get difficultyLevel => DifficultyLevel.custom8; // 1D8 conforme especificação
+  DifficultyLevel get difficultyLevel => DifficultyLevel.custom8; // 1d8
 
   @override
-  TerrainType get terrainType => TerrainType.subterranean; // Não aplicável para esta tabela
+  TerrainType get terrainType => TerrainType.extraplanar;
 
   @override
-  List<List<dynamic>> get columns => [
-    // Coluna 1: Extraplanar I (Iniciantes)
+  List<List<EncounterEntry>> get columns => _columns;
+
+  static const List<List<EncounterEntry>> _columns = [
+    // Extraplanar I
     [
-      MonsterType.imp,
-      MonsterType.traag,
-      MonsterType.waterElementalLesser,
-      MonsterType.earthElementalLesser,
-      MonsterType.airElementalLesser,
-      MonsterType.fireElementalLesser,
-      MonsterType.doppelganger,
-      MonsterType.slenderMan,
+      EncounterEntry(MonsterType.imp),
+      EncounterEntry(MonsterType.traag),
+      EncounterEntry(MonsterType.waterElementalLesser),
+      EncounterEntry(MonsterType.earthElementalLesser),
+      EncounterEntry(MonsterType.airElementalLesser),
+      EncounterEntry(MonsterType.fireElementalLesser),
+      EncounterEntry(MonsterType.doppelganger),
+      EncounterEntry(MonsterType.slenderMan),
     ],
-    // Coluna 2: Extraplanar II (Heroicos)
+    // Extraplanar II
     [
-      MonsterType.slenderMan,
-      MonsterType.flyingPolyp,
-      MonsterType.waterElemental,
-      MonsterType.earthElemental,
-      MonsterType.airElemental,
-      MonsterType.fireElemental,
-      MonsterType.genie,
-      MonsterType.invisibleHunter,
+      EncounterEntry(MonsterType.slenderMan),
+      EncounterEntry(MonsterType.flyingPolyp),
+      EncounterEntry(MonsterType.waterElemental),
+      EncounterEntry(MonsterType.earthElemental),
+      EncounterEntry(MonsterType.airElemental),
+      EncounterEntry(MonsterType.fireElemental),
+      EncounterEntry(MonsterType.genie),
+      EncounterEntry(MonsterType.invisibleHunter),
     ],
-    // Coluna 3: Extraplanar III (Avançado)
+    // Extraplanar III
     [
-      MonsterType.invisibleHunter,
-      MonsterType.efreeti,
-      MonsterType.waterElementalGreater,
-      MonsterType.earthElementalGreater,
-      MonsterType.airElementalGreater,
-      MonsterType.fireElementalGreater,
-      MonsterType.shoggoth,
-      MonsterType.cerberus,
+      EncounterEntry(MonsterType.invisibleHunter),
+      EncounterEntry(MonsterType.efreeti),
+      EncounterEntry(MonsterType.waterElementalGreater),
+      EncounterEntry(MonsterType.earthElementalGreater),
+      EncounterEntry(MonsterType.airElementalGreater),
+      EncounterEntry(MonsterType.fireElementalGreater),
+      EncounterEntry(MonsterType.shoggoth),
+      EncounterEntry(MonsterType.cerberus),
     ],
   ];
 
   /// Obtém o resultado para Extraplanar I (Iniciantes)
-  dynamic getExtraplanarI(int roll) => getColumnValue(1, roll);
+  EncounterEntry getExtraplanarI(int roll) => getColumnValue(1, roll);
 
   /// Obtém o resultado para Extraplanar II (Heroicos)
-  dynamic getExtraplanarII(int roll) => getColumnValue(2, roll);
+  EncounterEntry getExtraplanarII(int roll) => getColumnValue(2, roll);
 
   /// Obtém o resultado para Extraplanar III (Avançado)
-  dynamic getExtraplanarIII(int roll) => getColumnValue(3, roll);
-
-  /// Obtém o resultado baseado no nível do grupo
-  dynamic getByPartyLevel(PartyLevel partyLevel, int roll) {
-    switch (partyLevel) {
-      case PartyLevel.beginners:
-        return getExtraplanarI(roll);
-      case PartyLevel.heroic:
-        return getExtraplanarII(roll);
-      case PartyLevel.advanced:
-        return getExtraplanarIII(roll);
-    }
-  }
+  EncounterEntry getExtraplanarIII(int roll) => getColumnValue(3, roll);
 }

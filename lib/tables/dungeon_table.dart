@@ -3,7 +3,7 @@
 import '../enums/table_enums.dart';
 import 'base_table.dart';
 
-/// Tabela 9.1 - Geração de Masmorras
+/// Tabela 9.1 - Geração de Masmorras (OD2 Livro I, pp. 142-143)
 ///
 /// Esta tabela é usada para gerar dados básicos de uma masmorra,
 /// incluindo tipo, construtor, status, objetivo, alvo, localização, etc.

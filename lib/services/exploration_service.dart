@@ -1,5 +1,4 @@
 import '../enums/exploration_enums.dart';
-import '../enums/table_enums.dart';
 import '../models/exploration.dart';
 import '../utils/dice_roller.dart';
 part 'exploration/ancestral_detailed.dart';
@@ -13,25 +12,10 @@ part 'exploration/lairs_detailed.dart';
 part 'exploration/rivers_roads_islands_detailed.dart';
 part 'exploration/castle_fort_detailed.dart';
 part 'exploration/temple_sanctuary_detailed.dart';
-part 'exploration/natural_danger_detailed.dart';
 part 'exploration/civilization_detailed.dart';
+part 'exploration/natural_danger_rules.dart';
 // Basic generators split
 part 'exploration_basic/ancestral_basic.dart';
-part 'exploration_basic/ruins_basic.dart';
-part 'exploration_basic/relics_basic.dart';
-part 'exploration_basic/objects_basic.dart';
-part 'exploration_basic/vestiges_basic.dart';
-part 'exploration_basic/ossuaries_basic.dart';
-part 'exploration_basic/magical_items_basic.dart';
-part 'exploration_basic/lairs_basic.dart';
-part 'exploration_basic/dungeon_cave_basic.dart';
-part 'exploration_basic/burrow_nest_camp_basic.dart';
-part 'exploration_basic/tribe_basic.dart';
-part 'exploration_basic/rri_basic.dart';
-part 'exploration_basic/castle_fort_basic.dart';
-part 'exploration_basic/temple_sanctuary_basic.dart';
-part 'exploration_basic/natural_danger_basic.dart';
-part 'exploration_basic/civilization_basic.dart';
 
 /// Função utilitária para calcular e substituir fórmulas de dados nos textos
 String _calculateDiceFormulas(String text) {
@@ -58,30 +42,36 @@ String _calculateDiceFormulas(String text) {
 class ExplorationService {
   ExplorationService();
 
-  /// Teste de explorar - 1 chance em 1d6 de descobrir algo
+  /// Teste de Explorar (Guia Ermos p. 46 e 49): sempre 1 chance em 1d6 de
+  /// descobrir algo no Hex. O tipo da descoberta sai da tabela 4.3, com 1d6
+  /// em áreas totalmente selvagens ou 1d8 onde há presença de civilização.
   ExplorationResult exploreHex({required bool isWilderness}) {
-    // Para áreas selvagens: 1d6 (1 chance em 6)
-    // Para áreas civilizadas: 1d8 (1 chance em 8)
-    final maxValue = isWilderness ? 6 : 8;
-    final roll = DiceRoller.rollStatic(1, maxValue);
-    final hasDiscovery = roll == 1;
+    final roll = DiceRoller.rollStatic(1, 6);
+    return exploreHexWithRolls(
+      isWilderness: isWilderness,
+      explorationRoll: roll,
+      discoveryRoll: DiceRoller.rollStatic(1, isWilderness ? 6 : 8),
+    );
+  }
 
-    if (!hasDiscovery) {
+  /// Versão determinística do Teste de Explorar (para testes).
+  ExplorationResult exploreHexWithRolls({
+    required bool isWilderness,
+    required int explorationRoll,
+    required int discoveryRoll,
+  }) {
+    if (explorationRoll != 1) {
       return const ExplorationResult(
         hasDiscovery: false,
         description: 'Nada foi descoberto nesta exploração.',
       );
     }
 
-    // Corrigir: usar rolagem aleatória para determinar o tipo de descoberta
-    final discoveryRoll = DiceRoller.rollStatic(1, isWilderness ? 6 : 8);
     final discoveryType = _getDiscoveryType(discoveryRoll, isWilderness);
-    final description = _getDiscoveryDescription(discoveryType);
-
     return ExplorationResult(
       hasDiscovery: true,
       discoveryType: discoveryType,
-      description: description,
+      description: _getDiscoveryDescription(discoveryType),
     );
   }
 
@@ -100,253 +90,298 @@ class ExplorationService {
   AncestralDiscovery generateAncestralDiscovery() =>
       generateAncestralDiscoveryBasicImpl(this);
 
-  /// Gera ruínas (Tabela 4.5)
-  Ruin generateRuin() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final sizeRoll = DiceRoller.rollStatic(1, 6);
-    final defenseRoll = DiceRoller.rollStatic(1, 6);
+  /// Gera ruínas (Tabela 4.5, Guia Ermos p. 51): 1d6 para o tipo e 1d6 na
+  /// coluna do tipo.
+  Ruin generateRuin() => generateRuinWithRolls(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Versão determinística de [generateRuin].
+  Ruin generateRuinWithRolls(int typeRoll, int columnRoll) {
     final type = _getRuinType(typeRoll);
-    final size = _getRuinSizeWithRolls(sizeRoll, type);
-    final defenses = _getRuinDefenses(defenseRoll, type);
-
-    final description = '${type.description} encontrada';
-    final details = _getRuinDetailsWithRolls(type, typeRoll, size);
-
+    final size = _getRuinSizeWithRolls(columnRoll, type);
     return Ruin(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description} encontrada',
+      details: _getRuinDetailsWithRolls(type, size),
       size: size,
-      defenses: defenses,
+      defenses: _ruinDefensesFromCell(size),
     );
   }
 
-  /// Gera relíquias (Tabela 4.6)
-  Relic generateRelic() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final conditionRoll = DiceRoller.rollStatic(1, 6);
+  /// Gera relíquias (Tabelas 4.6 e 4.7, Guia Ermos p. 51-52).
+  Relic generateRelic() => generateRelicWithRolls(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Versão determinística de [generateRelic]: tipo, item na coluna do tipo
+  /// e complemento da 4.7 (usado só por armas, armaduras e recipientes).
+  Relic generateRelicWithRolls(int typeRoll, int itemRoll, int complementRoll) {
     final type = _getRelicType(typeRoll);
-    final condition = _getRelicCondition(conditionRoll);
-    final itemDetails = _getRelicItemDetails(type, typeRoll, condition);
-
-    final description = '${type.description} encontrada';
-    final details = _getRelicDetailsWithRolls(
-      type,
-      typeRoll,
-      condition,
-      itemDetails,
-    );
-
+    final item = _getRelicDetails(type, itemRoll);
+    final condition = _relicComplement(type, complementRoll);
+    final itemText = _relicItemText(item, condition);
     return Relic(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description}: $itemText',
+      details: _getRelicDetailsWithRolls(type, itemText, condition),
       condition: condition,
     );
   }
 
-  /// Gera objetos (Tabela 4.8)
+  /// Gera objetos (Tabela 4.8, Guia Ermos p. 52).
   Object generateObject() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final subtypeRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getObjectType(typeRoll);
-    final subtype = _getObjectSubtype(type, subtypeRoll);
-
-    final description = '${type.description} encontrado';
-    final details = _getObjectDetails(type, typeRoll);
-
+    final type = _getObjectType(DiceRoller.rollStatic(1, 6));
+    final subtype = _getObjectSubtype(type, DiceRoller.rollStatic(1, 6));
     return Object(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description} encontrado: $subtype',
+      details: _formatAncestralItem('Objeto', type.description, subtype, [
+        'Tabela 4.8: Objetos',
+      ]),
       subtype: subtype,
     );
   }
 
-  /// Gera vestígios (Tabela 4.9)
-  Vestige generateVestige() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final detailRoll = DiceRoller.rollStatic(1, 6);
+  /// Gera vestígios (Tabelas 4.9 e 4.10, Guia Ermos p. 53).
+  Vestige generateVestige() => generateVestigeWithRolls(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Versão determinística de [generateVestige].
+  Vestige generateVestigeWithRolls(int typeRoll, int detailRoll) {
     final type = _getVestigeType(typeRoll);
     final detail = _getVestigeDetail(type, detailRoll);
-
-    final description = '${type.description} encontrado';
-    final details = _getVestigeDetails(type, typeRoll);
-
     return Vestige(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description} encontrado: $detail',
+      details: _formatAncestralItem('Vestígio', type.description, detail, [
+        'Tabela 4.9: Vestígios',
+        if (type == VestigeType.source) 'Tabela 4.10: Detalhando Fontes',
+      ]),
       detail: detail,
     );
   }
 
-  /// Gera ossadas (Tabela 4.11)
+  /// Gera ossadas (Tabela 4.11, Guia Ermos p. 54).
   Ossuary generateOssuary() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final sizeRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getOssuaryType(typeRoll);
-    final size = _getOssuarySizeByType(type, sizeRoll);
-
-    final description = '${type.description} encontradas';
-    final details = _getOssuaryDetails(type, typeRoll);
-
+    final type = _getOssuaryType(DiceRoller.rollStatic(1, 6));
+    final size = _getOssuarySizeByType(type, DiceRoller.rollStatic(1, 6));
     return Ossuary(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description} encontradas: $size',
+      details: _formatAncestralItem('Ossada', type.description, size, [
+        'Tabela 4.11: Ossadas',
+      ]),
       size: size,
     );
   }
 
-  /// Gera itens mágicos (Tabela 4.12)
-  MagicalItem generateMagicalItem() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final powerRoll = DiceRoller.rollStatic(1, 6);
+  /// Gera itens mágicos (Tabela 4.12, Guia Ermos p. 54).
+  MagicalItem generateMagicalItem() => generateMagicalItemWithRolls(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Versão determinística de [generateMagicalItem]: tipo e item na coluna
+  /// do tipo.
+  MagicalItem generateMagicalItemWithRolls(int typeRoll, int itemRoll) {
     final type = _getMagicalItemType(typeRoll);
-    final power = _getMagicalItemPowerWithRolls(powerRoll, type);
-
-    final description = '${type.description} encontrado';
-    final details = _getMagicalItemDetailsWithRolls(type, typeRoll, power);
-
+    final power = _getMagicalItemPowerWithRolls(itemRoll, type);
     return MagicalItem(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description} encontrado: $power',
+      details: _getMagicalItemDetailsWithRolls(type, power),
       power: power,
     );
   }
 
-  /// Gera covis (Tabela 4.13)
-  Lair generateLair() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final occupationRoll = DiceRoller.rollStatic(1, 6);
+  String _formatAncestralItem(
+    String label,
+    String type,
+    String item,
+    List<String> tables,
+  ) {
+    return """
+Detalhes do $label:
+• Tipo: $type
+• Resultado: $item
 
+Tabelas Utilizadas:
+${tables.map((t) => '• $t').join('\n')}
+""";
+  }
+
+  /// Gera covis (Tabela 4.13, Guia Ermos p. 55): 1d6 no tipo e 1d6 na
+  /// ocupação. O terreno do Hex é usado pelas tribos (4.23) e pelos
+  /// acampamentos especiais.
+  Lair generateLair({required HexTerrain terrain}) => generateLairWithRolls(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    terrain: terrain,
+  );
+
+  /// Versão determinística de [generateLair].
+  Lair generateLairWithRolls(
+    int typeRoll,
+    int occupationRoll, {
+    required HexTerrain terrain,
+  }) {
     final type = _getLairType(typeRoll);
     final occupation = _getLairOccupation(occupationRoll);
-    final occupant = _getLairOccupant(type);
-
-    final description =
-        '${type.description} ${occupation.description.toLowerCase()}';
-    final details = _getLairDetails(type, occupation);
-
     return Lair(
       type: type,
-      description: description,
-      details: details,
+      description: '${type.description}: ${occupation.description}',
+      details: _getLairDetails(type, occupation, terrain),
       occupation: occupation,
-      occupant: occupant,
+      occupant: _getLairOccupant(type),
     );
   }
 
-  /// Gera masmorra (Tabela 4.14)
+  /// Gera masmorra (Tabela 4.14 e 4.15, Guia Ermos p. 56-57).
   Dungeon generateDungeon() {
-    final entryRoll = DiceRoller.rollStatic(1, 6);
+    final entry = _getDungeonEntry(DiceRoller.rollStatic(1, 6));
     final floorsRoll = DiceRoller.rollStatic(1, 6);
+    final levels = _getDungeonFloors(floorsRoll);
+    final floorsText = _getDungeonFloorsDescription(floorsRoll, levels);
     final roomsRoll = DiceRoller.rollStatic(1, 6);
-    final guardianRoll = DiceRoller.rollStatic(1, 6);
+    final guardian = _getDungeonGuardian(DiceRoller.rollStatic(1, 6));
+    final guardianDetails = guardian == 'Nenhum'
+        ? ''
+        : generateGuardian(
+            GuardianType.values.firstWhere((g) => g.description == guardian),
+          ).description;
 
-    final entry = _getDungeonEntry(entryRoll);
-    final floors = _getDungeonFloors(floorsRoll);
-    final rooms = _getDungeonRooms(roomsRoll);
-    final guardian = _getDungeonGuardian(guardianRoll);
-
-    // Gerar detalhes das salas (Tabela 4.15)
-    final roomDetails = _generateRoomDetails(rooms);
+    // "Salas: … por andar": o dado da linha sorteada vale para cada nível.
+    final roomsPerFloor = [
+      for (var i = 0; i < levels; i++) _getDungeonRooms(roomsRoll),
+    ];
+    final totalRooms = roomsPerFloor.fold<int>(0, (a, b) => a + b);
 
     return Dungeon(
       entry: entry,
-      floors: floors,
-      rooms: rooms,
+      floors: levels,
+      rooms: totalRooms,
       guardian: guardian,
-      description: 'Masmorra com $floors andares e $rooms salas',
-      roomDetails: roomDetails,
+      guardianDetails: guardianDetails,
+      description:
+          'Masmorra com $levels ${levels == 1 ? 'andar' : 'andares'} e '
+          '$totalRooms salas ($floorsText; ${roomsPerFloor.join(' + ')} '
+          'salas por nível)',
+      roomDetails: _generateRoomDetails(roomsPerFloor),
+      floorsDescription: floorsText,
+      roomsPerFloor: roomsPerFloor,
     );
   }
 
-  /// Gera caverna (Tabela 4.16)
-  Cave generateCave() {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final entry = _getCaveEntry(roll);
-    final inhabitant = _getCaveInhabitant(roll);
+  /// Gera caverna (Tabelas 4.16 e 4.17, Guia Ermos p. 57-58). Entrada e
+  /// morador usam um 1d6 cada (uma rolagem por coluna; o livro não diz
+  /// que as colunas são ligadas). As câmaras são abertas até todas as
+  /// direções terminarem em "Sem saída" (p. 56).
+  Cave generateCave() => _buildCave(
+    _getCaveEntry(DiceRoller.rollStatic(1, 6)),
+    _getCaveInhabitant(DiceRoller.rollStatic(1, 6)),
+    _openCaveChambers(),
+  );
 
-    // Gerar detalhes das câmaras (Tabela 4.17)
-    final chamberDetails = _generateCaveChamberDetails();
+  /// Caverna com linha fixa para entrada e morador (para testes). Se
+  /// [inhabitantRoll] for omitido, usa a mesma linha.
+  Cave generateCaveWithRoll(int entryRoll, [int? inhabitantRoll]) => _buildCave(
+    _getCaveEntry(entryRoll),
+    _getCaveInhabitant(inhabitantRoll ?? entryRoll),
+    _openCaveChambers(),
+  );
 
-    return Cave(
-      entry: entry,
-      inhabitant: inhabitant,
-      description: 'Caverna com $entry habitada por $inhabitant',
-      chamberDetails: chamberDetails,
-    );
-  }
-
-  /// Gera caverna com roll específico (para testes)
-  Cave generateCaveWithRoll(int roll) {
-    final entry = _getCaveEntry(roll);
-    final inhabitant = _getCaveInhabitant(roll);
-
-    // Gerar detalhes das câmaras (Tabela 4.17)
-    final chamberDetails = _generateCaveChamberDetails();
-
-    return Cave(
-      entry: entry,
-      inhabitant: inhabitant,
-      description: 'Caverna com $entry habitada por $inhabitant',
-      chamberDetails: chamberDetails,
-    );
-  }
-
-  /// Gera caverna com rolls específicos para todas as tabelas (para testes)
+  /// Caverna com uma única câmara determinística (para testes). A coluna
+  /// Especial só é consultada quando o Conteúdo manda ("Jogue na coluna
+  /// Especial", linha 1).
   Cave generateCaveWithDetailedRolls(
     int entryRoll,
     int chamberTypeRoll,
     int contentRoll,
     int specialRoll,
   ) {
-    final entry = _getCaveEntry(entryRoll);
-    final inhabitant = _getCaveInhabitant(entryRoll);
+    final chamber = _cavechamber(chamberTypeRoll, contentRoll, specialRoll);
+    return _buildCave(_getCaveEntry(entryRoll), _getCaveInhabitant(entryRoll), [
+      chamber.text,
+    ]);
+  }
 
-    // Gerar detalhes das câmaras com rolls específicos (Tabela 4.17)
-    final chamberDetails = _generateCaveChamberDetailsWithRolls(
-      chamberTypeRoll,
-      contentRoll,
-      specialRoll,
-    );
-
+  Cave _buildCave(String entry, String inhabitant, List<String> chambers) {
     return Cave(
       entry: entry,
       inhabitant: inhabitant,
-      description: 'Caverna com $entry habitada por $inhabitant',
-      chamberDetails: chamberDetails,
+      description: 'Caverna com entrada "$entry", habitada por $inhabitant',
+      chamberDetails:
+          '''
+Detalhes da Caverna:
+${chambers.join('\n')}
+
+Tabelas Utilizadas:
+• Tabela 4.16: Cavernas
+• Tabela 4.17: Detalhando Cavernas
+''',
+      chambers: chambers,
     );
   }
 
-  /// Gera toca (Tabela 4.18)
-  Burrow generateBurrow() {
-    final entryRoll = DiceRoller.rollStatic(1, 6);
-    final occupantRoll = DiceRoller.rollStatic(1, 6);
-    final treasureRoll = DiceRoller.rollStatic(1, 6);
-
-    final entry = _getBurrowEntry(entryRoll);
-    final occupant = _getBurrowOccupant(entryRoll, occupantRoll);
-    final treasure = _getBurrowTreasure(treasureRoll);
-
-    return Burrow(
-      entry: entry,
-      occupant: occupant,
-      treasure: treasure,
-      description: 'Toca com $entry habitada por $occupant',
+  ({String text, bool deadEnd, int newDirections}) _cavechamber(
+    int typeRoll,
+    int contentRoll,
+    int specialRoll,
+  ) {
+    final type = _getCaveChamberType(typeRoll);
+    var newDirections = 0;
+    String content;
+    if (contentRoll == 1) {
+      content = _getCaveChamberSpecial(specialRoll);
+      if (specialRoll == 6) {
+        final match = RegExp(r'(\d+) novas').firstMatch(content);
+        newDirections = int.parse(match!.group(1)!);
+      }
+    } else {
+      content = _getCaveChamberContent(contentRoll);
+    }
+    return (
+      text: '• Tipo de Câmara: $type | Conteúdo: $content',
+      deadEnd: contentRoll >= 5,
+      newDirections: newDirections,
     );
   }
 
-  /// Gera toca com roll específico (para testes)
+  List<String> _openCaveChambers({int maxChambers = 20}) {
+    final chambers = <String>[];
+    var openDirections = 1;
+    while (openDirections > 0 && chambers.length < maxChambers) {
+      final chamber = _cavechamber(
+        DiceRoller.rollStatic(1, 6),
+        DiceRoller.rollStatic(1, 6),
+        DiceRoller.rollStatic(1, 6),
+      );
+      chambers.add(chamber.text);
+      if (chamber.deadEnd) openDirections--;
+      openDirections += chamber.newDirections;
+    }
+    if (openDirections > 0) {
+      chambers.add(
+        '• Ainda há $openDirections direção(ões) aberta(s): continue na 4.17.',
+      );
+    }
+    return chambers;
+  }
+
+  /// Gera toca (Tabelas 4.18, 4.19 e 4.20, Guia Ermos p. 58-59).
+  Burrow generateBurrow() => generateBurrowWithRoll(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+  );
+
+  /// Versão determinística de [generateBurrow].
   Burrow generateBurrowWithRoll(
     int entryRoll,
     int occupantRoll,
@@ -355,98 +390,91 @@ class ExplorationService {
     final entry = _getBurrowEntry(entryRoll);
     final occupant = _getBurrowOccupant(entryRoll, occupantRoll);
     final treasure = _getBurrowTreasure(treasureRoll);
-
     return Burrow(
       entry: entry,
       occupant: occupant,
       treasure: treasure,
-      description: 'Toca com $entry habitada por $occupant',
+      description: 'Toca: $entry Habitada por $occupant',
     );
   }
 
-  /// Gera ninho (Tabela 4.21)
-  Nest generateNest() {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final owner = _getNestOwner(roll);
-    final characteristic = _getNestCharacteristic(roll);
+  /// Gera ninho (Tabela 4.21, Guia Ermos p. 60): 1d6 para o dono e 1d6
+  /// para a característica.
+  Nest generateNest() => generateNestWithRoll(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Ninho com linhas fixas (para testes). Se [characteristicRoll] for
+  /// omitido, usa a mesma linha do dono.
+  Nest generateNestWithRoll(int ownerRoll, [int? characteristicRoll]) {
+    final owner = _getNestOwner(ownerRoll);
+    final characteristic = _getNestCharacteristic(
+      characteristicRoll ?? ownerRoll,
+    );
     return Nest(
       owner: owner,
       characteristic: characteristic,
-      description: 'Ninho de $owner com $characteristic',
+      description: 'Ninho de $owner: $characteristic',
     );
   }
 
-  /// Gera ninho com roll específico (para testes)
-  Nest generateNestWithRoll(int roll) {
-    final owner = _getNestOwner(roll);
-    final characteristic = _getNestCharacteristic(roll);
+  /// Gera acampamento (Tabela 4.22, Guia Ermos p. 60). A coluna Especial só
+  /// é usada quando o Tipo é "Especial…"; "Jogue na tabela 4.23" é
+  /// resolvido com o terreno, se informado.
+  Camp generateCamp({HexTerrain? terrain}) => generateCampWithRolls(
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    DiceRoller.rollStatic(1, 6),
+    terrain: terrain,
+  );
 
-    return Nest(
-      owner: owner,
-      characteristic: characteristic,
-      description: 'Ninho de $owner com $characteristic',
-    );
-  }
-
-  /// Gera acampamento (Tabela 4.22)
-  Camp generateCamp() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final specialRoll = DiceRoller.rollStatic(1, 6);
-    final tentsRoll = DiceRoller.rollStatic(1, 6);
-    final watchRoll = DiceRoller.rollStatic(1, 6);
-    final defensesRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getCampType(typeRoll);
-    final special = _getCampSpecial(specialRoll);
-    final tents = _getCampTents(tentsRoll);
-    final watch = _getCampWatch(watchRoll);
-    final defenses = _getCampDefenses(defensesRoll);
-
-    return Camp(
-      type: type,
-      special: special,
-      tents: tents,
-      watch: watch,
-      defenses: defenses,
-      description: 'Acampamento de $type com $defenses',
-    );
-  }
-
-  /// Gera acampamento com rolls específicos (para testes)
+  /// Versão determinística de [generateCamp].
   Camp generateCampWithRolls(
     int typeRoll,
     int specialRoll,
     int tentsRoll,
     int watchRoll,
-    int defensesRoll,
-  ) {
-    final type = _getCampType(typeRoll);
-    final special = _getCampSpecial(specialRoll);
+    int defensesRoll, {
+    HexTerrain? terrain,
+  }) {
+    final isSpecial = typeRoll == 6;
+    final special = isSpecial
+        ? _getCampSpecial(specialRoll, terrain)
+        : 'Não se aplica (só para o tipo Especial)';
+    final type = isSpecial ? special : _getCampType(typeRoll);
     final tents = _getCampTents(tentsRoll);
     final watch = _getCampWatch(watchRoll);
     final defenses = _getCampDefenses(defensesRoll);
-
     return Camp(
       type: type,
       special: special,
       tents: tents,
       watch: watch,
       defenses: defenses,
-      description: 'Acampamento de $type com $defenses',
+      description: 'Acampamento de $type. Defesas: $defenses',
     );
   }
 
-  /// Gera tribo (Tabela 4.23)
-  Tribe generateTribe(TerrainType terrainType) {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getTribeType(terrainType, roll);
+  /// Gera tribo (Tabelas 4.23 e 4.24, Guia Ermos p. 61).
+  Tribe generateTribe(HexTerrain terrain) =>
+      generateTribeWithRoll(terrain, DiceRoller.rollStatic(1, 6));
+
+  /// Versão determinística de [generateTribe].
+  Tribe generateTribeWithRoll(HexTerrain terrain, int roll) {
+    final type = _getTribeType(terrain, roll);
     final members = _getTribeMembers(type);
     final soldiers = _getTribeSoldiers(type, members);
     final leaders = _getTribeLeaders(type);
     final religious = _getTribeReligious(type, members);
-    final special = _getTribeSpecial(type, members);
-
+    final specials = _getTribeSpecials(type, members);
+    final special = specials.values.fold<int>(0, (a, b) => a + b);
+    final specialDescription = specials.entries
+        .map((e) => '${e.key}: ${e.value}')
+        .join(', ');
+    final religiousTitle = _getTribeReligiousTitle(type);
     return Tribe(
       type: type,
       members: members,
@@ -454,72 +482,133 @@ class ExplorationService {
       leaders: leaders,
       religious: religious,
       special: special,
+      religiousTitle: religiousTitle,
+      specialDescription: specialDescription,
       description: 'Tribo de $type com $members membros',
     );
   }
 
-  /// Gera tribo com roll específico (para testes)
-  Tribe generateTribeWithRoll(TerrainType terrainType, int roll) {
-    final type = _getTribeType(terrainType, roll);
-    final members = _getTribeMembers(type);
-    final soldiers = _getTribeSoldiers(type, members);
-    final leaders = _getTribeLeaders(type);
-    final religious = _getTribeReligious(type, members);
-    final special = _getTribeSpecial(type, members);
-
-    return Tribe(
-      type: type,
-      members: members,
-      soldiers: soldiers,
-      leaders: leaders,
-      religious: religious,
-      special: special,
-      description: 'Tribo de $type com $members membros',
-    );
-  }
-
-  /// Gera rios, estradas e ilhas (Tabela 4.29)
+  /// Gera rios, estradas ou ilhas (Tabela 4.25, Guia Ermos p. 62). A coluna
+  /// depende do Hex: Oceano, Hex com rio ou outro Hex. Um Hex de Oceano usa
+  /// a coluna Oceano mesmo sem [isOcean]; passe [terrain] quando souber.
   RiversRoadsIslands generateRiversRoadsIslands({
     required bool isOcean,
     required bool hasRiver,
-  }) {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getRiversRoadsIslandsType(isOcean, hasRiver, roll);
-    final description = _getRiversRoadsIslandsDescription(type);
-    final details = _getRiversRoadsIslandsDetails(type);
-    final direction = _getRiversRoadsIslandsDirection(roll);
+    HexTerrain? terrain,
+  }) => generateRiversRoadsIslandsWithRolls(
+    isOcean: isOcean || terrain == HexTerrain.ocean,
+    hasRiver: hasRiver,
+    typeRoll: DiceRoller.rollStatic(1, 6),
+    directionRoll: DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Versão determinística: [typeRoll] na 4.25 e [directionRoll] na
+  /// primeira coluna da 4.26 (rios) ou 4.27 (estradas).
+  RiversRoadsIslands generateRiversRoadsIslandsWithRolls({
+    required bool isOcean,
+    required bool hasRiver,
+    required int typeRoll,
+    required int directionRoll,
+  }) {
+    final type = _getRiversRoadsIslandsType(isOcean, hasRiver, typeRoll);
+    final direction = type == RiversRoadsIslandsType.island
+        ? 'Não se aplica (ilha)'
+        : _getRiversRoadsIslandsDirection(directionRoll);
     return RiversRoadsIslands(
       type: type,
-      description: description,
-      details: details,
+      description: _getRiversRoadsIslandsDescription(type),
+      details: _getRiversRoadsIslandsDetails(type, direction),
       direction: direction,
     );
   }
 
-  /// Gera castelo ou forte (Tabela 4.30)
-  CastleFort generateCastleFort() {
+  /// Próximo trecho de um rio ou estrada já encontrado (coluna Continuação
+  /// das tabelas 4.26/4.27; "Especial…" consulta a coluna Especial).
+  String continueRiverOrRoad(RiversRoadsIslandsType type) {
     final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getCastleFortType(roll);
-    final description = _getCastleFortDescription(type);
-    final details = _getCastleFortDetails(type);
-    final size = _getCastleFortSize(roll);
-    final defenses = _getCastleFortDefenses(roll);
+    final continuation = type == RiversRoadsIslandsType.road
+        ? _getRoadContinuation(roll)
+        : _getRiverContinuation(roll);
+    if (roll != 6) return continuation;
+    final special = type == RiversRoadsIslandsType.road
+        ? _getRoadSpecial(DiceRoller.rollStatic(1, 6))
+        : _getRiverSpecial(DiceRoller.rollStatic(1, 6));
+    return 'Especial: $special';
+  }
 
-    // Detalhamento (Tabela 4.31)
-    final detailRoll = DiceRoller.rollStatic(1, 6);
-    final occupants = _getCastleFortOccupants(type, detailRoll);
-    final age = _getCastleFortAge(detailRoll);
-    final condition = _getCastleFortCondition(detailRoll);
-    final lord = _getCastleFortLord(detailRoll);
-    final garrison = _getCastleFortGarrison(detailRoll);
-    final special = _getCastleFortSpecial(detailRoll);
-    final rumors = _getCastleFortRumors(roll);
+  /// Gera castelo ou forte (Tabelas 4.30, 4.31 e 4.32, Guia Ermos p. 67-68).
+  /// O terreno do Hex escolhe a coluna da 4.32 ("Outros ocupantes").
+  CastleFort generateCastleFort({required HexTerrain terrain}) =>
+      generateCastleFortWithRolls(
+        terrain: terrain,
+        typeRoll: DiceRoller.rollStatic(1, 6),
+        columnRoll: DiceRoller.rollStatic(1, 6),
+        ageRoll: DiceRoller.rollStatic(1, 6),
+        conditionRoll: DiceRoller.rollStatic(1, 6),
+        occupantsRoll: DiceRoller.rollStatic(1, 6),
+        lordRoll: DiceRoller.rollStatic(1, 6),
+        garrisonRoll: DiceRoller.rollStatic(1, 6),
+        specialRoll: DiceRoller.rollStatic(1, 6),
+        otherOccupantsRoll: DiceRoller.rollStatic(1, 6),
+      );
+
+  /// Versão determinística de [generateCastleFort]: um 1d6 para o tipo, um
+  /// na coluna do tipo (4.30) e um por coluna da 4.31.
+  CastleFort generateCastleFortWithRolls({
+    required HexTerrain terrain,
+    required int typeRoll,
+    required int columnRoll,
+    required int ageRoll,
+    required int conditionRoll,
+    required int occupantsRoll,
+    required int lordRoll,
+    required int garrisonRoll,
+    required int specialRoll,
+    int otherOccupantsRoll = 1,
+  }) {
+    final type = _getCastleFortType(typeRoll);
+    final cell = _castleColumns[type]![_row(columnRoll)];
+    final size = _calculateDiceFormulas(cell.$1);
+    final defenses = _calculateDiceFormulas(cell.$2);
+
+    final abandoned = occupantsRoll == 1;
+    final occupants = occupantsRoll == 6
+        ? _getOtherOccupantsByTerrain(terrain, otherOccupantsRoll)
+        : (abandoned ? 'Abandonado' : 'Humanos');
+    // "Castelos Abandonados não possuem Lordes nem Guarnição" (p. 68).
+    final lord = abandoned
+        ? 'Nenhum (castelo abandonado)'
+        : _getCastleFortLord(lordRoll);
+    final garrison = abandoned
+        ? 'Nenhuma (castelo abandonado)'
+        : _getCastleFortGarrison(garrisonRoll);
+    final age = _getCastleFortAge(ageRoll);
+    final condition = _getCastleFortCondition(conditionRoll);
+    final special = _getCastleFortSpecial(specialRoll);
+    final rumors = _getCastleFortRumors(typeRoll);
 
     return CastleFort(
       type: type,
-      description: description,
-      details: details,
+      description:
+          'Tipo: ${type.description}\nTamanho: $size\nDefesas: $defenses',
+      details:
+          '''
+Detalhes do Castelo/Forte:
+• Tipo: ${type.description}
+• Tamanho: $size
+• Defesas: $defenses
+• Ocupantes: $occupants
+• Idade: $age
+• Condições: $condition
+• Lorde: $lord
+• Guarnição: $garrison
+• Especial: $special
+• Rumores: $rumors
+
+Tabelas Utilizadas:
+• Tabela 4.30: Castelos e Fortes
+• Tabela 4.31: Detalhando Castelos e Fortes
+${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description})\n' : ''}''',
       size: size,
       defenses: defenses,
       occupants: occupants,
@@ -532,68 +621,519 @@ class ExplorationService {
     );
   }
 
-  /// Gera templo ou santuário (Tabela 4.33)
-  TempleSanctuary generateTempleSanctuary() {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getTempleSanctuaryType(roll);
-    final description = _getTempleSanctuaryDescription(type);
-    final details = _getTempleSanctuaryDetails(type);
-    final deity = _getTempleSanctuaryDeity(roll);
-    final occupants = _getTempleSanctuaryOccupants(roll);
+  /// Tabela 4.30: colunas Paliçada, Torre, Forte e Castelo Grande
+  /// (tamanho, defesas). Guia Ermos p. 67.
+  static const Map<CastleFortType, List<(String, String)>> _castleColumns = {
+    CastleFortType.palisade: [
+      ('Pequena', 'Sem torres'),
+      ('Pequena', '1 torre'),
+      ('Pequena', '2 torres'),
+      ('Média', '3 torres'),
+      ('Grande', '4 torres'),
+      ('Grande', '4 torres, 1 fosso'),
+    ],
+    CastleFortType.tower: [
+      ('2 andares', 'A própria torre'),
+      ('3 andares', 'A própria torre'),
+      ('4 andares', 'A própria torre'),
+      ('5 andares', 'A própria torre'),
+      ('1d6+3 andares', 'A própria torre'),
+      ('1d10+3 andares', 'A própria torre'),
+    ],
+    CastleFortType.fort: [
+      ('Forte', '1 torre'),
+      ('Forte', '2 torres'),
+      ('Forte', '2 torres, 1 balestra'),
+      ('Forte', '3 torres, 1 balestra, 1 fosso'),
+      ('Forte', '4 torres, 1d3+1 balestra, 1 fosso, 1 muralha'),
+      ('Forte', '4 torres, 1d3+1 balestra, 1 fosso, 1 muralha, 1 cidadela'),
+    ],
+    CastleFortType.castle: [
+      (
+        'Grande',
+        '4 torres, 1d4+1 balestra, 1 fosso, 1 muralha, 1 barbicão, 1 cidadela',
+      ),
+      (
+        'Grande',
+        '6 torres, 1d4+1 balestra, 1 fosso, 1 muralha, 1 barbicão, 1 cidadela',
+      ),
+      (
+        'Grande',
+        '8 torres, 1d4+1 balestra, 1 fosso, 1 ponte levadiça, 1 muralha, 1 barbicão, 1 cidadela',
+      ),
+      (
+        'Grande',
+        '10 torres, 1d4+1 balestra, 1 fosso, 1 ponte levadiça, 1 muralha, 1 barbicão, 1 cidadela',
+      ),
+      (
+        'Grande',
+        '10 torres, 1d4+1 balestra, 1 fosso, 1 ponte levadiça, 2 muralhas, 1 barbicão, 1 cidadela',
+      ),
+      (
+        'Grande',
+        '12 torres, 1d4+1 balestra, 1 fosso, 1 ponte levadiça, 2 muralhas, 2 barbicões, 1 cidadela',
+      ),
+    ],
+  };
+
+  /// Tabela 4.32 (Guia Ermos p. 68): uma coluna por terreno.
+  static const Map<HexTerrain, List<String>> _otherOccupantsTable = {
+    HexTerrain.plain: [
+      'Humanos',
+      'Elfos',
+      'Sibilantes',
+      'Gnoll',
+      'Hobgoblin',
+      'Kawamung',
+    ],
+    HexTerrain.forest: [
+      'Humanos',
+      'Elfos',
+      'Sibilantes',
+      'Gnoll',
+      'Hobgoblin',
+      'Kawamung',
+    ],
+    HexTerrain.hill: [
+      'Humanos',
+      'Anões',
+      'Ogro',
+      'Orc',
+      'Kawamung',
+      'Trogloditas',
+    ],
+    HexTerrain.mountain: [
+      'Humanos',
+      'Anões',
+      'Ogro',
+      'Orc',
+      'Kawamung',
+      'Trogloditas',
+    ],
+    HexTerrain.swamp: [
+      'Humanos',
+      'Elfos',
+      'Goblin',
+      'Hobgoblin',
+      'Sibilantes',
+      'Homem Lagarto',
+    ],
+    HexTerrain.desert: [
+      'Humanos',
+      'Goblin',
+      'Orc',
+      'Drakold',
+      'Kawamung',
+      'Sibilantes',
+    ],
+    HexTerrain.glacier: [
+      'Humanos',
+      'Anões',
+      'Orc',
+      'Goblin',
+      'Ogro',
+      'Hobgoblin',
+    ],
+    HexTerrain.ocean: [
+      'Humanos',
+      'Orc',
+      'Hobgoblin',
+      'Goblin',
+      'Homem Lagarto',
+      'Sahuagin',
+    ],
+  };
+
+  String _getOtherOccupantsByTerrain(HexTerrain terrain, int roll) =>
+      _otherOccupantsTable[terrain]![_row(roll)];
+
+  /// Gera templo ou santuário (Tabelas 4.33 a 4.37, Guia Ermos p. 70-72).
+  /// Um 1d6 por coluna, como manda o livro.
+  TempleSanctuary generateTempleSanctuary() => generateTempleSanctuaryWithRolls(
+    typeRoll: DiceRoller.rollStatic(1, 6),
+    sizeRoll: DiceRoller.rollStatic(1, 6),
+    ageRoll: DiceRoller.rollStatic(1, 6),
+    conditionRoll: DiceRoller.rollStatic(1, 6),
+    materialRoll: DiceRoller.rollStatic(1, 6),
+    deityRoll: DiceRoller.rollStatic(1, 6),
+    objectRoll: DiceRoller.rollStatic(1, 6),
+    occupantsRoll: DiceRoller.rollStatic(1, 6),
+    followersRoll: DiceRoller.rollStatic(1, 6),
+    leadershipRoll: DiceRoller.rollStatic(1, 6),
+  );
+
+  /// Versão determinística de [generateTempleSanctuary]. Colunas que
+  /// dependem de "…" (Caos, Itens Sagrados, Local Sagrado, Deuses Antigos)
+  /// rolam à parte.
+  TempleSanctuary generateTempleSanctuaryWithRolls({
+    required int typeRoll,
+    required int sizeRoll,
+    required int ageRoll,
+    required int conditionRoll,
+    required int materialRoll,
+    required int deityRoll,
+    required int objectRoll,
+    required int occupantsRoll,
+    required int followersRoll,
+    required int leadershipRoll,
+  }) {
+    final type = _getTempleSanctuaryType(typeRoll);
+    final size = _calculateDiceFormulas(_templeSizes[_row(sizeRoll)]);
+    final age = _getCastleFortAge(ageRoll);
+    final condition = _getCastleFortCondition(conditionRoll);
+    final material = _templeMaterials[_row(materialRoll)];
+    final deity = _getTempleDeity(deityRoll);
+    final worship = _getTempleWorshipObject(objectRoll);
+    final occupation = _getTempleOccupation(
+      occupantsRoll,
+      followersRoll,
+      leadershipRoll,
+    );
 
     return TempleSanctuary(
       type: type,
-      description: description,
-      details: details,
+      description:
+          '${type.description} ($size), dedicado a ${deity.split('\n').first}',
+      details:
+          '''
+Detalhes do Templo/Santuário:
+• Tipo: ${type.description}
+• Tamanho: $size
+• Idade: $age
+• Condição: $condition
+• Material: $material
+• Divindade: $deity
+• Objeto de adoração: $worship
+$occupation
+
+Tabelas Utilizadas:
+• Tabela 4.33: Templos e Santuários
+• Tabela 4.34: Aspectos Religiosos
+• Tabela 4.35: Ocupação
+${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
       deity: deity,
-      occupants: occupants,
+      occupants: occupation,
     );
   }
 
-  /// Gera perigo natural (Tabela 4.38)
-  NaturalDanger generateNaturalDanger(TerrainType terrainType) {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getNaturalDangerType(terrainType, roll);
-    final description = _getNaturalDangerDescription(type);
-    final details = _getNaturalDangerDetails(type);
-    final effects = _getNaturalDangerEffects(type);
+  /// 4.33, coluna Tamanho (Guia Ermos p. 70).
+  static const _templeSizes = [
+    '1 andar',
+    '2 andares',
+    '1d4 andares',
+    '1 andar + 1 subterrâneo',
+    '2 andares + 2 subterrâneos',
+    '1d4 andares + 1d4 subterrâneos',
+  ];
 
+  /// 4.33, coluna Material.
+  static const _templeMaterials = [
+    'Terra ou lama',
+    'Madeira',
+    'Granito',
+    'Mármore',
+    'Metal desconhecido',
+    'Ouro',
+  ];
+
+  /// 4.34, colunas Divindade e Caos (Guia Ermos p. 70).
+  String _getTempleDeity(int roll) {
+    switch (roll) {
+      case 1:
+      case 2:
+        return 'Lei';
+      case 3:
+        return 'Natureza';
+      case 4:
+        return 'Tempo';
+      case 5:
+        const chaos = [
+          'Orcus',
+          'Orcus',
+          'Arak-Takna',
+          'Arak-Takna',
+          'Demogorgon',
+          'Demogorgon',
+        ];
+        return 'Caos: ${chaos[_row(DiceRoller.rollStatic(1, 6))]}';
+      default:
+        return 'Deus antigo\n${_generateAncientDeity()}';
+    }
+  }
+
+  /// 4.34, colunas Objeto, Itens Sagrados e Local Sagrado.
+  String _getTempleWorshipObject(int roll) {
+    const items = [
+      'Relíquia religiosa',
+      'Uma arma',
+      'Uma armadura',
+      'Escrituras sacras',
+      'Fonte de águas mágicas',
+      'Item mágico',
+    ];
+    const places = [
+      'Onde a divindade se materializou',
+      'Onde a divindade venceu',
+      'Onde a divindade realizou milagre',
+      'Local de observação astrológica',
+      'Onde a divindade ascendeu',
+      'Onde a divindade foi derrotada',
+    ];
+    switch (roll) {
+      case 1:
+      case 2:
+        return 'Itens sagrados: ${items[_row(DiceRoller.rollStatic(1, 6))]}';
+      case 3:
+        return 'Mártir ou santos sepultados';
+      case 4:
+        return 'Criatura mística aprisionada';
+      case 5:
+        return 'Local sagrado: ${places[_row(DiceRoller.rollStatic(1, 6))]}';
+      default:
+        return 'Centro de sacrifícios';
+    }
+  }
+
+  /// 4.35 (Guia Ermos p. 71). "Templos e Santuários Abandonados não possuem
+  /// Seguidores nem Liderança"; Guardiões vêm da A1.1.
+  String _getTempleOccupation(
+    int occupantsRoll,
+    int followersRoll,
+    int leadershipRoll,
+  ) {
+    if (occupantsRoll <= 3) {
+      final withGuardian = occupantsRoll >= 2;
+      final guardian = withGuardian
+          ? '\n• Guardião: ${_generateGuardian()}'
+          : '';
+      return '• Ocupantes: ${withGuardian ? 'Abandonado com Guardião' : 'Abandonado'}\n'
+          '• Seguidores: Nenhum (abandonado)\n'
+          '• Liderança: Nenhuma (abandonado)$guardian';
+    }
+    const followersDice = [1, 2, 3, 5, 7, 10];
+    final followers =
+        DiceRoller.rollStatic(followersDice[_row(followersRoll)], 6) * 10;
+    final leadership = switch (leadershipRoll) {
+      1 => 'Não há',
+      2 => 'Clérigo de nível ${2 + DiceRoller.rollStatic(1, 4)}',
+      3 => 'Clérigo de nível ${4 + DiceRoller.rollStatic(1, 6)}',
+      4 => 'Clérigo de nível ${5 + DiceRoller.rollStatic(1, 6)}',
+      5 => 'Clérigo de nível ${10 + DiceRoller.rollStatic(2, 6)}',
+      _ => 'Guardião: ${_generateGuardian()}',
+    };
+    return '• Ocupantes: Religiosos\n'
+        '• Seguidores: $followers\n'
+        '• Liderança: $leadership';
+  }
+
+  /// Gera perigo natural (Tabela 4.38, Guia Ermos p. 73) no terreno do Hex,
+  /// com as regras, desdobramentos e variações do Apêndice B.
+  NaturalDanger generateNaturalDanger(HexTerrain terrain) =>
+      generateNaturalDangerWithRoll(terrain, DiceRoller.rollStatic(1, 6));
+
+  /// Versão determinística do sorteio do tipo; desdobramentos e variações
+  /// continuam aleatórios.
+  NaturalDanger generateNaturalDangerWithRoll(HexTerrain terrain, int roll) =>
+      describeNaturalDanger(
+        _naturalDangerTable[terrain]![_row(roll)],
+        terrain: terrain,
+      );
+
+  /// Regras completas de um perigo natural já conhecido. [optionRoll]
+  /// substitui o 1d6 de cada desdobramento/variação (para testes).
+  NaturalDanger describeNaturalDanger(
+    NaturalDangerType type, {
+    HexTerrain? terrain,
+    int Function()? optionRoll,
+  }) {
+    final rule = _naturalDangerRules[type]!;
+    final roll = optionRoll ?? () => DiceRoller.rollStatic(1, 6);
+    final unfoldings = <String>[];
+    for (final (name, chances, effect) in rule.unfoldings) {
+      if (roll() <= chances) unfoldings.add('$name: $effect');
+    }
+    for (final (name, chances, effect) in rule.variations) {
+      if (roll() <= chances) {
+        unfoldings.add('Variação $name: $effect');
+        break;
+      }
+    }
+    // Tsunami: só em Hex de oceano, 1-2 chances em 1d6 (p. 84).
+    if (type == NaturalDangerType.earthquake &&
+        terrain == HexTerrain.ocean &&
+        roll() <= 2) {
+      unfoldings.add(
+        'Tsunami: JPD; sucesso sofre 10d6 de dano, falha é morte por '
+        'afogamento',
+      );
+    }
+    var effects = rule.effects;
+    // Deslizamentos em Colinas são menos drásticos (p. 78).
+    if (type == NaturalDangerType.avalanches && terrain == HexTerrain.hill) {
+      effects =
+          'Colinas: JPD bem-sucedida sofre 2d6 de dano sem soterramento; '
+          'falha significa soterramento parcial (teste de Força ou ajuda '
+          'externa para sair).';
+    }
+    final journeyPoints = rule.journeyPoints;
+    final details = StringBuffer()
+      ..writeln(rule.details)
+      ..writeln('Ocorre em: ${rule.occurs}.')
+      ..writeln(
+        'Pontos de jornada: +$journeyPoints para transpor; sem pontos, o '
+        'dia de viagem acaba aqui.',
+      );
+    if (rule.countermeasures.isNotEmpty) {
+      details.writeln('Contramedidas: ${rule.countermeasures}');
+    }
+    if (unfoldings.isNotEmpty) {
+      details.writeln('Desdobramentos: ${unfoldings.join('; ')}');
+    }
     return NaturalDanger(
       type: type,
-      description: description,
-      details: details,
+      description: type.description,
+      details: details.toString().trim(),
       effects: effects,
+      journeyPoints: journeyPoints,
+      unfoldings: unfoldings,
+      countermeasures: rule.countermeasures,
+      occurs: rule.occurs,
     );
   }
 
-  /// Gera civilização (Tabela 4.39)
-  Civilization generateCivilization() {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getCivilizationType(roll);
-    final description = _getCivilizationDescription(type);
-    final details = _getCivilizationDetails(type);
-    final population = _getCivilizationPopulation(roll);
-    final government = _getCivilizationGovernment(roll);
+  /// Gera civilização (Tabelas 4.39 a 4.42, Guia Ermos p. 73-75). Um 1d6
+  /// para o tipo e outro na coluna do tipo.
+  Civilization generateCivilization() => generateCivilizationWithRolls(
+    typeRoll: DiceRoller.rollStatic(1, 6),
+    columnRoll: DiceRoller.rollStatic(1, 6),
+  );
 
+  /// Versão determinística: [typeRoll] na coluna Tipo da 4.39 e [columnRoll]
+  /// na coluna do tipo sorteado. As tabelas 4.40 a 4.42 rolam à parte.
+  Civilization generateCivilizationWithRolls({
+    required int typeRoll,
+    required int columnRoll,
+  }) {
+    final type = _getCivilizationType(typeRoll);
+    SettlementType? settlementType;
+    String? settlementDetail;
+    String population;
+    var isPovoado = true;
+
+    if (type == CivilizationType.settlement) {
+      settlementType = _getSettlementType(columnRoll);
+      settlementDetail = _getSettlementDetailWithRoll(
+        settlementType,
+        DiceRoller.rollStatic(1, 6),
+      );
+      isPovoado = settlementType == SettlementType.settlement;
+      population = isPovoado
+          ? '${DiceRoller.rollStatic(1, 10) * 10} habitantes'
+          : 'Não se aplica';
+    } else {
+      population = _getCivilizationPopulationWithRoll(type, columnRoll);
+    }
+
+    final name = settlementType == null
+        ? type.description
+        : '${type.description}: ${settlementType.description}';
+    final description =
+        'Tipo: $name${isPovoado ? '\nPopulação: $population' : ''}';
+
+    if (!isPovoado) {
+      // 4.41 e 4.42 detalham povoados; os demais assentamentos param na 4.40.
+      return Civilization(
+        type: type,
+        description: description,
+        details:
+            '''
+Detalhes da Civilização:
+• Tipo: $name
+• Detalhe: $settlementDetail
+
+Tabelas Utilizadas:
+• Tabela 4.39: Civilização
+• Tabela 4.40: Assentamentos
+''',
+        population: population,
+        government: 'Não se aplica',
+        characteristics: '',
+        attitudeAndThemes: '',
+        settlementType: settlementType,
+        settlementDetail: settlementDetail,
+      );
+    }
+
+    final tech = _getTechLevel(DiceRoller.rollStatic(1, 6));
+    final appearance = _getAppearance(DiceRoller.rollStatic(1, 6));
+    final alignment = _getAlignment(DiceRoller.rollStatic(1, 6));
+    final ruler = _getRulerWithLevel(DiceRoller.rollStatic(1, 6));
+    final race = _getDominantRace(DiceRoller.rollStatic(1, 6));
+    final government = '$alignment - $ruler';
+    final attitude = _getAttitude(DiceRoller.rollStatic(1, 6));
+    final bigPlace =
+        type == CivilizationType.city || type == CivilizationType.metropolis;
+    final theme = bigPlace
+        ? _getTemaCidade(DiceRoller.rollStatic(1, 6))
+        : _getTemaPovoado(DiceRoller.rollStatic(1, 6));
+
+    final characteristics =
+        '''
+Características da Civilização:
+• Nível Tecnológico: $tech
+• Aparência: $appearance
+• Alinhamento do Governo: $alignment
+• Governante: $ruler
+• Raça Dominante: $race
+
+Tabela 4.41: Detalhando Povoados
+''';
+    final attitudeAndThemes =
+        '''
+Atitude e Tema:
+• Atitude com Visitantes: $attitude
+• Tema Central: $theme
+
+Tabela 4.42: Atitude com os Visitantes e Temas Centrais
+''';
     return Civilization(
       type: type,
       description: description,
-      details: details,
+      details:
+          '''
+Detalhes da Civilização:
+• Tipo: $name
+• População: $population
+• Nível Tecnológico: $tech
+• Aparência: $appearance
+• Alinhamento do Governo: $alignment
+• Governante: $ruler
+• Raça Dominante: $race
+• Atitude com Visitantes: $attitude
+• Tema Central: $theme
+
+Tabelas Utilizadas:
+• Tabela 4.39: Civilização
+${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.41: Detalhando Povoados
+• Tabela 4.42: Atitude com os Visitantes e Temas Centrais
+''',
       population: population,
       government: government,
-      characteristics: '',
-      attitudeAndThemes: '',
+      characteristics: characteristics,
+      attitudeAndThemes: attitudeAndThemes,
+      settlementType: settlementType,
+      settlementDetail: settlementDetail,
     );
   }
 
-  /// Gera assentamento (Tabela 4.40)
+  /// Gera assentamento (Tabela 4.40, Guia Ermos p. 74).
   Settlement generateSettlement() {
-    final roll = DiceRoller.rollStatic(1, 6);
-    final type = _getSettlementType(roll);
-    final description = _getSettlementDescription(type);
-    final details = _getSettlementDetails(type);
-
-    return Settlement(type: type, description: description, details: details);
+    final type = _getSettlementType(DiceRoller.rollStatic(1, 6));
+    return Settlement(
+      type: type,
+      description: type.description,
+      details: _getSettlementDetailWithRoll(type, DiceRoller.rollStatic(1, 6)),
+    );
   }
 
   // Métodos auxiliares para determinar tipos baseados em rolagens
@@ -739,14 +1279,36 @@ class ExplorationService {
     }
   }
 
+  /// Tabela 4.4: o "…Detalhe" só complementa as condições terminadas em
+  /// "…" (linhas 1-3). Guia Ermos p. 50.
+  bool _conditionNeedsMaterial(AncestralCondition condition) =>
+      condition == AncestralCondition.partiallyCovered ||
+      condition == AncestralCondition.totallyCovered ||
+      condition == AncestralCondition.overgrown;
+
+  String _ancestralConditionText(
+    AncestralCondition condition,
+    AncestralMaterial material,
+  ) => _conditionNeedsMaterial(condition)
+      ? '${condition.description} ${material.description.toLowerCase()}'
+      : condition.description;
+
+  /// Guardião da tabela 4.4 detalhado pela tabela A1.1 (Guia Ermos p. 76).
+  String _resolveAncestralGuardian(AncestralGuardian guardian) {
+    if (guardian == AncestralGuardian.none) return 'Nenhum';
+    final resolved = generateGuardian(GuardianType.values[guardian.index]);
+    return resolved.description;
+  }
+
   String _getAncestralDescription(
     AncestralThingType type,
     AncestralCondition condition,
     AncestralMaterial material,
     AncestralState state,
-    AncestralGuardian guardian,
+    String guardianText,
   ) {
-    return '${type.description} ${condition.description} ${material.description}, ${state.description}. ${guardian.description}.';
+    return '${type.description}: ${_ancestralConditionText(condition, material)}, '
+        '${state.description.toLowerCase()}. Guardião: $guardianText.';
   }
 
   String _getAncestralDetails(
@@ -754,834 +1316,160 @@ class ExplorationService {
     AncestralCondition condition,
     AncestralMaterial material,
     AncestralState state,
-    AncestralGuardian guardian,
+    String guardianText,
   ) {
+    final materialText = _conditionNeedsMaterial(condition)
+        ? material.description
+        : '— (a condição não pede complemento)';
     return '''
 Detalhes da Descoberta Ancestral:
 • Tipo Ancestral: ${type.description} (Tabela 4.4)
-• Condição: ${condition.description}
-• Material: ${material.description}
+• Condição: ${_ancestralConditionText(condition, material)}
+• Material: $materialText
 • Estado Geral: ${state.description}
-• Guardião: ${guardian.description}
+• Guardião: $guardianText
 
 Tabelas Utilizadas:
 • Tabela 4.4: Coisa Ancestral
-• Tabela 4.5: Ruínas (se aplicável)
-• Tabela 4.6: Relíquias (se aplicável)
-• Tabela 4.8: Objetos (se aplicável)
-• Tabela 4.9: Vestígios (se aplicável)
-• Tabela 4.11: Ossadas (se aplicável)
-• Tabela 4.12: Itens Mágicos (se aplicável)
+• Tabela A1.1: Guardião (se houver)
 ''';
   }
 
-  // Implementação dos métodos auxiliares para cada tipo de descoberta
-  String _getRuinDetails(RuinType type, int roll) {
-    // Tabela 4.5 - Ruínas
-    switch (type) {
-      case RuinType.house:
-        switch (roll) {
-          case 1:
-            return 'Cabana';
-          case 2:
-            return 'Casebre';
-          case 3:
-            return 'Casa grande';
-          case 4:
-            return 'Mansão';
-          case 5:
-            return 'Fazenda';
-          case 6:
-            return 'Palácio';
-          default:
-            return 'Cabana';
-        }
-      case RuinType.village:
-        switch (roll) {
-          case 1:
-            return '${DiceRoller.rollStatic(2, 4)} casas';
-          case 2:
-            return '${DiceRoller.rollStatic(2, 6)} casas';
-          case 3:
-            return '${DiceRoller.rollStatic(4, 4)} casas';
-          case 4:
-            return '${DiceRoller.rollStatic(4, 6)} casas';
-          case 5:
-            return '${DiceRoller.rollStatic(4, 8)} casas';
-          case 6:
-            return '${DiceRoller.rollStatic(8, 6)} casas';
-          default:
-            return '${DiceRoller.rollStatic(2, 4)} casas';
-        }
-      case RuinType.city:
-        switch (roll) {
-          case 1:
-            return '${DiceRoller.rollStatic(10, 6)} casas';
-          case 2:
-            return '${DiceRoller.rollStatic(20, 6)} casas';
-          case 3:
-            return '${DiceRoller.rollStatic(10, 6)} casas + paliçada';
-          case 4:
-            return '${DiceRoller.rollStatic(20, 6)} casas + muralha';
-          case 5:
-            return '${DiceRoller.rollStatic(30, 6)} casas + muralha';
-          case 6:
-            return '${DiceRoller.rollStatic(30, 6)} casas + muralha + forte';
-          default:
-            return '${DiceRoller.rollStatic(10, 6)} casas';
-        }
-      case RuinType.fort:
-        switch (roll) {
-          case 1:
-            return 'Torre';
-          case 2:
-            return 'Torre + muralha';
-          case 3:
-            return 'Forte pequeno';
-          case 4:
-            return 'Forte + torre';
-          case 5:
-            return 'Forte + 2 torres';
-          case 6:
-            return 'Forte + 2 torres + muralha';
-          default:
-            return 'Torre';
-        }
-      case RuinType.castle:
-        switch (roll) {
-          case 1:
-            return 'Castelo + paliçada';
-          case 2:
-            return 'Castelo + paliçada + fosso';
-          case 3:
-            return 'Castelo + 2 torres + paliçada + fosso';
-          case 4:
-            return 'Castelo + 4 torres + paliçada + fosso';
-          case 5:
-            return 'Castelo + 4 torres + muralha + fosso';
-          case 6:
-            return 'Castelo + 6 torres + 2 muralhas + fosso';
-          default:
-            return 'Castelo + paliçada';
-        }
-      case RuinType.temple:
-        switch (roll) {
-          case 1:
-            return 'Pequeno altar';
-          case 2:
-            return 'Santuário';
-          case 3:
-            return 'Igreja pequena';
-          case 4:
-            return 'Igreja grande';
-          case 5:
-            return 'Catedral';
-          case 6:
-            return 'Mosteiro';
-          default:
-            return 'Pequeno altar';
-        }
-    }
+  // ---------------------------------------------------------------------
+  // 4.5 Ruínas (Guia Ermos p. 51)
+  // ---------------------------------------------------------------------
+
+  /// Defesas citadas na própria célula da 4.5 (paliçada, muralha, fosso,
+  /// torres). A tabela não tem uma coluna de defesas separada.
+  String _ruinDefensesFromCell(String cell) {
+    final parts = cell.split('+').map((p) => p.trim()).toList();
+    if (parts.length <= 1) return 'Nenhuma';
+    return parts.skip(1).join(', ');
   }
 
-  String _getRuinDetailsWithRolls(RuinType type, int roll, String size) {
-    final baseDetails = _getRuinDetails(type, roll);
-
-    return '''
+  String _getRuinDetailsWithRolls(RuinType type, String size) {
+    return """
 Detalhes da Ruína:
 • Tipo: ${type.description}
 • Tamanho: $size
-• Detalhes: $baseDetails
+• Defesas: ${_ruinDefensesFromCell(size)}
 
 Tabelas Utilizadas:
-• Tabela 4.5: Ruínas
-• Rolagens de dados já resolvidas: $size
-''';
+• Tabela 4.5: Ruínas (1d6 no tipo e 1d6 na coluna do tipo)
+""";
   }
+
+  // ---------------------------------------------------------------------
+  // 4.6 Relíquias e 4.7 Detalhando Armas, Armaduras e Recipientes
+  // (Guia Ermos p. 51-52)
+  // ---------------------------------------------------------------------
 
   String _getRelicDetails(RelicType type, int roll) {
-    // Tabela 4.6 - Relíquias
-    switch (type) {
-      case RelicType.tools:
-        switch (roll) {
-          case 1:
-            return 'Escada';
-          case 2:
-            return 'Pá';
-          case 3:
-            return 'Picareta';
-          case 4:
-            return 'Martelo';
-          case 5:
-            return 'Serrote';
-          case 6:
-            return 'Machado';
-          default:
-            return 'Escada';
-        }
-      case RelicType.mechanisms:
-        switch (roll) {
-          case 1:
-            return 'Relógio solar';
-          case 2:
-            return 'Balança';
-          case 3:
-            return 'Tear';
-          case 4:
-            return 'Rebolo';
-          case 5:
-            return 'Mós';
-          case 6:
-            return 'Ábaco';
-          default:
-            return 'Relógio solar';
-        }
-      case RelicType.tombs:
-        switch (roll) {
-          case 1:
-            return 'Monte de terra';
-          case 2:
-            return 'Pilha de pedras';
-          case 3:
-            return 'Pira crematória';
-          case 4:
-            return 'Sarcófago de pedra';
-          case 5:
-            return 'Lápide com escrita';
-          case 6:
-            return 'Cripta subterrânea';
-          default:
-            return 'Monte de terra';
-        }
-      case RelicType.armors:
-        switch (roll) {
-          case 1:
-            return 'Escudo...';
-          case 2:
-            return 'Armadura de couro...';
-          case 3:
-            return 'Cota de malha...';
-          case 4:
-            return 'Cota de malha...';
-          case 5:
-            return 'Armadura de placas...';
-          case 6:
-            return 'Armadura completa...';
-          default:
-            return 'Escudo...';
-        }
-      case RelicType.weapons:
-        switch (roll) {
-          case 1:
-            return 'Adaga...';
-          case 2:
-            return 'Espada curta...';
-          case 3:
-            return 'Machado...';
-          case 4:
-            return 'Tridente...';
-          case 5:
-            return 'Espada longa...';
-          case 6:
-            return 'Lança...';
-          default:
-            return 'Adaga...';
-        }
-      case RelicType.containers:
-        switch (roll) {
-          case 1:
-            return 'Barril...';
-          case 2:
-            return 'Arca...';
-          case 3:
-            return 'Caixa de madeira...';
-          case 4:
-            return 'Jarros de cerâmica...';
-          case 5:
-            return 'Mochila...';
-          case 6:
-            return 'Sacos de couro...';
-          default:
-            return 'Barril...';
-        }
-    }
+    const table = {
+      RelicType.tools: [
+        'Escada',
+        'Pá',
+        'Picareta',
+        'Martelo',
+        'Serrote',
+        'Machado',
+      ],
+      RelicType.mechanisms: [
+        'Relógio solar',
+        'Balança',
+        'Tear',
+        'Rebolo',
+        'Mós',
+        'Ábaco',
+      ],
+      RelicType.tombs: [
+        'Monte de terra',
+        'Pilha de pedras',
+        'Pira crematória',
+        'Sarcófago de pedra',
+        'Lápide com escrita',
+        'Cripta subterrânea',
+      ],
+      RelicType.armors: [
+        'Escudo',
+        'Armadura de couro',
+        'Cota de malha',
+        'Cota de malha',
+        'Armadura de placas',
+        'Armadura completa',
+      ],
+      RelicType.weapons: [
+        'Adaga',
+        'Espada curta',
+        'Machado',
+        'Tridente',
+        'Espada longa',
+        'Lança',
+      ],
+      RelicType.containers: [
+        'Barril',
+        'Arca',
+        'Caixa de madeira',
+        'Jarros de cerâmica',
+        'Mochila',
+        'Sacos de couro',
+      ],
+    };
+    return table[type]![_row(roll)];
   }
 
-  String _getRelicItemDetails(RelicType type, int roll, String condition) {
-    // Se a condição é mágica, usar itens mágicos existentes
-    if (condition.contains('mágica')) {
-      return _getMagicalItemForRelic(type, roll);
-    }
+  /// Só os resultados com "…" (armaduras, armas e recipientes) seguem para a
+  /// tabela 4.7; recipientes usam a coluna própria.
+  bool _relicHasComplement(RelicType type) =>
+      type == RelicType.armors ||
+      type == RelicType.weapons ||
+      type == RelicType.containers;
 
-    // Se é de prata ou mitral, usar itens especiais
-    if (condition.contains('prata') || condition.contains('mitral')) {
-      return _getSpecialMaterialItem(type, roll, condition);
+  String _relicComplement(RelicType type, int roll) {
+    if (!_relicHasComplement(type)) {
+      return 'Sem complemento (tabela 4.7 não se aplica)';
     }
-
-    // Para itens normais, usar tabela 4.7
-    return _getNormalRelicItem(type, roll, condition);
+    if (type == RelicType.containers) {
+      return const [
+        'totalmente vazio',
+        'com comida estragada',
+        'com comida conservada',
+        'com bebida alcóolica',
+        'com tesouro do tipo B',
+        'com item mágico (LB2 para desdobramentos)',
+      ][_row(roll)];
+    }
+    return const [
+      'danificada e inutilizada',
+      'danificada, mas reparável',
+      'perfeitamente funcional',
+      'de prata',
+      'de mitral',
+      'mágica (LB2 para desdobramentos)',
+    ][_row(roll)];
   }
 
-  String _getMagicalItemForRelic(RelicType type, int roll) {
-    switch (type) {
-      case RelicType.weapons:
-        return _getMagicalWeapon(roll);
-      case RelicType.armors:
-        return _getMagicalArmor(roll);
-      case RelicType.containers:
-        return _getMagicalContainer(roll);
-      default:
-        return 'Item mágico (LB2 para desdobramentos)';
-    }
-  }
-
-  String _getMagicalWeapon(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Espada Longa -1 Amaldiçoada (Caótica)';
-      case 2:
-        return 'Espada Longa +1';
-      case 3:
-        return 'Espada Longa +2';
-      case 4:
-        return 'Adaga +1';
-      case 5:
-        return 'Machado de Batalha +1';
-      case 6:
-        return 'Flechas +1 (10 unidades)';
-      default:
-        return 'Arma mágica';
-    }
-  }
-
-  String _getMagicalArmor(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Armadura -1 Amaldiçoada (Caótica)';
-      case 2:
-        return 'Armadura Acolchoada +1';
-      case 3:
-        return 'Armadura de Couro +1';
-      case 4:
-        return 'Armadura de Couro Batido +1';
-      case 5:
-        return 'Cota de Malha +1';
-      case 6:
-        return 'Escudo +1';
-      default:
-        return 'Armadura mágica';
-    }
-  }
-
-  String _getMagicalContainer(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Sacola Devoradora (Caótica)';
-      case 2:
-        return 'Bola de Cristal';
-      case 3:
-        return 'Manto Élfico';
-      case 4:
-        return 'Botas Élficas';
-      case 5:
-        return 'Manoplas da Força do Ogro';
-      case 6:
-        return 'Item mágico (LB2 para desdobramentos)';
-      default:
-        return 'Recipiente mágico';
-    }
-  }
-
-  String _getSpecialMaterialItem(RelicType type, int roll, String condition) {
-    final material = condition.contains('prata') ? 'prata' : 'mitral';
-    switch (type) {
-      case RelicType.weapons:
-        return 'Arma de $material';
-      case RelicType.armors:
-        return 'Armadura de $material';
-      case RelicType.containers:
-        return 'Recipiente de $material';
-      default:
-        return 'Item de $material';
-    }
-  }
-
-  String _getNormalRelicItem(RelicType type, int roll, String condition) {
-    final baseItem = _getRelicDetails(type, roll);
-
-    // Aplicar condição da tabela 4.7
-    if (condition.contains('danificada e inutilizada')) {
-      return '$baseItem danificada e inutilizada.';
-    } else if (condition.contains('danificada, mas reparável')) {
-      return '$baseItem danificada, mas reparável.';
-    } else if (condition.contains('perfeitamente funcional')) {
-      return '$baseItem perfeitamente funcional.';
-    } else if (condition.contains('totalmente vazio')) {
-      return '$baseItem totalmente vazio.';
-    } else if (condition.contains('comida estragada')) {
-      return '$baseItem com comida estragada.';
-    } else if (condition.contains('comida conservada')) {
-      return '$baseItem com comida conservada.';
-    } else if (condition.contains('bebida alcóolica')) {
-      return '$baseItem com bebida alcóolica.';
-    } else if (condition.contains('tesouro do tipo B')) {
-      return '$baseItem com tesouro do tipo B.';
-    } else if (condition.contains('item mágico')) {
-      return '$baseItem com item mágico (LB2 para desdobramentos).';
-    }
-
-    return baseItem;
-  }
+  String _relicItemText(String item, String complement) =>
+      complement.startsWith('Sem complemento') ? item : '$item $complement';
 
   String _getRelicDetailsWithRolls(
     RelicType type,
-    int roll,
-    String condition,
-    String itemDetails,
+    String itemText,
+    String complement,
   ) {
-    return '''
+    return """
 Detalhes da Relíquia:
 • Tipo: ${type.description}
-• Condição: $condition
-• Item: $itemDetails
+• Item: $itemText
+• Condição: $complement
 
 Tabelas Utilizadas:
 • Tabela 4.6: Relíquias
-• Tabela 4.7: Detalhando Armas, Armaduras e Recipientes
-• LB2: Para itens mágicos (se aplicável)
-''';
+${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Recipientes\n' : ''}""";
   }
 
-  String _getObjectDetails(ObjectType type, int roll) {
-    // Tabela 4.8 - Objetos
-    switch (type) {
-      case ObjectType.utensils:
-        switch (roll) {
-          case 1:
-            return 'Talheres';
-          case 2:
-            return 'Para costura';
-          case 3:
-            return 'Para escrever';
-          case 4:
-            return 'Instrumento musical';
-          case 5:
-            return 'Para navegação';
-          case 6:
-            return 'Para primeiros socorros';
-          default:
-            return 'Talheres';
-        }
-      case ObjectType.clothes:
-        switch (roll) {
-          case 1:
-            return 'Túnicas e camisas';
-          case 2:
-            return 'Roupas de cama';
-          case 3:
-            return 'Roupas íntimas';
-          case 4:
-            return 'Traje de exploração';
-          case 5:
-            return 'Trajes para inverno';
-          case 6:
-            return 'Trajes nobres';
-          default:
-            return 'Túnicas e camisas';
-        }
-      case ObjectType.furniture:
-        switch (roll) {
-          case 1:
-            return 'Trono';
-          case 2:
-            return 'Cama';
-          case 3:
-            return 'Mesa';
-          case 4:
-            return 'Cofre';
-          case 5:
-            return 'Vários gigantes';
-          case 6:
-            return 'Vários em miniatura';
-          default:
-            return 'Trono';
-        }
-      case ObjectType.toys:
-        switch (roll) {
-          case 1:
-            return 'Boneca de pano';
-          case 2:
-            return 'Boneca de louça';
-          case 3:
-            return 'Cavalo de madeira';
-          case 4:
-            return 'Soldado de chumbo';
-          case 5:
-            return 'Arma de madeira';
-          case 6:
-            return 'Jogo de tabuleiro';
-          default:
-            return 'Boneca de pano';
-        }
-      case ObjectType.vehicles:
-        switch (roll) {
-          case 1:
-            return 'Carroça';
-          case 2:
-            return 'Carruagem';
-          case 3:
-            return 'Sela e arreio de cavalo';
-          case 4:
-            return 'Barcaça';
-          case 5:
-            return 'Canoa';
-          case 6:
-            return 'Balão';
-          default:
-            return 'Carroça';
-        }
-      case ObjectType.books:
-        switch (roll) {
-          case 1:
-            return 'Mapa de tesouro';
-          case 2:
-            return 'Dicionário 2 idiomas';
-          case 3:
-            return 'Enciclopédia';
-          case 4:
-            return 'Romance picante';
-          case 5:
-            return 'Caderno com anotações';
-          case 6:
-            return 'Pergaminho mágico';
-          default:
-            return 'Mapa de tesouro';
-        }
-    }
-  }
-
-  String _getVestigeDetails(VestigeType type, int roll) {
-    // Tabela 4.9 - Vestígios
-    switch (type) {
-      case VestigeType.religious:
-        switch (roll) {
-          case 1:
-            return 'Pirâmide';
-          case 2:
-            return 'Observatório lunar';
-          case 3:
-            return 'Círculo de pedra';
-          case 4:
-            return 'Monolito';
-          case 5:
-            return 'Totem';
-          case 6:
-            return 'Altar';
-          default:
-            return 'Pirâmide';
-        }
-      case VestigeType.signs:
-        switch (roll) {
-          case 1:
-            return 'Marco de fronteira';
-          case 2:
-            return 'Aviso de água potável';
-          case 3:
-            return 'Perigo. Monstros';
-          case 4:
-            return 'Refúgio seguro';
-          case 5:
-            return 'Magia à frente';
-          case 6:
-            return 'Perigo. Vá embora';
-          default:
-            return 'Marco de fronteira';
-        }
-      case VestigeType.ancient:
-        switch (roll) {
-          case 1:
-            return 'Pontas de flecha';
-          case 2:
-            return 'Ídolo monstruoso';
-          case 3:
-            return 'Desenhos rupestres';
-          case 4:
-            return 'Artesanato de ossos';
-          case 5:
-            return 'Cestos de palha';
-          case 6:
-            return 'Cerâmica';
-          default:
-            return 'Pontas de flecha';
-        }
-      case VestigeType.source:
-        final sourceType = _getSourceType(roll);
-        final waterType = _getSourceWaterType(DiceRoller.rollStatic(1, 6));
-        return '$sourceType ($waterType)';
-      case VestigeType.structure:
-        switch (roll) {
-          case 1:
-            return 'Dique';
-          case 2:
-            return 'Muro';
-          case 3:
-            return 'Moinho';
-          case 4:
-            return 'Aqueduto';
-          case 5:
-            return 'Mina abandonada';
-          case 6:
-            return 'Escadaria';
-          default:
-            return 'Dique';
-        }
-      case VestigeType.paths:
-        switch (roll) {
-          case 1:
-            return 'Trilha';
-          case 2:
-            return 'Trilhos';
-          case 3:
-            return 'Caminho pavimentado';
-          case 4:
-            return 'Ponte de madeira';
-          case 5:
-            return 'Ponte de pedras';
-          case 6:
-            return 'Ponte de cordas';
-          default:
-            return 'Trilha';
-        }
-    }
-  }
-
-  String _getOssuaryDetails(OssuaryType type, int roll) {
-    // Tabela 4.11 - Ossadas
-    switch (type) {
-      case OssuaryType.small:
-        switch (roll) {
-          case 1:
-            return 'Halfling';
-          case 2:
-            return 'Anão';
-          case 3:
-            return 'Gnomo';
-          case 4:
-            return 'Drakold';
-          case 5:
-            return 'Goblin';
-          case 6:
-            return 'Kobold';
-          default:
-            return 'Halfling';
-        }
-      case OssuaryType.humanoid:
-        switch (roll) {
-          case 1:
-            return 'Humano';
-          case 2:
-            return 'Humano';
-          case 3:
-            return 'Humano';
-          case 4:
-            return 'Humano';
-          case 5:
-            return 'Elfo';
-          case 6:
-            return 'Meio-elfo';
-          default:
-            return 'Humano';
-        }
-      case OssuaryType.medium:
-        switch (roll) {
-          case 1:
-            return 'Elfo Drow';
-          case 2:
-            return 'Hobgoblin';
-          case 3:
-            return 'Homem Lagarto';
-          case 4:
-            return 'Orc';
-          case 5:
-            return 'Sibilante';
-          case 6:
-            return 'Troglodita';
-          default:
-            return 'Elfo Drow';
-        }
-      case OssuaryType.large:
-        switch (roll) {
-          case 1:
-            return 'Bugbear';
-          case 2:
-            return 'Centauro';
-          case 3:
-            return 'Ciclope';
-          case 4:
-            return 'Ettin';
-          case 5:
-            return 'Gnoll';
-          case 6:
-            return 'Ogro';
-          default:
-            return 'Bugbear';
-        }
-      case OssuaryType.colossal:
-        switch (roll) {
-          case 1:
-            return 'Gigante da Colina';
-          case 2:
-            return 'Gigante da Montanha';
-          case 3:
-            return 'Gigante da Tempestade';
-          case 4:
-            return 'Hidra';
-          case 5:
-            return 'Víbora Gigante';
-          case 6:
-            return 'Dragão';
-          default:
-            return 'Gigante da Colina';
-        }
-      case OssuaryType.special:
-        switch (roll) {
-          case 1:
-            return 'Revestido de metal';
-          case 2:
-            return 'Apenas os crânios';
-          case 3:
-            return 'Humanoides com asas';
-          case 4:
-            return 'Dentro de armaduras';
-          case 5:
-            return 'Ossadas incompletas';
-          case 6:
-            return 'Com tesouro do tipo B';
-          default:
-            return 'Revestido de metal';
-        }
-    }
-  }
-
-  /* removed unused: _getMagicalItemDetails
-  String _getMagicalItemDetails(MagicalItemType type, int roll) {
-    // Tabela 4.12 - Itens Mágicos
-    switch (type) {
-      case MagicalItemType.weapons:
-        switch (roll) {
-          case 1:
-            return 'Esp. Longa -1 Amaldiçoada (Caótica)';
-          case 2:
-            return 'Espada Longa +1';
-          case 3:
-            return 'Espada Longa +2';
-          case 4:
-            return 'Adaga +1';
-          case 5:
-            return 'Machado de Batalha +1';
-          case 6:
-            return 'Flechas +1 (10 unidades)';
-          default:
-            return 'Esp. Longa -1 Amaldiçoada (Caótica)';
-        }
-      case MagicalItemType.armors:
-        switch (roll) {
-          case 1:
-            return 'Armadura -1 Amaldiçoada (Caótica)';
-          case 2:
-            return 'Armadura Acolchoada +1';
-          case 3:
-            return 'Armadura de Couro +1';
-          case 4:
-            return 'Armadura de Couro Batido +1';
-          case 5:
-            return 'Cota de Malha +1';
-          case 6:
-            return 'Escudo +1';
-          default:
-            return 'Armadura -1 Amaldiçoada (Caótica)';
-        }
-      case MagicalItemType.potions:
-        switch (roll) {
-          case 1:
-            return 'Poção Amaldiçoada (Caótica)';
-          case 2:
-            return 'Poção de Cura';
-          case 3:
-            return 'Poção da Diminuição';
-          case 4:
-            return 'Poção da Forma Gasosa';
-          case 5:
-            return 'Poção da Força Gigante';
-          case 6:
-            return 'Venenos';
-          default:
-            return 'Poção Amaldiçoada (Caótica)';
-        }
-      case MagicalItemType.rings:
-        switch (roll) {
-          case 1:
-            return 'Anel Amaldiçoado';
-          case 2:
-            return 'Anel de Proteção +1';
-          case 3:
-            return 'Anel do Controle de Animais';
-          case 4:
-            return 'Anel da Regeneração';
-          case 5:
-            return 'Anel da Invisibilidade';
-          case 6:
-            // Jogue 2 vezes nesta tabela
-            final roll1 = DiceRoller.rollStatic(1, 6);
-            final roll2 = DiceRoller.rollStatic(1, 6);
-            final item1 = _getMagicalItemForRelic(RelicType.weapons, roll1);
-            final item2 = _getMagicalItemForRelic(RelicType.weapons, roll2);
-            return '$item1 e $item2';
-          default:
-            return 'Anel Amaldiçoado';
-        }
-      case MagicalItemType.staves:
-        switch (roll) {
-          case 1:
-            return 'Varinha de Detecção de Magia';
-          case 2:
-            return 'Varinha de Paralisação';
-          case 3:
-            return 'Varinha de Bolas de Fogo';
-          case 4:
-            return 'Cajado da Cura';
-          case 5:
-            return 'Cajado de Ataque';
-          case 6:
-            return 'Bastão do Cancelamento';
-          default:
-            return 'Varinha de Detecção de Magia';
-        }
-      case MagicalItemType.others:
-        switch (roll) {
-          case 1:
-            return 'Sacola Devoradora (Caótica)';
-          case 2:
-            return 'Bola de Cristal';
-          case 3:
-            return 'Manto Élfico';
-          case 4:
-            return 'Botas Élficas';
-          case 5:
-            return 'Manoplas da Força do Ogro';
-          case 6:
-            // Jogue 2 vezes nesta tabela
-            final roll1 = DiceRoller.rollStatic(1, 6);
-            final roll2 = DiceRoller.rollStatic(1, 6);
-            final item1 = _getMagicalItemForRelic(RelicType.containers, roll1);
-            final item2 = _getMagicalItemForRelic(RelicType.containers, roll2);
-            return '$item1 e $item2';
-          default:
-            return 'Sacola Devoradora (Caótica)';
-        }
-    }
-  }
-  */
+  /// Converte uma rolagem de 1d6 no índice da linha (0-5).
+  int _row(int roll) => (roll.clamp(1, 6)) - 1;
 
   LairType _getLairType(int roll) {
     switch (roll) {
@@ -1697,23 +1585,38 @@ Tabelas Utilizadas:
     }
   }
 
-  String _generateRoomDetails(int numberOfRooms) {
-    final details = <String>[];
-
-    for (int i = 0; i < numberOfRooms; i++) {
-      final typeRoll = DiceRoller.rollStatic(1, 6);
-      final contentRoll = DiceRoller.rollStatic(1, 6);
-      final specialRoll = DiceRoller.rollStatic(1, 6);
-      final occurrenceRoll = DiceRoller.rollStatic(1, 6);
-
-      final type = _getRoomType(typeRoll);
-      final content = _getRoomContent(contentRoll);
-      final special = _getRoomSpecial(specialRoll);
-      final occurrence = _getRoomOccurrence(occurrenceRoll);
-
-      details.add('Sala ${i + 1}: $type com $content, $special, $occurrence');
+  /// Texto da coluna Andares da 4.14 (Guia Ermos p. 56).
+  String _getDungeonFloorsDescription(int roll, int levels) {
+    switch (roll) {
+      case 1:
+        return '1 andar';
+      case 2:
+        return '1 andar e 1 subnível';
+      case 3:
+        return '2 andares';
+      case 4:
+        return '2 andares e 1 subnível';
+      default:
+        return '$levels andares';
     }
+  }
 
+  /// Tabela 4.15 (Guia Ermos p. 56-57): cada sala tem tipo, conteúdo e
+  /// ocorrência. A coluna Especial só entra quando o Conteúdo manda
+  /// ("Jogue na coluna Especial", linha 6).
+  String _generateRoomDetails(List<int> roomsPerFloor) {
+    final details = <String>[];
+    for (var level = 0; level < roomsPerFloor.length; level++) {
+      for (var i = 0; i < roomsPerFloor[level]; i++) {
+        final type = _getRoomType(DiceRoller.rollStatic(1, 6));
+        final content = _getRoomContent(DiceRoller.rollStatic(1, 6));
+        final occurrence = _getRoomOccurrence(DiceRoller.rollStatic(1, 6));
+        details.add(
+          'Nível ${level + 1}, Sala ${i + 1}: $type; conteúdo: $content; '
+          'ocorrência: $occurrence',
+        );
+      }
+    }
     return details.join('\n');
   }
 
@@ -1766,9 +1669,10 @@ Tabelas Utilizadas:
       case 3:
         return 'Encontro';
       case 4:
-        return 'Armadilha';
       case 5:
-        return 'Armadilha';
+        // "Para Armadilha, veja a tabela A1.1" (Guia Ermos p. 57).
+        final trap = generateGuardian(GuardianType.traps).description;
+        return 'Armadilha (${trap.replaceFirst('Armadilhas: ', '')})';
       case 6:
         // Jogue na coluna Ocorrência - resolver automaticamente
         final occurrenceRoll = DiceRoller.rollStatic(1, 6);
@@ -1835,48 +1739,6 @@ Tabelas Utilizadas:
     }
   }
 
-  String _generateCaveChamberDetails() {
-    final chamberRoll = DiceRoller.rollStatic(1, 6);
-    final contentRoll = DiceRoller.rollStatic(1, 6);
-    final specialRoll = DiceRoller.rollStatic(1, 6);
-
-    final chamber = _getCaveChamberType(chamberRoll);
-    final content = _getCaveChamberContent(contentRoll);
-    final special = _getCaveChamberSpecial(specialRoll);
-
-    return '''
-Detalhes da Caverna:
-• Tipo de Câmara: $chamber
-• Conteúdo: $content
-• Especial: $special
-
-Tabelas Utilizadas:
-• Tabela 4.17: Detalhando Cavernas
-• Rolagens de dados já resolvidas
-''';
-  }
-
-  String _generateCaveChamberDetailsWithRolls(
-    int chamberRoll,
-    int contentRoll,
-    int specialRoll,
-  ) {
-    final chamber = _getCaveChamberType(chamberRoll);
-    final content = _getCaveChamberContent(contentRoll);
-    final special = _getCaveChamberSpecial(specialRoll);
-
-    return '''
-Detalhes da Caverna:
-• Tipo de Câmara: $chamber
-• Conteúdo: $content
-• Especial: $special
-
-Tabelas Utilizadas:
-• Tabela 4.17: Detalhando Cavernas
-• Rolagens de dados já resolvidas
-''';
-  }
-
   String _getCaveChamberType(int roll) {
     switch (roll) {
       case 1:
@@ -1884,8 +1746,10 @@ Tabelas Utilizadas:
         final length = DiceRoller.rollStatic(1, 10) + 10;
         return 'Câmara larga ($width x $length metros)';
       case 2:
-        final size = DiceRoller.rollStatic(1, 6) + 1;
-        return 'Câmara pequena ($size x $size metros)';
+        // 1d6+1 x 1d6+1 metros: duas rolagens (Guia Ermos p. 58).
+        final width = DiceRoller.rollStatic(1, 6) + 1;
+        final length = DiceRoller.rollStatic(1, 6) + 1;
+        return 'Câmara pequena ($width x $length metros)';
       case 3:
         return 'Corredor em curva para a esquerda (1 metro de diâmetro)';
       case 4:
@@ -1905,9 +1769,7 @@ Tabelas Utilizadas:
   String _getCaveChamberContent(int roll) {
     switch (roll) {
       case 1:
-        // Jogue na coluna Especial - resolver automaticamente
-        final specialRoll = DiceRoller.rollStatic(1, 6);
-        return _getCaveChamberSpecial(specialRoll);
+        return 'Jogue na coluna Especial';
       case 2:
         return 'Câmara vazia';
       case 3:
@@ -2151,20 +2013,18 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getCampSpecial(int roll) {
-    // Tabela 4.22 - Especial
+  /// Coluna Especial da 4.22. "…Jogue na tabela 4.23" vira uma tribo do
+  /// terreno do Hex, quando conhecido.
+  String _getCampSpecial(int roll, HexTerrain? terrain) {
     switch (roll) {
       case 1:
         return '${DiceRoller.rollStatic(2, 10) * 10} Elfos';
       case 2:
         return '${DiceRoller.rollStatic(4, 10) * 10} Anões';
-      case 3:
-      case 4:
-      case 5:
-      case 6:
-        return 'Jogue na tabela 4.23';
       default:
-        return '${DiceRoller.rollStatic(2, 10) * 10} Elfos';
+        if (terrain == null) return 'Jogue na tabela 4.23';
+        final type = _getTribeType(terrain, DiceRoller.rollStatic(1, 6));
+        return '${_getTribeMembers(type)} $type (tabela 4.23, ${terrain.description})';
     }
   }
 
@@ -2225,257 +2085,178 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getTribeType(TerrainType terrainType, int roll) {
-    // Tabela 4.23 - Tribos
-    switch (terrainType) {
-      case TerrainType.subterranean:
-        switch (roll) {
-          case 1:
-            return 'Orc';
-          case 2:
-            return 'Hobgoblin';
-          case 3:
-            return 'Goblin';
-          case 4:
-            return 'Drakold';
-          case 5:
-            return 'Homem das Cavernas';
-          case 6:
-            return 'Sahuagin';
-          default:
-            return 'Orc';
-        }
-      case TerrainType.glaciers:
-        switch (roll) {
-          case 1:
-            return 'Ogro';
-          case 2:
-            return 'Orc';
-          case 3:
-            return 'Goblin';
-          case 4:
-            return 'Drakold';
-          case 5:
-            return 'Hobgoblin';
-          case 6:
-            return 'Homem das Cavernas';
-          default:
-            return 'Ogro';
-        }
-      case TerrainType.swamps:
-        switch (roll) {
-          case 1:
-            return 'Orc';
-          case 2:
-            return 'Hobgoblin';
-          case 3:
-            return 'Goblin';
-          case 4:
-            return 'Drakold';
-          case 5:
-            return 'Sibilantes';
-          case 6:
-            return 'Homem Lagarto';
-          default:
-            return 'Orc';
-        }
-      case TerrainType.forests:
-        switch (roll) {
-          case 1:
-            return 'Orc';
-          case 2:
-            return 'Goblin';
-          case 3:
-            return 'Ogro';
-          case 4:
-            return 'Hobgoblin';
-          case 5:
-            return 'Sibilantes';
-          case 6:
-            return 'Gnoll';
-          default:
-            return 'Orc';
-        }
-      case TerrainType.plains:
-        switch (roll) {
-          case 1:
-            return 'Orc';
-          case 2:
-            return 'Goblin';
-          case 3:
-            return 'Ogro';
-          case 4:
-            return 'Hobgoblin';
-          case 5:
-            return 'Homem Lagarto';
-          case 6:
-            return 'Gnoll';
-          default:
-            return 'Orc';
-        }
-      case TerrainType.deserts:
-        switch (roll) {
-          case 1:
-            return 'Ogro';
-          case 2:
-            return 'Goblin';
-          case 3:
-            return 'Orc';
-          case 4:
-            return 'Drakold';
-          case 5:
-            return 'Homem das Cavernas';
-          case 6:
-            return 'Sibilantes';
-          default:
-            return 'Ogro';
-        }
-      case TerrainType.hills:
-        switch (roll) {
-          case 1:
-            return 'Goblin';
-          case 2:
-            return 'Hobgoblin';
-          case 3:
-            return 'Ogro';
-          case 4:
-            return 'Orc';
-          case 5:
-            return 'Kobold';
-          case 6:
-            return 'Bugbear';
-          default:
-            return 'Goblin';
-        }
-      case TerrainType.mountains:
-        switch (roll) {
-          case 1:
-            return 'Ogro';
-          case 2:
-            return 'Orc';
-          case 3:
-            return 'Goblin';
-          case 4:
-            return 'Trogloditas';
-          case 5:
-            return 'Kobold';
-          case 6:
-            return 'Bugbear';
-          default:
-            return 'Ogro';
-        }
-      default:
-        return 'Orc';
-    }
-  }
+  /// Tabela 4.23 (Guia Ermos p. 61).
+  static const Map<HexTerrain, List<String>> _tribeTable = {
+    HexTerrain.ocean: [
+      'Orc',
+      'Hobgoblin',
+      'Goblin',
+      'Drakold',
+      'Homem das Cavernas',
+      'Sahuagin',
+    ],
+    HexTerrain.glacier: [
+      'Ogro',
+      'Orc',
+      'Goblin',
+      'Drakold',
+      'Hobgoblin',
+      'Homem das Cavernas',
+    ],
+    HexTerrain.swamp: [
+      'Orc',
+      'Hobgoblin',
+      'Goblin',
+      'Drakold',
+      'Sibilantes',
+      'Homem Lagarto',
+    ],
+    HexTerrain.forest: [
+      'Orc',
+      'Goblin',
+      'Ogro',
+      'Hobgoblin',
+      'Sibilantes',
+      'Gnoll',
+    ],
+    HexTerrain.plain: [
+      'Orc',
+      'Goblin',
+      'Ogro',
+      'Hobgoblin',
+      'Homem Lagarto',
+      'Gnoll',
+    ],
+    HexTerrain.desert: [
+      'Ogro',
+      'Goblin',
+      'Orc',
+      'Drakold',
+      'Homem das Cavernas',
+      'Sibilantes',
+    ],
+    HexTerrain.hill: [
+      'Goblin',
+      'Hobgoblin',
+      'Ogro',
+      'Orc',
+      'Kobold',
+      'Bugbear',
+    ],
+    HexTerrain.mountain: [
+      'Ogro',
+      'Orc',
+      'Goblin',
+      'Trogloditas',
+      'Kobold',
+      'Bugbear',
+    ],
+  };
 
+  String _getTribeType(HexTerrain terrain, int roll) =>
+      _tribeTable[terrain]![_row(roll)];
+
+  /// Tabela 4.24 (Guia Ermos p. 61): membros.
   int _getTribeMembers(String type) {
     switch (type) {
       case 'Bugbear':
         return DiceRoller.rollStatic(6, 6);
       case 'Drakold':
+      case 'Goblin':
+      case 'Kobold':
         return DiceRoller.rollStatic(4, 10) * 10;
       case 'Gnoll':
-        return DiceRoller.rollStatic(2, 10) * 10;
-      case 'Goblin':
-        return DiceRoller.rollStatic(4, 10) * 10;
       case 'Hobgoblin':
         return DiceRoller.rollStatic(2, 10) * 10;
       case 'Homem das Cavernas':
-        return DiceRoller.rollStatic(3, 10) * 10;
-      case 'Homem Lagarto':
-        return DiceRoller.rollStatic(1, 4) * 10;
-      case 'Kobold':
-        return DiceRoller.rollStatic(4, 10) * 10;
-      case 'Ogro':
-        return DiceRoller.rollStatic(2, 10);
       case 'Orc':
         return DiceRoller.rollStatic(3, 10) * 10;
+      case 'Homem Lagarto':
+      case 'Trogloditas':
+        return DiceRoller.rollStatic(1, 4) * 10;
+      case 'Ogro':
+        return DiceRoller.rollStatic(2, 10);
       case 'Sahuagin':
         return DiceRoller.rollStatic(4, 6);
       case 'Sibilantes':
         return DiceRoller.rollStatic(1, 6) * 10;
-      case 'Trogloditas':
-        return DiceRoller.rollStatic(1, 4) * 10;
       default:
         return DiceRoller.rollStatic(2, 10) * 10;
     }
   }
 
+  /// Tabela 4.24: soldados ("1 a cada 5", "2 a cada 5", "3 a cada 5",
+  /// "1 a cada 10").
   int _getTribeSoldiers(String type, int members) {
     switch (type) {
       case 'Bugbear':
-        return (members * 2) ~/ 5;
-      case 'Drakold':
-        return members ~/ 10;
-      case 'Gnoll':
-        return (members * 2) ~/ 5;
-      case 'Goblin':
-        return (members * 2) ~/ 5;
-      case 'Hobgoblin':
-        return (members * 2) ~/ 5;
-      case 'Homem das Cavernas':
-        return members ~/ 10;
       case 'Homem Lagarto':
-        return (members * 2) ~/ 5;
-      case 'Kobold':
-        return members ~/ 10;
-      case 'Ogro':
-        return (members * 3) ~/ 5;
-      case 'Orc':
-        return (members * 3) ~/ 5;
       case 'Sahuagin':
-        return (members * 2) ~/ 5;
       case 'Sibilantes':
-        return (members * 2) ~/ 5;
       case 'Trogloditas':
         return (members * 2) ~/ 5;
+      case 'Gnoll':
+      case 'Goblin':
+      case 'Hobgoblin':
+        return members ~/ 5;
+      case 'Ogro':
+      case 'Orc':
+        return (members * 3) ~/ 5;
+      case 'Drakold':
+      case 'Homem das Cavernas':
+      case 'Kobold':
+        return members ~/ 10;
       default:
         return members ~/ 5;
     }
   }
 
-  int _getTribeLeaders(String type) {
-    return 1; // Sempre 1 líder
-  }
+  /// Tabela 4.24: Drakold e Kobold não têm Líder ("-"); os demais têm 1.
+  int _getTribeLeaders(String type) =>
+      type == 'Drakold' || type == 'Kobold' ? 0 : 1;
 
+  /// Tabela 4.24: religiosos (Xamã ou Cultista).
   int _getTribeReligious(String type, int members) {
     switch (type) {
       case 'Drakold':
-        return members ~/ 100;
       case 'Goblin':
-        return members ~/ 100;
-      case 'Homem Lagarto':
-        return members ~/ 20;
       case 'Kobold':
-        return members ~/ 100;
       case 'Orc':
         return members ~/ 100;
-      case 'Sibilantes':
-        return members ~/ 10;
+      case 'Homem Lagarto':
       case 'Trogloditas':
         return members ~/ 20;
+      case 'Sibilantes':
+        return members ~/ 10;
       default:
         return 0;
     }
   }
 
-  int _getTribeSpecial(String type, int members) {
+  String _getTribeReligiousTitle(String type) {
+    if (type == 'Sibilantes') return 'Cultista';
+    return _getTribeReligious(type, 1000) > 0 ? 'Xamã' : '';
+  }
+
+  /// Tabela 4.24: especiais por nome.
+  Map<String, int> _getTribeSpecials(String type, int members) {
     switch (type) {
       case 'Goblin':
-        return members ~/ 50;
-      case 'Hobgoblin':
-        return members ~/ 20;
-      case 'Homem Lagarto':
-        return members ~/ 10;
       case 'Orc':
-        return members ~/ 50;
+        return {'Batedor': members ~/ 50};
+      case 'Hobgoblin':
+        return {
+          'Batedor': members ~/ 20,
+          'Montado': members ~/ 25,
+          'Campeão': members ~/ 25,
+        };
+      case 'Homem Lagarto':
       case 'Sahuagin':
-        return members ~/ 10;
+        return {'Campeão': members ~/ 10};
       case 'Sibilantes':
-        return members ~/ 15;
+        return {'Campeão': members ~/ 15};
       default:
-        return 0;
+        return {};
     }
   }
 
@@ -2541,80 +2322,57 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getRiversRoadsIslandsDetails(RiversRoadsIslandsType type) {
-    // Implementação detalhada baseada nas tabelas específicas
+  String _getRiversRoadsIslandsDetails(
+    RiversRoadsIslandsType type,
+    String direction,
+  ) {
     switch (type) {
       case RiversRoadsIslandsType.road:
-        return _getDetailedRoadInfo();
+        return _getDetailedRoadInfo(direction);
       case RiversRoadsIslandsType.river:
-        return _getDetailedRiverInfo();
+        return _getDetailedRiverInfo(direction);
       case RiversRoadsIslandsType.island:
         return _getDetailedIslandInfo();
     }
   }
 
-  String _getDetailedRoadInfo() {
-    // Tabela 4.27 - Estradas
-    final findingRoll = DiceRoller.rollStatic(1, 6);
-    final continuationRoll = DiceRoller.rollStatic(1, 6);
-    final specialRoll = DiceRoller.rollStatic(1, 6);
+  /// Estradas (Guia Ermos p. 62 e 64): há 1-4 chances em 1d6 de ser apenas
+  /// uma trilha; senão, é uma estrada pavimentada.
+  String _getRoadKind(int roll) =>
+      roll <= 4 ? 'Trilha aberta na vegetação' : 'Estrada pavimentada';
 
-    final finding = _getRoadFinding(findingRoll);
-    final continuation = _getRoadContinuation(continuationRoll);
-    final special = _getRoadSpecial(specialRoll);
-
-    // Verificar se é trilha ou estrada pavimentada
-    final isTrail = DiceRoller.rollStatic(1, 4) <= 4; // 1-4 = trilha
-    final roadType = isTrail
-        ? 'Trilha aberta na vegetação'
-        : 'Estrada pavimentada';
-
-    return '''
+  String _getDetailedRoadInfo(String direction) {
+    final roadType = _getRoadKind(DiceRoller.rollStatic(1, 6));
+    return """
 Detalhes da Estrada:
 • Tipo: $roadType
-• Direção: $finding
-• Continuação: $continuation
-• Especial: $special
+• Direção (lados do Hex): $direction
+• Ao seguir a estrada, use a coluna Continuação da 4.27 a cada novo Hex.
 
 Tabelas Utilizadas:
+• Tabela 4.25: Rios, Estradas ou Ilhas
 • Tabela 4.27: Estradas
-• Rolagens de dados já resolvidas
-''';
+""";
   }
 
-  String _getDetailedRiverInfo() {
-    // Tabela 4.26 - Rios
-    final findingRoll = DiceRoller.rollStatic(1, 6);
-    final continuationRoll = DiceRoller.rollStatic(1, 6);
-    final specialRoll = DiceRoller.rollStatic(1, 6);
-
-    final finding = _getRiverFinding(findingRoll);
-    final continuation = _getRiverContinuation(continuationRoll);
-    final special = _getRiverSpecial(specialRoll);
-
-    return '''
+  String _getDetailedRiverInfo(String direction) {
+    return """
 Detalhes do Rio:
-• Direção: $finding
-• Continuação: $continuation
-• Especial: $special
+• Direção (lados do Hex): $direction
+• Ao seguir o rio, use a coluna Continuação da 4.26 a cada novo Hex.
 
 Tabelas Utilizadas:
-• Tabela 4.26: Rios
-• Rolagens de dados já resolvidas
-''';
+• Tabela 4.25: Rios, Estradas ou Ilhas
+• Tabela 4.26: Determinando Rios
+""";
   }
 
   String _getDetailedIslandInfo() {
-    // Tabela 4.28 - Ilhas
     final typeRoll = DiceRoller.rollStatic(1, 6);
-    final sizeRoll = DiceRoller.rollStatic(1, 6);
-    final detailsRoll = DiceRoller.rollStatic(1, 6);
-
     final type = _getIslandType(typeRoll);
-    final size = _getIslandSize(typeRoll, sizeRoll);
-    final details = _getIslandDetails(typeRoll, detailsRoll);
-
-    return '''
+    final size = _getIslandSize(typeRoll, 0);
+    final details = _getIslandDetails(typeRoll, 0);
+    return """
 Detalhes da Ilha:
 • Tipo: $type
 • Tamanho: $size
@@ -2623,8 +2381,7 @@ Detalhes da Ilha:
 Tabelas Utilizadas:
 • Tabela 4.28: Ilhas
 • Tabela 4.29: Detalhando Ilhas
-• Rolagens de dados já resolvidas
-''';
+""";
   }
 
   CastleFortType _getCastleFortType(int roll) {
@@ -2643,34 +2400,6 @@ Tabelas Utilizadas:
         return CastleFortType.castle;
       default:
         return CastleFortType.palisade;
-    }
-  }
-
-  String _getCastleFortDescription(CastleFortType type) {
-    // Tabela 4.30 - Castelos e Fortes
-    switch (type) {
-      case CastleFortType.palisade:
-        return 'Paliçada encontrada';
-      case CastleFortType.tower:
-        return 'Torre encontrada';
-      case CastleFortType.fort:
-        return 'Forte encontrado';
-      case CastleFortType.castle:
-        return 'Castelo encontrado';
-    }
-  }
-
-  String _getCastleFortDetails(CastleFortType type) {
-    // Tabela 4.30 - Detalhes de Castelos e Fortes
-    switch (type) {
-      case CastleFortType.palisade:
-        return 'Pequena sem torres';
-      case CastleFortType.tower:
-        return '2 andares';
-      case CastleFortType.fort:
-        return '1 torre';
-      case CastleFortType.castle:
-        return _calculateDiceFormulas('4 torres, 1d4+1 balestra, 1 fosso');
     }
   }
 
@@ -2693,198 +2422,6 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getTempleSanctuaryDescription(TempleSanctuaryType type) {
-    // Tabela 4.33 - Templos e Santuários
-    switch (type) {
-      case TempleSanctuaryType.ziggurat:
-        return 'Zigurate encontrado';
-      case TempleSanctuaryType.pyramid:
-        return 'Pirâmide encontrada';
-      case TempleSanctuaryType.obelisk:
-        return 'Obelisco encontrado';
-      case TempleSanctuaryType.temple:
-        return 'Templo encontrado';
-      case TempleSanctuaryType.sanctuary:
-        return 'Santuário encontrado';
-      case TempleSanctuaryType.altar:
-        return 'Altar encontrado';
-    }
-  }
-
-  String _getTempleSanctuaryDetails(TempleSanctuaryType type) {
-    // Tabela 4.33 - Detalhes de Templos e Santuários
-    switch (type) {
-      case TempleSanctuaryType.ziggurat:
-        final yearsToComplete = DiceRoller.rollStatic(1, 6);
-        return '1 andar, obra terminará em $yearsToComplete anos, perfeito estado, terra ou lama';
-      case TempleSanctuaryType.pyramid:
-        final yearsAgo = DiceRoller.rollStatic(1, 10) + 5;
-        return '2 andares, construído há $yearsAgo anos, perfeito estado, madeira';
-      case TempleSanctuaryType.obelisk:
-        final floors = DiceRoller.rollStatic(1, 4);
-        final decades = DiceRoller.rollStatic(1, 4) + 1;
-        return '$floors andares, construído há ${decades * 10} anos, bem conservado, granito';
-      case TempleSanctuaryType.temple:
-        final centuries = DiceRoller.rollStatic(1, 4);
-        return '1 andar + 1 subterrâneo, construído há ${centuries * 100} anos, decadente mas de pé, mármore';
-      case TempleSanctuaryType.sanctuary:
-        final centuries = DiceRoller.rollStatic(1, 6) + 4;
-        return '2 andares + 2 subterrâneos, construído há ${centuries * 100} anos, pode ruir, metal desconhecido';
-      case TempleSanctuaryType.altar:
-        final floors = DiceRoller.rollStatic(1, 4);
-        final underground = DiceRoller.rollStatic(1, 4);
-        return '$floors andares + $underground subterrâneos, construído em eras ancestrais, em ruínas, ouro';
-    }
-  }
-
-  NaturalDangerType _getNaturalDangerType(TerrainType terrainType, int roll) {
-    // Tabela 4.38 - Perigos Naturais
-    switch (terrainType) {
-      case TerrainType.subterranean:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.softSand;
-          case 2:
-            return NaturalDangerType.quicksand;
-          case 3:
-            return NaturalDangerType.suddenTide;
-          case 4:
-            return NaturalDangerType.mirage;
-          case 5:
-            return NaturalDangerType.tsunami;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.softSand;
-        }
-      case TerrainType.glaciers:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.avalanches;
-          case 2:
-            return NaturalDangerType.thinIce;
-          case 3:
-            return NaturalDangerType.softSnow;
-          case 4:
-            return NaturalDangerType.smoothIce;
-          case 5:
-            return NaturalDangerType.flooded;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.avalanches;
-        }
-      case TerrainType.swamps:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.flooded;
-          case 2:
-            return NaturalDangerType.quicksand;
-          case 3:
-            return NaturalDangerType.thornyBushes;
-          case 4:
-            return NaturalDangerType.thermalSprings;
-          case 5:
-            return NaturalDangerType.tarPit;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.flooded;
-        }
-      case TerrainType.forests:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.thornyBushes;
-          case 2:
-            return NaturalDangerType.thermalSprings;
-          case 3:
-            return NaturalDangerType.tarPit;
-          case 4:
-            return NaturalDangerType.thermalSprings;
-          case 5:
-            return NaturalDangerType.tarPit;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.thornyBushes;
-        }
-      case TerrainType.plains:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.flooded;
-          case 2:
-            return NaturalDangerType.thornyBushes;
-          case 3:
-            return NaturalDangerType.thermalSprings;
-          case 4:
-            return NaturalDangerType.fumaroles;
-          case 5:
-            return NaturalDangerType.tarPit;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.flooded;
-        }
-      case TerrainType.deserts:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.softSand;
-          case 2:
-            return NaturalDangerType.thornyBushes;
-          case 3:
-            return NaturalDangerType.sandstorm;
-          case 4:
-            return NaturalDangerType.sandPit;
-          case 5:
-            return NaturalDangerType.mirage;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.softSand;
-        }
-      case TerrainType.hills:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.flooded;
-          case 2:
-            return NaturalDangerType.avalanches;
-          case 3:
-            return NaturalDangerType.thornyBushes;
-          case 4:
-            return NaturalDangerType.fumaroles;
-          case 5:
-            return NaturalDangerType.mudVolcano;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.flooded;
-        }
-      case TerrainType.mountains:
-        switch (roll) {
-          case 1:
-            return NaturalDangerType.altitude;
-          case 2:
-            return NaturalDangerType.avalanches;
-          case 3:
-            return NaturalDangerType.volcanicEruptions;
-          case 4:
-            return NaturalDangerType.fumaroles;
-          case 5:
-            return NaturalDangerType.mudVolcano;
-          case 6:
-            return NaturalDangerType.earthquake;
-          default:
-            return NaturalDangerType.altitude;
-        }
-      default:
-        return NaturalDangerType.earthquake;
-    }
-  }
-
-  String _getNaturalDangerDescription(NaturalDangerType type) {
-    return 'Perigo natural: ${type.description}';
-  }
-
   CivilizationType _getCivilizationType(int roll) {
     switch (roll) {
       case 1:
@@ -2901,38 +2438,6 @@ Tabelas Utilizadas:
         return CivilizationType.metropolis;
       default:
         return CivilizationType.settlement;
-    }
-  }
-
-  String _getCivilizationDescription(CivilizationType type) {
-    // Tabela 4.39 - Civilização
-    switch (type) {
-      case CivilizationType.settlement:
-        return 'Assentamento encontrado';
-      case CivilizationType.village:
-        return 'Aldeia encontrada';
-      case CivilizationType.town:
-        return 'Vila encontrada';
-      case CivilizationType.city:
-        return 'Cidade encontrada';
-      case CivilizationType.metropolis:
-        return 'Metrópole encontrada';
-    }
-  }
-
-  String _getCivilizationDetails(CivilizationType type) {
-    // Tabela 4.39 - Detalhes de Civilização
-    switch (type) {
-      case CivilizationType.settlement:
-        return 'Minas de extração, entreposto comercial, propriedade rural, instituições de ensino, taverna e hospedaria, povoado';
-      case CivilizationType.village:
-        return '200-450 habitantes';
-      case CivilizationType.town:
-        return '500-1000 habitantes';
-      case CivilizationType.city:
-        return '2000-6000 habitantes';
-      case CivilizationType.metropolis:
-        return '10000-50000 habitantes';
     }
   }
 
@@ -2955,114 +2460,110 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getSettlementDescription(SettlementType type) {
-    // Tabela 4.40 - Assentamentos
+  /// Colunas Aldeia, Vila, Cidade e Metrópole da 4.39 (Guia Ermos p. 73).
+  String _getCivilizationPopulationWithRoll(CivilizationType type, int roll) {
+    final r = roll.clamp(1, 6);
     switch (type) {
-      case SettlementType.extractionMines:
-        return 'Minas de extração encontradas';
-      case SettlementType.commercialOutpost:
-        return 'Entreposto comercial encontrado';
-      case SettlementType.ruralProperty:
-        return 'Propriedade rural encontrada';
-      case SettlementType.educationalInstitutions:
-        return 'Instituições de ensino encontradas';
-      case SettlementType.tavernAndInn:
-        return 'Taverna e hospedaria encontradas';
-      case SettlementType.settlement:
-        return 'Povoado encontrado';
+      case CivilizationType.village:
+        return '${150 + 50 * r} habitantes';
+      case CivilizationType.town:
+        return '${400 + 100 * r} habitantes';
+      case CivilizationType.city:
+        final thousands = r == 6 ? 6 + DiceRoller.rollStatic(1, 4) : r + 1;
+        return '${thousands * 1000} habitantes';
+      case CivilizationType.metropolis:
+        final tenThousands = r == 6 ? 6 + DiceRoller.rollStatic(1, 4) : r;
+        return '${tenThousands * 10000} habitantes';
+      case CivilizationType.settlement:
+        return '${DiceRoller.rollStatic(1, 10) * 10} habitantes';
     }
   }
 
-  String _getSettlementDetails(SettlementType type) {
-    // Tabela 4.40 - Detalhes de Assentamentos
-    final detailRoll = DiceRoller.rollStatic(1, 6);
+  /// Tabela 4.40 (Guia Ermos p. 74).
+  String _getSettlementDetailWithRoll(SettlementType type, int roll) {
+    const columns = {
+      SettlementType.extractionMines: [
+        'Minas de argila',
+        'Minas de pedras',
+        'Minas de ferro',
+        'Minas de cobre',
+        'Minas de ouro',
+        'Minas de gemas',
+      ],
+      SettlementType.commercialOutpost: [
+        'Caravançará',
+        'Depósito de madeira',
+        'Depósito de minérios',
+        'Depósito de alimentos',
+        'Depósito de itens gerais',
+        'Depósito de armas e armaduras',
+      ],
+      SettlementType.ruralProperty: [
+        'Fazenda de gado',
+        'Fazenda de porcos',
+        'Granja de aves',
+        'Fazenda de plantação de cereais',
+        'Fazenda de plantação de frutas e vegetais',
+        'Moinho de vento para grãos',
+      ],
+      SettlementType.educationalInstitutions: [
+        'Escola técnica de artesãos',
+        'Escola de guerra para guerreiros',
+        'Escola religiosa para iniciados',
+        'Escola de magia para aprendizes',
+        'Escola para nobres',
+        'Universidade geral',
+      ],
+      SettlementType.tavernAndInn: [
+        'Taverna rústica (preços em 50%)',
+        'Taverna rústica (preços em 50%)',
+        'Taverna padrão (preços normais)',
+        'Taverna padrão (preços normais)',
+        'Taverna padrão (preços normais)',
+        'Taverna luxuosa (preços x 2)',
+      ],
+    };
+    if (type == SettlementType.settlement) return 'Povoado';
+    return columns[type]![_row(roll)];
+  }
 
-    switch (type) {
-      case SettlementType.extractionMines:
-        switch (detailRoll) {
-          case 1:
-            return 'Minas de Argila';
-          case 2:
-            return 'Minas de Pedras';
-          case 3:
-            return 'Minas de Ferro';
-          case 4:
-            return 'Minas de Cobre';
-          case 5:
-            return 'Minas de Ouro';
-          case 6:
-            return 'Minas de Gemas';
-          default:
-            return 'Minas de Argila';
-        }
-      case SettlementType.commercialOutpost:
-        switch (detailRoll) {
-          case 1:
-            return 'Caravançará';
-          case 2:
-            return 'Depósito de Madeira';
-          case 3:
-            return 'Depósito de Minérios';
-          case 4:
-            return 'Depósito de Alimentos';
-          case 5:
-            return 'Depósito de Itens Gerais';
-          case 6:
-            return 'Depósito de Armas e Armaduras';
-          default:
-            return 'Caravançará';
-        }
-      case SettlementType.ruralProperty:
-        switch (detailRoll) {
-          case 1:
-            return 'Fazenda de Gado';
-          case 2:
-            return 'Fazenda de Porcos';
-          case 3:
-            return 'Granja de Aves';
-          case 4:
-            return 'Fazenda de Plantação de Cereais';
-          case 5:
-            return 'Fazenda de Plantação de Frutas e Vegetais';
-          case 6:
-            return 'Moinho de Vento para Grãos';
-          default:
-            return 'Fazenda de Gado';
-        }
-      case SettlementType.educationalInstitutions:
-        switch (detailRoll) {
-          case 1:
-            return 'Escola Técnica de Artesãos';
-          case 2:
-            return 'Escola de Guerra para Guerreiros';
-          case 3:
-            return 'Escola Religiosa para Iniciados';
-          case 4:
-            return 'Escola de Magia para Aprendizes';
-          case 5:
-            return 'Escola para Nobres';
-          case 6:
-            return 'Universidade Geral';
-          default:
-            return 'Escola Técnica de Artesãos';
-        }
-      case SettlementType.tavernAndInn:
-        switch (detailRoll) {
-          case 1:
-          case 2:
-            return 'Taverna Rústica (preços em 50%)';
-          case 3:
-          case 4:
-          case 5:
-            return 'Taverna Padrão (preços normais)';
-          case 6:
-            return 'Taverna Luxuosa (preços x 2)';
-          default:
-            return 'Taverna Padrão (preços normais)';
-        }
-      case SettlementType.settlement:
-        final population = DiceRoller.rollStatic(1, 10) * 10;
-        return 'Povoado com $population habitantes';
+  /// Coluna Governante da 4.41, com o nível já rolado.
+  String _getRulerWithLevel(int roll) {
+    switch (roll) {
+      case 1:
+        return 'Nobre local';
+      case 2:
+        return 'Político plebeu local';
+      case 3:
+        return 'Ladrão de nível ${DiceRoller.rollStatic(1, 4) + 10}';
+      case 4:
+        return 'Guerreiro de nível ${DiceRoller.rollStatic(1, 6) + 10}';
+      case 5:
+        return 'Clérigo de nível ${DiceRoller.rollStatic(1, 4) + 10}';
+      default:
+        return 'Mago de nível ${DiceRoller.rollStatic(1, 4) + 10}';
+    }
+  }
+
+  /// Colunas Raça Dominante e Especial da 4.41: 1-5 Humano, 6 Especial….
+  String _getDominantRace(int roll) {
+    if (roll <= 5) return 'Humano';
+    return _getSpecialRace(DiceRoller.rollStatic(1, 6));
+  }
+
+  static const _specialRaces = ['Anões', 'Elfos', 'Halflings', 'Gnomos'];
+
+  /// Coluna Especial. "Ignore os resultados 5 ou 6 quando jogar para
+  /// determinar as raças especiais de um resultado Multirracial" (p. 74).
+  String _getSpecialRace(int roll) {
+    String pureRace() => _specialRaces[DiceRoller.rollStatic(1, 4) - 1];
+    switch (roll) {
+      case 5:
+        return 'Multirracial (Humanos e ${pureRace()})';
+      case 6:
+        return 'Multirracial (${pureRace()} e ${pureRace()})';
+      default:
+        return _specialRaces[_row(roll)];
     }
   }
 
@@ -3090,23 +2591,24 @@ Tabelas Utilizadas:
       generateDetailedMagicalItemImpl(this);
 
   /// Gera covil com detalhamento completo (Tabela 4.13)
-  Lair generateDetailedLair() => generateDetailedLairImpl(this);
+  Lair generateDetailedLair({required HexTerrain terrain}) =>
+      generateDetailedLairImpl(this, terrain: terrain);
 
   /// Gera rios, estradas e ilhas com detalhamento completo (Tabela 4.25)
   RiversRoadsIslands generateDetailedRiversRoadsIslands() =>
       generateDetailedRiversRoadsIslandsImpl(this);
 
   /// Gera castelo/forte com detalhamento completo (Tabela 4.30)
-  CastleFort generateDetailedCastleFort() =>
-      generateDetailedCastleFortImpl(this);
+  CastleFort generateDetailedCastleFort({required HexTerrain terrain}) =>
+      generateDetailedCastleFortImpl(this, terrain: terrain);
 
   /// Gera templo/santuário com detalhamento completo (Tabelas 4.33-4.37)
   TempleSanctuary generateDetailedTempleSanctuary() =>
       generateDetailedTempleSanctuaryImpl(this);
 
   /// Gera perigo natural com detalhamento completo (Tabela 4.38)
-  NaturalDanger generateDetailedNaturalDanger() =>
-      generateDetailedNaturalDangerImpl(this);
+  NaturalDanger generateDetailedNaturalDanger({required HexTerrain terrain}) =>
+      generateNaturalDanger(terrain);
 
   /// Gera civilização com detalhamento completo (Tabela 4.39)
   Civilization generateDetailedCivilization() =>
@@ -3160,73 +2662,6 @@ Tabelas Utilizadas:
         return 'Caótico';
       default:
         return 'Neutro';
-    }
-  }
-
-  String _getRuler(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Nobre local';
-      case 2:
-        return 'Político plebeu local';
-      case 3:
-        return 'Ladrão';
-      case 4:
-        return 'Guerreiro';
-      case 5:
-        return 'Clérigo';
-      case 6:
-        return 'Mago';
-      default:
-        return 'Guerreiro';
-    }
-  }
-
-  String _getRulerLevel(int roll) {
-    switch (roll) {
-      case 3:
-        return '1d4+10 níveis';
-      case 4:
-        return '1d6+10 níveis';
-      case 5:
-      case 6:
-        return '1d4+10 níveis';
-      default:
-        return '';
-    }
-  }
-
-  String _getRace(int roll) {
-    switch (roll) {
-      case 1:
-      case 2:
-      case 3:
-      case 4:
-        return 'Humano';
-      case 5:
-        return 'Multirracial (humano + raça especial)';
-      case 6:
-        return 'Multirracial (jogue 2 vezes em Especial)';
-      default:
-        return 'Humano';
-    }
-  }
-
-  String _getSpecial(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Anões';
-      case 2:
-        return 'Elfos';
-      case 3:
-        return 'Halflings';
-      case 4:
-        return 'Gnomos';
-      case 5:
-      case 6:
-        return 'Multirracial';
-      default:
-        return '';
     }
   }
 
@@ -3287,100 +2722,24 @@ Tabelas Utilizadas:
     }
   }
 
-  String _generateDetailedCivilizationDetailsFull(
-    CivilizationType type,
-    String population,
-    String government,
-    String tech,
-    String appearance,
-    String alignment,
-    String ruler,
-    String rulerLevel,
-    String race,
-    String special,
-    String attitude,
-    String temaPovoado,
-    String temaCidade,
-  ) {
-    return '''
-Detalhes da Civilização:
-• Tipo: ${type.description}
-• População: $population
-• Governo: $government
-• Nível Tecnológico: $tech
-• Aparência: $appearance
-• Alinhamento do Governo: $alignment
-• Governante: $ruler${rulerLevel.isNotEmpty ? ' ($rulerLevel)' : ''}
-• Raça Dominante: $race
-• Especial: $special
-• Atitude com Visitantes: $attitude
-• Tema (Povoado/Aldeia/Vila): $temaPovoado
-• Tema (Cidade/Metrópole): $temaCidade
-
-Tabelas Utilizadas:
-• Tabela 4.39: Civilização
-• Tabela 4.40: Assentamentos
-• Tabela 4.41: Detalhando Povoados
-• Tabela 4.42: Atitude com os Visitantes e Temas Centrais
-''';
-  }
-
-  String _generateCivilizationCharacteristics(
-    String tech,
-    String appearance,
-    String alignment,
-    String ruler,
-    String rulerLevel,
-    String race,
-    String special,
-  ) {
-    return '''
-Características da Civilização:
-• Nível Tecnológico: $tech
-• Aparência: $appearance
-• Alinhamento do Governo: $alignment
-• Governante: $ruler${rulerLevel.isNotEmpty ? ' ($rulerLevel)' : ''}
-• Raça Dominante: $race
-• Especial: $special
-
-Tabelas Utilizadas:
-• Tabela 4.39: Civilização
-• Tabela 4.40: Assentamentos
-• Tabela 4.41: Detalhando Povoados
-''';
-  }
-
-  String _generateCivilizationAttitudeAndThemes(
-    String attitude,
-    String temaPovoado,
-    String temaCidade,
-  ) {
-    return '''
-Atitude e Temas:
-• Atitude com Visitantes: $attitude
-• Tema (Povoado/Aldeia/Vila): $temaPovoado
-• Tema (Cidade/Metrópole): $temaCidade
-
-Tabela 4.42: Atitude com os Visitantes e Temas Centrais
-''';
-  }
-
   // Métodos auxiliares para geração de descrições detalhadas
   String _generateDetailedAncestralDescription(
     AncestralThingType type,
     AncestralCondition condition,
     AncestralMaterial material,
     AncestralState state,
-    AncestralGuardian guardian,
+    String guardianText,
   ) {
+    final materialText = _conditionNeedsMaterial(condition)
+        ? material.description
+        : '—';
     return '''
 Tipo: ${type.description}
-Condição: ${condition.description}
-Material: ${material.description}
+Condição: ${_ancestralConditionText(condition, material)}
+Material: $materialText
 Estado: ${state.description}
-Guardião: ${guardian.description}
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.4)
+Guardião: $guardianText
+Rolagens: 1d6 em cada coluna (Tabela 4.4)
 ''';
   }
 
@@ -3389,26 +2748,8 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.4)
     AncestralCondition condition,
     AncestralMaterial material,
     AncestralState state,
-    AncestralGuardian guardian,
-  ) {
-    return '''
-Detalhes da Descoberta Ancestral:
-• Tipo Ancestral: ${type.description} (Tabela 4.4)
-• Condição: ${condition.description}
-• Material: ${material.description}
-• Estado Geral: ${state.description}
-• Guardião: ${guardian.description}
-
-Tabelas Utilizadas:
-• Tabela 4.4: Coisa Ancestral
-• Tabela 4.5: Ruínas (se aplicável)
-• Tabela 4.6: Relíquias (se aplicável)
-• Tabela 4.8: Objetos (se aplicável)
-• Tabela 4.9: Vestígios (se aplicável)
-• Tabela 4.11: Ossadas (se aplicável)
-• Tabela 4.12: Itens Mágicos (se aplicável)
-''';
-  }
+    String guardianText,
+  ) => _getAncestralDetails(type, condition, material, state, guardianText);
 
   /// Gera detalhes específicos baseados no tipo de descoberta ancestral
   Map<String, String?> _generateAncestralSpecificDetails(
@@ -3431,81 +2772,56 @@ Tabelas Utilizadas:
   }
 
   Map<String, String?> _generateRuinSpecificDetails() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final sizeRoll = DiceRoller.rollStatic(1, 6);
-    final defenseRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getRuinType(typeRoll);
-    final size = _getRuinSizeWithRolls(sizeRoll, type);
-    final defenses = _getRuinDefenses(defenseRoll, type);
-
+    final ruin = generateRuin();
     return {
-      'type': type.description,
-      'size': size,
+      'type': ruin.type.description,
+      'size': ruin.size,
       'condition': null,
       'power': null,
-      'subtype': defenses,
+      'subtype': ruin.defenses,
     };
   }
 
   Map<String, String?> _generateRelicSpecificDetails() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final conditionRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getRelicType(typeRoll);
-    final condition = _getRelicCondition(conditionRoll);
-
+    final relic = generateRelic();
     return {
-      'type': type.description,
+      'type': relic.type.description,
       'size': null,
-      'condition': condition,
+      'condition': relic.description.substring(
+        relic.type.description.length + 2,
+      ),
       'power': null,
       'subtype': null,
     };
   }
 
   Map<String, String?> _generateObjectSpecificDetails() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final subtypeRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getObjectType(typeRoll);
-    final subtype = _getObjectSubtype(type, subtypeRoll);
-
+    final object = generateObject();
     return {
-      'type': type.description,
+      'type': object.type.description,
       'size': null,
       'condition': null,
       'power': null,
-      'subtype': subtype,
+      'subtype': object.subtype,
     };
   }
 
   Map<String, String?> _generateVestigeSpecificDetails() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final detailRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getVestigeType(typeRoll);
-    final detail = _getVestigeDetail(type, detailRoll);
-
+    final vestige = generateVestige();
     return {
-      'type': type.description,
+      'type': vestige.type.description,
       'size': null,
       'condition': null,
       'power': null,
-      'subtype': detail,
+      'subtype': vestige.detail,
     };
   }
 
   Map<String, String?> _generateOssuarySpecificDetails() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final sizeRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getOssuaryType(typeRoll);
-    final size = _getOssuarySizeByType(type, sizeRoll);
-
+    final ossuary = generateOssuary();
     return {
-      'type': type.description,
-      'size': size,
+      'type': ossuary.type.description,
+      'size': ossuary.size,
       'condition': null,
       'power': null,
       'subtype': null,
@@ -3513,326 +2829,14 @@ Tabelas Utilizadas:
   }
 
   Map<String, String?> _generateMagicalItemSpecificDetails() {
-    final typeRoll = DiceRoller.rollStatic(1, 6);
-    final powerRoll = DiceRoller.rollStatic(1, 6);
-
-    final type = _getMagicalItemType(typeRoll);
-    final power = _getMagicalItemPower(type, powerRoll);
-
+    final item = generateMagicalItem();
     return {
-      'type': type.description,
+      'type': item.type.description,
       'size': null,
       'condition': null,
-      'power': power,
+      'power': item.power,
       'subtype': null,
     };
-  }
-
-  String _generateDetailedRuinDescription(
-    RuinType type,
-    String size,
-    String defenses,
-  ) {
-    return '''
-Tipo: ${type.description}
-Tamanho: $size
-Defesas: $defenses
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.5)
-''';
-  }
-
-  String _generateDetailedRuinDetails(
-    RuinType type,
-    String size,
-    String defenses,
-  ) {
-    return '''
-Detalhes da Ruína:
-• Tipo: ${type.description}
-• Tamanho: $size
-• Defesas: $defenses
-
-Tabelas Utilizadas:
-• Tabela 4.5: Ruínas
-• Tabela 4.15: Detalhando Salas (se aplicável)
-''';
-  }
-
-  String _generateDetailedRelicDescription(RelicType type, String condition) {
-    return '''
-Tipo: ${type.description}
-Condição: $condition
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.6)
-''';
-  }
-
-  String _generateDetailedRelicDetails(RelicType type, String condition) {
-    return '''
-Detalhes da Relíquia:
-• Tipo: ${type.description}
-• Condição: $condition
-
-Tabelas Utilizadas:
-• Tabela 4.6: Relíquias
-• Tabela 4.7: Detalhando Armas, Armaduras e Recipientes
-''';
-  }
-
-  String _generateDetailedObjectDescription(ObjectType type, String subtype) {
-    return '''
-Tipo: ${type.description}
-Subtipo: $subtype
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.8)
-''';
-  }
-
-  String _generateDetailedObjectDetails(ObjectType type, String subtype) {
-    return '''
-Detalhes do Objeto:
-• Tipo: ${type.description}
-• Subtipo: $subtype
-
-Tabelas Utilizadas:
-• Tabela 4.8: Objetos
-''';
-  }
-
-  String _generateDetailedVestigeDescription(VestigeType type, String detail) {
-    return '''
-Tipo: ${type.description}
-Detalhe: $detail
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.9)
-''';
-  }
-
-  String _generateDetailedVestigeDetails(VestigeType type, String detail) {
-    return '''
-Detalhes do Vestígio:
-• Tipo: ${type.description}
-• Detalhe: $detail
-
-Tabelas Utilizadas:
-• Tabela 4.9: Vestígios
-• Tabela 4.10: Detalhando Fontes (se aplicável)
-''';
-  }
-
-  String _generateDetailedOssuaryDescription(OssuaryType type, String size) {
-    return '''
-Tipo: ${type.description}
-Tamanho: $size
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.11)
-''';
-  }
-
-  String _generateDetailedOssuaryDetails(OssuaryType type, String size) {
-    return '''
-Detalhes da Ossada:
-• Tipo: ${type.description}
-• Tamanho: $size
-
-Tabelas Utilizadas:
-• Tabela 4.11: Ossadas
-''';
-  }
-
-  String _generateDetailedMagicalItemDescription(
-    MagicalItemType type,
-    String power,
-  ) {
-    return '''
-Tipo: ${type.description}
-Poder: $power
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.12)
-''';
-  }
-
-  String _generateDetailedMagicalItemDetails(
-    MagicalItemType type,
-    String power,
-  ) {
-    return '''
-Detalhes do Item Mágico:
-• Tipo: ${type.description}
-• Poder: $power
-
-Tabelas Utilizadas:
-• Tabela 4.12: Itens Mágicos
-• LB2: Para desdobramentos mágicos
-''';
-  }
-
-  String _generateDetailedLairDescription(
-    LairType type,
-    LairOccupation occupation,
-  ) {
-    return '''
-Tipo: ${type.description}
-Ocupação: ${occupation.description}
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.13)
-''';
-  }
-
-  String _generateDetailedLairDetails(
-    LairType type,
-    LairOccupation occupation,
-  ) {
-    return '''
-Detalhes do Covil:
-• Tipo: ${type.description}
-• Ocupação: ${occupation.description}
-
-Tabelas Utilizadas:
-• Tabela 4.13: Covil de Monstros
-• Tabela 4.14: Masmorras (se aplicável)
-• Tabela 4.16: Cavernas (se aplicável)
-• Tabela 4.18: Tocas (se aplicável)
-• Tabela 4.21: Ninhos (se aplicável)
-• Tabela 4.22: Acampamentos (se aplicável)
-• Tabela 4.23: Tribos (se aplicável)
-''';
-  }
-
-  String _generateDetailedRiversRoadsIslandsDescription(
-    RiversRoadsIslandsType type,
-    String direction,
-  ) {
-    return '''
-Tipo: ${type.description}
-Direção: $direction
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.25)
-''';
-  }
-
-  String _generateDetailedRiversRoadsIslandsDetails(
-    RiversRoadsIslandsType type,
-    String direction,
-  ) {
-    return '''
-Detalhes de Rios, Estradas ou Ilhas:
-• Tipo: ${type.description}
-• Direção: $direction
-
-Tabelas Utilizadas:
-• Tabela 4.25: Rios, Estradas ou Ilhas
-• Tabela 4.26: Determinando Rios (se aplicável)
-• Tabela 4.27: Estradas (se aplicável)
-• Tabela 4.28: Ilhas (se aplicável)
-• Tabela 4.29: Detalhando Ilhas (se aplicável)
-''';
-  }
-
-  String _generateDetailedCastleFortDescription(
-    CastleFortType type,
-    String size,
-    String defenses,
-  ) {
-    return '''
-Tipo: ${type.description}
-Tamanho: $size
-Defesas: $defenses
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.30)
-''';
-  }
-
-  String _generateDetailedCastleFortDetails(
-    CastleFortType type,
-    String size,
-    String defenses,
-    String occupants,
-  ) {
-    return '''
-Detalhes do Castelo/Forte:
-• Tipo: ${type.description}
-• Tamanho: $size
-• Defesas: $defenses
-• Ocupantes: $occupants
-
-Tabelas Utilizadas:
-• Tabela 4.30: Castelos e Fortes
-• Tabela 4.31: Detalhando Castelos e Fortes
-• Tabela 4.32: Outros Ocupantes
-''';
-  }
-
-  String _generateDetailedTempleSanctuaryDescription(
-    TempleSanctuaryType type,
-    String religiousAspects,
-  ) {
-    return '''
-Tipo: ${type.description}
-Aspectos Religiosos: $religiousAspects
-
-Rolagens: 1d6 para cada aspecto (Tabelas 4.33-4.37)
-''';
-  }
-
-  String _generateDetailedTempleSanctuaryDetails(
-    TempleSanctuaryType type,
-    String religiousAspects,
-    String occupation,
-  ) {
-    return '''
-Detalhes do Templo/Santuário:
-• Tipo: ${type.description}
-• Aspectos Religiosos: $religiousAspects
-• Ocupação: $occupation
-
-Tabelas Utilizadas:
-• Tabela 4.33: Templos e Santuários
-• Tabela 4.34: Aspectos Religiosos
-• Tabela 4.35: Ocupação
-• Tabela 4.36: Deuses Antigos
-• Tabela 4.37: Nomes de Deuses Antigos
-''';
-  }
-
-  String _generateDetailedNaturalDangerDescription(
-    NaturalDangerType type,
-    String effects,
-  ) {
-    return '''
-Tipo: ${type.description}
-Efeitos: $effects
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.38)
-''';
-  }
-
-  String _generateDetailedNaturalDangerDetails(
-    NaturalDangerType type,
-    String effects,
-  ) {
-    return '''
-Detalhes do Perigo Natural:
-• Tipo: ${type.description}
-• Efeitos: $effects
-
-Tabelas Utilizadas:
-• Tabela 4.38: Perigos Naturais
-• Apêndice B: Descrições e regras detalhadas
-''';
-  }
-
-  String _generateDetailedCivilizationDescription(
-    CivilizationType type,
-    String population,
-  ) {
-    return '''
-Tipo: ${type.description}
-População: $population
-
-Rolagens: 1d6 para cada aspecto (Tabela 4.39)
-''';
   }
 
   // removed unused: _generateDetailedCivilizationDetails
@@ -3854,25 +2858,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
         return RuinType.temple;
       default:
         return RuinType.house;
-    }
-  }
-
-  String _getRuinSize(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Pequeno (${DiceRoller.rollStatic(1, 4)} salas)';
-      case 2:
-        return 'Médio (${DiceRoller.rollStatic(1, 6)} salas)';
-      case 3:
-        return 'Grande (${DiceRoller.rollStatic(2, 6)} salas)';
-      case 4:
-        return 'Muito Grande (${DiceRoller.rollStatic(3, 6)} salas)';
-      case 5:
-        return 'Enorme (${DiceRoller.rollStatic(4, 6)} salas)';
-      case 6:
-        return 'Colossal (${DiceRoller.rollStatic(5, 6)} salas)';
-      default:
-        return 'Médio (${DiceRoller.rollStatic(1, 6)} salas)';
     }
   }
 
@@ -4028,105 +3013,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
     }
   }
 
-  String _getRuinDefenses(int roll, RuinType type) {
-    // Tabela 4.5 - Defesas específicas por tipo de ruína
-    // O roll determina a linha da tabela, o type determina a coluna
-    switch (roll) {
-      case 1: // Linha 1
-        switch (type) {
-          case RuinType.house:
-            return 'Cabana';
-          case RuinType.village:
-            return '${DiceRoller.rollStatic(2, 4)} casas';
-          case RuinType.city:
-            return '${DiceRoller.rollStatic(10, 6)} casas';
-          case RuinType.fort:
-            return 'Torre';
-          case RuinType.castle:
-            return 'Castelo + paliçada';
-          case RuinType.temple:
-            return 'Pequeno altar';
-        }
-      case 2: // Linha 2
-        switch (type) {
-          case RuinType.house:
-            return 'Casebre';
-          case RuinType.village:
-            return '${DiceRoller.rollStatic(2, 6)} casas';
-          case RuinType.city:
-            return '${DiceRoller.rollStatic(20, 6)} casas';
-          case RuinType.fort:
-            return 'Torre + muralha';
-          case RuinType.castle:
-            return 'Castelo + paliçada + fosso';
-          case RuinType.temple:
-            return 'Santuário';
-        }
-      case 3: // Linha 3
-        switch (type) {
-          case RuinType.house:
-            return 'Casa grande';
-          case RuinType.village:
-            return '${DiceRoller.rollStatic(4, 4)} casas';
-          case RuinType.city:
-            return '${DiceRoller.rollStatic(10, 6)} casas + paliçada';
-          case RuinType.fort:
-            return 'Forte pequeno';
-          case RuinType.castle:
-            return 'Castelo + 2 torres + paliçada + fosso';
-          case RuinType.temple:
-            return 'Igreja pequena';
-        }
-      case 4: // Linha 4
-        switch (type) {
-          case RuinType.house:
-            return 'Mansão';
-          case RuinType.village:
-            return '${DiceRoller.rollStatic(4, 6)} casas';
-          case RuinType.city:
-            return '${DiceRoller.rollStatic(20, 6)} casas + muralha';
-          case RuinType.fort:
-            return 'Forte + torre';
-          case RuinType.castle:
-            return 'Castelo + 4 torres + paliçada + fosso';
-          case RuinType.temple:
-            return 'Igreja grande';
-        }
-      case 5: // Linha 5
-        switch (type) {
-          case RuinType.house:
-            return 'Fazenda';
-          case RuinType.village:
-            return '${DiceRoller.rollStatic(4, 8)} casas';
-          case RuinType.city:
-            return '${DiceRoller.rollStatic(30, 6)} casas + muralha';
-          case RuinType.fort:
-            return 'Forte + 2 torres';
-          case RuinType.castle:
-            return 'Castelo + 4 torres + muralha + fosso';
-          case RuinType.temple:
-            return 'Catedral';
-        }
-      case 6: // Linha 6
-        switch (type) {
-          case RuinType.house:
-            return 'Palácio';
-          case RuinType.village:
-            return '${DiceRoller.rollStatic(8, 6)} casas';
-          case RuinType.city:
-            return '${DiceRoller.rollStatic(30, 6)} casas + muralha + forte';
-          case RuinType.fort:
-            return 'Forte + 2 torres + muralha';
-          case RuinType.castle:
-            return 'Castelo + 6 torres + 2 muralhas + fosso';
-          case RuinType.temple:
-            return 'Mosteiro';
-        }
-      default:
-        return 'Defesa padrão';
-    }
-  }
-
   RelicType _getRelicType(int roll) {
     switch (roll) {
       case 1:
@@ -4143,25 +3029,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
         return RelicType.containers;
       default:
         return RelicType.tools;
-    }
-  }
-
-  String _getRelicCondition(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Danificada e inutilizada';
-      case 2:
-        return 'Danificada, mas reparável';
-      case 3:
-        return 'Perfeitamente funcional';
-      case 4:
-        return 'De prata';
-      case 5:
-        return 'De mitral';
-      case 6:
-        return 'Mágica (LB2 para desdobramentos)';
-      default:
-        return 'Danificada, mas reparável';
     }
   }
 
@@ -4288,8 +3155,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
           default:
             return 'Mapa de tesouro';
         }
-      default:
-        return 'Subtipo padrão';
     }
   }
 
@@ -4359,9 +3224,9 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
           case 4:
             return 'Artesanato de ossos';
           case 5:
-            return 'Cerâmica';
-          case 6:
             return 'Cestos de palha';
+          case 6:
+            return 'Cerâmica';
           default:
             return 'Pontas de flecha';
         }
@@ -4403,8 +3268,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
           default:
             return 'Trilha';
         }
-      default:
-        return 'Detalhe padrão';
     }
   }
 
@@ -4449,30 +3312,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
     }
   }
 
-  String _getMagicalItemPower(MagicalItemType type, int roll) {
-    switch (type) {
-      case MagicalItemType.weapons:
-        switch (roll) {
-          case 1:
-            return 'Espada Longa -1 Amaldiçoada (Caótica)';
-          case 2:
-            return 'Espada Longa +1';
-          case 3:
-            return 'Espada Longa +2';
-          case 4:
-            return 'Adaga +1';
-          case 5:
-            return 'Machado de Batalha +1';
-          case 6:
-            return 'Flechas +1 (10 unidades)';
-          default:
-            return 'Espada Longa +1';
-        }
-      default:
-        return 'Poder padrão';
-    }
-  }
-
   String _getMagicalItemPowerWithRolls(int roll, MagicalItemType type) {
     switch (type) {
       case MagicalItemType.weapons:
@@ -4487,8 +3326,6 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
         return _getMagicalStaffPower(roll);
       case MagicalItemType.others:
         return _getMagicalOtherPower(roll);
-      default:
-        return _getMagicalItemPower(type, roll);
     }
   }
 
@@ -4616,22 +3453,20 @@ Rolagens: 1d6 para cada aspecto (Tabela 4.39)
     }
   }
 
-  String _getMagicalItemDetailsWithRolls(
-    MagicalItemType type,
-    int roll,
-    String power,
-  ) {
-    return '''
+  String _getMagicalItemDetailsWithRolls(MagicalItemType type, String power) {
+    return """
 Detalhes do Item Mágico:
 • Tipo: ${type.description}
-• Poder: $power
+• Item: $power
 
 Tabelas Utilizadas:
 • Tabela 4.12: Itens Mágicos
-• LB2: Para desdobramentos mágicos (se aplicável)
-''';
+• LB2: para desdobramentos mágicos
+""";
   }
 
+  /// Coluna "Encontrando Rios" (4.26) e "Encontrando Estradas" (4.27),
+  /// que são iguais (Guia Ermos p. 63-64).
   String _getRiversRoadsIslandsDirection(int roll) {
     switch (roll) {
       case 1:
@@ -4651,85 +3486,6 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getCastleFortSize(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Pequeno';
-      case 2:
-        return 'Médio';
-      case 3:
-        return 'Grande';
-      case 4:
-        return 'Muito Grande';
-      case 5:
-        return 'Enorme';
-      case 6:
-        return 'Colossal';
-      default:
-        return 'Médio';
-    }
-  }
-
-  String _getCastleFortDefenses(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Sem defesas';
-      case 2:
-        return 'Torres simples';
-      case 3:
-        return 'Muralhas';
-      case 4:
-        return 'Fosso';
-      case 5:
-        return 'Múltiplas defesas';
-      case 6:
-        return 'Fortificações completas';
-      default:
-        return 'Torres simples';
-    }
-  }
-
-  String _getCastleFortOccupants(CastleFortType type, int detailRoll) {
-    // Tabela 4.31 - Ocupantes baseado no detalhamento
-    switch (detailRoll) {
-      case 1:
-        return 'Abandonado';
-      case 2:
-      case 3:
-      case 4:
-      case 5:
-        return 'Humanos';
-      case 6:
-        // Outros ocupantes - Tabela 4.32
-        final terrainRoll = DiceRoller.rollStatic(1, 6);
-        return _getOtherOccupantsByTerrain(terrainRoll);
-      default:
-        return 'Humanos';
-    }
-  }
-
-  String _getOtherOccupantsByTerrain(int terrainRoll) {
-    // Tabela 4.32 - Outros Ocupantes por Terreno
-    // Como não sabemos o terreno específico, mostramos todas as opções
-    switch (terrainRoll) {
-      case 1: // Planície ou Floresta
-        return 'Planície/Floresta: Humanos | Colina/Montanha: Humanos | Pântano: Humanos | Deserto: Humanos | Geleira: Humanos | Oceano: Humanos';
-      case 2: // Colina ou Montanha
-        return 'Planície/Floresta: Elfos | Colina/Montanha: Anões | Pântano: Elfos | Deserto: Goblin | Geleira: Anões | Oceano: Orc';
-      case 3: // Pântano
-        return 'Planície/Floresta: Sibilantes | Colina/Montanha: Ogro | Pântano: Goblin | Deserto: Orc | Geleira: Orc | Oceano: Hobgoblin';
-      case 4: // Deserto
-        return 'Planície/Floresta: Gnoll | Colina/Montanha: Orc | Pântano: Hobgoblin | Deserto: Drakold | Geleira: Goblin | Oceano: Goblin';
-      case 5: // Geleira
-        return 'Planície/Floresta: Hobgoblin | Colina/Montanha: Kawamung | Pântano: Sibilantes | Deserto: Kawamung | Geleira: Ogro | Oceano: Homem Lagarto';
-      case 6: // Oceano
-        return 'Planície/Floresta: Kawamung | Colina/Montanha: Trogloditas | Pântano: Homem Lagarto | Deserto: Sibilantes | Geleira: Hobgoblin | Oceano: Sahuagin';
-      default:
-        return 'Humanos';
-    }
-  }
-
-  // Métodos para detalhamento de castelos e fortes (Tabela 4.31)
   String _getCastleFortAge(int roll) {
     switch (roll) {
       case 1:
@@ -4834,116 +3590,19 @@ Tabelas Utilizadas:
     }
   }
 
+  /// Rumores da coluna Tipo da 4.30. "Rumores Falsos: transforme metade dos
+  /// rumores obtidos em rumores falsos" (p. 67).
   String _getCastleFortRumors(int roll) {
     switch (roll) {
-      case 1:
-        return 'Nenhum rumor';
-      case 2:
-        return 'Nenhum rumor';
       case 3:
         return _calculateDiceFormulas('Tem 1d3 rumores');
       case 4:
-        return _calculateDiceFormulas('Tem 1d3+1 rumores');
       case 5:
         return _calculateDiceFormulas('Tem 1d3+1 rumores');
       case 6:
         return _calculateDiceFormulas('Tem 1d4+1 rumores');
       default:
         return 'Nenhum rumor';
-    }
-  }
-
-  String _getTempleSanctuaryDeity(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Lei (Ordem)';
-      case 2:
-        return 'Lei (Ordem)';
-      case 3:
-        return 'Natureza (Neutro)';
-      case 4:
-        return 'Tempo (Neutro)';
-      case 5:
-        return 'Orcus (Caos)';
-      case 6:
-        return 'Deuses Antigos';
-      default:
-        return 'Natureza (Neutro)';
-    }
-  }
-
-  String _getTempleSanctuaryOccupants(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Abandonado';
-      case 2:
-        return 'Abandonado com Guardião';
-      case 3:
-        return 'Abandonado com Guardião';
-      case 4:
-        final count = DiceRoller.rollStatic(1, 6) * 10;
-        return 'Religiosos ($count)';
-      case 5:
-        final count = DiceRoller.rollStatic(2, 6) * 10;
-        return 'Religiosos ($count)';
-      case 6:
-        final count = DiceRoller.rollStatic(3, 6) * 10;
-        return 'Religiosos ($count)';
-      default:
-        return 'Abandonado';
-    }
-  }
-
-  // Tabela 4.34 - Aspectos Religiosos
-  String _getReligiousAspects(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Divindade: Lei (Ordem)\nDivindade de Caos: Orcus\nObjeto de Adoração: Itens sagrados\nItem Sagrado: Relíquia religiosa\nLocal Sagrado: Onde a divindade se materializou';
-      case 2:
-        return 'Divindade: Lei (Ordem)\nDivindade de Caos: Orcus\nObjeto de Adoração: Itens sagrados\nItem Sagrado: Uma arma\nLocal Sagrado: Onde a divindade venceu';
-      case 3:
-        return 'Divindade: Natureza (Neutro)\nDivindade de Caos: Arak-Takna\nObjeto de Adoração: Mártir ou santos sepultados\nItem Sagrado: Uma armadura\nLocal Sagrado: Onde a divindade realizou milagre';
-      case 4:
-        return 'Divindade: Tempo (Neutro)\nDivindade de Caos: Arak-Takna\nObjeto de Adoração: Criatura mística aprisionada\nItem Sagrado: Escrituras sacras\nLocal Sagrado: Local de observação astrológica';
-      case 5:
-        return 'Divindade: Caos\nDivindade de Caos: Demogorgon\nObjeto de Adoração: Local sagrado\nItem Sagrado: Fonte de águas mágicas\nLocal Sagrado: Onde a divindade ascendeu';
-      case 6:
-        final ancientDeity = _generateAncientDeity();
-        return 'Divindade: Deuses Antigos\nObjeto de Adoração: Centro de sacrifícios\nItem Sagrado: Item mágico\nLocal Sagrado: Onde a divindade foi derrotada\n\nDetalhes do Deus Antigo:\n$ancientDeity';
-      default:
-        return 'Divindade: Natureza (Neutro)\nDivindade de Caos: Arak-Takna\nObjeto de Adoração: Mártir ou santos sepultados\nItem Sagrado: Uma armadura\nLocal Sagrado: Onde a divindade realizou milagre';
-    }
-  }
-
-  // Tabela 4.35 - Ocupação
-  String _getTempleSanctuaryOccupation(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Ocupantes: Abandonado\nSeguidores: Nenhum\nLiderança: Não há';
-      case 2:
-        final followers = DiceRoller.rollStatic(1, 6) * 10;
-        final clericLevel = 2 + DiceRoller.rollStatic(1, 4);
-        final guardian = _generateGuardian();
-        return 'Ocupantes: Abandonado com Guardião\nSeguidores: $followers\nLiderança: Clérigo $clericLevel níveis\nGuardião: $guardian';
-      case 3:
-        final followers = DiceRoller.rollStatic(2, 6) * 10;
-        final clericLevel = 4 + DiceRoller.rollStatic(1, 6);
-        final guardian = _generateGuardian();
-        return 'Ocupantes: Abandonado com Guardião\nSeguidores: $followers\nLiderança: Clérigo $clericLevel níveis\nGuardião: $guardian';
-      case 4:
-        final followers = DiceRoller.rollStatic(3, 6) * 10;
-        final clericLevel = 5 + DiceRoller.rollStatic(1, 6);
-        return 'Ocupantes: Religiosos\nSeguidores: $followers\nLiderança: Clérigo $clericLevel níveis';
-      case 5:
-        final followers = DiceRoller.rollStatic(5, 6) * 10;
-        final clericLevel = 10 + DiceRoller.rollStatic(2, 6);
-        return 'Ocupantes: Religiosos\nSeguidores: $followers\nLiderança: Clérigo $clericLevel níveis';
-      case 6:
-        final followers = DiceRoller.rollStatic(7, 6) * 10;
-        final guardian = _generateGuardian();
-        return 'Ocupantes: Religiosos\nSeguidores: $followers\nLiderança: Guardião\nGuardião: $guardian';
-      default:
-        return 'Ocupantes: Abandonado\nSeguidores: Nenhum\nLiderança: Não há';
     }
   }
 
@@ -4955,98 +3614,82 @@ Tabelas Utilizadas:
     return '${guardian.description}\n${guardian.details}';
   }
 
-  // Tabela 4.36 - Deuses Antigos
+  /// Tabela 4.36 (Guia Ermos p. 71): alinhamento com 1 ou 2 aspectos,
+  /// aparência ("Animal…" detalhado na coluna seguinte) e descrição.
   String _generateAncientDeity() {
     final alignmentRoll = DiceRoller.rollStatic(1, 6);
-    final aspectRoll = DiceRoller.rollStatic(1, 6);
-    final appearanceRoll = DiceRoller.rollStatic(1, 6);
-    final animalRoll = DiceRoller.rollStatic(1, 6);
-    final descriptionRoll = DiceRoller.rollStatic(1, 6);
-
-    final alignment = _getAncientDeityAlignment(alignmentRoll);
-    final aspects = _getAncientDeityAspects(alignmentRoll, aspectRoll);
-    final appearance = _getAncientDeityAppearance(appearanceRoll, animalRoll);
-    final description = _getAncientDeityDescription(descriptionRoll);
+    final appearance = _getAncientDeityAppearance(
+      DiceRoller.rollStatic(1, 6),
+      DiceRoller.rollStatic(1, 6),
+    );
+    final description = _getAncientDeityDescription(
+      DiceRoller.rollStatic(1, 6),
+    );
     final name = _generateAncientDeityName();
-
-    return 'Nome: $name\nAlinhamento: $alignment\nAspecto: $aspects\nAparência: $appearance\nDescrição: $description';
+    final aspects = _getAncientDeityAspectsForAlignment(alignmentRoll);
+    return 'Nome: $name\n'
+        'Alinhamento: ${_getAncientDeityAlignment(alignmentRoll)}\n'
+        'Aspectos: ${aspects.join(', ')}\n'
+        'Aparência: $appearance\n'
+        'Descrição: $description';
   }
 
   String _getAncientDeityAlignment(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Ordem 1 aspecto';
-      case 2:
-        return 'Ordem 2 aspectos';
-      case 3:
-        return 'Neutro 1 aspecto';
-      case 4:
-        return 'Neutro 2 aspectos';
-      case 5:
-        return 'Caos 1 aspecto';
-      case 6:
-        return 'Caos 2 aspectos';
-      default:
-        return 'Neutro 1 aspecto';
-    }
+    const alignments = [
+      'Ordem (1 aspecto)',
+      'Ordem (2 aspectos)',
+      'Neutro (1 aspecto)',
+      'Neutro (2 aspectos)',
+      'Caos (1 aspecto)',
+      'Caos (2 aspectos)',
+    ];
+    return alignments[_row(roll)];
   }
 
-  String _getAncientDeityAspects(int alignmentRoll, int aspectRoll) {
-    if (alignmentRoll <= 2) {
-      // Ordem
-      switch (aspectRoll) {
-        case 1:
-          return 'Fertilidade';
-        case 2:
-          return 'Colheita';
-        case 3:
-          return 'Magia';
-        case 4:
-          return 'Música';
-        case 5:
-          return 'Incêndio';
-        case 6:
-          return 'Tempestade';
-        default:
-          return 'Fertilidade';
-      }
-    } else if (alignmentRoll <= 4) {
-      // Neutro
-      switch (aspectRoll) {
-        case 1:
-          return 'Morte';
-        case 2:
-          return 'Misericórdia';
-        case 3:
-          return 'Sexo';
-        case 4:
-          return 'Magia';
-        case 5:
-          return 'Música';
-        case 6:
-          return 'Peste';
-        default:
-          return 'Morte';
-      }
-    } else {
-      // Caos
-      switch (aspectRoll) {
-        case 1:
-          return 'Conhecimento';
-        case 2:
-          return 'Sorte';
-        case 3:
-          return 'Dor';
-        case 4:
-          return 'Incêndio';
-        case 5:
-          return 'Tempestade';
-        case 6:
-          return 'Peste';
-        default:
-          return 'Conhecimento';
-      }
+  static const _deityAspectColumns = {
+    'Ordem': [
+      'Fertilidade',
+      'Colheita',
+      'Morte',
+      'Misericórdia',
+      'Conhecimento',
+    ],
+    'Neutro': ['Magia', 'Música', 'Morte', 'Sexo', 'Sorte'],
+    'Caos': ['Incêndio', 'Tempestade', 'Morte', 'Peste', 'Dor'],
+  };
+
+  /// Linha 6 de cada coluna: Ordem → "Jogue na coluna Neutra",
+  /// Neutro → "Jogue na coluna Caos", Caos → "Jogue na coluna Ordem".
+  static const _deityAspectRedirect = {
+    'Ordem': 'Neutro',
+    'Neutro': 'Caos',
+    'Caos': 'Ordem',
+  };
+
+  /// Um aspecto na coluna [column] com a rolagem [roll]; um 6 segue para a
+  /// coluna indicada e rola de novo.
+  String getAncientDeityAspect(String column, int roll) {
+    var current = column;
+    var r = roll;
+    for (var i = 0; i < 10 && r == 6; i++) {
+      current = _deityAspectRedirect[current]!;
+      r = DiceRoller.rollStatic(1, 6);
     }
+    if (r == 6) r = DiceRoller.rollStatic(1, 5);
+    return _deityAspectColumns[current]![r - 1];
+  }
+
+  List<String> _getAncientDeityAspectsForAlignment(int alignmentRoll) {
+    final column = alignmentRoll <= 2
+        ? 'Ordem'
+        : (alignmentRoll <= 4 ? 'Neutro' : 'Caos');
+    final count = alignmentRoll.isEven ? 2 : 1;
+    final aspects = <String>[];
+    for (var i = 0; i < 20 && aspects.length < count; i++) {
+      final aspect = getAncientDeityAspect(column, DiceRoller.rollStatic(1, 6));
+      if (!aspects.contains(aspect)) aspects.add(aspect);
+    }
+    return aspects;
   }
 
   String _getAncientDeityAppearance(int appearanceRoll, int animalRoll) {
@@ -5117,11 +3760,6 @@ Tabelas Utilizadas:
     final a = _getAncientDeityNamePart(aRoll);
     final b = _getAncientDeityNamePartB(bRoll);
     final c = _getAncientDeityNamePartC(cRoll);
-
-    // Debug: verificar se as partes estão corretas
-    print(
-      'Format: $formatRoll, A: $a ($aRoll), B: $b ($bRoll), C: $c ($cRoll)',
-    );
 
     switch (formatRoll) {
       case 1:
@@ -5198,205 +3836,6 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getNaturalDangerEffects(NaturalDangerType type) {
-    switch (type) {
-      case NaturalDangerType.quicksand:
-        return 'Movimento reduzido, chance de afundar. Taxa: 20% do corpo por turno.';
-      case NaturalDangerType.thornyBushes:
-        return 'Dano por movimento, dificulta passagem. 1 ponto a cada 1,5m.';
-      case NaturalDangerType.thermalSprings:
-        return 'Água quente, vapores tóxicos. Pode ser fatal se muito quente.';
-      case NaturalDangerType.tarPit:
-        return 'Substância pegajosa, difícil de escapar. Movimento reduzido à metade.';
-      case NaturalDangerType.mudVolcano:
-        return _calculateDiceFormulas(
-          'Erupções de lama, terreno instável. Lama ácida causa 1d4 de dano regressivo.',
-        );
-      case NaturalDangerType.earthquake:
-        return 'Danos estruturais, desabamentos. JPD para manter equilíbrio.';
-      case NaturalDangerType.softSand:
-        return 'Movimento reduzido pela metade. Impossível marchar ou correr.';
-      case NaturalDangerType.suddenTide:
-        return 'Submerso, equipamentos perdidos. Fogueiras apagadas.';
-      case NaturalDangerType.mirage:
-        return 'Efeitos psicológicos em viajantes vulneráveis. JPS fácil para desacreditar.';
-      case NaturalDangerType.tsunami:
-        return '10d6 de dano se JPD bem-sucedida. Falha: morte por afogamento.';
-      case NaturalDangerType.avalanches:
-        return '10d6 de dano se JPD bem-sucedida. Falha: morte por soterramento.';
-      case NaturalDangerType.thinIce:
-        return 'Quebra ao caminhar. Afogamento e congelamento. Impossível marchar ou correr.';
-      case NaturalDangerType.softSnow:
-        return 'Movimento reduzido pela metade. Impossível marchar ou correr.';
-      case NaturalDangerType.smoothIce:
-        return 'Deslocamento praticamente impossível sem equipamentos especiais.';
-      case NaturalDangerType.flooded:
-        return 'Permite apenas movimento de natação. Consome 1 ponto de jornada extra.';
-      case NaturalDangerType.sandstorm:
-        return _calculateDiceFormulas(
-          '1d4 de dano por turno. Cegueira e sufocamento possíveis.',
-        );
-      case NaturalDangerType.sandPit:
-        return 'Difícil identificação. Taxa de afundamento: 25% por turno.';
-      case NaturalDangerType.volcanicEruptions:
-        return 'Complexo de eventos mortalmente perigosos. Lava, cinzas, tremores.';
-      case NaturalDangerType.fumaroles:
-        return '1d4 pontos de dano devido ao vapor. Gases sulfurosos possíveis.';
-      case NaturalDangerType.altitude:
-        return 'Falta de oxigênio causa exaustão. Custa 2 pontos de jornada.';
-    }
-  }
-
-  String _getCivilizationPopulationByType(CivilizationType type) {
-    switch (type) {
-      case CivilizationType.settlement:
-        // Assentamento: 200, 250, 300, 350, 400, 450 habitantes
-        final populationRoll = DiceRoller.rollStatic(1, 6);
-        switch (populationRoll) {
-          case 1:
-            return '200 habitantes';
-          case 2:
-            return '250 habitantes';
-          case 3:
-            return '300 habitantes';
-          case 4:
-            return '350 habitantes';
-          case 5:
-            return '400 habitantes';
-          case 6:
-            return '450 habitantes';
-          default:
-            return '300 habitantes';
-        }
-      case CivilizationType.village:
-        // Aldeia: 500, 600, 700, 800, 900, 1000 habitantes
-        final populationRoll = DiceRoller.rollStatic(1, 6);
-        switch (populationRoll) {
-          case 1:
-            return '500 habitantes';
-          case 2:
-            return '600 habitantes';
-          case 3:
-            return '700 habitantes';
-          case 4:
-            return '800 habitantes';
-          case 5:
-            return '900 habitantes';
-          case 6:
-            return '1000 habitantes';
-          default:
-            return '700 habitantes';
-        }
-      case CivilizationType.town:
-        // Vila: 2000, 3000, 4000, 5000, 6000, 6000+1d4×1000 habitantes
-        final populationRoll = DiceRoller.rollStatic(1, 6);
-        switch (populationRoll) {
-          case 1:
-            return '2000 habitantes';
-          case 2:
-            return '3000 habitantes';
-          case 3:
-            return '4000 habitantes';
-          case 4:
-            return '5000 habitantes';
-          case 5:
-            return '6000 habitantes';
-          case 6:
-            final extra = DiceRoller.rollStatic(1, 4) * 1000;
-            return '${6000 + extra} habitantes';
-          default:
-            return '4000 habitantes';
-        }
-      case CivilizationType.city:
-        // Cidade: 10000, 20000, 30000, 40000, 50000, 60000+1d4×10000 habitantes
-        final populationRoll = DiceRoller.rollStatic(1, 6);
-        switch (populationRoll) {
-          case 1:
-            return '10000 habitantes';
-          case 2:
-            return '20000 habitantes';
-          case 3:
-            return '30000 habitantes';
-          case 4:
-            return '40000 habitantes';
-          case 5:
-            return '50000 habitantes';
-          case 6:
-            final extra = DiceRoller.rollStatic(1, 4) * 10000;
-            return '${60000 + extra} habitantes';
-          default:
-            return '30000 habitantes';
-        }
-      case CivilizationType.metropolis:
-        // Metrópole: 100000, 200000, 300000, 400000, 500000, 600000+1d4×100000 habitantes
-        final populationRoll = DiceRoller.rollStatic(1, 6);
-        switch (populationRoll) {
-          case 1:
-            return '100000 habitantes';
-          case 2:
-            return '200000 habitantes';
-          case 3:
-            return '300000 habitantes';
-          case 4:
-            return '400000 habitantes';
-          case 5:
-            return '500000 habitantes';
-          case 6:
-            final extra = DiceRoller.rollStatic(1, 4) * 100000;
-            return '${600000 + extra} habitantes';
-          default:
-            return '300000 habitantes';
-        }
-      default:
-        return '1000 habitantes';
-    }
-  }
-
-  String _getCivilizationPopulation(int roll) {
-    switch (roll) {
-      case 1:
-        final count = DiceRoller.rollStatic(1, 10) * 10;
-        return '$count habitantes';
-      case 2:
-        final count = DiceRoller.rollStatic(2, 10) * 10;
-        return '$count habitantes';
-      case 3:
-        final count = DiceRoller.rollStatic(3, 10) * 10;
-        return '$count habitantes';
-      case 4:
-        final count = DiceRoller.rollStatic(4, 10) * 10;
-        return '$count habitantes';
-      case 5:
-        final count = DiceRoller.rollStatic(5, 10) * 10;
-        return '$count habitantes';
-      case 6:
-        final count = DiceRoller.rollStatic(6, 10) * 10;
-        return '$count habitantes';
-      default:
-        final count = DiceRoller.rollStatic(2, 10) * 10;
-        return '$count habitantes';
-    }
-  }
-
-  String _getCivilizationGovernment(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Ordeiro - Nobre local';
-      case 2:
-        return 'Ordeiro - Político plebeu';
-      case 3:
-        return 'Neutro - Ladrão local';
-      case 4:
-        return 'Neutro - Guerreiro local';
-      case 5:
-        return 'Caótico - Clérigo local';
-      case 6:
-        return 'Caótico - Mago local';
-      default:
-        return 'Neutro - Guerreiro local';
-    }
-  }
-
   String _getLairOccupant(LairType type) {
     switch (type) {
       case LairType.dungeons:
@@ -5411,45 +3850,47 @@ Tabelas Utilizadas:
         return 'Humanos ou monstros (tabela 4.22)';
       case LairType.tribes:
         return 'Tribos organizadas (tabela 4.23)';
-      default:
-        return 'Ocupante variado';
     }
   }
 
-  String _getLairDetails(LairType type, LairOccupation occupation) {
-    // Implementação baseada no tipo de covil e ocupação
+  String _getLairDetails(
+    LairType type,
+    LairOccupation occupation,
+    HexTerrain terrain,
+  ) {
     switch (type) {
       case LairType.dungeons:
         final dungeon = generateDungeon();
-        return '''
+        return """
 Detalhes da Masmorra:
 • Entrada: ${dungeon.entry}
-• Andares: ${dungeon.floors}
-• Salas: ${dungeon.rooms}
-• Guardião: ${dungeon.guardian}
-• Detalhes das Salas: ${dungeon.roomDetails}
+• Andares: ${dungeon.floorsDescription}${dungeon.floorsDescription.contains('subnível') ? ' (${dungeon.floors} níveis)' : ''}
+• Salas: ${dungeon.rooms} (${dungeon.roomsPerFloor.join(' + ')} por nível)
+• Guardião: ${dungeon.guardian}${dungeon.guardianDetails.isEmpty ? '' : ' (${dungeon.guardianDetails})'}
+• Detalhes das Salas:
+${dungeon.roomDetails}
 
 Tabelas Utilizadas:
 • Tabela 4.14: Masmorras
 • Tabela 4.15: Detalhando Salas
-• Rolagens de dados já resolvidas
-''';
+• Tabela A1.1: Guardião
+""";
       case LairType.caves:
         final cave = generateCave();
-        return '''
+        return """
 Detalhes da Caverna:
 • Entrada: ${cave.entry}
 • Morador: ${cave.inhabitant}
-• Detalhes das Câmaras: ${cave.chamberDetails}
+• Câmaras:
+${cave.chambers.join('\n')}
 
 Tabelas Utilizadas:
 • Tabela 4.16: Cavernas
 • Tabela 4.17: Detalhando Cavernas
-• Rolagens de dados já resolvidas
-''';
+""";
       case LairType.burrows:
         final burrow = generateBurrow();
-        return '''
+        return """
 Detalhes da Toca:
 • Entrada: ${burrow.entry}
 • Ocupante: ${burrow.occupant}
@@ -5459,103 +3900,44 @@ Tabelas Utilizadas:
 • Tabela 4.18: Tocas
 • Tabela 4.19: Ocupantes das Tocas
 • Tabela 4.20: Tesouros em Fundo de Tocas
-• Rolagens de dados já resolvidas
-''';
+""";
       case LairType.nests:
         final nest = generateNest();
-        return '''
+        return """
 Detalhes do Ninho:
 • Dono: ${nest.owner}
 • Característica: ${nest.characteristic}
 
 Tabelas Utilizadas:
 • Tabela 4.21: Ninhos
-• Rolagens de dados já resolvidas
-''';
+""";
       case LairType.camps:
-        final campType = _getCampType(DiceRoller.rollStatic(1, 6));
-        final campSpecial = _getCampSpecial(DiceRoller.rollStatic(1, 6));
-        final campTents = _getCampTents(DiceRoller.rollStatic(1, 6));
-        final campWatch = _getCampWatch(DiceRoller.rollStatic(1, 6));
-        final campDefenses = _getCampDefenses(DiceRoller.rollStatic(1, 6));
-
-        return '''
+        final camp = generateCamp(terrain: terrain);
+        return """
 Detalhes do Acampamento:
-• Tipo: $campType
-• Especial: $campSpecial
-• Tendas: $campTents
-• Vigília: $campWatch
-• Defesas: $campDefenses
+• Tipo: ${camp.type}
+• Tendas: ${camp.tents}
+• Vigília: ${camp.watch}
+• Defesas: ${camp.defenses}
 
 Tabelas Utilizadas:
 • Tabela 4.22: Acampamentos
-• Rolagens de dados já resolvidas
-''';
+""";
       case LairType.tribes:
-        final tribe = generateTribe(TerrainType.forests); // Usar terreno padrão
-        return '''
-Detalhes da Tribo:
+        final tribe = generateTribe(terrain);
+        return """
+Detalhes da Tribo (${terrain.description}):
 • Tipo: ${tribe.type}
 • Membros: ${tribe.members}
 • Soldados: ${tribe.soldiers}
 • Líderes: ${tribe.leaders}
-• Religiosos: ${tribe.religious}
-• Especiais: ${tribe.special}
+• Religiosos: ${tribe.religious}${tribe.religiousTitle.isEmpty ? '' : ' (${tribe.religiousTitle})'}
+• Especiais: ${tribe.specialDescription.isEmpty ? 'nenhum' : tribe.specialDescription}
 
 Tabelas Utilizadas:
 • Tabela 4.23: Tribos
 • Tabela 4.24: Detalhando Membros
-• Rolagens de dados já resolvidas
-''';
-      default:
-        return 'Covil com características variadas.';
-    }
-  }
-
-  String _getNaturalDangerDetails(NaturalDangerType type) {
-    switch (type) {
-      case NaturalDangerType.quicksand:
-        return 'Área de areia movediça que pode engolir viajantes. Taxa de afundamento: 20% do corpo a cada turno. Após 5 turnos, morte por soterramento.';
-      case NaturalDangerType.thornyBushes:
-        return 'Vegetação espinhosa que dificulta a passagem. Dano: 1 ponto a cada 1,5m de avanço. Deslocamento reduzido a 2/3 do normal.';
-      case NaturalDangerType.thermalSprings:
-        return 'Fontes de água quente subterrânea que jorram para a superfície. Podem ser perigosas se muito quentes ou ácidas.';
-      case NaturalDangerType.tarPit:
-        return 'Áreas com abundância de terra encharcada, lama e água. Movimento cai à metade do valor normal.';
-      case NaturalDangerType.mudVolcano:
-        return 'Cones de lama endurecida que expelem gases e lama ácida em erupções aleatórias.';
-      case NaturalDangerType.earthquake:
-        return 'Tremor de terra que pode causar desabamentos. JPD necessária para manter equilíbrio.';
-      case NaturalDangerType.softSand:
-        return 'Camada de areia não compactada sobre o solo. Reduz movimento pela metade.';
-      case NaturalDangerType.suddenTide:
-        return 'Maré que pode subir até 15 metros em 10 minutos. Afoga pessoas e carrega equipamentos.';
-      case NaturalDangerType.mirage:
-        return 'Imagens ilusórias formadas naturalmente no horizonte. JPS fácil para desacreditá-la.';
-      case NaturalDangerType.tsunami:
-        return 'Onda gigante de força descomunal. JPD necessária para sobreviver. Falha significa morte por afogamento.';
-      case NaturalDangerType.avalanches:
-        return 'Enormes deslizamentos de terra, pedras, neve ou lama. JPD bem-sucedida: 10d6 de dano. Falha: morte por soterramento.';
-      case NaturalDangerType.thinIce:
-        return 'Camadas muito finas sobre corpos de águas. Quebra ao caminhar, causando afogamento e congelamento.';
-      case NaturalDangerType.softSnow:
-        return 'Camada de neve não compactada sobre o solo. Reduz movimento pela metade.';
-      case NaturalDangerType.smoothIce:
-        return 'Camada de gelo lisa e escorregadia. Deslocamento sem preparo praticamente impossível.';
-      case NaturalDangerType.flooded:
-        return 'Áreas alagadas causadas por enchentes ou corpos de água. Permite apenas movimento de natação. Consome 1 ponto de jornada extra.';
-      case NaturalDangerType.sandstorm:
-        return 'Enormes nuvens de areia carregadas por fortes ventos. Duração: até 2+1d4 turnos.';
-      case NaturalDangerType.sandPit:
-        return 'Fosso na areia em forma de cone com paredes íngremes. Difícil identificação.';
-      case NaturalDangerType.volcanicEruptions:
-        return 'Vulcão em erupção com explosão de lava, cinzas e pedras. Eventos mortalmente perigosos.';
-      case NaturalDangerType.fumaroles:
-        return 'Colunas de vapor e gases que saem de fendas no solo. Causam 1d4 pontos de dano.';
-      case NaturalDangerType.altitude:
-        return 'Altitudes acima de 2.000 metros. Falta de oxigênio causa exaustão. Custa 2 pontos de jornada. Aclimatação possível com tempo.';
-      default:
-        return 'Perigo natural com características variadas.';
+""";
     }
   }
 
@@ -5685,7 +4067,7 @@ Tabelas Utilizadas:
       case TrapType.acidSpray:
         return _calculateDiceFormulas('1d4 de dano ácido');
       case TrapType.retractableCeiling:
-        return _calculateDiceFormulas('Morte em 1d8 turnos');
+        return 'Morte'; // A1.1: "Teto retrátil (morte)", Guia Ermos p. 76
     }
   }
 
@@ -6054,25 +4436,6 @@ Tabelas Utilizadas:
   }
 
   // Tabela 4.27 - Estradas
-  String _getRoadFinding(int roll) {
-    switch (roll) {
-      case 1:
-        return '1 para 3';
-      case 2:
-        return '5 para 1';
-      case 3:
-        return '4 para 2';
-      case 4:
-        return '2 para 6';
-      case 5:
-        return '3 para 5';
-      case 6:
-        return '6 para 4';
-      default:
-        return '1 para 3';
-    }
-  }
-
   String _getRoadContinuation(int roll) {
     switch (roll) {
       case 1:
@@ -6109,26 +4472,6 @@ Tabelas Utilizadas:
         return 'Estrada termina em aldeia';
       default:
         return 'Bifurcação para 1 nova direção';
-    }
-  }
-
-  // Tabela 4.26 - Rios
-  String _getRiverFinding(int roll) {
-    switch (roll) {
-      case 1:
-        return '1 para 3';
-      case 2:
-        return '5 para 1';
-      case 3:
-        return '4 para 2';
-      case 4:
-        return '2 para 6';
-      case 5:
-        return '3 para 5';
-      case 6:
-        return '6 para 4';
-      default:
-        return '1 para 3';
     }
   }
 
@@ -6223,7 +4566,17 @@ Tabelas Utilizadas:
       final detailSubRoll = DiceRoller.rollStatic(1, 6);
 
       final detailType = _getIslandDetailType(detailTypeRoll);
-      final detailSub = _getIslandDetailSub(detailTypeRoll, detailSubRoll);
+      var detailSub = _getIslandDetailSub(detailTypeRoll, detailSubRoll);
+      // 4.29: "Para Guardiões, ver tabela A1.1" e "Para Ruínas, ver tabela
+      // 4.5" (Guia Ermos p. 66).
+      if (detailTypeRoll == 5 && detailSubRoll > 1) {
+        detailSub = generateGuardian(
+          GuardianType.values[detailSubRoll - 1],
+        ).description;
+      } else if (detailTypeRoll == 6 && detailSubRoll == 5) {
+        final ruin = generateRuin();
+        detailSub = 'Ruínas (${ruin.type.description}: ${ruin.size})';
+      }
 
       details.add('$detailType: $detailSub');
     }

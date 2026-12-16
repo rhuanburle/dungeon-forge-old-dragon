@@ -3,7 +3,7 @@
 import '../enums/table_enums.dart';
 import 'base_table.dart';
 
-/// Tabela 9.2 - Salas e Câmaras de Masmorras
+/// Tabela 9.2 - Salas e Câmaras de Masmorras (OD2 Livro I, pp. 145-146)
 ///
 /// Esta tabela é usada para gerar dados de salas individuais,
 /// incluindo tipo, ambiente, itens, monstros, armadilhas, etc.
@@ -19,22 +19,22 @@ class RoomTable extends TableWithColumnMethods<dynamic> {
 
   @override
   List<List<dynamic>> get columns => [
-        _column1, // RoomType
-        _column2, // AirCurrent
-        _column3, // Smell
-        _column4, // Sound
-        _column5, // FoundItem
-        _column6, // SpecialItem
-        _column7, // CommonRoom
-        _column8, // SpecialRoom
-        _column9, // SpecialRoom2
-        _column10, // Monster
-        _column11, // Trap
-        _column12, // SpecialTrap
-        _column13, // Treasure
-        _column14, // SpecialTreasure
-        _column15, // MagicItem
-      ];
+    _column1, // RoomType
+    _column2, // AirCurrent
+    _column3, // Smell
+    _column4, // Sound
+    _column5, // FoundItem
+    _column6, // SpecialItem
+    _column7, // CommonRoom
+    _column8, // SpecialRoom
+    _column9, // SpecialRoom2
+    _column10, // Monster
+    _column11, // Trap
+    _column12, // SpecialTrap
+    _column13, // Treasure
+    _column14, // SpecialTreasure
+    _column15, // MagicItem
+  ];
 
   // Coluna 1: Tipo de Sala
   static const List<RoomType> _column1 = [
@@ -228,20 +228,23 @@ class RoomTable extends TableWithColumnMethods<dynamic> {
     SpecialTrap.dimensionalPortal,
   ];
 
-  // Coluna 13: Tesouro
+  // Coluna 13: Tesouro (LB1 p. 146)
+  // 2-3 e 4-5: Nenhum Tesouro; 6-7: 1d6x100 PP + 1d6x10 PO;
+  // 8-9: 1d6x10 PO + 1d4 Gemas; 10-11: Tesouro Especial; 12-14: Item Mágico.
+  // O bônus (+1 armadilha, +2 monstro) pode passar de 12: use
+  // [treasureColumnRoll] para limitar à linha "12-14".
   static const List<Treasure> _column13 = [
-    Treasure.noTreasure,
-    Treasure.noTreasure,
-    Treasure.copperSilver,
-    Treasure.copperSilver,
-    Treasure.silverGems,
-    Treasure.silverGems,
-    Treasure.specialTreasure,
-    Treasure.specialTreasure,
-    Treasure.magicItem,
-    Treasure.magicItem,
-    Treasure.magicItem,
-    Treasure.magicItem,
+    Treasure.noTreasure, // 2
+    Treasure.noTreasure, // 3
+    Treasure.noTreasure, // 4
+    Treasure.noTreasure, // 5
+    Treasure.copperSilver, // 6
+    Treasure.copperSilver, // 7
+    Treasure.silverGems, // 8
+    Treasure.silverGems, // 9
+    Treasure.specialTreasure, // 10
+    Treasure.specialTreasure, // 11
+    Treasure.magicItem, // 12-14
   ];
 
   // Coluna 14: Tesouro Especial
@@ -275,6 +278,10 @@ class RoomTable extends TableWithColumnMethods<dynamic> {
     MagicItem.any2,
     MagicItem.any2,
   ];
+
+  /// Converte uma jogada modificada (2-14) na linha das colunas 13-15:
+  /// resultados acima de 12 caem na linha "12-14" (LB1 p. 146).
+  static int treasureColumnRoll(int roll) => roll > 12 ? 12 : roll;
 
   // Métodos específicos com tipos corretos
   @override

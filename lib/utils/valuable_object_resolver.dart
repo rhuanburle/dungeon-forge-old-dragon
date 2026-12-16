@@ -1,180 +1,139 @@
 // utils/valuable_object_resolver.dart
 
 import 'dice_roller.dart';
+import 'money_format.dart';
 
-/// Serviço para resolver objetos de valor específicos
+/// Objetos de Valor pela Tabela 9.7 (OD2 Livro I – Regras Básicas, p. 157).
+///
+/// Joga-se 2d6 na coluna Tipo e depois 2d6 na coluna do tipo (p. 157).
+/// Regras da p. 156: objetos marcados com * "acrescentam 1 a carga do
+/// personagem" e "cada objeto de valor está cotado em 2d6 x 100 PO" (o
+/// Mestre não revela o valor antes de uma avaliação).
 class ValuableObjectResolver {
-  /// Resolve uma quantidade de objetos de valor para itens específicos
-  static String resolve(int count) {
-    final objetos = <String>[];
+  ValuableObjectResolver._();
 
+  static const List<String> _mercadoria = [
+    'Peles de Animais Raros', // 2-3
+    'Objetos de Marfim', // 4-5
+    'Sacas de Especiaria', // 6-7
+    'Sacas de Incenso', // 8-9
+    'Tecidos Nobres', // 10-11
+    'Metros de Fina Seda', // 12
+  ];
+  static const List<String> _loucas = [
+    'Objetos de Vidro Soprado',
+    'Copos de Vidro e com Prata',
+    'Baixelas de Louça',
+    'Baixelas de Porcelana com ouro',
+    'Vaso de Porcelana',
+    'Cálices de Vidro com pedraria',
+  ];
+  static const List<String> _utensilios = [
+    'Religiosos de Cobre',
+    'Talheres de Prata',
+    'Candelabros de Prata',
+    'Cutelaria Fina',
+    'Cálices de Ouro',
+    'Religiosos de Ouro',
+  ];
+  static const List<String> _obrasDeArte = [
+    'Móveis com Marchetaria',
+    'Tapeçaria Fina',
+    'Livro Raro',
+    'Escultura',
+    'Tela Pintada',
+    'Estatueta em Bronze',
+  ];
+  static const List<String> _joias = [
+    'Cordão de Prata',
+    'Brincos de Pérola',
+    'Bracelete de Prata',
+    'Pingente de Pedraria',
+    'Camafeu de Ouro',
+    'Tiara com Pedraria',
+  ];
+
+  /// Objetos marcados com * na Tabela 9.7 (somam 1 à carga).
+  static const Set<String> heavy = {
+    'Peles de Animais Raros',
+    'Sacas de Especiaria',
+    'Sacas de Incenso',
+    'Tecidos Nobres',
+    'Metros de Fina Seda',
+    'Móveis com Marchetaria',
+    'Tapeçaria Fina',
+    'Escultura',
+    'Tela Pintada',
+    'Estatueta em Bronze',
+  };
+
+  /// Sorteia [count] objetos (2d6 tipo, 2d6 objeto, 2d6 x 100 PO de valor
+  /// cada) e agrupa os iguais, ex.: "Tapeçaria Fina (700 PO, carga +1)".
+  static String resolve(int count, {DiceRoller? dice}) {
+    final roller = dice ?? DiceRoller();
+    final counts = <String, int>{};
     for (int i = 0; i < count; i++) {
-      final tipoRoll = DiceRoller.rollStatic(2, 6);
-      final itemRoll = DiceRoller.rollStatic(2, 6);
-
-      final tipo = _getTipo(tipoRoll);
-      final item = _getItem(tipo, itemRoll);
-
-      objetos.add(item);
+      final type = typeFor(roller.rollDice(2, 6));
+      final item = itemFor(type, roller.rollDice(2, 6));
+      final value = roller.rollDice(2, 6) * 100;
+      final text = describe(item, value);
+      counts[text] = (counts[text] ?? 0) + 1;
     }
-
-    return objetos.join(', ');
+    return counts.entries
+        .map((e) => e.value == 1 ? e.key : '${e.value} ${e.key}')
+        .join(', ');
   }
 
-  /// Obtém o tipo do objeto baseado no roll
-  static String _getTipo(int roll) {
-    switch (roll) {
-      case 2:
-      case 3:
+  /// Ex.: "Livro Raro (500 PO)", "Escultura (900 PO, carga +1)".
+  static String describe(String item, int valuePo) {
+    final details = [
+      formatPo(valuePo.toDouble()),
+      if (heavy.contains(item)) 'carga +1',
+    ];
+    return '$item (${details.join(', ')})';
+  }
+
+  /// Coluna Tipo: 2-3 Obras de Arte, 4-5 Utensílios, 6-7 e 8-9 Mercadoria,
+  /// 10-11 Louças, 12 Joias.
+  static String typeFor(int roll) {
+    switch (_row(roll)) {
+      case 0:
         return 'Obras de Arte';
-      case 4:
-      case 5:
+      case 1:
         return 'Utensílios';
-      case 6:
-      case 7:
-      case 8:
-      case 9:
+      case 2:
+      case 3:
         return 'Mercadoria';
-      case 10:
-      case 11:
+      case 4:
         return 'Louças';
-      case 12:
+      default:
         return 'Joias';
-      default:
-        return 'Mercadoria';
     }
   }
 
-  /// Obtém o item específico baseado no tipo e roll
-  static String _getItem(String tipo, int roll) {
-    switch (tipo) {
-      case 'Obras de Arte':
-        return _getObraDeArte(roll);
-      case 'Utensílios':
-        return _getUtensilio(roll);
+  /// Objeto da coluna [type] para um resultado de 2d6.
+  static String itemFor(String type, int roll) {
+    final row = _row(roll);
+    switch (type) {
       case 'Mercadoria':
-        return _getMercadoria(roll);
+        return _mercadoria[row];
       case 'Louças':
-        return _getLouca(roll);
+        return _loucas[row];
+      case 'Utensílios':
+        return _utensilios[row];
+      case 'Obras de Arte':
+        return _obrasDeArte[row];
       case 'Joias':
-        return _getJoia(roll);
-      default:
-        return 'Item de Valor';
+        return _joias[row];
     }
+    throw ArgumentError('Tipo de objeto de valor desconhecido: $type');
   }
 
-  /// Obtém uma obra de arte específica
-  static String _getObraDeArte(int roll) {
-    switch (roll) {
-      case 2:
-      case 3:
-        return 'Móveis com Marchetaria';
-      case 4:
-      case 5:
-        return 'Tapeçaria Fina';
-      case 6:
-      case 7:
-        return 'Livro Raro';
-      case 8:
-      case 9:
-        return 'Escultura';
-      case 10:
-      case 11:
-        return 'Tela Pintada';
-      default:
-        return 'Estatueta em Bronze';
+  /// 2-3 → 0, 4-5 → 1, 6-7 → 2, 8-9 → 3, 10-11 → 4, 12 → 5.
+  static int _row(int roll) {
+    if (roll < 2 || roll > 12) {
+      throw ArgumentError('2d6 deve estar entre 2 e 12: $roll');
     }
-  }
-
-  /// Obtém um utensílio específico
-  static String _getUtensilio(int roll) {
-    switch (roll) {
-      case 2:
-      case 3:
-        return 'Religiosos de Cobre';
-      case 4:
-      case 5:
-        return 'Talheres de Prata';
-      case 6:
-      case 7:
-        return 'Candelabros de Prata';
-      case 8:
-      case 9:
-        return 'Cutelaria Fina';
-      case 10:
-      case 11:
-        return 'Cálices de Ouro';
-      default:
-        return 'Religiosos de Ouro';
-    }
-  }
-
-  /// Obtém uma mercadoria específica
-  static String _getMercadoria(int roll) {
-    switch (roll) {
-      case 2:
-      case 3:
-        return 'Peles de Animais Raros';
-      case 4:
-      case 5:
-        return 'Objetos de Marfim';
-      case 6:
-      case 7:
-        return 'Sacas de Especiaria';
-      case 8:
-      case 9:
-        return 'Sacas de Incenso';
-      case 10:
-      case 11:
-        return 'Tecidos Nobres';
-      default:
-        return 'Metros de Fina Seda';
-    }
-  }
-
-  /// Obtém uma louça específica
-  static String _getLouca(int roll) {
-    switch (roll) {
-      case 2:
-      case 3:
-        return 'Objetos de Vidro Soprado';
-      case 4:
-      case 5:
-        return 'Copos de Vidro e com Prata';
-      case 6:
-      case 7:
-        return 'Baixelas de Louça';
-      case 8:
-      case 9:
-        return 'Baixelas de Porcelana com ouro';
-      case 10:
-      case 11:
-        return 'Vaso de Porcelana';
-      default:
-        return 'Cálices de Vidro com pedraria';
-    }
-  }
-
-  /// Obtém uma joia específica
-  static String _getJoia(int roll) {
-    switch (roll) {
-      case 2:
-      case 3:
-        return 'Cordão de Prata';
-      case 4:
-      case 5:
-        return 'Brincos de Pérola';
-      case 6:
-      case 7:
-        return 'Bracelete de Prata';
-      case 8:
-      case 9:
-        return 'Pingente de Pedraria';
-      case 10:
-      case 11:
-        return 'Camafeu de Ouro';
-      default:
-        return 'Tiara com Pedraria';
-    }
+    return roll == 12 ? 5 : (roll - 2) ~/ 2;
   }
 }

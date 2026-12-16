@@ -1,18 +1,25 @@
-class ImagePath {
-  // Ícones principais
-  static const String package = 'assets/images/mochila.png';
+/// Ilustrações em nanquim usadas no app.
+class Ilustracoes {
+  Ilustracoes._();
 
-  // Ícones de combate
-  static const String swords = 'assets/images/espadas.png';
-  static const String shield = 'assets/images/escudo-redondo.png';
+  static const _base = 'assets/images/ilustracoes';
 
-  // Ícones de ferramentas
-  static const String hammer =
-      'assets/images/esboco-da-ferramenta-de-reparo-de-martelo.png';
+  static const capaMasmorras = '$_base/capa-masmorras.webp';
+  static const capaEncontros = '$_base/capa-encontros.webp';
+  static const capaErmos = '$_base/capa-ermos.webp';
+  static const capaSolo = '$_base/capa-solo.webp';
+  static const capaUrbano = '$_base/capa-urbano.webp';
+  static const capaSalvos = '$_base/capa-salvos.webp';
 
-  // Ícones de RPG
-  static const String dragon = 'assets/images/dragao.png';
-  static const String d20 = 'assets/images/dados-d20.png';
-  static const String treasure = 'assets/images/bau-de-tesouro.png';
-  static const String trap = 'assets/images/armadilha.png';
+  static const salaArmadilha = '$_base/sala-armadilha.webp';
+  static const salaTesouro = '$_base/sala-tesouro.webp';
+  static const salaCovil = '$_base/sala-covil.webp';
+  static const salaVazia = '$_base/sala-vazia.webp';
+
+  static const dados = '$_base/dados.webp';
+  static const icone = '$_base/icone.webp';
+
+  /// Vinheta de terreno pelo nome do arquivo: geleiras, pantanos, florestas,
+  /// planicies, desertos, colinas, montanhas, oceanos, subterraneo.
+  static String terreno(String nome) => '$_base/terreno-$nome.webp';
 }

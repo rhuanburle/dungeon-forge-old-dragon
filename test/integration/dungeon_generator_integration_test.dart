@@ -116,7 +116,7 @@ void main() {
         );
 
         final monsterRooms = dungeon.rooms
-            .where((r) => r.type.contains('Encontro'))
+            .where((r) => r.type.contains('Monstro'))
             .toList();
 
         // Monster rooms should have at least some valid monsters
@@ -258,7 +258,7 @@ void main() {
           );
 
           for (final room in dungeon.rooms) {
-            if (room.type.contains('Encontro')) {
+            if (room.type.contains('Monstro')) {
               totalMonsterRooms++;
               if (room.treasure.isNotEmpty &&
                   room.treasure != 'Nenhum' &&

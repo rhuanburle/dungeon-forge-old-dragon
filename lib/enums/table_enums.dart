@@ -1,5 +1,6 @@
 /// ========================================
 /// ENUMS PARA TABELA 9.1 - GERAÇÃO DE MASMORRAS
+/// Fonte: OD2 Livro I – Regras Básicas, Tabela 9.1 (pp. 142-143)
 /// ========================================
 library;
 
@@ -20,7 +21,7 @@ enum DungeonType {
 enum DungeonBuilder {
   unknown('Desconhecido'),
   cultists('Cultistas'),
-  ancestralCivilization('Civilização Ancestral'),
+  ancestralCivilization('Civilização'),
   dwarves('Anões'),
   mages('Magos'),
   giants('Gigantes');
@@ -36,7 +37,7 @@ enum DungeonStatus {
   ancestral('Ancestrais'),
   disappeared('Desaparecidos'),
   lost('Perdidos'),
-  inAnotherLocation('em outro local');
+  inAnotherLocation('Em outro local');
 
   const DungeonStatus(this.description);
   final String description;
@@ -55,17 +56,24 @@ enum DungeonObjective {
   final String description;
 }
 
-/// Enum para representar o que está sendo protegido (Coluna 5 - Tabela 9.1)
+/// Enum para representar o que está sendo protegido (Coluna 5 - Tabela 9.1,
+/// cabeçalho "UM/UMA")
 enum DungeonTarget {
   artifact('artefato'),
   book('livro'),
-  sword('espada'),
-  gem('gema'),
+  sword('espada', feminine: true),
+  gem('gema', feminine: true),
   helmet('elmo'),
   treasure('tesouro');
 
-  const DungeonTarget(this.description);
+  const DungeonTarget(this.description, {this.feminine = false});
   final String description;
+
+  /// Substantivo feminino (usa "uma" e flexiona o estado da coluna 6).
+  final bool feminine;
+
+  /// Ex.: "um livro", "uma espada".
+  String get withArticle => '${feminine ? 'uma' : 'um'} $description';
 }
 
 /// Enum para representar o estado do alvo (Coluna 6 - Tabela 9.1)
@@ -79,6 +87,12 @@ enum DungeonTargetStatus {
 
   const DungeonTargetStatus(this.description);
   final String description;
+
+  /// Concorda o particípio com o gênero do alvo (ex.: "uma espada roubada").
+  String forTarget(DungeonTarget target) {
+    if (!target.feminine || !description.endsWith('o')) return description;
+    return '${description.substring(0, description.length - 1)}a';
+  }
 }
 
 /// Enum para representar a localização (Coluna 7 - Tabela 9.1)
@@ -181,6 +195,7 @@ enum RumorLocation {
 
 /// ========================================
 /// ENUMS PARA TABELA 9.2 - SALAS E CÂMARAS
+/// Fonte: OD2 Livro I – Regras Básicas, Tabela 9.2 (pp. 145-146)
 /// ========================================
 
 /// Enum para representar os tipos de sala (Coluna 1 - Tabela 9.2)
@@ -188,7 +203,7 @@ enum RoomType {
   specialRoom('Sala Especial'),
   trap('Armadilha'),
   commonRoom('Sala Comum'),
-  monster('Encontro'),
+  monster('Monstro'),
   specialTrap('Sala Armadilha Especial');
 
   const RoomType(this.description);
@@ -299,17 +314,41 @@ enum SpecialRoom2 {
   final String description;
 }
 
+/// Quem aparece numa sala de monstro (partes de um resultado da Coluna 10).
+enum MonsterSlot {
+  /// "Novo Monstro": o Mestre escolhe um de acordo com o nível (LB1 p. 148).
+  newMonster,
+
+  /// Ocupante I da masmorra (Tabela 9.1, coluna 10).
+  occupantI,
+
+  /// Ocupante II da masmorra (Tabela 9.1, coluna 11).
+  occupantII,
+}
+
 /// Enum para representar monstros (Coluna 10 - Tabela 9.2)
 enum Monster {
-  newMonsterPlusOccupantI('Novo Monstro + Ocupante I'),
-  occupantIPlusOccupantII('Ocupante I + Ocupante II'),
-  occupantI('Ocupante I'),
-  occupantII('Ocupante II'),
-  newMonster('Novo Monstro'),
-  newMonsterPlusOccupantII('Novo Monstro + Ocupante II');
+  newMonsterPlusOccupantI('Novo Monstro + Ocupante I', [
+    MonsterSlot.newMonster,
+    MonsterSlot.occupantI,
+  ]),
+  occupantIPlusOccupantII('Ocupante I + Ocupante II', [
+    MonsterSlot.occupantI,
+    MonsterSlot.occupantII,
+  ]),
+  occupantI('Ocupante I', [MonsterSlot.occupantI]),
+  occupantII('Ocupante II', [MonsterSlot.occupantII]),
+  newMonster('Novo Monstro', [MonsterSlot.newMonster]),
+  newMonsterPlusOccupantII('Novo Monstro + Ocupante II', [
+    MonsterSlot.newMonster,
+    MonsterSlot.occupantII,
+  ]);
 
-  const Monster(this.description);
+  const Monster(this.description, this.slots);
   final String description;
+
+  /// Grupos de monstros presentes, na ordem do livro.
+  final List<MonsterSlot> slots;
 }
 
 /// Enum para representar armadilhas (Coluna 11 - Tabela 9.2)
@@ -341,69 +380,126 @@ enum SpecialTrap {
 /// Enum para representar tesouros (Coluna 13 - Tabela 9.2)
 enum Treasure {
   noTreasure('Nenhum Tesouro'),
-  copperSilver('1d6 x 100 PP + 1d6 x 10 PO'),
-  silverGems('1d6 x 10 PO + 1d4 Gemas'),
+  copperSilver('1d6 x 100 PP + 1d6 x 10 PO', formula: '1d6 x 100 PP + 1d6 x 10 PO'),
+  silverGems('1d6 x 10 PO + 1d4 Gemas', formula: '1d6 x 10 PO + 1d4 Gemas'),
   specialTreasure('Tesouro Especial…'),
-  magicItem('Item Mágico');
+  magicItem('Item Mágico', magicItems: 1);
 
-  const Treasure(this.description);
+  const Treasure(this.description, {this.formula, this.magicItems = 0});
   final String description;
+
+  /// Fórmula de moedas/gemas/objetos a resolver (null quando não há).
+  final String? formula;
+
+  /// Quantas jogadas na Coluna 15 este resultado concede.
+  final int magicItems;
 }
 
 /// Enum para representar tesouros especiais (Coluna 14 - Tabela 9.2)
+///
+/// "Jogue Novamente" é lido literalmente: joga-se de novo na própria
+/// Coluna 14 (e soma-se o Item Mágico da linha).
 enum SpecialTreasure {
-  rollAgainPlusMagicItem('Jogue Novamente + Item Mágico'),
-  copperSilverGems('1d6 x 100 PP + 1d6 x 10 PO + 1d4 Gemas'),
-  copperSilverGems2('1d10 x 100 PP + 1d6 x 100 PO + 1d4 Gemas'),
+  rollAgainPlusMagicItem(
+    'Jogue Novamente + Item Mágico',
+    rollAgain: true,
+    magicItems: 1,
+  ),
+  copperSilverGems(
+    '1d6 x 100 PP + 1d6 x 10 PO + 1d4 Gemas',
+    formula: '1d6 x 100 PP + 1d6 x 10 PO + 1d4 Gemas',
+  ),
+  copperSilverGems2(
+    '1d10 x 100 PP + 1d6 x 100 PO + 1d4 Gemas',
+    formula: '1d10 x 100 PP + 1d6 x 100 PO + 1d4 Gemas',
+  ),
   copperSilverGemsValuable(
     '1d6 x 1.000 PP + 1d6 x 200 PO + 1d6 Gemas + 1d4 Objetos de Valor',
+    formula: '1d6 x 1.000 PP + 1d6 x 200 PO + 1d6 Gemas + 1d4 Objetos de Valor',
   ),
   copperSilverGemsMagicItem(
     '1d6 x 1.000 PP + 1d6 x 200 PO + 1d6 Gemas + Item Mágico',
+    formula: '1d6 x 1.000 PP + 1d6 x 200 PO + 1d6 Gemas',
+    magicItems: 1,
   ),
-  rollAgainPlusMagicItem2('Jogue Novamente + Item Mágico 2');
+  rollAgainPlusMagicItem2(
+    'Jogue Novamente + Item Mágico',
+    rollAgain: true,
+    magicItems: 1,
+  );
 
-  const SpecialTreasure(this.description);
+  const SpecialTreasure(
+    this.description, {
+    this.formula,
+    this.rollAgain = false,
+    this.magicItems = 0,
+  });
   final String description;
+
+  /// Parte em moedas/gemas/objetos de valor (null quando não há).
+  final String? formula;
+
+  /// Indica "Jogue Novamente" (nova jogada na Coluna 14).
+  final bool rollAgain;
+
+  /// Quantas jogadas na Coluna 15 este resultado concede.
+  final int magicItems;
 }
+
+/// Categoria de sorteio de um item mágico (Tabela A1.1 do LB1, p. 159):
+/// "Qualquer" usa a coluna Todos; "não Arma" a coluna Não Arma; "Arma" a
+/// coluna Armas; Poção/Pergaminho a coluna Tipo dentro da categoria.
+enum MagicItemCategory { any, anyNotWeapon, potion, scroll, weapon }
 
 /// Enum para representar itens mágicos (Coluna 15 - Tabela 9.2)
 enum MagicItem {
-  any1('1 Qualquer'),
-  any1NotWeapon('1 Qualquer não Arma'),
-  potion1('1 Poção'),
-  scroll1('1 Pergaminho'),
-  weapon1('1 Arma'),
-  any2('2 Qualquer');
+  any1('1 Qualquer', 1, MagicItemCategory.any),
+  any1NotWeapon('1 Qualquer não Arma', 1, MagicItemCategory.anyNotWeapon),
+  potion1('1 Poção', 1, MagicItemCategory.potion),
+  scroll1('1 Pergaminho', 1, MagicItemCategory.scroll),
+  weapon1('1 Arma', 1, MagicItemCategory.weapon),
+  any2('2 Qualquer', 2, MagicItemCategory.any);
 
-  const MagicItem(this.description);
+  const MagicItem(this.description, this.count, this.category);
   final String description;
+
+  /// Quantidade de itens sorteados.
+  final int count;
+
+  /// Coluna da Tabela A1.1 usada no sorteio.
+  final MagicItemCategory category;
 }
 
 /// ========================================
 /// ENUMS PARA TABELAS DE MONSTROS (A13)
+/// Fonte: OD2 Guia de Campanha: Ermos, Apêndice C (pp. 86-97)
 /// ========================================
 
-/// Enum para representar níveis de dificuldade
+/// Dificuldade das tabelas de encontros (Guia Ermos p. 86):
+/// Fácil usa 1d6, Mediano 1d10 e Desafiador 1d12 sobre as 12 linhas.
+///
+/// `custom8` e `custom2d6` são dados fixos de subtabelas (A13.10 usa 1d8 e
+/// A13.11 usa 2d6) e não aparecem como opção na interface.
 enum DifficultyLevel {
   easy('Fácil', 6), // 1d6
   medium('Mediano', 10), // 1d10
   challenging('Desafiador', 12), // 1d12
-  custom8('Custom 1d8', 8), // 1d8 para tabelas específicas
-  custom2d6('Custom 2d6', 6); // 2d6 implementado como 2d6 real
+  custom8('Custom 1d8', 8), // 1d8 (Tabela A13.10)
+  custom2d6('Custom 2d6', 12); // 2d6 (Tabela A13.11), resultados 2-12
 
   const DifficultyLevel(this.description, this.diceSides);
   final String description;
   final int diceSides;
 }
 
-/// Enum para representar níveis de grupo de aventureiros
+/// Nível médio do grupo de aventureiros (colunas das tabelas A13).
+///
+/// O texto do Guia Ermos (p. 86) diz "Heroicos, para personagens de 3º a 4º
+/// nível", mas os cabeçalhos de todas as tabelas (pp. 87-96) dizem
+/// "3º a 5º nível". Seguimos as tabelas.
 enum PartyLevel {
   beginners('Iniciantes', '1º a 2º Nível'),
-  heroic(
-    'Heroicos',
-    '3º a 5º Nível',
-  ), // CORRIGIDO: deve ser 3º a 5º conforme solicitado
+  heroic('Heroicos', '3º a 5º Nível'),
   advanced('Avançado', '6º Nível ou Maior');
 
   const PartyLevel(this.description, this.levelRange);
@@ -411,7 +507,10 @@ enum PartyLevel {
   final String levelRange;
 }
 
-/// Enum para representar tipos de terreno
+/// Tipos de terreno com tabela de encontros.
+///
+/// `oceans` não tem tabela própria: o Guia Ermos (p. 86, "Encontros em
+/// Oceanos") manda usar a tabela de um terreno vizinho ou a A13.9.
 enum TerrainType {
   subterranean('Subterrâneo'),
   plains('Planícies'),
@@ -422,13 +521,28 @@ enum TerrainType {
   deserts('Desertos'),
   forests('Florestas'),
   any('Qualquer Habitat'),
-  extraplanar('Extraplanar');
+  extraplanar('Extraplanar'),
+  oceans('Oceanos');
 
   const TerrainType(this.description);
   final String description;
 }
 
-/// Enum para representar monstros específicos
+/// Periculosidade do Hex (Guia Ermos p. 38): número de chances de
+/// encontro no dado do terreno (Tabela 3.1).
+enum DangerLevel {
+  normal('Normal', 1),
+  dangerous('Perigoso', 2),
+  extreme('Extremo', 3);
+
+  const DangerLevel(this.description, this.chances);
+  final String description;
+
+  /// Resultados de 1 até [chances] no dado indicam um encontro.
+  final int chances;
+}
+
+/// Monstros, animais e grupos das tabelas A13.1 a A13.12.
 enum MonsterType {
   // Subterrâneo
   giantRat('Rato Gigante'),
@@ -493,12 +607,13 @@ enum MonsterType {
   redDragon('Dragão Vermelho'),
   youngRedDragon('Dragão Vermelho Jovem'),
   oldRedDragon('Dragão Vermelho Velho'),
-  fireGiant('Ferra Refratora'),
+  // Grafia do Guia Ermos (p. 90). Provável errata de "Fera Refratora".
+  refractoryBeast('Ferra Refratora'),
   harpy('Harpia'),
   deathKnight('Cavaleiro da Morte'),
   manticore('Mantícora'),
   wyvern('Wyvern'),
-  fireGiant2('Gigante do Fogo'),
+  fireGiant('Gigante do Fogo'),
 
   // Pântanos
   stirge('Stirge'),
@@ -525,7 +640,6 @@ enum MonsterType {
   remorhaz('Remorhaz'),
 
   // Desertos
-  scorpionGiantDesert('Escorpião Gigante'),
   mummy('Múmia'),
   blueDragon('Dragão Azul'),
   camouflagedSpiderGiant('Aranha Camufladora Gigante'),
@@ -534,15 +648,12 @@ enum MonsterType {
 
   // Florestas
   hunterSpiderGiant('Aranha Caçadora Gigante'),
-  blackSpiderGiantForest('Aranha Negra Gigante'),
   greenDragon('Dragão Verde'),
   youngGreenDragon('Dragão Verde Jovem'),
   oldGreenDragon('Dragão Verde Velho'),
-  antGiantForest('Formiga Gigante'),
-  owlbear('Urso-Coruja'),
+  owlbear('Urso Coruja'),
   cursedTree('Árvore Maldita'),
   deadlyVine('Vinha Mortal'),
-  werebearForest('Licantropo, Homem-Urso'),
   worg('Worg'),
 
   // Qualquer Habitat
@@ -550,17 +661,13 @@ enum MonsterType {
   youngShadowDragon('Dragão das Sombras Jovem'),
   oldShadowDragon('Dragão das Sombras Velho'),
   wereRat('Licantropo, Homem-Rato'),
-  deathKnight2('Cavaleiro da Morte'),
   boneGolem('Golem de Ossos'),
-  fleshGolem2('Golem de Carne'),
   gargoyle('Gárgula'),
   wereBoar('Licantropo, Homem-Javali'),
   zombie('Zumbi'),
-  medusa2('Medusa'),
   ghost('Fantasma'),
   ghoul('Ghoul'),
   wereCat('Licantropo, Homem-Gato'),
-  stoneGolem2('Golem de Pedra'),
   inhumano('Inumano'),
   apparition('Aparição'),
   stormGiant('Gigante da Tempestade'),
@@ -600,6 +707,7 @@ enum MonsterType {
   // Humanos e Semi-Humanos
   cultists('Cultistas'),
   noviceAdventurers('Aventureiros Iniciantes'),
+  experiencedAdventurers('Aventureiros Experientes'),
   mercenaries('Mercenários'),
   patrols('Patrulhas'),
   commonMen('Homens Comuns'),
@@ -617,13 +725,13 @@ enum MonsterType {
 
   // Animais
   bat('Morcego'),
-  spiderHunterGiant('Aranha Caçadora Gigante'),
   rat('Rato'),
   centipedeGiant('Centopeia Gigante'),
   fireBeetleGiant('Besouro de Fogo Gigante'),
   vampireBat('Morcego Vampiro'),
   buffalo('Búfalo'),
   elephant('Elefante'),
+  hyena('Hiena'),
   lion('Leão'),
   rhinoceros('Rinoceronte'),
   boar('Javali'),
@@ -633,6 +741,7 @@ enum MonsterType {
   bear('Urso Pardo'),
   wolf('Lobo'),
   antGiant('Formiga Gigante'),
+  sabertooth('Dente-de-Sabre'),
   bearBlack('Urso Negro'),
   carcaju('Carcaju'),
   mammoth('Mamute'),
@@ -654,7 +763,8 @@ enum MonsterType {
 /// ENUMS PARA TABELA 9.3 - TESOUROS POR NÍVEL
 /// ========================================
 
-/// Enum para representar níveis de tesouro (Tabela 9.3)
+/// Enum para representar níveis de tesouro
+/// (Tabela 9.3 do LB1 – Tesouros Aleatórios de Masmorras, p. 149)
 enum TreasureLevel {
   level1('1º Nível'),
   level2to3('2º-3º Nível'),
@@ -672,7 +782,7 @@ enum TreasureLevel {
       case TreasureLevel.level1:
         return '1-3 em 1d6\n1d6 x 10';
       case TreasureLevel.level2to3:
-        return '1-3 em 1d6\n1d6 x 100';
+        return '1-3 em 1d6\n1d6 x 10';
       case TreasureLevel.level4to5:
         return '1d6 x 200';
       case TreasureLevel.level6to7:
@@ -764,6 +874,7 @@ enum TableReference {
   anyTableII('Jogue na Tabela Qualquer II'),
   anyTableIII('Jogue na Tabela Qualquer III'),
   humansTable('Jogue na Tabela de Humanos e Semi-Humanos'),
+  humansSpecialColumn('Jogue na Coluna Especial'),
   extraplanarTableI('Jogue na Tabela Extraplanar I'),
   extraplanarTableII('Jogue na Tabela Extraplanar II'),
   extraplanarTableIII('Jogue na Tabela Extraplanar III');

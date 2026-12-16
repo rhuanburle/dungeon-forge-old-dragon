@@ -2,7 +2,6 @@ import 'package:test/test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/models/exploration.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
-import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('Lair Automation Tests', () {
@@ -14,7 +13,7 @@ void main() {
 
     group('Lair Generation Automation', () {
       test('should generate lair automatically with resolved dice rolls', () {
-        final lair = service.generateLair();
+        final lair = service.generateLair(terrain: HexTerrain.forest);
 
         expect(lair, isA<Lair>());
         expect(lair.type, isA<LairType>());
@@ -132,7 +131,7 @@ void main() {
 
     group('Tribe Generation Automation', () {
       test('should generate tribe automatically with resolved dice rolls', () {
-        final tribe = service.generateTribe(TerrainType.forests);
+        final tribe = service.generateTribe(HexTerrain.forest);
 
         expect(tribe, isA<Tribe>());
         expect(tribe.type, isNotEmpty);
@@ -164,13 +163,13 @@ void main() {
       test('should generate multiple lairs without conflicts', () {
         // Gerar múltiplos covis para verificar se não há conflitos
         for (int i = 0; i < 10; i++) {
-          final lair = service.generateLair();
+          final lair = service.generateLair(terrain: HexTerrain.forest);
           final dungeon = service.generateDungeon();
           final cave = service.generateCave();
           final burrow = service.generateBurrow();
           final nest = service.generateNest();
           final camp = service.generateCamp();
-          final tribe = service.generateTribe(TerrainType.mountains);
+          final tribe = service.generateTribe(HexTerrain.mountain);
 
           expect(lair, isA<Lair>());
           expect(dungeon, isA<Dungeon>());
@@ -187,15 +186,17 @@ void main() {
 
     group('Dice Roll Resolution Test', () {
       test('should resolve all dice rolls in lair descriptions', () {
-        final lair = service.generateLair();
+        final lair = service.generateLair(terrain: HexTerrain.forest);
 
-        // Verificar se não há strings de rolagem não resolvidas (mas permitir palavras com 'd')
-        expect(lair.description, isNot(matches(RegExp(r'\d+d\d+'))));
-        expect(lair.occupant, isNot(matches(RegExp(r'\d+d\d+'))));
+        // Rolagens a resolver não podem sobrar, mas chances do livro como
+        // "2 em 1d6" (tabela 4.13, Guia Ermos p. 55) são texto de regra.
+        final unresolved = RegExp(r'(?<!em )\b\d+d\d+');
+        expect(lair.description, isNot(matches(unresolved)));
+        expect(lair.occupant, isNot(matches(unresolved)));
 
         if (lair.type == LairType.dungeons) {
           final dungeon = service.generateDungeon();
-          expect(dungeon.description, isNot(matches(RegExp(r'\d+d\d+'))));
+          expect(dungeon.description, isNot(matches(unresolved)));
         }
 
         print('✅ All dice rolls resolved in lair descriptions!');

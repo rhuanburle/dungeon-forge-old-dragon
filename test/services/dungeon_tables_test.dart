@@ -42,7 +42,17 @@ void main() {
         final dungeon = service.generateDungeon();
 
         expect(dungeon.rooms, greaterThan(0));
-        expect(dungeon.rooms, lessThanOrEqualTo(35)); // 5d6+5 max
+        // A 4.14 dá salas "por andar" (Guia Ermos p. 56): o total soma os
+        // níveis, cada um com no máximo 35 salas (5d6+5).
+        expect(dungeon.roomsPerFloor.length, equals(dungeon.floors));
+        expect(
+          dungeon.roomsPerFloor.every((r) => r >= 1 && r <= 35),
+          isTrue,
+        );
+        expect(
+          dungeon.rooms,
+          equals(dungeon.roomsPerFloor.fold<int>(0, (a, b) => a + b)),
+        );
 
         print('Dungeon Rooms: ${dungeon.rooms}');
       });
@@ -79,7 +89,7 @@ void main() {
           // Verificar se a descrição contém os números resolvidos
           expect(
             dungeon.description,
-            matches(RegExp(r'\d+ andares e \d+ salas')),
+            matches(RegExp(r'\d+ andar(es)? e \d+ salas')),
           );
         }
 

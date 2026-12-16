@@ -158,11 +158,26 @@ class Lair {
 /// Modelo para masmorras
 class Dungeon {
   final String entry;
+
+  /// Número total de níveis (andares + subníveis).
   final int floors;
+
+  /// Total de salas somando todos os níveis.
   final int rooms;
+
+  /// Tipo de guardião da 4.14 (Nenhum, Armadilhas, Gigantes...).
   final String guardian;
+
+  /// Guardião detalhado pela tabela A1.1; vazio se não houver.
+  final String guardianDetails;
   final String description;
   final String? roomDetails;
+
+  /// Texto do livro para os andares (ex.: "1 andar e 1 subnível").
+  final String floorsDescription;
+
+  /// Salas sorteadas em cada nível, na ordem (a 4.14 dá salas por andar).
+  final List<int> roomsPerFloor;
 
   const Dungeon({
     required this.entry,
@@ -171,6 +186,9 @@ class Dungeon {
     required this.guardian,
     required this.description,
     this.roomDetails,
+    this.guardianDetails = '',
+    this.floorsDescription = '',
+    this.roomsPerFloor = const [],
   });
 }
 
@@ -181,11 +199,15 @@ class Cave {
   final String description;
   final String? chamberDetails;
 
+  /// Câmaras abertas até todas as direções terminarem em "Sem saída" (4.17).
+  final List<String> chambers;
+
   const Cave({
     required this.entry,
     required this.inhabitant,
     required this.description,
     this.chamberDetails,
+    this.chambers = const [],
   });
 }
 
@@ -246,6 +268,12 @@ class Tribe {
   final int special;
   final String description;
 
+  /// Nome do religioso da 4.24 (Xamã, Cultista) ou vazio.
+  final String religiousTitle;
+
+  /// Especiais da 4.24 por nome (ex.: "Batedor: 3, Montado: 2").
+  final String specialDescription;
+
   const Tribe({
     required this.type,
     required this.members,
@@ -254,6 +282,8 @@ class Tribe {
     required this.religious,
     required this.special,
     required this.description,
+    this.religiousTitle = '',
+    this.specialDescription = '',
   });
 }
 
@@ -327,11 +357,27 @@ class NaturalDanger {
   final String details;
   final String effects;
 
+  /// Pontos de jornada extras para transpor o perigo (Apêndice B: 1; Altitude: 2).
+  final int journeyPoints;
+
+  /// Desdobramentos e variações sorteados (Apêndice B), já resolvidos.
+  final List<String> unfoldings;
+
+  /// Contramedidas do Apêndice B, quando o livro as dá; senão vazio.
+  final String countermeasures;
+
+  /// Onde o perigo ocorre, segundo o Apêndice B.
+  final String occurs;
+
   const NaturalDanger({
     required this.type,
     required this.description,
     required this.details,
     required this.effects,
+    this.journeyPoints = 1,
+    this.unfoldings = const [],
+    this.countermeasures = '',
+    this.occurs = '',
   });
 }
 
@@ -345,6 +391,12 @@ class Civilization {
   final String characteristics;
   final String attitudeAndThemes;
 
+  /// Para "Assentamento" (4.39): o tipo sorteado na coluna Assentamento.
+  final SettlementType? settlementType;
+
+  /// Para "Assentamento" (4.39): o detalhe sorteado na tabela 4.40.
+  final String? settlementDetail;
+
   const Civilization({
     required this.type,
     required this.description,
@@ -353,6 +405,8 @@ class Civilization {
     required this.government,
     required this.characteristics,
     required this.attitudeAndThemes,
+    this.settlementType,
+    this.settlementDetail,
   });
 }
 

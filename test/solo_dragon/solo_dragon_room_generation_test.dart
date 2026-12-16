@@ -2,65 +2,238 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dungeon_forge/services/solo_dragon/solo_dragon_service.dart';
 
+// Dados: tipo (2d6), portas (d6,d6), conteúdo (d6,d6), [tesouro], armadilha
+// (d6,d6), encontro (d6,d6).
+SoloRoom _room(
+  List<int> dice, [
+  RoomContext ctx = RoomContext.enteringDungeon,
+]) {
+  final svc = SoloDragonService.scripted(dice);
+  final room = svc.generateRoom(ctx);
+  expect(() => svc.rollD6(), throwsStateError, reason: 'sobrou dado');
+  return room;
+}
+
 void main() {
   group('@test solo dragon room generation', () {
-    test('generates room with all components from A5.4, A5.5, A5.6', () {
+    test('random rooms always have type and doors', () {
       final service = SoloDragonService.withSeed(42);
-      final room = service.generateRoom(RoomContext.enteringDungeon);
-
-      expect(room.type, isNotEmpty);
-      expect(room.doors, isNotEmpty);
-      expect(room.content, isNotEmpty);
-      // trap and encounter can be empty
-      expect(room.trap, isA<String>());
-      expect(room.encounter, isA<String>());
-      expect(room.treasure, isA<String>());
-    });
-
-    test('different contexts generate different room types', () {
-      final service = SoloDragonService.withSeed(123);
-
-      final enteringRoom = service.generateRoom(RoomContext.enteringDungeon);
-      final chamberRoom = service.generateRoom(RoomContext.leavingChamber);
-      final corridorRoom = service.generateRoom(RoomContext.leavingCorridor);
-      final stairsRoom = service.generateRoom(RoomContext.leavingStairs);
-
-      // They should be different (though theoretically could be same by chance)
-      final allTypes = [
-        enteringRoom.type,
-        chamberRoom.type,
-        corridorRoom.type,
-        stairsRoom.type,
-      ];
-
-      // At least some should be different
-      expect(allTypes.toSet().length, greaterThan(1));
-    });
-
-    test('treasure generation follows A5.6 formulas', () {
-      final service = SoloDragonService.withSeed(456);
-
-      // Generate multiple rooms to find one with treasure
-      SoloRoom? roomWithTreasure;
-      for (int i = 0; i < 50; i++) {
+      for (int i = 0; i < 200; i++) {
         final room = service.generateRoom(RoomContext.enteringDungeon);
-        if (room.treasure.isNotEmpty) {
-          roomWithTreasure = room;
-          break;
-        }
+        expect(room.type, isNotEmpty);
+        expect(room.doors, isNotEmpty);
+        // Conteúdo só é rolado se a porta for célula colorida (LB2 p.165)
+        expect(room.content.isEmpty, room.doorsColor == CellColor.white);
       }
+    });
 
-      expect(roomWithTreasure, isNotNull);
+    // LB2 p.162, A5.4, "Saindo de um corredor...", 4 = Escada que sobe
+    test('A5.4 leaving corridor, result 4 = "Escada que sobe" (LB2 p.162)', () {
+      final room = _room([2, 2, 1, 3], RoomContext.leavingCorridor);
+      expect(room.roomTypeRoll, 4);
+      expect(room.type, 'Escada que sobe');
+    });
+
+    // LB2 p.165: porta em célula branca não rola Conteúdo.
+    test('white door cell stops the chain (LB2 p.165)', () {
+      final room = _room([3, 4, 1, 3]); // porta 13 (branca)
+      expect(room.doorsColor, CellColor.white);
+      expect(room.contentTriggeredFromDoors, isFalse);
+      expect(room.content, isEmpty);
+    });
+
+    // LB2 p.163: armadilha 32 é célula cinza → rola Encontros.
+    test('gray trap 32 rolls the encounter column (LB2 p.163)', () {
+      final room = _room([3, 4, 1, 1, 1, 3, 3, 2, 1, 1]);
+      expect(room.doorsRoll, 11);
+      expect(room.contentRoll, 13);
+      expect(room.trapRoll, 32);
+      expect(room.trap, 'A sala começa a ser inundada de areia');
+      expect(room.trapColor, CellColor.gray);
+      expect(room.encounterTriggeredFromTrap, isTrue);
+      expect(room.encounter, 'Bandidos');
+    });
+
+    // LB2 p.165: célula azul → pode haver porta secreta e rola a Armadilha.
+    test('blue content cell flags secret door and rolls trap (LB2 p.165)', () {
+      final room = _room([
+        3,
+        4,
+        1,
+        1,
+        3,
+        3,
+        1,
+        2,
+      ]); // conteúdo 33 azul, armadilha 12
+      expect(room.content, '4 Pilastras organizadas simetricamente');
+      expect(room.contentColor, CellColor.blue);
+      expect(room.secretDoorPossible, isTrue);
+      expect(room.trapTriggeredFromContent, isTrue);
+      expect(room.trap, 'Armadilha de urso aprisiona o pé');
+      expect(room.encounterTriggeredFromTrap, isFalse);
+      expect(room.treasureTriggeredFromContent, isFalse);
+    });
+
+    // LB2 p.163-164: "Encontro! Jogue na coluna ao lado!" → rola Encontros.
+    test(
+      'trap "Encontro! Jogue na coluna ao lado!" rolls encounter (LB2 p.163)',
+      () {
+        final room = _room([3, 4, 1, 1, 1, 3, 2, 1, 1, 2]);
+        expect(room.trap, 'Encontro! Jogue na coluna ao lado!');
+        expect(room.trapColor, CellColor.white);
+        expect(room.encounterFromTrapText, isTrue);
+        expect(room.encounterRoll, 12);
+        expect(room.encounter, 'Bugbear');
+        expect(room.hasEncounter, isTrue);
+      },
+    );
+
+    // Exemplo do livro (LB2 p.165): porta 11 (cinza) → conteúdo 15 (amarelo)
+    // → tesouro na A5.6, nada encontrado → armadilha 24 (branca) → fim.
+    test(
+      'book example: door 11 → crypt 15 → treasure → trap 24 (LB2 p.165)',
+      () {
+        final room = _room([
+          3, 4, // tipo 7
+          1, 1, // porta 11
+          1, 5, // conteúdo 15
+          3, 4, // tesouro 2d6 = 7 (sem colunas a checar)
+          2, 4, // armadilha 24
+        ]);
+        expect(room.doors, '1 Porta de madeira apodrecida');
+        expect(room.content, 'Uma cripta com 1d3 caixões de pedra');
+        expect(room.contentColor, CellColor.yellow);
+        expect(room.treasureTriggeredFromContent, isTrue);
+        expect(room.treasureRoll, 7);
+        expect(room.treasure, 'Nada encontrado');
+        expect(room.trap, 'Uma lâmina ceifadora para cortar cabeças');
+        expect(room.encounterTriggeredFromTrap, isFalse);
+      },
+    );
+
+    test('yellow content with treasure found gives readable result', () {
+      final room = _room([
+        3, 4, 1, 1, 1, 5, // tipo, porta 11, conteúdo 15
+        3, 3, // tesouro 6
+        1, 4, // PO: chance 1 em 1d6 → 1 (sim), 1d6 → 4
+        5, // PP: chance 1 em 1d6 → 5 (não)
+        2, 4, // armadilha 24
+      ]);
+      expect(room.treasureResult!.type, 'Peças de Ouro');
+      expect(room.treasure, 'PO: 4');
+    });
+
+    test(
+      'nextRoomContext uses the A5.4 column of the last room (LB2 p.162)',
+      () {
+        SoloRoom r(String type) => SoloRoom(
+          type: type,
+          doors: '',
+          content: '',
+          trap: '',
+          encounter: '',
+          treasure: '',
+          roomTypeRoll: 7,
+          doorsRoll: 11,
+          contentTriggeredFromDoors: false,
+          trapTriggeredFromContent: false,
+          encounterTriggeredFromTrap: false,
+          treasureTriggeredFromContent: false,
+        );
+        expect(
+          SoloDragonService.nextRoomContext(null),
+          RoomContext.enteringDungeon,
+        );
+        expect(
+          SoloDragonService.nextRoomContext(
+            r('Grande câmara com pilastras e estátuas'),
+          ),
+          RoomContext.leavingChamber,
+        );
+        expect(
+          SoloDragonService.nextRoomContext(r('Corredor largo')),
+          RoomContext.leavingCorridor,
+        );
+        expect(
+          SoloDragonService.nextRoomContext(r('Escada que desce')),
+          RoomContext.leavingStairs,
+        );
+      },
+    );
+  });
+
+  group('@test solo dragon secret doors', () {
+    // LB1 p.73: encontrar porta secreta = 1 em 1d6
+    test('secret door search is 1 in 1d6 (LB1 p.73)', () {
+      expect(SoloDragonService.scripted([1]).searchSecretDoor().found, isTrue);
+      expect(SoloDragonService.scripted([2]).searchSecretDoor().found, isFalse);
       expect(
-        roomWithTreasure!.treasure,
-        anyOf(
-          contains('PO:'),
-          contains('PP:'),
-          contains('Gemas:'),
-          contains('Arte:'),
-          contains('Mágicos:'),
-        ),
+        SoloDragonService.scripted([2]).searchSecretDoor(chanceIn6: 2).found,
+        isTrue,
       );
+    });
+
+    test(
+      'searchSecretDoorInRoom only works on blue-content rooms (LB2 p.165)',
+      () {
+        final blue = _room([3, 4, 1, 1, 3, 3, 1, 2]);
+        final searched = SoloDragonService.scripted([
+          1,
+        ]).searchSecretDoorInRoom(blue);
+        expect(searched.secretDoorSearch!.found, isTrue);
+
+        final white = _room([3, 4, 1, 3]);
+        final same = SoloDragonService.scripted(
+          [],
+        ).searchSecretDoorInRoom(white);
+        expect(same.secretDoorSearch, isNull);
+      },
+    );
+  });
+
+  group('@test solo dragon treasure (A5.6, LB2 p.165)', () {
+    test('row 2: each "X em 1d6" is rolled and quantities are rolled', () {
+      final t = SoloDragonService.scripted([
+        3, 5, // PO: 3 ≤ 3 → 1d6 = 5
+        3, 6, 6, 6, // PP: 3 ≤ 3 → 3d6 = 18
+        4, // Gemas: 4 > 3
+        2, // Arte: 2 ≤ 2
+        3, // Mágicos: 3 > 2
+      ]).resolveTreasure(2);
+      expect(t.type, 'Itens Mágicos');
+      expect(t.gold, 5);
+      expect(t.silver, 18);
+      expect(t.summary, 'PO: 5, PP: 18, Objetos de arte');
+      expect(t.checks.length, 5);
+    });
+
+    test('row 4: potion column and 2d6 PP', () {
+      final t = SoloDragonService.scripted([
+        4, // PO: 4 > 3
+        2, 1, 1, // PP: 2 ≤ 2 → 2d6 = 2
+        1, // Gemas: 1 ≤ 1
+        2, // Arte: 2 > 1
+        2, // Mágicos: 2 ≤ 2 → 1 poção
+      ]).resolveTreasure(4);
+      expect(t.type, 'Gemas');
+      expect(t.summary, 'PP: 2, Gemas, 1 poção');
+    });
+
+    test('row 7 has no chances: nothing found', () {
+      final t = SoloDragonService.scripted([]).resolveTreasure(7);
+      expect(t.type, 'Peças de Ouro');
+      expect(t.isEmpty, isTrue);
+      expect(t.summary, 'Nada encontrado');
+    });
+
+    test('summary never contains raw formulas', () {
+      final svc = SoloDragonService.withSeed(7);
+      for (int i = 0; i < 300; i++) {
+        final s = svc.rollTreasure().summary;
+        expect(s, isNot(contains('em 1d6')));
+        expect(s, isNot(matches(RegExp(r'\dd6'))));
+      }
     });
   });
 }

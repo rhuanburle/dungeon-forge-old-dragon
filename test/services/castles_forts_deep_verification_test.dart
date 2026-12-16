@@ -1,431 +1,262 @@
 import 'package:test/test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
-
-const validOccupants = {
-  'Abandonado',
-  'Humanos',
-  'Elfos',
-  'Anões',
-  'Goblin',
-  'Orc',
-  'Hobgoblin',
-  'Sibilantes',
-  'Ogro',
-  'Gnoll',
-  'Drakold',
-  'Kawamung',
-  'Homem Lagarto',
-  'Trogloditas',
-  'Sahuagin',
-  'Outros ocupantes (tabela 4.32)',
-};
+import 'package:dungeon_forge/models/exploration.dart';
 
 void main() {
-  group('Deep Verification of Castles and Forts Tables', () {
-    late ExplorationService service;
+  late ExplorationService service;
 
-    setUp(() {
-      service = ExplorationService();
+  setUp(() => service = ExplorationService());
+
+  CastleFort castle({
+    HexTerrain terrain = HexTerrain.plain,
+    int type = 1,
+    int column = 1,
+    int age = 1,
+    int condition = 1,
+    int occupants = 2,
+    int lord = 1,
+    int garrison = 1,
+    int special = 1,
+    int other = 1,
+  }) => service.generateCastleFortWithRolls(
+    terrain: terrain,
+    typeRoll: type,
+    columnRoll: column,
+    ageRoll: age,
+    conditionRoll: condition,
+    occupantsRoll: occupants,
+    lordRoll: lord,
+    garrisonRoll: garrison,
+    specialRoll: special,
+    otherOccupantsRoll: other,
+  );
+
+  group('Tabela 4.30 - Castelos e Fortes (Guia Ermos p. 67)', () {
+    test('coluna Tipo: 1 Paliçada, 2-3 Torre, 4-5 Forte, 6 Castelo', () {
+      const expected = [
+        CastleFortType.palisade,
+        CastleFortType.tower,
+        CastleFortType.tower,
+        CastleFortType.fort,
+        CastleFortType.fort,
+        CastleFortType.castle,
+      ];
+      for (var roll = 1; roll <= 6; roll++) {
+        expect(castle(type: roll).type, expected[roll - 1]);
+      }
     });
 
-    group('Table 4.30 - Castelos e Fortes Deep Verification', () {
-      test('Type Distribution - Dice Resolution and Table Accuracy', () {
-        print('\n=== TABELA 4.30 TYPE DISTRIBUTION DEEP VERIFICATION ===');
-
-        // Test multiple iterations to verify type distribution matches table
-        Map<CastleFortType, int> typeCounts = {
-          CastleFortType.palisade: 0,
-          CastleFortType.tower: 0,
-          CastleFortType.fort: 0,
-          CastleFortType.castle: 0,
-        };
-
-        for (int i = 0; i < 100; i++) {
-          final result = service.generateCastleFort();
-          typeCounts[result.type] = (typeCounts[result.type] ?? 0) + 1;
-        }
-
-        print('Type distribution after 100 rolls:');
-        typeCounts.forEach((type, count) {
-          print('${type.description}: $count');
-        });
-
-        // Verify all types are present
-        expect(typeCounts.values.every((count) => count > 0), isTrue);
-        print('✅ Type distribution verification passed!');
-      });
-
-      test('Size Calculations - Table 4.30 Accuracy', () {
-        print('\n=== TABELA 4.30 SIZE CALCULATIONS DEEP VERIFICATION ===');
-
-        // Test size calculations for each roll (1-6)
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateCastleFort();
-          print('Roll $roll: Size: ${result.size}');
-
-          // Verify size is valid based on table 4.30
-          expect(
-            result.size,
-            anyOf(
-              'Pequeno',
-              'Médio',
-              'Grande',
-              'Muito Grande',
-              'Enorme',
-              'Colossal',
-            ),
-          );
-        }
-
-        print('✅ Size calculations deep verification passed!');
-      });
-
-      test('Defenses Calculations - Table 4.30 Accuracy', () {
-        print('\n=== TABELA 4.30 DEFENSES CALCULATIONS DEEP VERIFICATION ===');
-
-        // Test defenses calculations for each roll (1-6)
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateCastleFort();
-          print('Roll $roll: Defenses: ${result.defenses}');
-
-          // Verify defenses is valid based on table 4.30
-          expect(
-            result.defenses,
-            anyOf(
-              'Sem defesas',
-              'Torres simples',
-              'Muralhas',
-              'Fosso',
-              'Múltiplas defesas',
-              'Fortificações completas',
-            ),
-          );
-        }
-
-        print('✅ Defenses calculations deep verification passed!');
-      });
-
-      test('Occupants Logic - Table 4.30 Accuracy', () {
-        print('\n=== TABELA 4.30 OCCUPANTS LOGIC DEEP VERIFICATION ===');
-
-        // Test occupants for each castle type
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateCastleFort();
-          print(
-            'Occupants iteration ${i + 1}: Type: ${result.type}, Occupants: ${result.occupants}',
-          );
-
-          // Verify occupants based on type from table 4.30
-          switch (result.type) {
-            case CastleFortType.palisade:
-              expect(result.occupants, 'Humanos');
-              break;
-            case CastleFortType.tower:
-              expect(result.occupants, 'Humanos ou Anões');
-              break;
-            case CastleFortType.fort:
-              expect(result.occupants, 'Humanos ou Orcs');
-              break;
-            case CastleFortType.castle:
-              expect(result.occupants, 'Humanos Nobres');
-              break;
-          }
-        }
-
-        print('✅ Occupants logic deep verification passed!');
-      });
+    test('Paliçada: segundo 1d6 na própria coluna dá tamanho e torres', () {
+      const sizes = [
+        'Pequena',
+        'Pequena',
+        'Pequena',
+        'Média',
+        'Grande',
+        'Grande',
+      ];
+      const defenses = [
+        'Sem torres',
+        '1 torre',
+        '2 torres',
+        '3 torres',
+        '4 torres',
+        '4 torres, 1 fosso',
+      ];
+      for (var roll = 1; roll <= 6; roll++) {
+        final result = castle(type: 1, column: roll);
+        expect(result.size, sizes[roll - 1]);
+        expect(result.defenses, defenses[roll - 1]);
+      }
     });
 
-    group('Table 4.31 - Detalhando Castelos e Fortes Deep Verification', () {
-      test('Age Logic - Table 4.31 Accuracy', () {
-        print('\n=== TABELA 4.31 AGE LOGIC DEEP VERIFICATION ===');
-
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateDetailedCastleFort();
-          print('Roll $roll: Description: ${result.description}');
-
-          // Verify description contains castle fort information
-          expect(result.description, contains('Tipo:'));
-          expect(result.description, contains('Tamanho:'));
-          expect(result.description, contains('Defesas:'));
-        }
-
-        print('✅ Age logic deep verification passed!');
-      });
-
-      test('Conditions Logic - Table 4.31 Accuracy', () {
-        print('\n=== TABELA 4.31 CONDITIONS LOGIC DEEP VERIFICATION ===');
-
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateDetailedCastleFort();
-          print('Roll $roll: Details: ${result.details}');
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Conditions logic deep verification passed!');
-      });
-
-      test('Occupants Logic - Table 4.31 Accuracy', () {
-        print('\n=== TABELA 4.31 OCCUPANTS LOGIC DEEP VERIFICATION ===');
-
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateDetailedCastleFort();
-          print('Roll $roll: Occupants: ${result.occupants}');
-
-          // Verify occupants is valid based on table 4.31
-          expect(
-            result.occupants,
-            anyOf('Abandonado', 'Humanos', 'Outros ocupantes (tabela 4.32)'),
-          );
-        }
-
-        print('✅ Occupants logic deep verification passed!');
-      });
-
-      test('Castle Lord Logic - Table 4.31 Accuracy', () {
-        print('\n=== TABELA 4.31 CASTLE LORD LOGIC DEEP VERIFICATION ===');
-
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateDetailedCastleFort();
-          print('Roll $roll: Details: ${result.details}');
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Castle lord logic deep verification passed!');
-      });
-
-      test('Garrison Logic - Table 4.31 Accuracy', () {
-        print('\n=== TABELA 4.31 GARRISON LOGIC DEEP VERIFICATION ===');
-
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateDetailedCastleFort();
-          print('Roll $roll: Details: ${result.details}');
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Garrison logic deep verification passed!');
-      });
-
-      test('Special Features Logic - Table 4.31 Accuracy', () {
-        print('\n=== TABELA 4.31 SPECIAL FEATURES LOGIC DEEP VERIFICATION ===');
-
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateDetailedCastleFort();
-          print('Roll $roll: Details: ${result.details}');
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Special features logic deep verification passed!');
-      });
+    test('Torre: andares da coluna, com dados já rolados', () {
+      for (var roll = 1; roll <= 4; roll++) {
+        expect(castle(type: 2, column: roll).size, '${roll + 1} andares');
+      }
+      for (var i = 0; i < 50; i++) {
+        final five = int.parse(
+          castle(type: 2, column: 5).size.split(' ').first,
+        );
+        final six = int.parse(castle(type: 2, column: 6).size.split(' ').first);
+        expect(five, inInclusiveRange(4, 9));
+        expect(six, inInclusiveRange(4, 13));
+      }
     });
 
-    group('Table 4.32 - Outros Ocupantes Deep Verification', () {
-      test('Terrain Occupants Logic - Table 4.32 Accuracy', () {
-        print(
-          '\n=== TABELA 4.32 TERRAIN OCCUPANTS LOGIC DEEP VERIFICATION ===',
-        );
-
-        // Test terrain-based occupants
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Terrain occupants iteration ${i + 1}: Occupants: ${result.occupants}',
-          );
-
-          // Verify occupants is valid based on table 4.32
-          expect(validOccupants.contains(result.occupants), isTrue);
-        }
-
-        print('✅ Terrain occupants logic deep verification passed!');
-      });
-
-      test('Terrain-Based Occupant Distribution - Table 4.32 Accuracy', () {
-        print(
-          '\n=== TABELA 4.32 TERRAIN-BASED OCCUPANT DISTRIBUTION DEEP VERIFICATION ===',
-        );
-
-        // Test terrain-based occupant distribution
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Terrain distribution iteration ${i + 1}: Occupants: ${result.occupants}',
-          );
-
-          // Verify occupants is valid for any terrain
-          expect(validOccupants.contains(result.occupants), isTrue);
-        }
-
-        print(
-          '✅ Terrain-based occupant distribution deep verification passed!',
-        );
-      });
+    test('Forte: linha 6 inclui muralha e cidadela', () {
+      expect(castle(type: 4, column: 1).defenses, '1 torre');
+      expect(
+        castle(type: 4, column: 4).defenses,
+        '3 torres, 1 balestra, 1 fosso',
+      );
+      final six = castle(type: 4, column: 6).defenses;
+      expect(
+        six,
+        matches(
+          RegExp(r'^4 torres, [2-4] balestra, 1 fosso, 1 muralha, 1 cidadela$'),
+        ),
+      );
     });
 
-    group('Complex Castle and Fort Logic Deep Verification', () {
-      test('Rumor Logic - Table 4.30 Accuracy', () {
-        print('\n=== COMPLEX RUMOR LOGIC DEEP VERIFICATION ===');
-
-        // Test rumor logic for different castle types
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Rumor iteration ${i + 1}: Type: ${result.type}, Details: ${result.details}',
-          );
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Rumor logic deep verification passed!');
-      });
-
-      test('Abandoned Castle Logic - Table 4.31 Accuracy', () {
-        print('\n=== COMPLEX ABANDONED CASTLE LOGIC DEEP VERIFICATION ===');
-
-        // Test abandoned castle logic
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Abandoned iteration ${i + 1}: Occupants: ${result.occupants}, Details: ${result.details}',
-          );
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Abandoned castle logic deep verification passed!');
-      });
-
-      test('Garrison Size Calculations - Table 4.31 Accuracy', () {
-        print('\n=== COMPLEX GARRISON SIZE CALCULATIONS DEEP VERIFICATION ===');
-
-        // Test garrison size calculations
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print('Garrison size iteration ${i + 1}: Details: ${result.details}');
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Garrison size calculations deep verification passed!');
-      });
-
-      test('Castle Lord Level Calculations - Table 4.31 Accuracy', () {
-        print(
-          '\n=== COMPLEX CASTLE LORD LEVEL CALCULATIONS DEEP VERIFICATION ===',
-        );
-
-        // Test castle lord level calculations
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Castle lord level iteration ${i + 1}: Details: ${result.details}',
-          );
-
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Castle lord level calculations deep verification passed!');
-      });
+    test('Castelo Grande: linha 6 tem 12 torres, 2 muralhas e 2 barbicões', () {
+      final six = castle(type: 6, column: 6).defenses;
+      expect(six, startsWith('12 torres, '));
+      expect(six, contains('2 muralhas'));
+      expect(six, contains('2 barbicões'));
+      expect(six, isNot(matches(RegExp(r'\dd\d'))));
     });
 
-    group('Edge Cases and Special Scenarios Deep Verification', () {
-      test('Abandoned Castle with No Lord or Garrison - Table 4.31 Accuracy', () {
-        print(
-          '\n=== EDGE CASE: ABANDONED CASTLE NO LORD OR GARRISON DEEP VERIFICATION ===',
+    test('rumores: 3 = 1d3, 4-5 = 1d3+1, 6 = 1d4+1, demais nenhum', () {
+      int rumors(int type) {
+        final m = RegExp(
+          r'Tem (\d+) rumores',
+        ).firstMatch(castle(type: type).rumors);
+        return m == null ? 0 : int.parse(m.group(1)!);
+      }
+
+      for (var i = 0; i < 50; i++) {
+        expect(rumors(1), 0);
+        expect(rumors(2), 0);
+        expect(rumors(3), inInclusiveRange(1, 3));
+        expect(rumors(4), inInclusiveRange(2, 4));
+        expect(rumors(5), inInclusiveRange(2, 4));
+        expect(rumors(6), inInclusiveRange(2, 5));
+      }
+    });
+  });
+
+  group('Tabela 4.31 - Detalhando Castelos e Fortes (Guia Ermos p. 68)', () {
+    test('uma rolagem por coluna', () {
+      final result = castle(
+        age: 6,
+        condition: 6,
+        occupants: 3,
+        lord: 1,
+        garrison: 1,
+        special: 2,
+      );
+      expect(result.age, 'Construído em eras ancestrais');
+      expect(result.condition, 'Em ruínas');
+      expect(result.occupants, 'Humanos');
+      expect(result.lord, 'Humano nobre');
+      expect(result.garrison, matches(RegExp(r'^\d+ soldados$')));
+      expect(result.special, 'Está sob cerco');
+    });
+
+    test('castelos abandonados não têm Lorde nem Guarnição', () {
+      for (var roll = 1; roll <= 6; roll++) {
+        final result = castle(occupants: 1, lord: roll, garrison: roll);
+        expect(result.occupants, 'Abandonado');
+        expect(result.lord, startsWith('Nenhum'));
+        expect(result.garrison, startsWith('Nenhuma'));
+      }
+    });
+
+    test('lorde com nível já rolado', () {
+      for (var i = 0; i < 30; i++) {
+        final lord = castle(lord: 4).lord;
+        final level = int.parse(
+          RegExp(r'(\d+) níveis').firstMatch(lord)!.group(1)!,
         );
+        expect(lord, startsWith('Guerreiro'));
+        expect(level, inInclusiveRange(11, 20));
+      }
+    });
+  });
 
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Abandoned no lord/garrison iteration ${i + 1}: Occupants: ${result.occupants}',
-          );
-
-          // Verify abandoned castles can exist
-          expect(validOccupants.contains(result.occupants), isTrue);
+  group('Tabela 4.32 - Outros Ocupantes (Guia Ermos p. 68)', () {
+    test('Ocupantes 6 usa a coluna do terreno, um só ocupante', () {
+      const columns = {
+        HexTerrain.plain: [
+          'Humanos',
+          'Elfos',
+          'Sibilantes',
+          'Gnoll',
+          'Hobgoblin',
+          'Kawamung',
+        ],
+        HexTerrain.forest: [
+          'Humanos',
+          'Elfos',
+          'Sibilantes',
+          'Gnoll',
+          'Hobgoblin',
+          'Kawamung',
+        ],
+        HexTerrain.hill: [
+          'Humanos',
+          'Anões',
+          'Ogro',
+          'Orc',
+          'Kawamung',
+          'Trogloditas',
+        ],
+        HexTerrain.mountain: [
+          'Humanos',
+          'Anões',
+          'Ogro',
+          'Orc',
+          'Kawamung',
+          'Trogloditas',
+        ],
+        HexTerrain.swamp: [
+          'Humanos',
+          'Elfos',
+          'Goblin',
+          'Hobgoblin',
+          'Sibilantes',
+          'Homem Lagarto',
+        ],
+        HexTerrain.desert: [
+          'Humanos',
+          'Goblin',
+          'Orc',
+          'Drakold',
+          'Kawamung',
+          'Sibilantes',
+        ],
+        HexTerrain.glacier: [
+          'Humanos',
+          'Anões',
+          'Orc',
+          'Goblin',
+          'Ogro',
+          'Hobgoblin',
+        ],
+        HexTerrain.ocean: [
+          'Humanos',
+          'Orc',
+          'Hobgoblin',
+          'Goblin',
+          'Homem Lagarto',
+          'Sahuagin',
+        ],
+      };
+      for (final entry in columns.entries) {
+        for (var roll = 1; roll <= 6; roll++) {
+          final result = castle(terrain: entry.key, occupants: 6, other: roll);
+          expect(result.occupants, entry.value[roll - 1]);
+          expect(result.details, contains('Tabela 4.32'));
         }
+      }
+    });
 
-        print(
-          '✅ Abandoned castle no lord or garrison deep verification passed!',
-        );
-      });
-
-      test('Castle with Special Features - Table 4.31 Accuracy', () {
-        print(
-          '\n=== EDGE CASE: CASTLE WITH SPECIAL FEATURES DEEP VERIFICATION ===',
-        );
-
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Special features iteration ${i + 1}: Details: ${result.details}',
-          );
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print('✅ Castle with special features deep verification passed!');
-      });
-
-      test('Castle Age and Condition Correlation - Table 4.31 Accuracy', () {
-        print(
-          '\n=== EDGE CASE: CASTLE AGE AND CONDITION CORRELATION DEEP VERIFICATION ===',
-        );
-
-        for (int i = 0; i < 50; i++) {
-          final result = service.generateDetailedCastleFort();
-          print(
-            'Age and condition iteration ${i + 1}: Details: ${result.details}',
-          );
-          // Verify details contains castle fort information
-          expect(result.details, contains('Tipo:'));
-          expect(result.details, contains('Tamanho:'));
-          expect(result.details, contains('Defesas:'));
-          expect(result.details, contains('Ocupantes:'));
-        }
-
-        print(
-          '✅ Castle age and condition correlation deep verification passed!',
-        );
-      });
+    test('gerador aleatório respeita as colunas do terreno', () {
+      const allowed = {
+        'Abandonado',
+        'Humanos',
+        'Anões',
+        'Orc',
+        'Goblin',
+        'Ogro',
+        'Hobgoblin',
+      };
+      for (var i = 0; i < 200; i++) {
+        final result = service.generateCastleFort(terrain: HexTerrain.glacier);
+        expect(allowed, contains(result.occupants));
+      }
     });
   });
 }

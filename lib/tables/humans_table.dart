@@ -5,9 +5,13 @@ import 'base_table.dart';
 
 /// Tabela A13.11 - Humanos e Semi-Humanos
 ///
-/// Esta tabela gera encontros com humanos e semi-humanos,
-/// organizados por nível de dificuldade do grupo de aventureiros.
-class HumansTable extends MonsterTable<dynamic> {
+/// Fonte: OD2 Guia de Campanha: Ermos, Apêndice C, p. 96. Dado 2d6
+/// (resultados 2 a 12). Nas colunas por nível, 2 e 12 mandam rolar de novo
+/// (2d6) na coluna Especial.
+///
+/// A tabela não traz número ao lado dos grupos; o tamanho de cada grupo é
+/// descrito no Livro de Monstros & Inimigos (LB3).
+class HumansTable extends LeveledEncounterTable {
   @override
   String get tableName => 'Tabela A13.11 - Humanos e Semi-Humanos';
 
@@ -15,102 +19,92 @@ class HumansTable extends MonsterTable<dynamic> {
   String get description => 'Tabela de humanos e semi-humanos por nível';
 
   @override
+  String get source => 'Guia de Campanha: Ermos, p. 96';
+
+  @override
   int get columnCount => 4;
 
   @override
-  DifficultyLevel get difficultyLevel => DifficultyLevel.custom2d6; // 2D6 conforme especificação
+  DifficultyLevel get difficultyLevel => DifficultyLevel.custom2d6;
 
   @override
-  TerrainType get terrainType => TerrainType.subterranean; // Não aplicável para esta tabela
+  TerrainType get terrainType => TerrainType.any; // Não aplicável
 
   @override
-  List<List<dynamic>> get columns => [
-    // Coluna 1: Iniciantes (1º a 2º Nível)
+  int get minRoll => 2;
+
+  @override
+  int get maxRoll => 12;
+
+  @override
+  String get diceNotation => '2d6';
+
+  static const _special = EncounterEntry.roll(
+    TableReference.humansSpecialColumn,
+  );
+
+  @override
+  List<List<EncounterEntry>> get columns => _columns;
+
+  static const List<List<EncounterEntry>> _columns = [
+    // 1º e 2º nível (2 a 12)
     [
-      MonsterType.caveMen, // Especial
-      MonsterType.cultists,
-      MonsterType.noviceAdventurers,
-      MonsterType.mercenaries,
-      MonsterType.patrols,
-      MonsterType.commonMen,
-      MonsterType.merchants,
-      MonsterType.bandits,
-      MonsterType.nobles,
-      MonsterType.nomads,
-      MonsterType.caveMen, // Especial
+      _special,
+      EncounterEntry(MonsterType.cultists),
+      EncounterEntry(MonsterType.noviceAdventurers),
+      EncounterEntry(MonsterType.mercenaries),
+      EncounterEntry(MonsterType.patrols),
+      EncounterEntry(MonsterType.commonMen),
+      EncounterEntry(MonsterType.merchants),
+      EncounterEntry(MonsterType.bandits),
+      EncounterEntry(MonsterType.nobles),
+      EncounterEntry(MonsterType.nomads),
+      _special,
     ],
-    // Coluna 2: Heroicos (3º a 5º Nível)
+    // 3º a 5º nível
     [
-      MonsterType.caveMen, // Especial
-      MonsterType.cultists,
-      MonsterType.noviceAdventurers,
-      MonsterType.mercenaries,
-      MonsterType.patrols,
-      MonsterType.commonMen,
-      MonsterType.merchants,
-      MonsterType.bandits,
-      MonsterType.nobles,
-      MonsterType.nomads,
-      MonsterType.caveMen, // Especial
+      _special,
+      EncounterEntry(MonsterType.cultists),
+      EncounterEntry(MonsterType.experiencedAdventurers),
+      EncounterEntry(MonsterType.mercenaries),
+      EncounterEntry(MonsterType.patrols),
+      EncounterEntry(MonsterType.commonMen),
+      EncounterEntry(MonsterType.merchants),
+      EncounterEntry(MonsterType.bandits),
+      EncounterEntry(MonsterType.nobles),
+      EncounterEntry(MonsterType.nomads),
+      _special,
     ],
-    // Coluna 3: Avançado (6º Nível ou Maior)
+    // 6º nível ou maior
     [
-      MonsterType.caveMen, // Especial
-      MonsterType.cultists,
-      MonsterType.noviceAdventurers,
-      MonsterType.mercenaries,
-      MonsterType.patrols,
-      MonsterType.commonMen,
-      MonsterType.merchants,
-      MonsterType.bandits,
-      MonsterType.nobles,
-      MonsterType.nomads,
-      MonsterType.caveMen, // Especial
+      _special,
+      EncounterEntry(MonsterType.cultists),
+      EncounterEntry(MonsterType.experiencedAdventurers),
+      EncounterEntry(MonsterType.mercenaries),
+      EncounterEntry(MonsterType.patrols),
+      EncounterEntry(MonsterType.commonMen),
+      EncounterEntry(MonsterType.merchants),
+      EncounterEntry(MonsterType.bandits),
+      EncounterEntry(MonsterType.nobles),
+      EncounterEntry(MonsterType.nomads),
+      _special,
     ],
-    // Coluna 4: Especial
+    // Especial
     [
-      MonsterType.caveMen,
-      MonsterType.halflings,
-      MonsterType.elves,
-      MonsterType.fanatics,
-      MonsterType.fanatics,
-      MonsterType.berserkers,
-      MonsterType.berserkers,
-      MonsterType.dwarves,
-      MonsterType.dwarves,
-      MonsterType.gnomes,
+      EncounterEntry(MonsterType.caveMen),
+      EncounterEntry(MonsterType.halflings),
+      EncounterEntry(MonsterType.elves),
+      EncounterEntry(MonsterType.elves),
+      EncounterEntry(MonsterType.fanatics),
+      EncounterEntry(MonsterType.fanatics),
+      EncounterEntry(MonsterType.berserkers),
+      EncounterEntry(MonsterType.berserkers),
+      EncounterEntry(MonsterType.dwarves),
+      EncounterEntry(MonsterType.dwarves),
+      EncounterEntry(MonsterType.gnomes),
     ],
   ];
 
-  /// Obtém o resultado para iniciantes (1º a 2º Nível)
-  dynamic getBeginners(int roll) => getColumnValue(1, roll);
-
-  /// Obtém o resultado para heroicos (3º a 5º Nível)
-  dynamic getHeroic(int roll) => getColumnValue(2, roll);
-
-  /// Obtém o resultado para avançado (6º Nível ou Maior)
-  dynamic getAdvanced(int roll) => getColumnValue(3, roll);
-
-  /// Obtém o resultado especial
-  dynamic getSpecial(int roll) => getColumnValue(4, roll);
-
-  /// Obtém o resultado baseado no nível do grupo
-  dynamic getByPartyLevel(PartyLevel partyLevel, int roll) {
-    switch (partyLevel) {
-      case PartyLevel.beginners:
-        return getBeginners(roll);
-      case PartyLevel.heroic:
-        return getHeroic(roll);
-      case PartyLevel.advanced:
-        return getAdvanced(roll);
-    }
-  }
-
-  /// Obtém o resultado especial baseado no roll
-  dynamic getSpecialResult(int roll) {
-    if (roll == 2 || roll == 6) {
-      return getSpecial(roll);
-    }
-    return getByPartyLevel(PartyLevel.beginners, roll);
-  }
+  /// Obtém o resultado da coluna Especial (2d6).
+  EncounterEntry getSpecial(int roll) => getColumnValue(4, roll);
 }

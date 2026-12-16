@@ -8,6 +8,7 @@ import '../enums/table_enums.dart';
 import 'dungeon_data_service.dart';
 import 'room_generation_service.dart';
 import 'room_size_calculator.dart';
+import '../utils/dice_roller.dart';
 
 /// Gerador de masmorras refatorado com estrutura mais profissional
 /// Utiliza serviços especializados para cada responsabilidade
@@ -15,15 +16,22 @@ class DungeonGeneratorRefactored {
   final DungeonDataService _dungeonDataService;
   final RoomGenerationService _roomGenerationService;
   final RoomSizeCalculator _roomSizeCalculator;
+  final DiceRoller _dice;
 
+  /// [dice] é repassado aos serviços padrão (use `DiceRoller.withSeed` para
+  /// gerar masmorras reproduzíveis).
   DungeonGeneratorRefactored({
     DungeonDataService? dungeonDataService,
     RoomGenerationService? roomGenerationService,
     RoomSizeCalculator? roomSizeCalculator,
-  }) : _dungeonDataService = dungeonDataService ?? DungeonDataService(),
+    DiceRoller? dice,
+  }) : _dice = dice ?? DiceRoller(),
+       _dungeonDataService =
+           dungeonDataService ?? DungeonDataService(dice: dice),
        _roomGenerationService =
-           roomGenerationService ?? RoomGenerationService(),
-       _roomSizeCalculator = roomSizeCalculator ?? RoomSizeCalculator();
+           roomGenerationService ?? RoomGenerationService(dice: dice),
+       _roomSizeCalculator =
+           roomSizeCalculator ?? RoomSizeCalculator(dice: dice);
 
   /// Gera uma masmorra completa
   Dungeon generate({
@@ -93,6 +101,7 @@ class DungeonGeneratorRefactored {
         dungeonData,
         treasureLevel: treasureLevel,
         useTreasureByLevel: useTreasureByLevel,
+        dice: _dice,
       );
       rooms.add(room);
     }

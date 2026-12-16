@@ -31,7 +31,7 @@ void main() {
         expect(DungeonBuilder.unknown.description, equals('Desconhecido'));
         expect(DungeonBuilder.cultists.description, equals('Cultistas'));
         expect(DungeonBuilder.ancestralCivilization.description,
-            equals('Civilização Ancestral'));
+            equals('Civilização'));
         expect(DungeonBuilder.dwarves.description, equals('Anões'));
         expect(DungeonBuilder.mages.description, equals('Magos'));
         expect(DungeonBuilder.giants.description, equals('Gigantes'));
@@ -50,7 +50,7 @@ void main() {
         expect(DungeonStatus.disappeared.description, equals('Desaparecidos'));
         expect(DungeonStatus.lost.description, equals('Perdidos'));
         expect(DungeonStatus.inAnotherLocation.description,
-            equals('em outro local'));
+            equals('Em outro local'));
       });
 
       test('should have all expected values', () {

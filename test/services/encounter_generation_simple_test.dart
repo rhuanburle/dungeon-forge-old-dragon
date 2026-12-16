@@ -199,7 +199,8 @@ void main() {
 
             // Test adjusted quantity calculation (UI functionality)
             final adjustedQuantity = encounter.getAdjustedQuantity(0.5);
-            if (!encounter.isSolitary) {
+            // Grupos de Humanos (A13.11) não têm número e não são ajustados.
+            if (!encounter.isSolitary && !encounter.quantityUnspecified) {
               expect(adjustedQuantity, greaterThan(encounter.quantity));
             } else {
               expect(adjustedQuantity, equals(encounter.quantity));

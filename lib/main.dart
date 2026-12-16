@@ -1,86 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
-import 'app/app_pages.dart';
-import 'app/app_routes.dart';
-import 'theme/app_colors.dart';
-
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
+import 'app/secoes.dart';
+import 'presentation/features/main/main_page.dart';
+import 'services/salvos_service.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  usePathUrlStrategy();
   await Hive.initFlutter();
-  runApp(const MyApp());
+  await SalvosService.instance.abrir();
+  runApp(const DungeonForgeApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class DungeonForgeApp extends StatelessWidget {
+  const DungeonForgeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Dungeon Forge',
-      theme: ThemeData(
-        colorScheme: ColorScheme.dark(
-          primary: AppColors.primary,
-          secondary: AppColors.primaryDark,
-          surface: const Color(0xFF2a2a2a),
-          onSurface: Colors.white,
-          onPrimary: Colors.black,
-          onSecondary: Colors.black,
-        ),
-        useMaterial3: true,
-        fontFamily: 'monospace',
-        dialogTheme: DialogThemeData(
-          backgroundColor: const Color(0xFF2a2a2a),
-          surfaceTintColor: Colors.transparent,
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        textTheme: const TextTheme(
-          bodyLarge: TextStyle(color: Colors.white),
-          bodyMedium: TextStyle(color: Colors.white),
-          titleLarge: TextStyle(color: Colors.white),
-          titleMedium: TextStyle(color: Colors.white),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFF1a1a1a),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: AppColors.primaryDark),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: AppColors.primaryDark),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: AppColors.primary, width: 2),
-          ),
-          hintStyle: TextStyle(color: Colors.grey.shade400),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
-          ),
-        ),
+      theme: AppTheme.light,
+      onGenerateRoute: (settings) => PageRouteBuilder(
+        settings: settings,
+        pageBuilder: (_, _, _) =>
+            MainPage(inicial: Secao.porCaminho(settings.name)),
       ),
-      initialRoute: AppRoutes.home,
-      getPages: AppPages.routes,
     );
   }
 }

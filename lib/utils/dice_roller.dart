@@ -69,6 +69,18 @@ class DiceRoller {
     return List.generate(times, (_) => roll(diceRoll));
   }
 
+  /// Rola [times] dados de [sides] lados e soma (ex.: `rollDice(2, 6)` = 2d6).
+  ///
+  /// É o ponto único usado pelos geradores; testes podem sobrescrever este
+  /// método para injetar resultados determinísticos.
+  int rollDice(int times, int sides) {
+    final diceType = DiceType.values.firstWhere(
+      (d) => d.sides == sides,
+      orElse: () => throw ArgumentError('Unsupported dice type: d$sides'),
+    );
+    return roll(DiceRoll(type: diceType, quantity: times));
+  }
+
   // Métodos de conveniência para compatibilidade com código existente
   static int rollStatic(int times, int sides) {
     final roller = DiceRoller();

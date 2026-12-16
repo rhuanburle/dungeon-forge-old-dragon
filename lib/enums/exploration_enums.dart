@@ -3,6 +3,22 @@
 /// ========================================
 library;
 
+/// Terrenos de um Hex dos Ermos (colunas das tabelas 4.2, 4.23, 4.32 e 4.38
+/// do Guia de Campanha: Ermos). O livro não usa "Subterrâneo" nessas tabelas.
+enum HexTerrain {
+  ocean('Oceano'),
+  glacier('Geleira'),
+  swamp('Pântano'),
+  forest('Floresta'),
+  plain('Planície'),
+  desert('Deserto'),
+  hill('Colina'),
+  mountain('Montanha');
+
+  const HexTerrain(this.description);
+  final String description;
+}
+
 /// Enum para representar tipos de descoberta (Tabela 4.3)
 enum DiscoveryType {
   ancestralDiscoveries('Descobertas Ancestrais'),
@@ -48,7 +64,7 @@ enum AncestralMaterial {
   ashes('Cinzas'),
   sandOrEarth('Areia ou Terra'),
   vegetation('Mato'),
-  stone('Pedra'),
+  stone('Pedras'),
   vines('Vinhas'),
   webs('Teias');
 
@@ -173,7 +189,9 @@ enum LairType {
   final String description;
 }
 
-/// Enum para representar ocupação de covis
+/// Enum para representar ocupação de covis (Tabela 4.13, coluna Ocupação).
+/// `halfOccupiedNests` é a linha 4 (2 em 1d6); o nome é histórico e não
+/// tem relação com ninhos.
 enum LairOccupation {
   emptyAndAbandoned('Vazio e Abandonado: provavelmente sem encontros'),
   empty('Vazio: chance de 1 em 1d6 do ocupante retornar a cada turno'),
@@ -244,7 +262,9 @@ enum NaturalDangerType {
   volcanicEruptions('Erupções vulcânicas'),
   fumaroles('Fumarolas'),
   mudVolcano('Vulcão de lama'),
-  altitude('Altitude');
+  altitude('Altitude'),
+  bog('Atoleiro'),
+  forestFire('Incêndio florestal');
 
   const NaturalDangerType(this.description);
   final String description;

@@ -1,15 +1,22 @@
 // services/encounter_generation_service.dart
 
+import '../enums/dice_enums.dart';
 import '../enums/table_enums.dart';
 import '../models/encounter_generation.dart';
-import '../tables/table_manager.dart';
+import '../tables/animals_table.dart';
 import '../tables/base_table.dart';
+import '../tables/table_manager.dart';
 import '../utils/dice_roller.dart';
 
-/// Serviço para geração de encontros baseado nas tabelas A13
+/// Gera encontros com as tabelas A13 do OD2 Guia de Campanha: Ermos
+/// (Apêndice C, pp. 86-97) e faz o teste de encontro da Tabela 3.1 (p. 38).
 class EncounterGenerationService {
   final TableManager _tableManager;
   final DiceRoller _diceRoller;
+
+  /// Limite de segurança para cadeias "Jogue na Tabela ...". A maior cadeia
+  /// possível no livro tem 4 tabelas (Terreno → Qualquer → Humanos → Especial).
+  static const int _maxChain = 6;
 
   EncounterGenerationService({
     TableManager? tableManager,
@@ -17,568 +24,251 @@ class EncounterGenerationService {
   }) : _tableManager = tableManager ?? TableManager(),
        _diceRoller = diceRoller ?? DiceRoller();
 
-  /// Gera um encontro baseado na requisição fornecida
+  // ---------------------------------------------------------------------------
+  // Geração de encontro (tabelas A13)
+  // ---------------------------------------------------------------------------
+
+  /// Gera um encontro, seguindo as instruções "Jogue na Tabela ..." até
+  /// chegar a um monstro e rolando a quantidade impressa na célula.
   EncounterGeneration generateEncounter(EncounterGenerationRequest request) {
-    // Obtém a tabela apropriada para o terreno
-    final table = _getTableForTerrain(request.terrainType);
+    final tableTerrain = resolveTableTerrain(
+      request.terrainType,
+      neighborTerrain: request.neighborTerrain,
+    );
+    final chain = <EncounterStep>[];
 
-    // Determina o roll baseado na tabela e na dificuldade selecionada
-    final roll = _rollForTable(table, request.difficultyLevel);
+    // 1. Tabela do terreno.
+    final table = _tableManager.encounterTableFor(tableTerrain);
+    final topSides = tableTerrain == TerrainType.extraplanar
+        ? table
+              .diceSides // A13.10 usa sempre 1d8
+        : request.difficultyLevel.diceSides;
+    final topRoll = _rollDie(topSides);
+    var entry = table.getByPartyLevel(request.partyLevel, topRoll);
+    chain.add(_step(table, _shortName(table), '1d$topSides', topRoll, entry));
 
-    // Obtém o resultado da tabela baseado no nível do grupo
-    final result = _getResultFromTable(table, request.partyLevel, roll);
+    // 2. Segue as referências para subtabelas.
+    var fromHumans = false;
+    while (entry.isReference) {
+      if (chain.length >= _maxChain) {
+        throw StateError('Cadeia de tabelas longa demais: $chain');
+      }
+      final reference = entry.reference!;
+      switch (reference) {
+        case TableReference.animalsTable:
+          final animals = _tableManager.animalsTable;
+          if (!AnimalsTable.hasTerrain(tableTerrain)) {
+            throw StateError(
+              'A Tabela A13.12 não tem coluna para ${tableTerrain.description}',
+            );
+          }
+          final roll = _rollDie(6);
+          entry = animals.getByTerrain(tableTerrain, roll);
+          chain.add(_step(animals, 'Animais', '1d6', roll, entry));
+        case TableReference.anyTableI:
+        case TableReference.anyTableII:
+        case TableReference.anyTableIII:
+          // A A13.9 também segue a dificuldade escolhida (Guia Ermos p. 86).
+          final any = _tableManager.anyHabitatTable;
+          final sides = request.difficultyLevel.diceSides;
+          final roll = _rollDie(sides);
+          final column = reference.index - TableReference.anyTableI.index + 1;
+          entry = any.getColumnValue(column, roll);
+          chain.add(
+            _step(any, 'Qualquer ${_roman(column)}', '1d$sides', roll, entry),
+          );
+        case TableReference.humansTable:
+          // A coluna da A13.11 é a do nível do grupo.
+          final humans = _tableManager.humansTable;
+          final roll = _roll2d6();
+          entry = humans.getByPartyLevel(request.partyLevel, roll);
+          chain.add(_step(humans, 'Humanos', '2d6', roll, entry));
+          fromHumans = true;
+        case TableReference.humansSpecialColumn:
+          final humans = _tableManager.humansTable;
+          final roll = _roll2d6();
+          entry = humans.getSpecial(roll);
+          chain.add(_step(humans, 'Humanos (Especial)', '2d6', roll, entry));
+          fromHumans = true;
+        case TableReference.extraplanarTableI:
+        case TableReference.extraplanarTableII:
+        case TableReference.extraplanarTableIII:
+          final extra = _tableManager.extraplanarTable;
+          final roll = _rollDie(8);
+          final column =
+              reference.index - TableReference.extraplanarTableI.index + 1;
+          entry = extra.getColumnValue(column, roll);
+          chain.add(
+            _step(extra, 'Extraplanar ${_roman(column)}', '1d8', roll, entry),
+          );
+      }
+    }
 
-    // Determina se é um encontro solitário
-    final isSolitary = _isSolitaryEncounter(result);
-
-    // Calcula a quantidade de monstros
-    final quantity = _calculateQuantity(result, isSolitary);
-
-    // Determina o tipo de monstro
-    final monsterType = _determineMonsterType(result, request.terrainType);
+    // 3. Quantidade da célula final.
+    final quantityUnspecified = fromHumans;
+    final isSolitary = entry.isSolitary && !quantityUnspecified;
+    final quantity = entry.quantity != null
+        ? rollExpression(entry.quantity!)
+        : 1;
+    final heads = entry.heads != null ? rollExpression(entry.heads!) : null;
 
     return EncounterGeneration(
       terrainType: request.terrainType,
+      tableTerrain: tableTerrain,
       difficultyLevel: request.difficultyLevel,
       partyLevel: request.partyLevel,
-      roll: roll,
-      monsterType: monsterType,
+      roll: topRoll,
+      monsterType: entry.monster!,
       quantity: quantity,
       isSolitary: isSolitary,
+      quantityExpression: entry.quantity,
+      quantityUnspecified: quantityUnspecified,
+      chain: List.unmodifiable(chain),
+      hydraHeadsExpression: entry.heads,
+      hydraHeads: heads,
     );
   }
 
-  /// Rola o dado apropriado para a tabela
-  int _rollForTable(dynamic table, DifficultyLevel selectedDifficulty) {
-    // Se a tabela tem dados customizados, usa eles
-    if (table is MonsterTable) {
-      final tableDifficulty = table.difficultyLevel;
-
-      // Tratamento especial para 2d6
-      if (tableDifficulty == DifficultyLevel.custom2d6) {
-        final roll = DiceRoller.rollStatic(2, 6); // 2d6 real
-        if (roll < 2 || roll > 12) {
-          throw ArgumentError('Roll deve estar entre 2 e 12 para 2d6');
-        }
-        return roll;
-      }
-
-      // Para tabelas com dados customizados (como Extraplanar com 1d8), usa os dados da tabela
-      if (tableDifficulty == DifficultyLevel.custom8) {
-        final roll = DiceRoller.rollStatic(1, 8); // 1d8
-        if (roll < 1 || roll > 8) {
-          throw ArgumentError('Roll deve estar entre 1 e 8 para 1d8');
-        }
-        return roll;
-      }
-
-      // Para tabelas padrão, usa a dificuldade selecionada pelo usuário
-      final diceSides = selectedDifficulty.diceSides;
-      final roll = DiceRoller.rollStatic(1, diceSides);
-
-      if (roll < 1 || roll > diceSides) {
-        throw ArgumentError('Roll deve estar entre 1 e $diceSides');
-      }
-
-      return roll;
+  /// Terreno cuja tabela é usada. Oceanos não têm tabela: usa-se a do
+  /// terreno vizinho ou a A13.9 (Guia Ermos p. 86, "Encontros em Oceanos").
+  static TerrainType resolveTableTerrain(
+    TerrainType terrain, {
+    TerrainType? neighborTerrain,
+  }) {
+    if (terrain != TerrainType.oceans) return terrain;
+    if (neighborTerrain == null || neighborTerrain == TerrainType.oceans) {
+      return TerrainType.any;
     }
-
-    // Fallback para dificuldade padrão
-    final diceSides = selectedDifficulty.diceSides;
-    final roll = DiceRoller.rollStatic(1, diceSides);
-
-    if (roll < 1 || roll > diceSides) {
-      throw ArgumentError('Roll deve estar entre 1 e $diceSides');
-    }
-
-    return roll;
+    return neighborTerrain;
   }
 
-  /// Obtém a tabela apropriada para o terreno
-  dynamic _getTableForTerrain(TerrainType terrain) {
+  /// Rola uma expressão de quantidade do livro: "3", "2d4", "10d4" ou
+  /// "5+1d3".
+  int rollExpression(String expression) {
+    final exp = expression.replaceAll(' ', '').toLowerCase();
+    final match = RegExp(r'^(?:(\d+)\+)?(\d+)d(\d+)$').firstMatch(exp);
+    if (match != null) {
+      final base = int.parse(match[1] ?? '0');
+      final times = int.parse(match[2]!);
+      final sides = int.parse(match[3]!);
+      return base + _roll(times, sides);
+    }
+    final fixed = int.tryParse(exp);
+    if (fixed != null) return fixed;
+    throw FormatException('Expressão de dados inválida: $expression');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Teste de encontro aleatório (Tabela 3.1)
+  // ---------------------------------------------------------------------------
+
+  /// Dado do teste de encontro por terreno (Guia Ermos p. 38, Tabela 3.1):
+  /// Planície e Colina d6; Deserto, Geleira e Pântano d8; Floresta e
+  /// Montanha d10. Nulo para terrenos que a tabela não cobre (Subterrâneo,
+  /// Qualquer Habitat, Extraplanar e Oceanos).
+  static int? encounterCheckDie(TerrainType terrain) {
     switch (terrain) {
-      case TerrainType.subterranean:
-        return _tableManager.subterraneanEncounterTable;
       case TerrainType.plains:
-        return _tableManager.plainsEncounterTable;
       case TerrainType.hills:
-        return _tableManager.hillsEncounterTable;
-      case TerrainType.mountains:
-        return _tableManager.mountainsEncounterTable;
-      case TerrainType.swamps:
-        return _tableManager.swampsEncounterTable;
-      case TerrainType.glaciers:
-        return _tableManager.glaciersEncounterTable;
+        return 6;
       case TerrainType.deserts:
-        return _tableManager.desertsEncounterTable;
+      case TerrainType.glaciers:
+      case TerrainType.swamps:
+        return 8;
       case TerrainType.forests:
-        return _tableManager.forestsEncounterTable;
+      case TerrainType.mountains:
+        return 10;
+      case TerrainType.subterranean:
       case TerrainType.any:
-        return _tableManager.anyHabitatTable;
       case TerrainType.extraplanar:
-        return _tableManager.extraplanarTable;
-      default:
-        throw ArgumentError('Terreno não suportado: $terrain');
+      case TerrainType.oceans:
+        return null;
     }
   }
 
-  /// Obtém o resultado da tabela baseado no nível do grupo
-  dynamic _getResultFromTable(dynamic table, PartyLevel partyLevel, int roll) {
-    // Handle animals table which uses terrain-based methods
-    if (table.runtimeType.toString().contains('AnimalsTable')) {
-      // For animals table, we need to adjust roll to 1-6 range
-      final adjustedRoll = ((roll - 1) % 6) + 1;
-      // For animals table, we need terrain context - use subterranean as default
-      return table.getSubterranean(adjustedRoll);
+  /// Faz um teste de encontro aleatório: 1 chance (Hex Normal), 1-2
+  /// (Perigoso) ou 1-3 (Extremo) no dado do terreno (Guia Ermos p. 38).
+  EncounterCheck checkForEncounter({
+    required TerrainType terrain,
+    required DangerLevel danger,
+    EncounterCheckReason reason = EncounterCheckReason.enteredHex,
+  }) {
+    final sides = encounterCheckDie(terrain);
+    if (sides == null) {
+      throw ArgumentError(
+        'A Tabela 3.1 não define chance de encontro para '
+        '${terrain.description}',
+      );
     }
-
-    // Handle extraplanar table which uses 1D8
-    if (table.runtimeType.toString().contains('ExtraplanarTable')) {
-      // For extraplanar table, we need to adjust roll to 1-8 range
-      final adjustedRoll = ((roll - 1) % 8) + 1;
-      return table.getByPartyLevel(partyLevel, adjustedRoll);
-    }
-
-    // Handle humans table which uses 2D6
-    if (table.runtimeType.toString().contains('HumansTable')) {
-      // For humans table, we need to adjust roll to 2-12 range (2d6)
-      // Since roll is already 2-12 from 2d6, we can use it directly
-      return table.getByPartyLevel(partyLevel, roll);
-    }
-
-    // Try to use getByPartyLevel method first (for tables like AnyHabitatTable)
-    if (table.runtimeType.toString().contains('AnyHabitatTable')) {
-      return table.getByPartyLevel(partyLevel, roll);
-    }
-
-    // Fallback to individual methods for tables that don't have getByPartyLevel
-    switch (partyLevel) {
-      case PartyLevel.beginners:
-        return table.getBeginners(roll);
-      case PartyLevel.heroic:
-        return table.getHeroic(roll);
-      case PartyLevel.advanced:
-        return table.getAdvanced(roll);
-    }
+    return EncounterCheck(
+      terrain: terrain,
+      danger: danger,
+      reason: reason,
+      dieSides: sides,
+      roll: _rollDie(sides),
+    );
   }
 
-  /// Determina se o encontro é solitário
-  bool _isSolitaryEncounter(dynamic result) {
-    // Encontros solitários não têm quantidade especificada
-    // Por enquanto, vamos usar uma lógica simples baseada no tipo
-    if (result is MonsterType) {
-      // Alguns monstros são naturalmente solitários
-      return _isSolitaryMonster(result);
-    }
-    return false;
+  /// Testes de um dia num Hex (Guia Ermos p. 39, "Frequência"): um teste ao
+  /// adentrar o Hex, mais um teste extra se o grupo Explorar e outro se
+  /// Caçar.
+  List<EncounterCheck> checksForHex({
+    required TerrainType terrain,
+    required DangerLevel danger,
+    bool exploring = false,
+    bool hunting = false,
+  }) {
+    return [
+      checkForEncounter(terrain: terrain, danger: danger),
+      if (exploring)
+        checkForEncounter(
+          terrain: terrain,
+          danger: danger,
+          reason: EncounterCheckReason.explore,
+        ),
+      if (hunting)
+        checkForEncounter(
+          terrain: terrain,
+          danger: danger,
+          reason: EncounterCheckReason.hunt,
+        ),
+    ];
   }
 
-  /// Verifica se um monstro é naturalmente solitário
-  bool _isSolitaryMonster(MonsterType monsterType) {
-    // Lista de monstros que são naturalmente solitários baseada nas tabelas A13
-    const solitaryMonsters = {
-      // Subterrâneo - Tabela A13.1
-      MonsterType.otyugh,
-      MonsterType.roper,
-      MonsterType.beholder,
-      MonsterType.oldBoneDragon,
-      MonsterType.ochreJelly,
-      MonsterType.rustMonster,
-      MonsterType.maceTail,
-      MonsterType.grayOoze,
-      MonsterType.carrionWorm,
-      MonsterType.gelatinousCube,
-      MonsterType.boneDragon,
-      MonsterType.shriekerFungus,
-      MonsterType.drider,
-      MonsterType.brainDevourer,
+  // ---------------------------------------------------------------------------
+  // Auxiliares
+  // ---------------------------------------------------------------------------
 
-      // Planícies - Tabela A13.2
-      MonsterType.insectSwarm,
-      MonsterType.basilisk,
-      MonsterType.chimera,
-      MonsterType.bulette,
-      MonsterType.sphinx,
-      MonsterType.cyclops,
-      MonsterType.oldBlueDragon,
-      MonsterType.treant,
-      MonsterType.gorgon,
-
-      // Colinas - Tabela A13.3
-      MonsterType.werewolf,
-      MonsterType.cockatrice,
-      MonsterType.ettin,
-      MonsterType.oldGoldenDragon,
-      MonsterType.boneGolem,
-      MonsterType.deathKnight,
-      MonsterType.hillGiant,
-
-      // Montanhas - Tabela A13.4
-      MonsterType.fireGiant2,
-      MonsterType.oldRedDragon,
-      MonsterType.harpy,
-      MonsterType.giantEagle,
-      MonsterType.wyvern,
-
-      // Pântanos - Tabela A13.5
-      MonsterType.medusa,
-      MonsterType.fleshGolem,
-      MonsterType.witch,
-      MonsterType.blackNaga,
-      MonsterType.willOWisp,
-      MonsterType.oldBlackDragon,
-      MonsterType.giantViper,
-      MonsterType.lizardGiant,
-      MonsterType.hydra,
-
-      // Geleiras - Tabela A13.6
-      MonsterType.werebear,
-      MonsterType.iceGiant,
-      MonsterType.remorhaz,
-      MonsterType.oldWhiteDragon,
-      MonsterType.iceGolem,
-
-      // Desertos - Tabela A13.7
-      MonsterType.camouflagedSpiderGiant,
-      MonsterType.stoneGolem,
-      MonsterType.scarletWorm,
-      MonsterType.scorpionGiantDesert,
-
-      // Florestas - Tabela A13.8
-      MonsterType.hunterSpiderGiant,
-      MonsterType.antGiantForest,
-      MonsterType.deadlyVine,
-      MonsterType.oldGreenDragon,
-      MonsterType.cursedTree,
-      MonsterType.owlbear,
-      MonsterType.blackSpiderGiant,
-
-      // Qualquer Habitat - Tabela A13.9
-      MonsterType.deathKnight2,
-      MonsterType.fleshGolem2,
-      MonsterType.ghost,
-      MonsterType.stoneGolem2,
-      MonsterType.ironGolem,
-      MonsterType.lich,
-      MonsterType.annihilationSphere,
-      MonsterType.oldShadowDragon,
-
-      // Extraplanar - Tabela A13.10 (todos são solitários)
-      MonsterType.imp,
-      MonsterType.traag,
-      MonsterType.waterElementalLesser,
-      MonsterType.earthElementalLesser,
-      MonsterType.airElementalLesser,
-      MonsterType.fireElementalLesser,
-      MonsterType.doppelganger,
-      MonsterType.slenderMan,
-      MonsterType.flyingPolyp,
-      MonsterType.waterElemental,
-      MonsterType.earthElemental,
-      MonsterType.airElemental,
-      MonsterType.fireElemental,
-      MonsterType.genie,
-      MonsterType.invisibleHunter,
-      MonsterType.efreeti,
-      MonsterType.waterElementalGreater,
-      MonsterType.earthElementalGreater,
-      MonsterType.airElementalGreater,
-      MonsterType.fireElementalGreater,
-      MonsterType.shoggoth,
-      MonsterType.cerberus,
-    };
-
-    return solitaryMonsters.contains(monsterType);
-  }
-
-  /// Calcula a quantidade de monstros
-  int _calculateQuantity(dynamic result, bool isSolitary) {
-    if (isSolitary) {
-      return 1;
-    }
-
-    // Se for uma referência a outra tabela, rola para determinar
-    if (result is TableReference) {
-      return _rollForTableReference(result);
-    }
-
-    // Se for um monstro específico, usa a quantidade padrão da tabela
-    if (result is MonsterType) {
-      return _getDefaultQuantityForMonster(result);
-    }
-
-    return 1; // Fallback
-  }
-
-  /// Rola para determinar quantidade baseada em referência de tabela
-  int _rollForTableReference(TableReference reference) {
-    switch (reference) {
-      case TableReference.animalsTable:
-        return DiceRoller.rollStatic(1, 6); // 1d6 para animais
-      case TableReference.anyTableI:
-      case TableReference.anyTableII:
-      case TableReference.anyTableIII:
-        return DiceRoller.rollStatic(1, 4); // 1d4 para tabelas qualquer
-      case TableReference.humansTable:
-        return DiceRoller.rollStatic(1, 6); // 1d6 para humanos
-      case TableReference.extraplanarTableI:
-      case TableReference.extraplanarTableII:
-      case TableReference.extraplanarTableIII:
-        return DiceRoller.rollStatic(1, 4); // 1d4 para extraplanar
-      default:
-        return DiceRoller.rollStatic(1, 4); // Fallback para casos não mapeados
-    }
-  }
-
-  /// Obtém a quantidade padrão para um monstro específico
-  int _getDefaultQuantityForMonster(MonsterType monsterType) {
-    // Mapeamento de monstros para suas quantidades baseado nas tabelas A13
-    switch (monsterType) {
-      // Subterrâneo - Tabela A13.1
-      case MonsterType.giantRat:
-        return DiceRoller.rollStatic(3, 6); // 3d6
-      case MonsterType.kobold:
-        return DiceRoller.rollStatic(4, 4); // 4d4
-      case MonsterType.troglodyte:
-        return DiceRoller.rollStatic(1, 8); // 1d8
-      case MonsterType.thoul:
-        return DiceRoller.rollStatic(1, 6); // 1d6
-      case MonsterType.pygmyFungus:
-        return DiceRoller.rollStatic(2, 6); // 2d6
-      case MonsterType.violetFungus:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-      case MonsterType.drowElf:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.bugbear:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.derro:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.shriekerFungus:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.drider:
-        return DiceRoller.rollStatic(1, 3); // 1d3
-      case MonsterType.brainDevourer:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-
-      // Planícies - Tabela A13.2
-      case MonsterType.gnoll:
-        return DiceRoller.rollStatic(1, 6); // 1d6
-      case MonsterType.goblin:
-        return DiceRoller.rollStatic(1, 6); // 1d6
-      case MonsterType.lizardMan:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.orc:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.hellhound:
-        return DiceRoller.rollStatic(2, 4); // 2d4
-      case MonsterType.ogre:
-        return DiceRoller.rollStatic(1, 6); // 1d6
-      case MonsterType.insectSwarm:
-        return 1; // Enxame (solitário)
-      case MonsterType.oniMage:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-      case MonsterType.troll:
-        return DiceRoller.rollStatic(
-          1,
-          6,
-        ); // 1d6 (pode variar conforme a tabela)
-      case MonsterType.basilisk:
-        return 1; // Solitário
-      case MonsterType.gorgon:
-        return DiceRoller.rollStatic(1, 2); // 1d2
-      case MonsterType.treant:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-      case MonsterType.chimera:
-        return 1; // Solitário
-      case MonsterType.bulette:
-        return 1; // Solitário
-      case MonsterType.sphinx:
-        return 1; // Solitário
-      case MonsterType.cyclops:
-        return 1; // Solitário
-
-      // Colinas - Tabela A13.3
-      case MonsterType.drakold:
-        return DiceRoller.rollStatic(4, 4); // 4d4
-      case MonsterType.hobgoblin:
-        return DiceRoller.rollStatic(1, 6); // 1d6
-      case MonsterType.werewolf:
-        return 1; // Solitário
-      case MonsterType.cockatrice:
-        return 1; // Solitário
-      case MonsterType.ettin:
-        return 1; // Solitário
-      case MonsterType.hillGiant:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-
-      // Montanhas - Tabela A13.4
-      case MonsterType.fireGiant:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-      case MonsterType.harpy:
-        return DiceRoller.rollStatic(1, 6); // 1d6
-      case MonsterType.manticore:
-        return DiceRoller.rollStatic(1, 2); // 1d2
-      case MonsterType.wyvern:
-        return DiceRoller.rollStatic(1, 2); // 1d2
-      case MonsterType.iceGiant:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-      case MonsterType.fireGiant2:
-        return 1; // Solitário
-
-      // Pântanos - Tabela A13.5
-      case MonsterType.stirge:
-        return DiceRoller.rollStatic(1, 10); // 1d10
-      case MonsterType.sibilant:
-        return DiceRoller.rollStatic(4, 4); // 4d4
-      case MonsterType.giantViper:
-        return DiceRoller.rollStatic(1, 2); // 1d2
-      case MonsterType.medusa:
-        return 1; // Solitário
-      case MonsterType.fleshGolem:
-        return 1; // Solitário
-      case MonsterType.witch:
-        return 1; // Solitário
-      case MonsterType.blackNaga:
-        return 1; // Solitário
-      case MonsterType.willOWisp:
-        return 1; // Solitário
-
-      // Geleiras - Tabela A13.6
-      case MonsterType.werebear:
-        return 1; // Solitário
-      case MonsterType.iceGiant:
-        return 1; // Solitário
-      case MonsterType.remorhaz:
-        return 1; // Solitário
-
-      // Desertos - Tabela A13.7
-      case MonsterType.camouflagedSpiderGiant:
-        return 1; // Solitário
-      case MonsterType.scarletWorm:
-        return DiceRoller.rollStatic(1, 3); // 1d3
-      case MonsterType.stoneGolem:
-        return 1; // Solitário
-
-      // Florestas - Tabela A13.8
-      case MonsterType.hunterSpiderGiant:
-        return 1; // Solitário
-      case MonsterType.blackSpiderGiantForest:
-        return DiceRoller.rollStatic(3, 6); // 3d6
-      case MonsterType.antGiantForest:
-        return 1; // Solitário
-      case MonsterType.owlbear:
-        return DiceRoller.rollStatic(1, 4); // 1d4
-      case MonsterType.cursedTree:
-        return DiceRoller.rollStatic(1, 3); // 1d3
-      case MonsterType.deadlyVine:
-        return 1; // Solitário
-      case MonsterType.werebearForest:
-        return DiceRoller.rollStatic(1, 3); // 1d3
-      case MonsterType.worg:
-        return DiceRoller.rollStatic(1, 3); // 1d3
-
-      // Monstros solitários (sem quantidade especificada)
-      case MonsterType.otyugh:
-      case MonsterType.roper:
-      case MonsterType.beholder:
-      case MonsterType.oldBoneDragon:
-      case MonsterType.oldBlueDragon:
-      case MonsterType.youngBlueDragon:
-      case MonsterType.blueDragon:
-      case MonsterType.youngGoldenDragon:
-      case MonsterType.oldGoldenDragon:
-      case MonsterType.goldenDragon:
-      case MonsterType.youngRedDragon:
-      case MonsterType.oldRedDragon:
-      case MonsterType.redDragon:
-      case MonsterType.youngBlackDragon:
-      case MonsterType.oldBlackDragon:
-      case MonsterType.blackDragon:
-      case MonsterType.youngWhiteDragon:
-      case MonsterType.oldWhiteDragon:
-      case MonsterType.whiteDragon:
-      case MonsterType.youngGreenDragon:
-      case MonsterType.oldGreenDragon:
-      case MonsterType.greenDragon:
-        return 1; // Solitário
-
-      // Fallback para outros monstros
-      default:
-        return DiceRoller.rollStatic(1, 4); // 1d4 como fallback
-    }
-  }
-
-  /// Determina o tipo de monstro baseado no resultado
-  MonsterType _determineMonsterType(dynamic result, TerrainType terrain) {
-    if (result is MonsterType) {
-      return result;
-    }
-
-    if (result is TableReference) {
-      return _getMonsterFromTableReference(result, terrain);
-    }
-
-    // Fallback para um monstro genérico
-    return MonsterType.goblin;
-  }
-
-  /// Obtém um monstro de uma referência de tabela
-  MonsterType _getMonsterFromTableReference(
-    TableReference reference,
-    TerrainType terrain,
+  EncounterStep _step(
+    MonsterTable table,
+    String shortName,
+    String dice,
+    int roll,
+    EncounterEntry entry,
   ) {
-    switch (reference) {
-      case TableReference.animalsTable:
-        return _getRandomAnimal(terrain);
-      case TableReference.humansTable:
-        return _getRandomHuman();
-      case TableReference.anyTableI:
-      case TableReference.anyTableII:
-      case TableReference.anyTableIII:
-        return _getRandomAnyMonster();
-      case TableReference.extraplanarTableI:
-      case TableReference.extraplanarTableII:
-      case TableReference.extraplanarTableIII:
-        return _getRandomExtraplanar();
-    }
+    return EncounterStep(
+      tableName: table.tableName,
+      shortName: shortName,
+      dice: dice,
+      roll: roll,
+      result: entry.label,
+      source: table.source,
+    );
   }
 
-  /// Obtém um animal aleatório baseado no terreno
-  MonsterType _getRandomAnimal(TerrainType terrain) {
-    switch (terrain) {
-      case TerrainType.subterranean:
-        return MonsterType.rat;
-      case TerrainType.plains:
-        return MonsterType.buffalo;
-      case TerrainType.hills:
-        return MonsterType.boar;
-      case TerrainType.mountains:
-        return MonsterType.eagle;
-      case TerrainType.swamps:
-        return MonsterType.crocodile;
-      case TerrainType.glaciers:
-        return MonsterType.bearPolar;
-      case TerrainType.deserts:
-        return MonsterType.camel;
-      case TerrainType.forests:
-        return MonsterType.wolf;
-      default:
-        return MonsterType.rat;
-    }
-  }
+  String _shortName(MonsterTable table) => table.terrainType.description;
 
-  /// Obtém um humano aleatório
-  MonsterType _getRandomHuman() {
-    return MonsterType.cultists;
-  }
+  static String _roman(int column) => const ['I', 'II', 'III'][column - 1];
 
-  /// Obtém um monstro aleatório da tabela qualquer
-  MonsterType _getRandomAnyMonster() {
-    return MonsterType.goblin;
-  }
+  int _rollDie(int sides) => _roll(1, sides);
 
-  /// Obtém um monstro extraplanar aleatório
-  MonsterType _getRandomExtraplanar() {
-    return MonsterType.imp;
+  int _roll2d6() => _roll(2, 6);
+
+  int _roll(int times, int sides) {
+    final type = DiceType.values.firstWhere(
+      (d) => d.sides == sides,
+      orElse: () => throw ArgumentError('Dado não suportado: d$sides'),
+    );
+    return _diceRoller.roll(DiceRoll(type: type, quantity: times));
   }
 }

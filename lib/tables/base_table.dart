@@ -108,13 +108,19 @@ abstract class TableWithColumnMethods<T> extends BaseTable<T> {
   T getColumn15(int roll) => getColumnValue(15, roll);
 }
 
-/// Classe base para tabelas de monstros que suporta diferentes tipos de dados
+/// Classe base para tabelas de monstros (tabelas A13 do Guia Ermos).
+///
+/// As linhas vão de [minRoll] a [maxRoll]. O índice da lista é
+/// `roll - minRoll`.
 abstract class MonsterTable<T> extends BaseTable<T> {
-  /// Nível de dificuldade da tabela
+  /// Nível de dificuldade da tabela (define o dado padrão).
   DifficultyLevel get difficultyLevel;
 
-  /// Tipo de terreno da tabela
+  /// Tipo de terreno da tabela (para subtabelas sem terreno: o mais próximo).
   TerrainType get terrainType;
+
+  /// Fonte no livro, por exemplo "Guia de Campanha: Ermos, p. 87".
+  String get source;
 
   /// Número de lados do dado usado
   int get diceSides => difficultyLevel.diceSides;
@@ -124,6 +130,9 @@ abstract class MonsterTable<T> extends BaseTable<T> {
 
   /// Range máximo do dado
   int get maxRoll => diceSides;
+
+  /// Notação do dado, por exemplo "1d12" ou "2d6".
+  String get diceNotation => '1d$diceSides';
 
   @override
   T getColumnValue(int columnIndex, int roll) {
@@ -144,10 +153,107 @@ abstract class MonsterTable<T> extends BaseTable<T> {
     return '''
 Tabela: $tableName
 Descrição: $description
+Fonte: $source
 Terreno: ${terrainType.description}
-Dificuldade: ${difficultyLevel.description} (1d$diceSides)
+Dificuldade: ${difficultyLevel.description} ($diceNotation)
 Colunas: $columnCount
-Roll: 1d$diceSides ($minRoll-$maxRoll)
+Roll: $diceNotation ($minRoll-$maxRoll)
 ''';
   }
+}
+
+/// Uma célula de tabela de encontros: um monstro (com a quantidade impressa
+/// entre parênteses no livro) ou uma instrução "Jogue na Tabela ...".
+///
+/// Regra do Guia Ermos (p. 86, "Número de Encontro"): o número entre
+/// parênteses é a quantidade de monstros; sem número, o encontro é solitário.
+class EncounterEntry {
+  /// Monstro da célula (nulo quando a célula manda rolar outra tabela).
+  final MonsterType? monster;
+
+  /// Subtabela a rolar (nulo quando a célula é um monstro).
+  final TableReference? reference;
+
+  /// Expressão da quantidade, como "2d4" ou "1d3". Nulo = sem número.
+  final String? quantity;
+
+  /// Cabeças da Hidra, como "5", "5+1d3" ou "8+1d4" (Tabela A13.5).
+  final String? heads;
+
+  const EncounterEntry(MonsterType this.monster, [this.quantity])
+    : reference = null,
+      heads = null;
+
+  const EncounterEntry.roll(TableReference this.reference)
+    : monster = null,
+      quantity = null,
+      heads = null;
+
+  const EncounterEntry.hydra(String this.heads)
+    : monster = MonsterType.hydra,
+      reference = null,
+      quantity = null;
+
+  /// Indica se a célula manda rolar em outra tabela.
+  bool get isReference => reference != null;
+
+  /// Sem número ao lado do monstro = encontro solitário (Guia Ermos p. 86).
+  bool get isSolitary => monster != null && quantity == null;
+
+  /// Texto da célula como impresso no livro.
+  String get label {
+    if (reference != null) return reference!.description;
+    if (heads != null) return '${monster!.description} ($heads cabeças)';
+    if (quantity != null) return '${monster!.description} ($quantity)';
+    return monster!.description;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EncounterEntry &&
+      other.monster == monster &&
+      other.reference == reference &&
+      other.quantity == quantity &&
+      other.heads == heads;
+
+  @override
+  int get hashCode => Object.hash(monster, reference, quantity, heads);
+
+  @override
+  String toString() => label;
+}
+
+/// Tabela de encontros com três colunas por nível do grupo
+/// (1º-2º, 3º-5º e 6º ou maior).
+abstract class LeveledEncounterTable extends MonsterTable<EncounterEntry> {
+  @override
+  int get columnCount => 3;
+
+  /// Obtém o resultado para iniciantes (1º a 2º Nível)
+  EncounterEntry getBeginners(int roll) => getColumnValue(1, roll);
+
+  /// Obtém o resultado para heroicos (3º a 5º Nível)
+  EncounterEntry getHeroic(int roll) => getColumnValue(2, roll);
+
+  /// Obtém o resultado para avançado (6º Nível ou Maior)
+  EncounterEntry getAdvanced(int roll) => getColumnValue(3, roll);
+
+  /// Obtém o resultado baseado no nível do grupo
+  EncounterEntry getByPartyLevel(PartyLevel partyLevel, int roll) {
+    switch (partyLevel) {
+      case PartyLevel.beginners:
+        return getBeginners(roll);
+      case PartyLevel.heroic:
+        return getHeroic(roll);
+      case PartyLevel.advanced:
+        return getAdvanced(roll);
+    }
+  }
+}
+
+/// Tabela de terreno (A13.1 a A13.8 e A13.9): 12 linhas, o dado depende da
+/// dificuldade escolhida (1d6, 1d10 ou 1d12, Guia Ermos p. 86).
+abstract class TerrainEncounterTable extends LeveledEncounterTable {
+  @override
+  DifficultyLevel get difficultyLevel => DifficultyLevel.challenging;
 }

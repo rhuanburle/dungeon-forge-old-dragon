@@ -14,6 +14,7 @@ AncestralDiscovery generateDetailedAncestralDiscoveryImpl(
   final material = service._getAncestralMaterial(materialRoll);
   final state = service._getAncestralState(stateRoll);
   final guardian = service._getAncestralGuardian(guardianRoll);
+  final guardianText = service._resolveAncestralGuardian(guardian);
 
   final specificDetails = service._generateAncestralSpecificDetails(type);
 
@@ -22,7 +23,7 @@ AncestralDiscovery generateDetailedAncestralDiscoveryImpl(
     condition,
     material,
     state,
-    guardian,
+    guardianText,
   );
 
   final details = service._generateDetailedAncestralDetails(
@@ -30,7 +31,7 @@ AncestralDiscovery generateDetailedAncestralDiscoveryImpl(
     condition,
     material,
     state,
-    guardian,
+    guardianText,
   );
 
   return AncestralDiscovery(

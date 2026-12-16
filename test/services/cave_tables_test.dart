@@ -111,21 +111,46 @@ void main() {
         expect(hasValidContent, isTrue);
       });
 
+      // Guia Ermos p. 58: a coluna Especial vem do Conteúdo 1.
       test('should have correct chamber specials', () {
-        final cave = service.generateCave();
-        final chamberDetails = cave.chamberDetails!;
+        for (var roll = 1; roll <= 6; roll++) {
+          final cave = service.generateCaveWithDetailedRolls(1, 1, 1, roll);
+          final chamberDetails = cave.chamberDetails!;
 
-        expect(
-          chamberDetails,
-          anyOf(
-            contains('Fosso para baixo'),
-            contains('Túnel para cima'),
-            contains('Relíquias'),
-            contains('Riacho subterrâneo'),
-            contains('Lago subterrâneo'),
-            contains('Encruzilhada'),
-          ),
-        );
+          expect(
+            chamberDetails,
+            anyOf(
+              contains('Fosso para baixo'),
+              contains('Túnel para cima'),
+              contains('Relíquias'),
+              contains('Riacho subterrâneo'),
+              contains('Lago subterrâneo'),
+              contains('Encruzilhada'),
+            ),
+          );
+        }
+      });
+
+      // Guia Ermos p. 56: "vá abrindo novas câmaras até todas as direções
+      // estarem fechadas por um resultado Sem Saída".
+      test('opens chambers until every direction ends in Sem saída', () {
+        for (var i = 0; i < 50; i++) {
+          final cave = service.generateCave();
+          expect(cave.chambers, isNotEmpty);
+          final deadEnds = cave.chambers
+              .where((c) => c.contains('Sem saída'))
+              .length;
+          final newDirections = cave.chambers.fold<int>(0, (sum, c) {
+            final m = RegExp(r'Encruzilhada para (\d+) novas').firstMatch(c);
+            return sum + (m == null ? 0 : int.parse(m.group(1)!));
+          });
+          final stillOpen = cave.chambers.last.startsWith('• Ainda há');
+          if (!stillOpen) {
+            expect(deadEnds, equals(1 + newDirections));
+          } else {
+            expect(cave.chambers.length, 21);
+          }
+        }
       });
 
       test('should resolve all dice rolls in chamber details', () {

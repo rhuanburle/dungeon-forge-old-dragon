@@ -16,27 +16,27 @@ void main() {
       final tables = manager.allTables;
 
       expect(tables, isNotEmpty);
-      expect(tables.length, equals(16)); // Agora temos 16 tabelas
+      expect(tables.length, equals(14)); // 9.1, 9.2 e 12 tabelas de encontro
 
       // Verificar se todas as tabelas têm nomes únicos
       final tableNames = tables.map((table) => table.tableName).toSet();
-      expect(tableNames.length, equals(16));
+      expect(tableNames.length, equals(14));
     });
 
     test('should return correct number of tables', () {
       final manager = TableManager();
-      expect(manager.allTables.length, equals(16)); // Atualizado para 16
+      expect(manager.allTables.length, equals(14));
     });
 
     test('should return table names', () {
       final manager = TableManager();
       final names = manager.tableNames;
-      expect(names.length, equals(16)); // Atualizado para 16
+      expect(names.length, equals(14));
       expect(names, contains('Tabela 9.1 - Geração de Masmorras'));
       expect(names, contains('Tabela 9.2 - Salas e Câmaras de Masmorras'));
       expect(names, contains('Tabela A13.1 - Encontros no Subterrâneo'));
       expect(names, contains('Tabela A13.2 - Encontros em Planícies'));
-      expect(names, contains('Tabela A13.2 - Animais'));
+      expect(names, contains('Tabela A13.12 - Animais'));
       expect(names, contains('Tabela A13.11 - Humanos e Semi-Humanos'));
       expect(names, contains('Tabela A13.10 - Encontros Extraplanares'));
       expect(names, contains('Tabela A13.9 - Encontros em Qualquer Habitat'));
@@ -91,7 +91,7 @@ void main() {
         manager.plainsEncounterTable.tableName,
         equals('Tabela A13.2 - Encontros em Planícies'),
       );
-      expect(manager.animalsTable.tableName, equals('Tabela A13.2 - Animais'));
+      expect(manager.animalsTable.tableName, equals('Tabela A13.12 - Animais'));
       expect(
         manager.humansTable.tableName,
         equals('Tabela A13.11 - Humanos e Semi-Humanos'),

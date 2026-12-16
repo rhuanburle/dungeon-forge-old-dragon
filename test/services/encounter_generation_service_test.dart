@@ -1,359 +1,494 @@
 // test/services/encounter_generation_service_test.dart
+//
+// Regras do OD2 Guia de Campanha: Ermos:
+// - Apêndice C (pp. 86-97): tabelas A13, "Número de Encontro",
+//   "Encontros em Oceanos".
+// - Capítulo 3 (pp. 38-39): Tabela 3.1, periculosidade e frequência.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:dungeon_forge/services/encounter_generation_service.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/models/encounter_generation.dart';
+import 'package:dungeon_forge/services/encounter_generation_service.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Rolador com resultados predefinidos. Registra cada dado pedido.
+class FakeDiceRoller extends DiceRoller {
+  FakeDiceRoller(List<int> results) : _results = List.of(results);
+
+  final List<int> _results;
+  final List<String> calls = [];
+
+  @override
+  int roll(DiceRoll diceRoll) {
+    calls.add('${diceRoll.quantity}d${diceRoll.type.sides}');
+    if (_results.isEmpty) {
+      throw StateError('Sem resultados para $diceRoll (chamadas: $calls)');
+    }
+    final value = _results.removeAt(0);
+    expect(value, inInclusiveRange(diceRoll.min, diceRoll.max));
+    return value;
+  }
+
+  bool get exhausted => _results.isEmpty;
+}
+
+EncounterGeneration generate(
+  List<int> rolls, {
+  required TerrainType terrain,
+  PartyLevel level = PartyLevel.beginners,
+  DifficultyLevel difficulty = DifficultyLevel.challenging,
+  TerrainType? neighbor,
+  FakeDiceRoller? roller,
+}) {
+  final dice = roller ?? FakeDiceRoller(rolls);
+  final service = EncounterGenerationService(diceRoller: dice);
+  final encounter = service.generateEncounter(
+    EncounterGenerationRequest(
+      terrainType: terrain,
+      difficultyLevel: difficulty,
+      partyLevel: level,
+      neighborTerrain: neighbor,
+    ),
+  );
+  expect(dice.exhausted, isTrue, reason: 'sobraram resultados: ${dice.calls}');
+  return encounter;
+}
 
 void main() {
-  group('EncounterGenerationService', () {
-    late EncounterGenerationService service;
-
-    setUp(() {
-      service = EncounterGenerationService();
+  group('Quantidade vem da célula (Guia Ermos p. 86, Número de Encontro)', () {
+    test('Planícies 1º-2º, 8 = Orc (2d4) (p. 88)', () {
+      final e = generate([8, 6], terrain: TerrainType.plains);
+      expect(e.monsterType, MonsterType.orc);
+      expect(e.quantityExpression, '2d4');
+      expect(e.quantity, 6);
+      expect(e.isSolitary, isFalse);
+      expect(e.quantityLabel, '2d4 = 6');
+      expect(e.chain.single.dice, '1d12');
     });
 
-    test('should generate encounter for subterranean terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.subterranean,
-        difficultyLevel: DifficultyLevel.challenging,
-        partyLevel: PartyLevel.beginners,
+    test('Troll tem quantidade diferente em cada célula (pp. 88, 91)', () {
+      final plains = generate(
+        [8, 2],
+        terrain: TerrainType.plains,
+        level: PartyLevel.heroic,
       );
+      expect(plains.quantityExpression, '1d3');
 
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.subterranean));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.challenging));
-      expect(encounter.partyLevel, equals(PartyLevel.beginners));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
-    });
-
-    test('should generate encounter for plains terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.plains,
-        difficultyLevel: DifficultyLevel.medium,
-        partyLevel: PartyLevel.heroic,
+      final swamps = generate(
+        [3, 10],
+        terrain: TerrainType.swamps,
+        level: PartyLevel.advanced,
       );
-
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.plains));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.medium));
-      expect(encounter.partyLevel, equals(PartyLevel.heroic));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(10));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
+      expect(swamps.monsterType, MonsterType.troll);
+      expect(swamps.quantityExpression, '4d4');
+      expect(swamps.quantity, 10);
     });
 
-    test('should generate encounter for hills terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.hills,
-        difficultyLevel: DifficultyLevel.challenging,
-        partyLevel: PartyLevel.advanced,
+    test('sem número = solitário: Basilisco (p. 88)', () {
+      final e = generate(
+        [9],
+        terrain: TerrainType.plains,
+        level: PartyLevel.heroic,
       );
-
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.hills));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.challenging));
-      expect(encounter.partyLevel, equals(PartyLevel.advanced));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
+      expect(e.monsterType, MonsterType.basilisk);
+      expect(e.isSolitary, isTrue);
+      expect(e.quantity, 1);
+      expect(e.quantityLabel, 'Solitário');
     });
 
-    test('should generate encounter for mountains terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.mountains,
-        difficultyLevel: DifficultyLevel.challenging,
-        partyLevel: PartyLevel.beginners,
+    test('Treant (1d4) não é mais solitário (p. 88)', () {
+      final e = generate(
+        [6, 3],
+        terrain: TerrainType.plains,
+        level: PartyLevel.advanced,
       );
-
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.mountains));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.challenging));
-      expect(encounter.partyLevel, equals(PartyLevel.beginners));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
+      expect(e.monsterType, MonsterType.treant);
+      expect(e.isSolitary, isFalse);
+      expect(e.quantity, 3);
     });
 
-    test('should generate encounter for swamps terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.swamps,
-        difficultyLevel: DifficultyLevel.challenging,
-        partyLevel: PartyLevel.heroic,
+    test('Dragões são solitários (p. 88)', () {
+      final e = generate([12], terrain: TerrainType.plains);
+      expect(e.monsterType, MonsterType.youngBlueDragon);
+      expect(e.isSolitary, isTrue);
+    });
+  });
+
+  group('Células corrigidas', () {
+    test('Montanhas 6º+, 10 = Gigante da Colina (1d4) (p. 90)', () {
+      final e = generate(
+        [10, 4],
+        terrain: TerrainType.mountains,
+        level: PartyLevel.advanced,
       );
-
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.swamps));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.challenging));
-      expect(encounter.partyLevel, equals(PartyLevel.heroic));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
+      expect(e.monsterType, MonsterType.hillGiant);
+      expect(e.quantity, 4);
     });
 
-    test('should generate encounter for glaciers terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.glaciers,
-        difficultyLevel: DifficultyLevel.challenging,
-        partyLevel: PartyLevel.advanced,
+    test('Geleiras 3º-5º, 3 = Orc (6d6) (p. 92)', () {
+      final e = generate(
+        [3, 21],
+        terrain: TerrainType.glaciers,
+        level: PartyLevel.heroic,
       );
-
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.glaciers));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.challenging));
-      expect(encounter.partyLevel, equals(PartyLevel.advanced));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
+      expect(e.monsterType, MonsterType.orc);
+      expect(e.quantityExpression, '6d6');
+      expect(e.quantity, 21);
     });
 
-    test('should generate encounter for deserts terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.deserts,
-        difficultyLevel: DifficultyLevel.challenging,
-        partyLevel: PartyLevel.beginners,
+    test('Deserto 3º-5º, 9 = Ogro (1d6) e 10 = Verme Escarlate (p. 93)', () {
+      final ogre = generate(
+        [9, 5],
+        terrain: TerrainType.deserts,
+        level: PartyLevel.heroic,
       );
+      expect(ogre.monsterType, MonsterType.ogre);
+      expect(ogre.quantityExpression, '1d6');
 
-      final encounter = service.generateEncounter(request);
-
-      expect(encounter.terrainType, equals(TerrainType.deserts));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.challenging));
-      expect(encounter.partyLevel, equals(PartyLevel.beginners));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12));
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
-    });
-
-    test('should generate encounter for forests terrain', () {
-      final request = EncounterGenerationRequest(
-        terrainType: TerrainType.forests,
-        difficultyLevel: DifficultyLevel.easy,
-        partyLevel: PartyLevel.heroic,
+      final worm = generate(
+        [10],
+        terrain: TerrainType.deserts,
+        level: PartyLevel.heroic,
       );
+      expect(worm.monsterType, MonsterType.scarletWorm);
+      expect(worm.isSolitary, isTrue);
+    });
+  });
 
-      final encounter = service.generateEncounter(request);
+  group('Jogue na Tabela ... rola de verdade na subtabela', () {
+    test(
+      'Animais usa a coluna do terreno: Planície 3 = Hiena (pp. 88, 97)',
+      () {
+        final e = generate([1, 3], terrain: TerrainType.plains);
+        expect(e.monsterType, MonsterType.hyena);
+        expect(e.chain.map((s) => s.shortName), ['Planícies', 'Animais']);
+        expect(e.chain[1].dice, '1d6');
+        expect(e.chainDescription, 'Planícies → Animais → Hiena');
+        expect(e.isSolitary, isTrue);
+      },
+    );
 
-      expect(encounter.terrainType, equals(TerrainType.forests));
-      expect(encounter.difficultyLevel, equals(DifficultyLevel.easy));
-      expect(encounter.partyLevel, equals(PartyLevel.heroic));
-      expect(encounter.roll, greaterThanOrEqualTo(1));
-      expect(encounter.roll, lessThanOrEqualTo(12)); // Máximo para tabelas A13
-      expect(encounter.monsterType, isNotNull);
-      expect(encounter.quantity, greaterThan(0));
+    test('Animais em Montanha 4 = Dente-de-Sabre (p. 97)', () {
+      final e = generate([1, 4], terrain: TerrainType.mountains);
+      expect(e.monsterType, MonsterType.sabertooth);
     });
 
-    // Testes específicos para verificar as regras das tabelas A13
-    group('A13 Table Rules', () {
-      test('should use correct dice for difficulty levels', () {
-        // Teste para diferentes dificuldades - agora usa dados da tabela
-        final easyRequest = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.easy,
-          partyLevel: PartyLevel.beginners,
+    test(
+      'Qualquer II usa a coluna II e o dado da dificuldade (pp. 88, 95)',
+      () {
+        final e = generate(
+          [4, 10, 5],
+          terrain: TerrainType.plains,
+          level: PartyLevel.heroic,
+          difficulty: DifficultyLevel.medium,
         );
-        final easyEncounter = service.generateEncounter(easyRequest);
-        expect(easyEncounter.roll, greaterThanOrEqualTo(1));
-        expect(
-          easyEncounter.roll,
-          lessThanOrEqualTo(12),
-        ); // Máximo para tabelas A13
+        expect(e.monsterType, MonsterType.troll);
+        expect(e.quantityExpression, '1d8');
+        expect(e.quantity, 5);
+        expect(e.chain.map((s) => s.dice), ['1d10', '1d10']);
+        expect(e.chainDescription, 'Planícies → Qualquer II → Troll');
+      },
+    );
 
-        // Médio
-        final mediumRequest = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.medium,
-          partyLevel: PartyLevel.beginners,
-        );
-        final mediumEncounter = service.generateEncounter(mediumRequest);
-        expect(mediumEncounter.roll, greaterThanOrEqualTo(1));
-        expect(
-          mediumEncounter.roll,
-          lessThanOrEqualTo(12),
-        ); // Máximo para tabelas A13
+    test('linha 11 da coluna 1º-2º manda para Qualquer II (p. 88)', () {
+      final e = generate([11, 1, 7], terrain: TerrainType.plains);
+      expect(e.chain[1].shortName, 'Qualquer II');
+      expect(e.monsterType, MonsterType.wereRat);
+      expect(e.quantityExpression, '1d8');
+    });
 
-        // Desafiador
-        final challengingRequest = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.challenging,
-          partyLevel: PartyLevel.beginners,
-        );
-        final challengingEncounter = service.generateEncounter(
-          challengingRequest,
-        );
-        expect(challengingEncounter.roll, greaterThanOrEqualTo(1));
-        expect(
-          challengingEncounter.roll,
-          lessThanOrEqualTo(12),
-        ); // Máximo para tabelas A13
-      });
+    test('Humanos usa a coluna do nível do grupo (pp. 88, 96)', () {
+      final e = generate(
+        [5, 4],
+        terrain: TerrainType.plains,
+        level: PartyLevel.advanced,
+      );
+      expect(e.monsterType, MonsterType.experiencedAdventurers);
+      expect(e.chain[1].dice, '2d6');
+      expect(e.quantityUnspecified, isTrue);
+      expect(e.isSolitary, isFalse);
+      expect(e.quantityLabel, 'Grupo (tamanho no LB3)');
+    });
 
-      test('should handle party levels correctly', () {
-        // Iniciantes: 1º a 2º Nível
-        final beginnersRequest = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.challenging,
-          partyLevel: PartyLevel.beginners,
-        );
-        final beginnersEncounter = service.generateEncounter(beginnersRequest);
-        expect(beginnersEncounter.partyLevel, equals(PartyLevel.beginners));
+    test('Humanos 12 manda para a coluna Especial (p. 96)', () {
+      final e = generate([5, 12, 2], terrain: TerrainType.plains);
+      expect(e.monsterType, MonsterType.caveMen);
+      expect(e.chain.map((s) => s.shortName), [
+        'Planícies',
+        'Humanos',
+        'Humanos (Especial)',
+      ]);
+    });
 
-        // Heroicos: 3º a 5º Nível (corrigido)
-        final heroicRequest = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.challenging,
-          partyLevel: PartyLevel.heroic,
-        );
-        final heroicEncounter = service.generateEncounter(heroicRequest);
-        expect(heroicEncounter.partyLevel, equals(PartyLevel.heroic));
+    test('cadeia longa: Qualquer I → Humanos → Especial (pp. 89, 95, 96)', () {
+      final e = generate([4, 5, 2, 7], terrain: TerrainType.hills);
+      expect(e.monsterType, MonsterType.fanatics);
+      expect(e.chain.length, 4);
+      expect(
+        e.chainDescription,
+        'Colinas → Qualquer I → Humanos → Humanos (Especial) → Fanáticos',
+      );
+    });
 
-        // Avançado: 6º Nível ou Maior
-        final advancedRequest = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.challenging,
-          partyLevel: PartyLevel.advanced,
-        );
-        final advancedEncounter = service.generateEncounter(advancedRequest);
-        expect(advancedEncounter.partyLevel, equals(PartyLevel.advanced));
-      });
+    test('Extraplanar II rola 1d8 na coluna II (pp. 88, 96)', () {
+      final e = generate(
+        [7, 2],
+        terrain: TerrainType.plains,
+        level: PartyLevel.heroic,
+      );
+      expect(e.monsterType, MonsterType.flyingPolyp);
+      expect(e.chain[1].dice, '1d8');
+      expect(e.isSolitary, isTrue);
+    });
 
-      test('should handle solitary encounters correctly', () {
-        // Teste para monstros solitários
-        final request = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.challenging,
-          partyLevel: PartyLevel
-              .advanced, // Usar nível avançado para mais chances de monstros solitários
-        );
+    test('terreno Extraplanar usa sempre 1d8 (p. 96)', () {
+      final e = generate(
+        [8],
+        terrain: TerrainType.extraplanar,
+        level: PartyLevel.advanced,
+        difficulty: DifficultyLevel.easy,
+      );
+      expect(e.monsterType, MonsterType.cerberus);
+      expect(e.chain.single.dice, '1d8');
+    });
+  });
 
-        // Gerar múltiplos encontros para verificar se alguns são solitários
-        final encounters = <EncounterGeneration>[];
-        for (int i = 0; i < 50; i++) {
-          // Aumentar o número de tentativas
-          encounters.add(service.generateEncounter(request));
-        }
+  group('Hidra (Guia Ermos p. 91)', () {
+    test('1º-2º: 5 cabeças fixas', () {
+      final e = generate([10], terrain: TerrainType.swamps);
+      expect(e.hydraHeads, 5);
+      expect(e.monsterName, 'Hidra (5 cabeças)');
+      expect(e.isSolitary, isTrue);
+    });
 
-        // Verificar se pelo menos alguns encontros são solitários
-        final solitaryEncounters = encounters.where((e) => e.isSolitary).length;
-        expect(solitaryEncounters, greaterThan(0));
-      });
+    test('3º-5º: 5+1d3 cabeças', () {
+      final e = generate(
+        [10, 2],
+        terrain: TerrainType.swamps,
+        level: PartyLevel.heroic,
+      );
+      expect(e.hydraHeadsExpression, '5+1d3');
+      expect(e.hydraHeads, 7);
+    });
 
-      test('should handle table references correctly', () {
-        // Teste para verificar se referências de tabela são tratadas corretamente
-        final request = EncounterGenerationRequest(
-          terrainType: TerrainType.subterranean,
-          difficultyLevel: DifficultyLevel.challenging,
-          partyLevel: PartyLevel.beginners,
-        );
+    test('6º+: 8+1d4 cabeças', () {
+      final e = generate(
+        [10, 4],
+        terrain: TerrainType.swamps,
+        level: PartyLevel.advanced,
+      );
+      expect(e.hydraHeads, 12);
+    });
+  });
 
-        // Gerar múltiplos encontros para verificar referências de tabela
-        final encounters = <EncounterGeneration>[];
-        for (int i = 0; i < 30; i++) {
-          encounters.add(service.generateEncounter(request));
-        }
+  group('Oceanos (Guia Ermos p. 86)', () {
+    test('sem vizinho usa a A13.9', () {
+      final e = generate([2, 3], terrain: TerrainType.oceans);
+      expect(e.terrainType, TerrainType.oceans);
+      expect(e.tableTerrain, TerrainType.any);
+      expect(e.monsterType, MonsterType.goblin);
+    });
 
-        // Verificar se encontros foram gerados (mesmo com referências)
-        expect(encounters.length, equals(30));
-        expect(encounters.every((e) => e.monsterType != null), isTrue);
-        expect(encounters.every((e) => e.quantity > 0), isTrue);
-      });
+    test('com vizinho usa a tabela do vizinho, inclusive os animais', () {
+      final e = generate(
+        [1, 3],
+        terrain: TerrainType.oceans,
+        neighbor: TerrainType.forests,
+      );
+      expect(e.tableTerrain, TerrainType.forests);
+      expect(e.monsterType, MonsterType.wolf);
+    });
+  });
 
-      test('should handle different terrain types correctly', () {
-        // Teste para verificar se diferentes terrenos usam tabelas corretas
-        final terrains = [
-          TerrainType.subterranean,
-          TerrainType.plains,
-          TerrainType.hills,
-          TerrainType.mountains,
-          TerrainType.swamps,
-          TerrainType.glaciers,
-          TerrainType.deserts,
-          TerrainType.forests,
-        ];
-
-        for (final terrain in terrains) {
-          final request = EncounterGenerationRequest(
-            terrainType: terrain,
-            difficultyLevel: DifficultyLevel.challenging,
-            partyLevel: PartyLevel.beginners,
+  group('Dado pela dificuldade (Guia Ermos p. 86)', () {
+    for (final difficulty in [
+      DifficultyLevel.easy,
+      DifficultyLevel.medium,
+      DifficultyLevel.challenging,
+    ]) {
+      test('${difficulty.description} usa 1d${difficulty.diceSides}', () {
+        final service = EncounterGenerationService();
+        for (var i = 0; i < 200; i++) {
+          final e = service.generateEncounter(
+            EncounterGenerationRequest(
+              terrainType: TerrainType.plains,
+              difficultyLevel: difficulty,
+              partyLevel: PartyLevel.beginners,
+            ),
           );
-
-          final encounter = service.generateEncounter(request);
-          expect(encounter.terrainType, equals(terrain));
-          expect(encounter.monsterType, isNotNull);
-          expect(encounter.quantity, greaterThan(0));
+          expect(e.roll, inInclusiveRange(1, difficulty.diceSides));
+          expect(e.chain.first.dice, '1d${difficulty.diceSides}');
         }
       });
+    }
+  });
 
-      test('should handle special tables correctly', () {
-        // Teste para tabelas especiais (Extraplanar, Humanos, etc.)
-        final specialTerrains = [TerrainType.any, TerrainType.extraplanar];
-
-        for (final terrain in specialTerrains) {
-          final request = EncounterGenerationRequest(
-            terrainType: terrain,
-            difficultyLevel: DifficultyLevel.challenging,
-            partyLevel: PartyLevel.beginners,
-          );
-
-          final encounter = service.generateEncounter(request);
-          expect(encounter.terrainType, equals(terrain));
-          expect(encounter.monsterType, isNotNull);
-          expect(encounter.quantity, greaterThan(0));
-        }
-      });
-
-      test('should handle all party levels for all terrains', () {
-        // Teste para verificar se todos os níveis de grupo funcionam para todos os terrenos
-        final terrains = [
-          TerrainType.subterranean,
-          TerrainType.plains,
-          TerrainType.hills,
-          TerrainType.mountains,
-          TerrainType.swamps,
-          TerrainType.glaciers,
-          TerrainType.deserts,
-          TerrainType.forests,
-          TerrainType.any,
-          TerrainType.extraplanar,
-        ];
-
-        final partyLevels = [
-          PartyLevel.beginners,
-          PartyLevel.heroic,
-          PartyLevel.advanced,
-        ];
-
-        for (final terrain in terrains) {
-          for (final partyLevel in partyLevels) {
-            final request = EncounterGenerationRequest(
-              terrainType: terrain,
-              difficultyLevel: DifficultyLevel.challenging,
-              partyLevel: partyLevel,
+  test('todas as combinações geram encontro válido', () {
+    final service = EncounterGenerationService();
+    for (final terrain in TerrainType.values) {
+      for (final level in PartyLevel.values) {
+        for (final difficulty in [
+          DifficultyLevel.easy,
+          DifficultyLevel.medium,
+          DifficultyLevel.challenging,
+        ]) {
+          for (var i = 0; i < 30; i++) {
+            final e = service.generateEncounter(
+              EncounterGenerationRequest(
+                terrainType: terrain,
+                difficultyLevel: difficulty,
+                partyLevel: level,
+              ),
             );
-
-            final encounter = service.generateEncounter(request);
-            expect(encounter.terrainType, equals(terrain));
-            expect(encounter.partyLevel, equals(partyLevel));
-            expect(encounter.monsterType, isNotNull);
-            expect(encounter.quantity, greaterThan(0));
+            expect(e.chain, isNotEmpty);
+            expect(e.quantity, greaterThan(0));
+            expect(e.chain.last.result, isNot(startsWith('Jogue')));
           }
         }
-      });
+      }
+    }
+  });
+
+  group('rollExpression', () {
+    test('expressões do livro', () {
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller([25, 3]),
+      );
+      expect(service.rollExpression('10d4'), 25);
+      expect(service.rollExpression('8+1d4'), 11);
+      expect(service.rollExpression('5'), 5);
+      expect(() => service.rollExpression('abc'), throwsFormatException);
+    });
+  });
+
+  group('Ajuste de quantidade (Guia Ermos p. 86: ±50%)', () {
+    const base = EncounterGeneration(
+      terrainType: TerrainType.plains,
+      difficultyLevel: DifficultyLevel.challenging,
+      partyLevel: PartyLevel.beginners,
+      roll: 8,
+      monsterType: MonsterType.orc,
+      quantity: 6,
+      isSolitary: false,
+      quantityExpression: '2d4',
+    );
+
+    test('aplica até 50%', () {
+      expect(base.getAdjustedQuantity(0.5), 9);
+      expect(base.getAdjustedQuantity(-0.5), 3);
+    });
+
+    test('limita a 50%', () {
+      expect(base.getAdjustedQuantity(1.0), 9);
+      expect(base.getAdjustedQuantity(-1.0), 3);
+    });
+  });
+
+  group('Teste de encontro aleatório (Tabela 3.1, Guia Ermos p. 38)', () {
+    test('dado por terreno', () {
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.plains),
+        6,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.hills),
+        6,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.forests),
+        10,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.mountains),
+        10,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.deserts),
+        8,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.glaciers),
+        8,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.swamps),
+        8,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.subterranean),
+        isNull,
+      );
+      expect(
+        EncounterGenerationService.encounterCheckDie(TerrainType.oceans),
+        isNull,
+      );
+    });
+
+    test('chances por periculosidade: Normal 1, Perigoso 1-2, Extremo 1-3', () {
+      expect(DangerLevel.normal.chances, 1);
+      expect(DangerLevel.dangerous.chances, 2);
+      expect(DangerLevel.extreme.chances, 3);
+    });
+
+    test('exemplo do livro: planície extrema, 1-3 em 1d6 (p. 39)', () {
+      final roller = FakeDiceRoller([3, 4]);
+      final service = EncounterGenerationService(diceRoller: roller);
+      final hit = service.checkForEncounter(
+        terrain: TerrainType.plains,
+        danger: DangerLevel.extreme,
+      );
+      expect(hit.dice, '1d6');
+      expect(hit.chanceLabel, '1-3 chances em 1d6');
+      expect(hit.hasEncounter, isTrue);
+      final miss = service.checkForEncounter(
+        terrain: TerrainType.plains,
+        danger: DangerLevel.extreme,
+      );
+      expect(miss.hasEncounter, isFalse);
+    });
+
+    test('exemplo do livro: montanha perigosa, 1-2 em 1d10 (p. 39)', () {
+      final service = EncounterGenerationService(
+        diceRoller: FakeDiceRoller([2]),
+      );
+      final check = service.checkForEncounter(
+        terrain: TerrainType.mountains,
+        danger: DangerLevel.dangerous,
+      );
+      expect(check.dice, '1d10');
+      expect(check.hasEncounter, isTrue);
+    });
+
+    test(
+      'frequência: 1 teste por Hex + extra ao Explorar e ao Caçar (p. 39)',
+      () {
+        final service = EncounterGenerationService(
+          diceRoller: FakeDiceRoller([5, 5, 5]),
+        );
+        final checks = service.checksForHex(
+          terrain: TerrainType.deserts,
+          danger: DangerLevel.normal,
+          exploring: true,
+          hunting: true,
+        );
+        expect(checks.map((c) => c.reason), [
+          EncounterCheckReason.enteredHex,
+          EncounterCheckReason.explore,
+          EncounterCheckReason.hunt,
+        ]);
+        expect(checks.every((c) => c.dice == '1d8'), isTrue);
+      },
+    );
+
+    test('terreno sem chance na Tabela 3.1 lança erro', () {
+      final service = EncounterGenerationService();
+      expect(
+        () => service.checkForEncounter(
+          terrain: TerrainType.subterranean,
+          danger: DangerLevel.normal,
+        ),
+        throwsArgumentError,
+      );
     });
   });
 }

@@ -89,7 +89,7 @@ void main() {
       test('should have damage information for all traps', () {
         final trapTypes = TrapType.values;
         
-        for (final trapType in trapTypes) {
+        for (var i = 0; i < trapTypes.length; i++) {
           final guardian = service.generateGuardian(GuardianType.traps);
           expect(guardian.details, contains('Dano:'));
         }

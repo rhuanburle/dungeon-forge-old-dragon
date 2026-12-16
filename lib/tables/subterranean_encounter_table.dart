@@ -5,9 +5,8 @@ import 'base_table.dart';
 
 /// Tabela A13.1 - Encontros no Subterrâneo
 ///
-/// Esta tabela gera encontros para masmorras e cavernas,
-/// organizados por nível de dificuldade do grupo de aventureiros.
-class SubterraneanEncounterTable extends MonsterTable<dynamic> {
+/// Fonte: OD2 Guia de Campanha: Ermos, Apêndice C, p. 87.
+class SubterraneanEncounterTable extends TerrainEncounterTable {
   @override
   String get tableName => 'Tabela A13.1 - Encontros no Subterrâneo';
 
@@ -15,81 +14,59 @@ class SubterraneanEncounterTable extends MonsterTable<dynamic> {
   String get description => 'Tabela de encontros para masmorras e cavernas';
 
   @override
-  int get columnCount => 3;
-
-  @override
-  DifficultyLevel get difficultyLevel => DifficultyLevel.challenging;
+  String get source => 'Guia de Campanha: Ermos, p. 87';
 
   @override
   TerrainType get terrainType => TerrainType.subterranean;
 
   @override
-  List<List<dynamic>> get columns => [
-    // Coluna 1: Iniciantes (1º a 2º Nível)
+  List<List<EncounterEntry>> get columns => _columns;
+
+  static const List<List<EncounterEntry>> _columns = [
+    // Iniciantes (1º e 2º nível)
     [
-      TableReference.animalsTable,
-      MonsterType.giantRat,
-      MonsterType.kobold,
-      TableReference.anyTableI,
-      TableReference.humansTable,
-      MonsterType.pygmyFungus,
-      TableReference.extraplanarTableI,
-      MonsterType.violetFungus,
-      MonsterType.drowElf,
-      MonsterType.bugbear,
-      MonsterType.otyugh,
-      MonsterType.youngBoneDragon,
+      EncounterEntry.roll(TableReference.animalsTable), // 1
+      EncounterEntry(MonsterType.giantRat, '3d6'), // 2
+      EncounterEntry(MonsterType.kobold, '4d4'), // 3
+      EncounterEntry.roll(TableReference.anyTableI), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.pygmyFungus, '2d6'), // 6
+      EncounterEntry.roll(TableReference.extraplanarTableI), // 7
+      EncounterEntry(MonsterType.violetFungus, '1d4'), // 8
+      EncounterEntry(MonsterType.drowElf, '2d4'), // 9
+      EncounterEntry(MonsterType.bugbear, '2d4'), // 10
+      EncounterEntry(MonsterType.otyugh), // 11
+      EncounterEntry(MonsterType.youngBoneDragon), // 12
     ],
-    // Coluna 2: Heroicos (3º a 5º Nível)
+    // Heroicos (3º a 5º nível)
     [
-      TableReference.animalsTable,
-      MonsterType.troglodyte,
-      MonsterType.thoul,
-      TableReference.anyTableII,
-      TableReference.humansTable,
-      MonsterType.derro,
-      TableReference.extraplanarTableII,
-      MonsterType.grayOoze,
-      MonsterType.carrionWorm,
-      MonsterType.gelatinousCube,
-      TableReference.anyTableIII,
-      MonsterType.boneDragon,
+      EncounterEntry.roll(TableReference.animalsTable), // 1
+      EncounterEntry(MonsterType.troglodyte, '1d8'), // 2
+      EncounterEntry(MonsterType.thoul, '1d6'), // 3
+      EncounterEntry.roll(TableReference.anyTableII), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.derro, '2d4'), // 6
+      EncounterEntry.roll(TableReference.extraplanarTableII), // 7
+      EncounterEntry(MonsterType.grayOoze), // 8
+      EncounterEntry(MonsterType.carrionWorm), // 9
+      EncounterEntry(MonsterType.gelatinousCube), // 10
+      EncounterEntry.roll(TableReference.anyTableIII), // 11
+      EncounterEntry(MonsterType.boneDragon), // 12
     ],
-    // Coluna 3: Avançado (6º Nível ou Maior)
+    // Avançado (6º nível ou maior)
     [
-      TableReference.animalsTable,
-      MonsterType.shriekerFungus,
-      MonsterType.ochreJelly,
-      MonsterType.rustMonster,
-      TableReference.humansTable,
-      MonsterType.maceTail,
-      TableReference.extraplanarTableIII,
-      MonsterType.drider,
-      MonsterType.brainDevourer,
-      MonsterType.roper,
-      MonsterType.beholder,
-      MonsterType.oldBoneDragon,
+      EncounterEntry.roll(TableReference.animalsTable), // 1
+      EncounterEntry(MonsterType.shriekerFungus, '2d4'), // 2
+      EncounterEntry(MonsterType.ochreJelly), // 3
+      EncounterEntry(MonsterType.rustMonster), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.maceTail), // 6
+      EncounterEntry.roll(TableReference.extraplanarTableIII), // 7
+      EncounterEntry(MonsterType.drider, '1d3'), // 8
+      EncounterEntry(MonsterType.brainDevourer, '1d4'), // 9
+      EncounterEntry(MonsterType.roper), // 10
+      EncounterEntry(MonsterType.beholder), // 11
+      EncounterEntry(MonsterType.oldBoneDragon), // 12
     ],
   ];
-
-  /// Obtém o resultado para iniciantes (1º a 2º Nível)
-  dynamic getBeginners(int roll) => getColumnValue(1, roll);
-
-  /// Obtém o resultado para heroicos (3º a 5º Nível)
-  dynamic getHeroic(int roll) => getColumnValue(2, roll);
-
-  /// Obtém o resultado para avançado (6º Nível ou Maior)
-  dynamic getAdvanced(int roll) => getColumnValue(3, roll);
-
-  /// Obtém o resultado baseado no nível do grupo
-  dynamic getByPartyLevel(PartyLevel partyLevel, int roll) {
-    switch (partyLevel) {
-      case PartyLevel.beginners:
-        return getBeginners(roll);
-      case PartyLevel.heroic:
-        return getHeroic(roll);
-      case PartyLevel.advanced:
-        return getAdvanced(roll);
-    }
-  }
 }

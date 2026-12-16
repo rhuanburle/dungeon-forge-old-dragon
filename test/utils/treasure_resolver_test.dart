@@ -1,330 +1,404 @@
 // test/utils/treasure_resolver_test.dart
+//
+// Tesouros: Tabela 9.2 colunas 13-15 (LB1 p. 146), Tabela 9.3 (p. 149),
+// Tabela 9.7 e 9.8 (p. 157) e Tabela A1.1 (pp. 160-161).
 
 import 'package:test/test.dart';
-import 'package:dungeon_forge/utils/treasure_resolver.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/utils/gem_resolver.dart';
+import 'package:dungeon_forge/utils/magic_item_resolver.dart';
+import 'package:dungeon_forge/utils/treasure_resolver.dart';
+import 'package:dungeon_forge/utils/valuable_object_resolver.dart';
+
+import 'scripted_dice.dart';
 
 void main() {
-  group('TreasureResolver Tests', () {
-    test('should resolve basic treasure strings', () {
-      final result = TreasureResolver.resolve('1d6 x 100 PP + 1d6 x 10 PO');
-      expect(result, isNotEmpty);
-      expect(result, contains('PP'));
-      expect(result, contains('PO'));
+  group('TreasureResolver.resolve', () {
+    test('exemplo do livro: 200 PP e 30 PO (LB1 p. 147)', () {
+      final dice = ScriptedDice([2, 3]);
+      expect(
+        TreasureResolver.resolve('1d6 x 100 PP + 1d6 x 10 PO', dice: dice),
+        '200 PP + 30 PO',
+      );
     });
 
-    test('should handle "Jogue Novamente"', () {
-      final result = TreasureResolver.resolve('Jogue Novamente + 1d6 x 100 PP');
-      expect(result, isNotEmpty);
-      expect(result, contains('PP'));
+    test('"1.000" é multiplicador de mil (LB1 p. 146, coluna 14)', () {
+      final dice = ScriptedDice([4, 3]);
+      expect(
+        TreasureResolver.resolve('1d6 x 1.000 PP + 1d6 x 200 PO', dice: dice),
+        '4000 PP + 600 PO',
+      );
     });
 
-    test('should handle "1 em 1d6"', () {
-      final result = TreasureResolver.resolve('1 em 1d6 1d6 x 100 PP');
-      expect(result, isNotEmpty);
+    test('1d10 x 100 PP', () {
+      final dice = ScriptedDice([10]);
+      expect(TreasureResolver.resolve('1d10 x 100 PP', dice: dice), '1000 PP');
     });
 
-    test('should resolve gemas', () {
-      final result = TreasureResolver.resolve('1d4 Gemas');
-      expect(result, isNotEmpty);
-      expect(result, contains('Gemas:'));
+    test('gemas usam a Tabela 9.8', () {
+      // 1d4 = 2; gema 1: 2d6 = 2 (Preciosa), lapidação 6, dano 6;
+      // gema 2: 2d6 = 12 (Joia), bruta (1 ≤ 2), danificada (1).
+      final dice = ScriptedDice([2, 2, 6, 6, 12, 1, 1]);
+      expect(
+        TreasureResolver.resolve('1d4 Gemas', dice: dice),
+        '2 Gemas: Preciosa (500 PO), Joia bruta e danificada (375 PO)',
+      );
     });
 
-    test('should resolve objetos de valor', () {
-      final result = TreasureResolver.resolve('1d4 Objetos de Valor');
-      expect(result, isNotEmpty);
-      expect(result, contains('Objetos de Valor:'));
+    test('objetos de valor usam a Tabela 9.7', () {
+      // 1d4 = 1; tipo 2d6 = 2 (Obras de Arte); objeto 2d6 = 4; valor
+      // 2d6 = 7 → 700 PO; Tapeçaria Fina tem * (carga +1).
+      final dice = ScriptedDice([1, 2, 4, 7]);
+      expect(
+        TreasureResolver.resolve('1d4 Objetos de Valor', dice: dice),
+        '1 Objetos de Valor: Tapeçaria Fina (700 PO, carga +1)',
+      );
     });
 
-    test('should resolve magic items', () {
-      final result = TreasureResolver.resolve('1 Qualquer');
-      expect(result, isNotEmpty);
-      expect(result, isNot(contains('Qualquer')));
+    test('"2 Qualquer" sorteia dois itens na coluna Todos', () {
+      final dice = ScriptedDice([1, 100]);
+      expect(
+        TreasureResolver.resolveMagicItem(MagicItem.any2, dice: dice),
+        'Espada Longa -1 Amaldiçoada (Caótica), Manoplas da Força do Ogro',
+      );
     });
 
-    test('should handle empty or invalid input', () {
-      expect(TreasureResolver.resolve(''), equals('Nenhum'));
-      expect(TreasureResolver.resolve('—'), equals('Nenhum'));
-      expect(TreasureResolver.resolve('Nenhum tesouro'), equals('Nenhum'));
+    test('entradas vazias', () {
+      expect(TreasureResolver.resolve(''), 'Nenhum');
+      expect(TreasureResolver.resolve('—'), 'Nenhum');
+      expect(TreasureResolver.resolve('Nenhum Tesouro'), 'Nenhum');
     });
   });
 
-  group('TreasureResolver By Level Tests', () {
-    test('should resolve treasure by level 1', () {
-      final result = TreasureResolver.resolveByLevel(TreasureLevel.level1);
-      expect(result, isNotEmpty);
-      // Verifica se contém pelo menos PP (que sempre existe no nível 1)
-      expect(result, contains('PP:'));
-    });
-
-    test('should resolve treasure by level 2-3', () {
-      final result = TreasureResolver.resolveByLevel(TreasureLevel.level2to3);
-      expect(result, isNotEmpty);
-      expect(result, contains('PP:'));
-    });
-
-    test('should resolve treasure by level 4-5', () {
-      final result = TreasureResolver.resolveByLevel(TreasureLevel.level4to5);
-      expect(result, isNotEmpty);
-      expect(result, contains('PO:'));
-      expect(result, contains('PP:'));
-    });
-
-    test('should resolve treasure by level 6-7', () {
-      final result = TreasureResolver.resolveByLevel(TreasureLevel.level6to7);
-      expect(result, isNotEmpty);
-      expect(result, contains('PO:'));
-      expect(result, contains('PP:'));
-    });
-
-    test('should resolve treasure by level 8-9', () {
-      final result = TreasureResolver.resolveByLevel(TreasureLevel.level8to9);
-      expect(result, isNotEmpty);
-      expect(result, contains('PO:'));
-      expect(result, contains('PP:'));
-    });
-
-    test('should resolve treasure by level 10+', () {
-      final result = TreasureResolver.resolveByLevel(TreasureLevel.level10plus);
-      expect(result, isNotEmpty);
-      expect(result, contains('PO:'));
-      expect(result, contains('PP:'));
-    });
-
-    test('should handle gold formulas correctly', () {
-      // Testa múltiplas vezes para verificar variação
-      final results = <String>{};
-      for (int i = 0; i < 10; i++) {
-        final result = TreasureResolver.resolveByLevel(TreasureLevel.level4to5);
-        if (result.contains('PO:')) {
-          results.add(result);
-        }
-      }
-      // Deve haver pelo menos algumas variações
-      expect(results.length, greaterThan(1));
-    });
-
-    test('should handle silver formulas correctly', () {
-      final results = <String>{};
-      for (int i = 0; i < 10; i++) {
-        final result = TreasureResolver.resolveByLevel(TreasureLevel.level2to3);
-        if (result.contains('PP:')) {
-          results.add(result);
-        }
-      }
-      expect(results.length, greaterThan(1));
-    });
-
-    test('should handle gems formulas correctly', () {
-      final results = <String>{};
-      for (int i = 0; i < 20; i++) {
-        final result = TreasureResolver.resolveByLevel(TreasureLevel.level6to7);
-        if (result.contains('Gemas:')) {
-          results.add(result);
-        }
-      }
-      // Gemas são raras, mas devem aparecer ocasionalmente
-      expect(results.length, greaterThanOrEqualTo(0));
-    });
-
-    test('should handle valuable objects formulas correctly', () {
-      final results = <String>{};
-      for (int i = 0; i < 20; i++) {
-        final result = TreasureResolver.resolveByLevel(TreasureLevel.level4to5);
-        if (result.contains('Objetos de Valor:')) {
-          results.add(result);
-        }
-      }
-      expect(results.length, greaterThanOrEqualTo(0));
-    });
-
-    test('should handle magic items formulas correctly', () {
-      final results = <String>{};
-      for (int i = 0; i < 20; i++) {
-        final result = TreasureResolver.resolveByLevel(TreasureLevel.level6to7);
-        if (result.contains('Itens Mágicos:')) {
-          results.add(result);
-        }
-      }
-      expect(results.length, greaterThanOrEqualTo(0));
-    });
-
-    test('should not have magic items in levels 1 and 2-3', () {
-      final result1 = TreasureResolver.resolveByLevel(TreasureLevel.level1);
-      final result2 = TreasureResolver.resolveByLevel(TreasureLevel.level2to3);
-
-      expect(result1, contains('Nenhum Item Mágico'));
-      expect(result2, contains('Nenhum Item Mágico'));
-    });
-
-    test('should have magic items in levels 4+', () {
-      final results = <String>{};
-      for (int i = 0; i < 20; i++) {
-        final result = TreasureResolver.resolveByLevel(TreasureLevel.level4to5);
-        if (result.contains('Itens Mágicos:') &&
-            !result.contains('Nenhum Item Mágico')) {
-          results.add(result);
-        }
-      }
-      // Deve ter pelo menos alguns itens mágicos
-      expect(results.length, greaterThan(0));
-    });
-
-    test('should apply treasure by level to dungeon rooms', () {
-      // Teste de integração para verificar se o tesouro por nível é aplicado
-      final treasureLevel = TreasureLevel.level4to5;
-      final results = <String>{};
-
-      // Testa várias vezes para garantir que pelo menos alguns itens mágicos apareçam
-      for (int i = 0; i < 20; i++) {
-        final treasure = TreasureResolver.resolveByLevel(treasureLevel);
-        results.add(treasure);
-      }
-
-      // Verifica se pelo menos um resultado tem itens mágicos
-      bool hasMagicItems = false;
-      for (final treasure in results) {
-        if (treasure.contains('Itens Mágicos:') &&
-            !treasure.contains('Nenhum Item Mágico')) {
-          hasMagicItems = true;
-          break;
-        }
-      }
-
+  group('TreasureResolver.resolveByLevel (Tabela 9.3, LB1 p. 149)', () {
+    test('2º-3º: PO é 1-3 em 1d6, 1d6 x 10', () {
+      // PO: chance 1 (≤3), 1d6 = 6 → 60; PP 2d6 = 7 → 700; gemas 1 em 1d6
+      // falha (2); objetos 1 em 1d6 falha (6); sem itens mágicos.
+      final dice = ScriptedDice([1, 6, 7, 2, 6]);
       expect(
-        hasMagicItems,
-        isTrue,
-        reason: 'At least one treasure should have magic items for level 4-5',
+        TreasureResolver.resolveByLevel(TreasureLevel.level2to3, dice: dice),
+        'PO: 60 PO + PP: 700 PP + Gemas: Nenhuma Gema + '
+        'Objetos de Valor: Nenhum Objeto de Valor + '
+        'Itens Mágicos: Nenhum Item Mágico',
       );
-
-      // Verifica se todos os tesouros têm os componentes básicos
-      for (final treasure in results) {
-        expect(treasure, contains('PO:'));
-        expect(treasure, contains('PP:'));
-        expect(treasure, contains('Gemas:'));
-        expect(treasure, contains('Objetos de Valor:'));
-        expect(treasure, contains('Itens Mágicos:'));
-      }
+      expect(dice.remaining, 0);
     });
 
-    test('should apply level 1 treasure correctly', () {
-      final treasure = TreasureResolver.resolveByLevel(TreasureLevel.level1);
-
-      // Verifica se o tesouro do nível 1 tem os componentes corretos
-      expect(treasure, contains('PP:'));
-      expect(treasure, contains('Gemas:'));
-      expect(treasure, contains('Objetos de Valor:'));
-      expect(treasure, contains('Itens Mágicos:'));
-
-      // Verifica se tem "Nenhum Item Mágico" (nível 1 não tem itens mágicos)
-      expect(treasure, contains('Nenhum Item Mágico'));
-
-      // Verifica se tem pelo menos PP (nível 1 sempre tem PP)
-      expect(treasure, contains('PP:'));
+    test('1º: PO falha com 4 em 1d6; objeto de valor é 1', () {
+      // PO 4 (falha); PP 1d6 = 3; gemas falha (5); objetos 1 em 1d6 = 1 →
+      // 1 objeto: tipo 12 (Joias), objeto 12 (Tiara com Pedraria).
+      final dice = ScriptedDice([4, 3, 5, 1, 12, 12, 2]);
+      expect(
+        TreasureResolver.resolveByLevel(TreasureLevel.level1, dice: dice),
+        'PO: Nenhum PO + PP: 300 PP + Gemas: Nenhuma Gema + '
+        'Objetos de Valor: 1 Objeto de Valor: Tiara com Pedraria (200 PO) + '
+        'Itens Mágicos: Nenhum Item Mágico',
+      );
+      expect(dice.remaining, 0);
     });
 
-    test('should not have magic items in level 1 treasure', () {
-      final treasure = TreasureResolver.resolveByLevel(TreasureLevel.level1);
-
-      // Verifica se NÃO contém itens mágicos reais (apenas "Nenhum Item Mágico")
-      expect(treasure, contains('Nenhum Item Mágico'));
-      expect(treasure, isNot(contains('Poção')));
-      expect(treasure, isNot(contains('Pergaminho')));
-      expect(treasure, isNot(contains('Anel')));
-      expect(treasure, isNot(contains('Haste')));
-      expect(treasure, isNot(contains('Sacola')));
+    test('4º-5º: item mágico 1 em 1d6 sorteado na coluna Todos', () {
+      // PO 1d6 = 1 → 200; PP 1d6 = 1 → 1.000; gemas 1 em 1d6 = 1, 1d6 = 1,
+      // gema 7 (Decorativa); objetos falha (2); item 1 em 1d6 = 1, d100 45.
+      final dice = ScriptedDice([1, 1, 1, 1, 7, 3, 2, 2, 1, 45]);
+      expect(
+        TreasureResolver.resolveByLevel(TreasureLevel.level4to5, dice: dice),
+        'PO: 200 PO + PP: 1000 PP + Gemas: 1 Gemas: Decorativa (10 PO) + '
+        'Objetos de Valor: Nenhum Objeto de Valor + '
+        'Itens Mágicos: Poção de Cura',
+      );
+      expect(dice.remaining, 0);
     });
 
-    test('should extract treasure components correctly', () {
-      // Testa com nível 4-5 que tem todos os componentes
-      final treasure = TreasureResolver.resolveByLevel(TreasureLevel.level4to5);
+    test('10º+: gemas 1-3 em 1d6 e 1d12', () {
+      final dice = ScriptedDice([
+        6,
+        6,
+        3,
+        12,
+        for (int i = 0; i < 12; i++) ...[12, 6, 6],
+        3,
+        2,
+      ]);
+      final result = TreasureResolver.resolveByLevel(
+        TreasureLevel.level10plus,
+        dice: dice,
+      );
+      expect(result, contains('PO: 12000 PO'));
+      expect(result, contains('PP: 30000 PP'));
+      expect(result, contains('Gemas: 12 Gemas: 12 Joia (1.000 PO)'));
+      expect(result, contains('Objetos de Valor: Nenhum Objeto de Valor'));
+      expect(result, contains('Itens Mágicos: Nenhum Item Mágico'));
+    });
 
-      // Simula a extração de componentes
-      final lines = treasure.split(' + ');
-      String treasureComponent = '';
-      String specialTreasureComponent = '';
-      String magicItemComponent = '';
+    test('fórmulas exibidas do 2º-3º', () {
+      expect(TreasureLevel.level2to3.goldFormula, '1-3 em 1d6\n1d6 x 10');
+    });
+  });
 
-      for (final line in lines) {
-        if (line.contains('PO:') || line.contains('PP:')) {
-          treasureComponent +=
-              (treasureComponent.isNotEmpty ? ' + ' : '') + line;
-        } else if (line.contains('Gemas:') ||
-            line.contains('Objetos de Valor:')) {
-          if (!line.contains('Nenhuma Gema') &&
-              !line.contains('Nenhum Objeto de Valor')) {
-            specialTreasureComponent +=
-                (specialTreasureComponent.isNotEmpty ? ' + ' : '') + line;
-          }
-        } else if (line.contains('Itens Mágicos:')) {
-          if (!line.contains('Nenhum Item Mágico')) {
-            magicItemComponent +=
-                (magicItemComponent.isNotEmpty ? ' + ' : '') + line;
-          }
+  group('Gemas (Tabela 9.8, LB1 p. 157)', () {
+    const expected = {
+      2: 'Preciosa (500 PO)',
+      3: 'Preciosa (500 PO)',
+      4: 'Ornamental (50 PO)',
+      5: 'Ornamental (50 PO)',
+      6: 'Decorativa (10 PO)',
+      9: 'Decorativa (10 PO)',
+      10: 'Semipreciosa (100 PO)',
+      11: 'Semipreciosa (100 PO)',
+      12: 'Joia (1.000 PO)',
+    };
+    expected.forEach((roll, gem) {
+      test(
+        '$roll → $gem',
+        () => expect(GemResolver.gemFor(roll).toString(), gem),
+      );
+    });
+  });
+
+  group('Estado das gemas (LB1 p. 157)', () {
+    const preciosa = GemData('Preciosa', 500);
+    const decorativa = GemData('Decorativa', 10);
+
+    test('bruta perde 25%, danificada fica com 50%', () {
+      expect(
+        GemResolver.describe(preciosa, uncut: true),
+        'Preciosa bruta (375 PO)',
+      );
+      expect(
+        GemResolver.describe(preciosa, damaged: true),
+        'Preciosa danificada (250 PO)',
+      );
+      expect(
+        GemResolver.describe(preciosa, uncut: true, damaged: true),
+        'Preciosa bruta e danificada (187,5 PO)',
+      );
+      expect(
+        GemResolver.describe(decorativa, uncut: true),
+        'Decorativa bruta (7,5 PO)',
+      );
+    });
+
+    test('1-2 em 1d6 bruta, 1 em 1d6 danificada', () {
+      expect(
+        GemResolver.resolve(1, dice: ScriptedDice([7, 2, 2])),
+        'Decorativa bruta (7,5 PO)',
+      );
+      expect(
+        GemResolver.resolve(1, dice: ScriptedDice([7, 3, 1])),
+        'Decorativa danificada (5 PO)',
+      );
+      expect(
+        GemResolver.resolve(1, dice: ScriptedDice([7, 3, 2])),
+        'Decorativa (10 PO)',
+      );
+    });
+  });
+
+  group('Objetos de Valor (Tabela 9.7, LB1 p. 157)', () {
+    test('valor 2d6 x 100 PO e carga dos itens com *', () {
+      expect(
+        ValuableObjectResolver.resolve(1, dice: ScriptedDice([6, 2, 12])),
+        'Peles de Animais Raros (1.200 PO, carga +1)',
+      );
+      expect(
+        ValuableObjectResolver.resolve(1, dice: ScriptedDice([6, 4, 2])),
+        'Objetos de Marfim (200 PO)',
+      );
+      expect(ValuableObjectResolver.heavy.length, 10);
+    });
+
+    test('coluna Tipo', () {
+      expect(ValuableObjectResolver.typeFor(2), 'Obras de Arte');
+      expect(ValuableObjectResolver.typeFor(5), 'Utensílios');
+      expect(ValuableObjectResolver.typeFor(6), 'Mercadoria');
+      expect(ValuableObjectResolver.typeFor(9), 'Mercadoria');
+      expect(ValuableObjectResolver.typeFor(11), 'Louças');
+      expect(ValuableObjectResolver.typeFor(12), 'Joias');
+    });
+
+    test('objetos por coluna', () {
+      expect(
+        ValuableObjectResolver.itemFor('Mercadoria', 2),
+        'Peles de Animais Raros',
+      );
+      expect(
+        ValuableObjectResolver.itemFor('Mercadoria', 12),
+        'Metros de Fina Seda',
+      );
+      expect(
+        ValuableObjectResolver.itemFor('Louças', 8),
+        'Baixelas de Porcelana com ouro',
+      );
+      expect(
+        ValuableObjectResolver.itemFor('Utensílios', 10),
+        'Cálices de Ouro',
+      );
+      expect(ValuableObjectResolver.itemFor('Obras de Arte', 6), 'Livro Raro');
+      expect(ValuableObjectResolver.itemFor('Joias', 4), 'Brincos de Pérola');
+    });
+  });
+
+  group('Itens Mágicos (Tabela A1.1, LB1 pp. 160-161)', () {
+    test('coluna Todos', () {
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.todos, 3),
+        'Espada Longa -1 Amaldiçoada (Caótica)',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.todos, 20),
+        'Espada Longa +2',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.todos, 23),
+        'Flechas +1 (10 unidades)',
+      );
+      expect(MagicItemResolver.lookup(MagicItemColumn.todos, 64), 'Venenos');
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.todos, 84),
+        'Mapa de Tesouro',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.todos, 96),
+        'Sacola Devoradora (Caótico)',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.todos, 100),
+        'Manoplas da Força do Ogro',
+      );
+    });
+
+    test('coluna Não Arma', () {
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 3),
+        'Armadura -1 Amaldiçoada (Caótica)',
+      );
+      // Livro imprime Acolchoada 4-6 e Couro 5-6: a primeira linha vence.
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 5),
+        'Armadura Acolchoada +1',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 7),
+        'Armadura de Couro Batido +1',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 10),
+        'Cota de Malha +1',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 14),
+        'Escudo +1',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 15),
+        'Poção Amaldiçoada (Caótica)',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 21),
+        'Poção de Cura',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.naoArma, 82),
+        'Mapa de Tesouro',
+      );
+    });
+
+    test('coluna Armas', () {
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.armas, 10),
+        'Espada Longa -1 Amaldiçoada (Caótica)',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.armas, 65),
+        'Espada Longa +2',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.armas, 76),
+        'Flechas +1 (10 unidades)',
+      );
+      expect(MagicItemResolver.lookup(MagicItemColumn.armas, 99), 'Adaga +2');
+    });
+
+    test('coluna Caóticos', () {
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.caoticos, 20),
+        'Arma -1 Amaldiçoada (Caótica)',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.caoticos, 69),
+        'Poção Amaldiçoada (Caótica)',
+      );
+      expect(
+        MagicItemResolver.lookup(MagicItemColumn.caoticos, 95),
+        'Sacola Devoradora (Caótico)',
+      );
+    });
+
+    test('coluna Tipo para poções e pergaminhos', () {
+      expect(
+        MagicItemResolver.lookupTipo(MagicItemGroup.pocao, 16),
+        'Poção Amaldiçoada (Caótica)',
+      );
+      expect(
+        MagicItemResolver.lookupTipo(MagicItemGroup.pocao, 17),
+        'Poção de Cura',
+      );
+      expect(MagicItemResolver.lookupTipo(MagicItemGroup.pocao, 95), 'Venenos');
+      expect(
+        MagicItemResolver.lookupTipo(MagicItemGroup.pergaminho, 11),
+        'Pergaminho Arcano',
+      );
+      expect(
+        MagicItemResolver.lookupTipo(MagicItemGroup.pergaminho, 100),
+        'Mapa de Tesouro',
+      );
+    });
+
+    test('colunas cobrem 1-100 sem lacunas', () {
+      for (int roll = 1; roll <= 100; roll++) {
+        for (final column in MagicItemColumn.values) {
+          expect(
+            () => MagicItemResolver.lookup(column, roll),
+            returnsNormally,
+            reason: '$column $roll',
+          );
         }
-      }
-
-      // Verifica se os componentes foram separados corretamente
-      expect(treasureComponent, contains('PO:'));
-      expect(treasureComponent, contains('PP:'));
-
-      // Verifica se specialTreasure e magicItem podem estar vazios ou preenchidos
-      // (depende do resultado aleatório)
-      expect(treasureComponent, isNotEmpty);
-    });
-
-    test('should extract quantity only from gemas and objetos', () {
-      // Testa a extração de quantidade
-      final testCases = [
-        {
-          'input': '8 Gemas: Decorativa (10 PO), Semipreciosa (100 PO)',
-          'expected': '8 Gemas',
-        },
-        {
-          'input': '5 Objetos de Valor: Objetos de Marfim, Sacas de Especiaria',
-          'expected': '5 Objetos de Valor',
-        },
-        {'input': '3 Gemas: Preciosa (500 PO)', 'expected': '3 Gemas'},
-        {'input': '1 Objeto de Valor: Louças', 'expected': '1 Objeto de Valor'},
-      ];
-
-      for (final testCase in testCases) {
-        final input = testCase['input'] as String;
-        final expected = testCase['expected'] as String;
-
-        // Simula a extração usando regex
-        final regex = RegExp(r'^(\d+)\s+(Gemas|Objetos de Valor):');
-        final match = regex.firstMatch(input);
-
-        if (match != null) {
-          final quantity = match.group(1)!;
-          final type = match.group(2)!;
-          final result = '$quantity $type';
-          expect(result, equals(expected));
-        }
+        expect(
+          () => MagicItemResolver.lookupTipo(MagicItemGroup.pocao, roll),
+          returnsNormally,
+        );
+        expect(
+          () => MagicItemResolver.lookupTipo(MagicItemGroup.pergaminho, roll),
+          returnsNormally,
+        );
       }
     });
 
-    test('should group identical gemas and objetos', () {
-      // Testa se gemas iguais são agrupadas usando resolveByLevel
-      final gemasResult = TreasureResolver.resolveByLevel(
-        TreasureLevel.level4to5,
+    test('coluna 15 da Tabela 9.2 usa a coluna certa', () {
+      expect(
+        MagicItemResolver.resolve(MagicItem.potion1, dice: ScriptedDice([50])),
+        ['Poção de Cura'],
       );
-
-      // Verifica se contém agrupamento (ex: "2 Decorativa (10 PO)")
-      if (gemasResult.contains('Gemas:')) {
-        expect(gemasResult, contains('Gemas:'));
-      }
-
-      // Testa se objetos iguais são agrupados
-      final objetosResult = TreasureResolver.resolveByLevel(
-        TreasureLevel.level6to7,
+      expect(
+        MagicItemResolver.resolve(MagicItem.scroll1, dice: ScriptedDice([70])),
+        ['Pergaminho Divino'],
       );
-
-      // Verifica se contém agrupamento
-      if (objetosResult.contains('Objetos de Valor:')) {
-        expect(objetosResult, contains('Objetos de Valor:'));
-      }
+      expect(
+        MagicItemResolver.resolve(MagicItem.weapon1, dice: ScriptedDice([99])),
+        ['Adaga +2'],
+      );
+      expect(
+        MagicItemResolver.resolve(
+          MagicItem.any1NotWeapon,
+          dice: ScriptedDice([15]),
+        ),
+        ['Poção Amaldiçoada (Caótica)'],
+      );
+      expect(
+        MagicItemResolver.resolve(MagicItem.any1, dice: ScriptedDice([45])),
+        ['Poção de Cura'],
+      );
     });
   });
 }

@@ -39,21 +39,12 @@ class DungeonGenerationDto {
   });
 
   /// Combina objetivo, alvo e status em uma descrição completa
-  String get fullObjective {
-    final targetDescription = targetStatus == DungeonTargetStatus.beingSought
-        ? 'que está sendo procurado'
-        : targetStatus == DungeonTargetStatus.destroyed
-        ? 'que está sendo destruído'
-        : targetStatus == DungeonTargetStatus.disappeared
-        ? 'que desapareceu'
-        : targetStatus == DungeonTargetStatus.stolen
-        ? 'que foi roubado'
-        : targetStatus == DungeonTargetStatus.intact
-        ? 'que está intacto'
-        : 'que está soterrado';
-
-    return '${objective.description} ${target.description} $targetDescription';
-  }
+  ///
+  /// Colunas 4-6 da Tabela 9.1 (LB1 p. 142): "OBJETIVO DA CONSTRUÇÃO" +
+  /// "UM/UMA" + "QUE ESTÁ", ex.: "Esconder um livro que está desaparecido".
+  String get fullObjective =>
+      '${objective.description} ${target.withArticle} '
+      'que está ${targetStatus.forTarget(target)}';
 
   /// Combina os componentes do rumor em uma descrição completa
   String get fullRumor {
@@ -174,8 +165,13 @@ class RoomGenerationDto {
   final Trap? trap;
   final SpecialTrap? specialTrap;
   final Treasure treasure;
-  final SpecialTreasure? specialTreasure;
-  final MagicItem? magicItem;
+
+  /// Resultados da Coluna 14, na ordem jogada (inclui os "Jogue Novamente").
+  /// Vazio quando a Coluna 13 não deu "Tesouro Especial".
+  final List<SpecialTreasure> specialTreasures;
+
+  /// Resultados da Coluna 15, um por "Item Mágico" obtido nas colunas 13/14.
+  final List<MagicItem> magicItems;
 
   const RoomGenerationDto({
     required this.type,
@@ -191,8 +187,8 @@ class RoomGenerationDto {
     this.trap,
     this.specialTrap,
     required this.treasure,
-    this.specialTreasure,
-    this.magicItem,
+    this.specialTreasures = const [],
+    this.magicItems = const [],
   });
 
   /// Verifica se a sala tem itens especiais
@@ -217,7 +213,7 @@ class RoomGenerationDto {
       case RoomType.commonRoom:
         return 'Sala Comum';
       case RoomType.monster:
-        return 'Encontro';
+        return 'Monstro';
       case RoomType.specialTrap:
         return 'Sala Armadilha Especial';
     }
@@ -238,8 +234,8 @@ class RoomGenerationDto {
     Trap? trap,
     SpecialTrap? specialTrap,
     Treasure? treasure,
-    SpecialTreasure? specialTreasure,
-    MagicItem? magicItem,
+    List<SpecialTreasure>? specialTreasures,
+    List<MagicItem>? magicItems,
   }) {
     return RoomGenerationDto(
       type: type ?? this.type,
@@ -255,14 +251,14 @@ class RoomGenerationDto {
       trap: trap,
       specialTrap: specialTrap,
       treasure: treasure ?? this.treasure,
-      specialTreasure: specialTreasure ?? this.specialTreasure,
-      magicItem: magicItem ?? this.magicItem,
+      specialTreasures: specialTreasures ?? this.specialTreasures,
+      magicItems: magicItems ?? this.magicItems,
     );
   }
 
   @override
   String toString() {
-    return 'RoomGenerationDto(type: $type, airCurrent: $airCurrent, smell: $smell, sound: $sound, foundItem: $foundItem, specialItem: $specialItem, commonRoom: $commonRoom, specialRoom: $specialRoom, specialRoom2: $specialRoom2, monster: $monster, trap: $trap, specialTrap: $specialTrap, treasure: $treasure, specialTreasure: $specialTreasure, magicItem: $magicItem)';
+    return 'RoomGenerationDto(type: $type, airCurrent: $airCurrent, smell: $smell, sound: $sound, foundItem: $foundItem, specialItem: $specialItem, commonRoom: $commonRoom, specialRoom: $specialRoom, specialRoom2: $specialRoom2, monster: $monster, trap: $trap, specialTrap: $specialTrap, treasure: $treasure, specialTreasures: $specialTreasures, magicItems: $magicItems)';
   }
 
   @override
@@ -282,8 +278,8 @@ class RoomGenerationDto {
         other.trap == trap &&
         other.specialTrap == specialTrap &&
         other.treasure == treasure &&
-        other.specialTreasure == specialTreasure &&
-        other.magicItem == magicItem;
+        _listEquals(other.specialTreasures, specialTreasures) &&
+        _listEquals(other.magicItems, magicItems);
   }
 
   @override
@@ -302,9 +298,17 @@ class RoomGenerationDto {
       trap,
       specialTrap,
       treasure,
-      specialTreasure,
-      magicItem,
+      Object.hashAll(specialTreasures),
+      Object.hashAll(magicItems),
     );
+  }
+
+  static bool _listEquals<T>(List<T> a, List<T> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 }
 

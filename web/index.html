@@ -1,52 +1,51 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Dungeon Forge - Gerador de Masmorras para Old Dragon 2">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Masmorras, encontros, ermos e cidades para mestres de Old Dragon 2. Gere, salve e imprima.">
+  <meta name="theme-color" content="#F4EDE0">
 
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dungeon-forge-1ca19.web.app/">
-  <meta property="og:title" content="Dungeon Forge - Old Dragon 2">
-  <meta property="og:description" content="Gerador de Masmorras para Old Dragon 2">
-  <meta property="og:image" content="https://dungeon-forge-1ca19.web.app/assets/images/mochila.png">
+  <meta property="og:title" content="Dungeon Forge para Old Dragon 2">
+  <meta property="og:description" content="Masmorras, encontros, ermos e cidades para mestres de Old Dragon 2.">
+  <meta property="og:image" content="https://dungeon-forge-1ca19.web.app/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dungeon-forge-1ca19.web.app/og-image.jpg">
 
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://dungeon-forge-1ca19.web.app/">
-  <meta property="twitter:title" content="Dungeon Forge - Old Dragon 2">
-  <meta property="twitter:description" content="Gerador de Masmorras para Old Dragon 2">
-  <meta property="twitter:image" content="https://dungeon-forge-1ca19.web.app/assets/images/mochila.png">
-
-  <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Dungeon Forge">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Dungeon Forge - Old Dragon 2</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Dungeon Forge para Old Dragon 2</title>
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #F4EDE0; }
+    #abertura {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      font: italic 17px Georgia, 'Times New Roman', serif; color: #5C5047;
+      transition: opacity .3s;
+    }
+    #abertura img { width: 96px; height: 96px; mix-blend-mode: multiply; }
+  </style>
 </head>
 <body>
+  <div id="abertura">
+    <img src="icons/Icon-192.png" alt="">
+    <span>Acendendo as tochas</span>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var a = document.getElementById('abertura');
+      a.style.opacity = 0;
+      setTimeout(function () { a.remove(); }, 400);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

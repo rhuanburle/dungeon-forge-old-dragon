@@ -5,9 +5,11 @@ import 'base_table.dart';
 
 /// Tabela A13.9 - Encontros em Qualquer Habitat
 ///
-/// Esta tabela gera encontros para qualquer habitat,
-/// organizados por nível de dificuldade do grupo de aventureiros.
-class AnyHabitatTable extends MonsterTable<dynamic> {
+/// Fonte: OD2 Guia de Campanha: Ermos, Apêndice C, p. 95.
+///
+/// Também usada nas células "Jogue na Tabela Qualquer I/II/III" (coluna I =
+/// 1º-2º, II = 3º-5º, III = 6º+) e para Oceanos sem terreno vizinho.
+class AnyHabitatTable extends TerrainEncounterTable {
   @override
   String get tableName => 'Tabela A13.9 - Encontros em Qualquer Habitat';
 
@@ -15,81 +17,59 @@ class AnyHabitatTable extends MonsterTable<dynamic> {
   String get description => 'Tabela de encontros para qualquer habitat';
 
   @override
-  int get columnCount => 3;
+  String get source => 'Guia de Campanha: Ermos, p. 95';
 
   @override
-  DifficultyLevel get difficultyLevel => DifficultyLevel.challenging;
+  TerrainType get terrainType => TerrainType.any;
 
   @override
-  TerrainType get terrainType => TerrainType.subterranean; // Não aplicável para esta tabela
+  List<List<EncounterEntry>> get columns => _columns;
 
-  @override
-  List<List<dynamic>> get columns => [
-        // Coluna 1: Qualquer I (Iniciantes)
-        [
-          MonsterType.drakold,
-          MonsterType.goblin,
-          MonsterType.orc,
-          MonsterType.hobgoblin,
-          TableReference.humansTable,
-          MonsterType.zombie,
-          MonsterType.ghoul,
-          MonsterType.inhumano,
-          MonsterType.shadow,
-          MonsterType.homunculus,
-          MonsterType.woodGolem,
-          MonsterType.youngShadowDragon,
-        ],
-        // Coluna 2: Qualquer II (Heroicos)
-        [
-          MonsterType.wereRat,
-          MonsterType.ogre,
-          MonsterType.gargoyle,
-          MonsterType.wereBoar,
-          TableReference.humansTable,
-          MonsterType.medusa2,
-          MonsterType.wereCat,
-          MonsterType.apparition,
-          MonsterType.specter,
-          MonsterType.troll,
-          MonsterType.banshee,
-          MonsterType.shadowDragon,
-        ],
-        // Coluna 3: Qualquer III (Avançado)
-        [
-          MonsterType.witch,
-          MonsterType.deathKnight2,
-          MonsterType.boneGolem,
-          MonsterType.fleshGolem2,
-          TableReference.humansTable,
-          MonsterType.ghost,
-          MonsterType.stoneGolem2,
-          MonsterType.stormGiant,
-          MonsterType.ironGolem,
-          MonsterType.lich,
-          MonsterType.annihilationSphere,
-          MonsterType.oldShadowDragon,
-        ],
-      ];
-
-  /// Obtém o resultado para Qualquer I (Iniciantes)
-  dynamic getAnyI(int roll) => getColumnValue(1, roll);
-
-  /// Obtém o resultado para Qualquer II (Heroicos)
-  dynamic getAnyII(int roll) => getColumnValue(2, roll);
-
-  /// Obtém o resultado para Qualquer III (Avançado)
-  dynamic getAnyIII(int roll) => getColumnValue(3, roll);
-
-  /// Obtém o resultado baseado no nível do grupo
-  dynamic getByPartyLevel(PartyLevel partyLevel, int roll) {
-    switch (partyLevel) {
-      case PartyLevel.beginners:
-        return getAnyI(roll);
-      case PartyLevel.heroic:
-        return getAnyII(roll);
-      case PartyLevel.advanced:
-        return getAnyIII(roll);
-    }
-  }
-} 
+  static const List<List<EncounterEntry>> _columns = [
+    // Iniciantes (1º e 2º nível)
+    [
+      EncounterEntry(MonsterType.drakold, '4d4'), // 1
+      EncounterEntry(MonsterType.goblin, '1d6'), // 2
+      EncounterEntry(MonsterType.orc, '2d4'), // 3
+      EncounterEntry(MonsterType.hobgoblin, '1d6'), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.zombie, '2d4'), // 6
+      EncounterEntry(MonsterType.ghoul, '1d6'), // 7
+      EncounterEntry(MonsterType.inhumano, '1d6'), // 8
+      EncounterEntry(MonsterType.shadow, '1d8'), // 9
+      EncounterEntry(MonsterType.homunculus, '1d3'), // 10
+      EncounterEntry(MonsterType.woodGolem, '1d4'), // 11
+      EncounterEntry(MonsterType.youngShadowDragon), // 12
+    ],
+    // Heroicos (3º a 5º nível)
+    [
+      EncounterEntry(MonsterType.wereRat, '1d8'), // 1
+      EncounterEntry(MonsterType.ogre, '1d6'), // 2
+      EncounterEntry(MonsterType.gargoyle, '1d6'), // 3
+      EncounterEntry(MonsterType.wereBoar, '1d4'), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.medusa, '1d3'), // 6
+      EncounterEntry(MonsterType.wereCat, '1d4'), // 7
+      EncounterEntry(MonsterType.apparition, '1d4'), // 8
+      EncounterEntry(MonsterType.specter, '1d4'), // 9
+      EncounterEntry(MonsterType.troll, '1d8'), // 10
+      EncounterEntry(MonsterType.banshee), // 11
+      EncounterEntry(MonsterType.shadowDragon), // 12
+    ],
+    // Avançado (6º nível ou maior)
+    [
+      EncounterEntry(MonsterType.witch), // 1
+      EncounterEntry(MonsterType.deathKnight), // 2
+      EncounterEntry(MonsterType.boneGolem), // 3
+      EncounterEntry(MonsterType.fleshGolem), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.ghost), // 6
+      EncounterEntry(MonsterType.stoneGolem), // 7
+      EncounterEntry(MonsterType.stormGiant), // 8
+      EncounterEntry(MonsterType.ironGolem), // 9
+      EncounterEntry(MonsterType.lich), // 10
+      EncounterEntry(MonsterType.annihilationSphere), // 11
+      EncounterEntry(MonsterType.oldShadowDragon), // 12
+    ],
+  ];
+}

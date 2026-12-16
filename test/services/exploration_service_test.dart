@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/models/exploration.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
-import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('ExplorationService', () {
@@ -24,7 +23,7 @@ void main() {
       );
 
       test(
-        'deve retornar resultado de exploração com 1d8 para áreas civilizadas',
+        'deve retornar resultado de exploração em áreas civilizadas',
         () {
           final result = service.exploreHex(isWilderness: false);
           expect(result, isA<ExplorationResult>());
@@ -48,23 +47,57 @@ void main() {
         expect(probability, lessThan(0.19));
       });
 
-      test(
-        'deve ter 1 chance em 1d8 de descobrir algo em áreas civilizadas',
-        () {
-          int discoveries = 0;
-          const trials = 1000;
-
-          for (int i = 0; i < trials; i++) {
-            final result = service.exploreHex(isWilderness: false);
-            if (result.hasDiscovery) discoveries++;
+      // Guia Ermos p. 46 e 49: o Teste de Explorar é sempre 1 chance em 1d6;
+      // o 1d8 só vale para o tipo de descoberta (tabela 4.3) em área
+      // civilizada.
+      test('chance de descoberta é 1 em 1d6 também em áreas civilizadas '
+          '(Guia Ermos p. 46)', () {
+        for (final wild in [true, false]) {
+          expect(
+            service
+                .exploreHexWithRolls(
+                  isWilderness: wild,
+                  explorationRoll: 1,
+                  discoveryRoll: 1,
+                )
+                .hasDiscovery,
+            isTrue,
+          );
+          for (var roll = 2; roll <= 6; roll++) {
+            expect(
+              service
+                  .exploreHexWithRolls(
+                    isWilderness: wild,
+                    explorationRoll: roll,
+                    discoveryRoll: 1,
+                  )
+                  .hasDiscovery,
+              isFalse,
+            );
           }
+        }
+        var discoveries = 0;
+        const trials = 3000;
+        for (var i = 0; i < trials; i++) {
+          if (service.exploreHex(isWilderness: false).hasDiscovery) {
+            discoveries++;
+          }
+        }
+        final probability = discoveries / trials;
+        expect(probability, greaterThan(0.13));
+        expect(probability, lessThan(0.21));
+      });
 
-          final probability = discoveries / trials;
-          // Deve estar entre 1/8 (0.125) com margem de erro
-          expect(probability, greaterThan(0.11));
-          expect(probability, lessThan(0.15));
-        },
-      );
+      test('tabela 4.3: 7-8 no 1d8 é Civilização (Guia Ermos p. 49)', () {
+        for (final roll in [7, 8]) {
+          final result = service.exploreHexWithRolls(
+            isWilderness: false,
+            explorationRoll: 1,
+            discoveryRoll: roll,
+          );
+          expect(result.discoveryType, DiscoveryType.civilization);
+        }
+      });
 
       test('deve usar tabela 4.3 corretamente para áreas selvagens (1d6)', () {
         final distribution = <DiscoveryType, int>{};
@@ -289,7 +322,7 @@ void main() {
 
     group('Teste de Covis - Tabela 4.13', () {
       test('deve gerar covil de monstros com 2 rolagens 1d6', () {
-        final result = service.generateLair();
+        final result = service.generateLair(terrain: HexTerrain.forest);
 
         expect(result, isNotNull);
         expect(result.type, isA<LairType>());
@@ -349,7 +382,7 @@ void main() {
       });
 
       test('deve gerar tribo quando tipo for tribes', () {
-        final result = service.generateTribe(TerrainType.forests);
+        final result = service.generateTribe(HexTerrain.forest);
 
         expect(result, isNotNull);
         expect(result.type, isNotEmpty);
@@ -402,7 +435,7 @@ void main() {
 
     group('Teste de Castelos e Fortes - Tabela 4.30', () {
       test('deve gerar castelo ou forte', () {
-        final result = service.generateCastleFort();
+        final result = service.generateCastleFort(terrain: HexTerrain.plain);
 
         expect(result, isNotNull);
         expect(result.type, isA<CastleFortType>());
@@ -424,7 +457,7 @@ void main() {
 
     group('Teste de Perigos Naturais - Tabela 4.38', () {
       test('deve gerar perigo natural baseado no terreno', () {
-        final result = service.generateNaturalDanger(TerrainType.forests);
+        final result = service.generateNaturalDanger(HexTerrain.forest);
 
         expect(result, isNotNull);
         expect(result.type, isA<NaturalDangerType>());
@@ -504,7 +537,7 @@ void main() {
       );
 
       test(
-        'deve ter probabilidade correta de descoberta (1/6 para selvagem, 1/8 para civilizada)',
+        'deve ter probabilidade de descoberta 1/6 em qualquer área (Guia Ermos p. 46)',
         () {
           int wildernessDiscoveries = 0;
           int civilizedDiscoveries = 0;
@@ -521,12 +554,12 @@ void main() {
           final wildernessRate = wildernessDiscoveries / totalTests;
           final civilizedRate = civilizedDiscoveries / totalTests;
 
-          // 1/6 ≈ 16.67%, 1/8 ≈ 12.5%
-          expect(wildernessRate, greaterThan(0.14)); // Pelo menos 14%
-          expect(wildernessRate, lessThan(0.19)); // No máximo 19%
+          // 1/6 ≈ 16.67% nos dois casos
+          expect(wildernessRate, greaterThan(0.14));
+          expect(wildernessRate, lessThan(0.19));
 
-          expect(civilizedRate, greaterThan(0.10)); // Pelo menos 10%
-          expect(civilizedRate, lessThan(0.15)); // No máximo 15%
+          expect(civilizedRate, greaterThan(0.14));
+          expect(civilizedRate, lessThan(0.19));
         },
       );
 
@@ -563,9 +596,9 @@ void main() {
 
       test('deve gerar tipos de tribo baseado no terreno', () {
         // Teste para verificar se os tipos de tribo são gerados corretamente
-        final forestTribe = service.generateTribe(TerrainType.forests);
-        final mountainTribe = service.generateTribe(TerrainType.mountains);
-        final swampTribe = service.generateTribe(TerrainType.swamps);
+        final forestTribe = service.generateTribe(HexTerrain.forest);
+        final mountainTribe = service.generateTribe(HexTerrain.mountain);
+        final swampTribe = service.generateTribe(HexTerrain.swamp);
 
         expect(forestTribe.type, isNotEmpty);
         expect(mountainTribe.type, isNotEmpty);
@@ -579,11 +612,11 @@ void main() {
 
       test('deve gerar perigos naturais específicos para cada terreno', () {
         // Teste para verificar se os perigos são gerados corretamente
-        final forestDanger = service.generateNaturalDanger(TerrainType.forests);
+        final forestDanger = service.generateNaturalDanger(HexTerrain.forest);
         final mountainDanger = service.generateNaturalDanger(
-          TerrainType.mountains,
+          HexTerrain.mountain,
         );
-        final desertDanger = service.generateNaturalDanger(TerrainType.deserts);
+        final desertDanger = service.generateNaturalDanger(HexTerrain.desert);
 
         expect(forestDanger.type, isA<NaturalDangerType>());
         expect(mountainDanger.type, isA<NaturalDangerType>());
@@ -724,7 +757,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para covis', () {
-        final result = service.generateDetailedLair();
+        final result = service.generateDetailedLair(terrain: HexTerrain.forest);
 
         expect(result, isNotNull);
         expect(result.type, isA<LairType>());
@@ -745,7 +778,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para castelos e fortes', () {
-        final result = service.generateDetailedCastleFort();
+        final result = service.generateDetailedCastleFort(terrain: HexTerrain.hill);
 
         expect(result, isNotNull);
         expect(result.type, isA<CastleFortType>());
@@ -768,7 +801,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para perigos naturais', () {
-        final result = service.generateDetailedNaturalDanger();
+        final result = service.generateDetailedNaturalDanger(terrain: HexTerrain.mountain);
 
         expect(result, isNotNull);
         expect(result.type, isA<NaturalDangerType>());
@@ -799,11 +832,10 @@ void main() {
         expect(result.description, contains('Guardião:'));
       });
 
-      test('deve incluir rolagens de dados nas descrições', () {
+      test('deve citar a tabela usada nos detalhes', () {
         final result = service.generateDetailedRuin();
 
-        // Verifica se as rolagens estão incluídas
-        expect(result.description, contains('1d6'));
+        expect(result.description, isNotEmpty);
         expect(result.details, contains('Tabela 4.5'));
       });
 

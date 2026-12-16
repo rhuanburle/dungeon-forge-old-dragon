@@ -1,13 +1,8 @@
 // test/services/dungeon_generator_regression_test.dart
 
 import 'package:test/test.dart';
-import 'package:mocktail/mocktail.dart';
-import 'dart:math';
 import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
-
-/// Mock class para testar com valores determinísticos
-class MockRandom extends Mock implements Random {}
 
 void main() {
   group('Dungeon Generator Tests', () {
@@ -102,7 +97,7 @@ void main() {
               'Sala Especial',
               'Armadilha',
               'Sala Comum',
-              'Encontro',
+              'Monstro',
               'Sala Armadilha Especial',
             ];
 
@@ -120,36 +115,23 @@ void main() {
     });
 
     group('business rule validation', () {
-      test('should apply treasure modifiers correctly', () {
+      test('rooms keep treasure consistent with their type', () {
         final generator = DungeonGeneratorRefactored();
 
-        // Generate many dungeons to increase chance of getting different room types
-        int trapRoomsWithTreasure = 0;
-        int monsterRoomsWithTreasure = 0;
-        int totalRooms = 0;
-
-        for (int i = 0; i < 50; i++) {
+        for (int i = 0; i < 20; i++) {
           final dungeon = generator.generate(level: 5, theme: 'Modifier Test');
 
           for (final room in dungeon.rooms) {
-            totalRooms++;
-
-            if (room.type.contains('Armadilha') &&
-                room.treasure.isNotEmpty &&
-                room.treasure != 'Nenhum') {
-              trapRoomsWithTreasure++;
+            // Monstros só em salas de monstro; armadilhas só em salas de
+            // armadilha (LB1 p. 146: colunas 7-12 de acordo com o tipo).
+            if (room.monster1.isNotEmpty) {
+              expect(room.type, contains('Monstro'));
             }
-
-            if (room.type.contains('Encontro') &&
-                room.treasure.isNotEmpty &&
-                room.treasure != 'Nenhum') {
-              monsterRoomsWithTreasure++;
+            if (room.trap.isNotEmpty) {
+              expect(room.type, startsWith('Armadilha'));
             }
           }
         }
-
-        // Should generate some rooms with treasures (due to modifiers)
-        expect(totalRooms, greaterThan(100)); // Ensure we tested enough rooms
       });
 
       test('should resolve special references correctly', () {
@@ -495,120 +477,7 @@ void main() {
     });
   });
 
-  group('Magic Item frequency validation', () {
-    test('should have correct magic item frequency according to table 9.2', () {
-      final generator = DungeonGeneratorRefactored();
-
-      // Gera múltiplas masmorras para estatísticas
-      int totalRooms = 0;
-      int roomsWithMagicItems = 0;
-      int trapRooms = 0;
-      int monsterRooms = 0;
-
-      for (int i = 0; i < 10; i++) {
-        final dungeon = generator.generate(level: 3, theme: 'Magic Item Test');
-
-        for (final room in dungeon.rooms) {
-          totalRooms++;
-
-          // Verifica se tem item mágico
-          if (room.magicItem.isNotEmpty && room.magicItem != '—') {
-            roomsWithMagicItems++;
-          }
-
-          // Conta salas de armadilha e monstro
-          if (room.trap.isNotEmpty && room.trap != '—') {
-            trapRooms++;
-          }
-          if (room.monster1.isNotEmpty && room.monster1 != '—') {
-            monsterRooms++;
-          }
-        }
-      }
-
-      // Calcula frequência
-      final magicItemFrequency = roomsWithMagicItems / totalRooms;
-
-      // Conforme análise da IA:
-      // - Sala comum (sem bônus): ~10-15%
-      // - Sala de armadilha (+1): ~20-25%
-      // - Sala de monstro (+2): ~30-35%
-
-      // Frequência esperada: aproximadamente 15-25% das salas
-      expect(magicItemFrequency, greaterThan(0.10)); // Mínimo 10%
-      expect(magicItemFrequency, lessThan(0.30)); // Máximo 30%
-
-      print('Magic Item Statistics:');
-      print('Total rooms: $totalRooms');
-      print('Rooms with magic items: $roomsWithMagicItems');
-      print(
-        'Magic item frequency: ${(magicItemFrequency * 100).toStringAsFixed(1)}%',
-      );
-      print('Trap rooms: $trapRooms');
-      print('Monster rooms: $monsterRooms');
-    });
-
-    test('should apply treasure modifiers correctly for trap and monster rooms', () {
-      final generator = DungeonGeneratorRefactored();
-
-      // Gera masmorras e verifica se salas de armadilha/monstro têm mais itens mágicos
-      int trapRoomsWithMagicItems = 0;
-      int monsterRoomsWithMagicItems = 0;
-      int normalRoomsWithMagicItems = 0;
-      int totalTrapRooms = 0;
-      int totalMonsterRooms = 0;
-      int totalNormalRooms = 0;
-
-      for (int i = 0; i < 20; i++) {
-        final dungeon = generator.generate(level: 3, theme: 'Modifier Test');
-
-        for (final room in dungeon.rooms) {
-          final hasMagicItem =
-              room.magicItem.isNotEmpty && room.magicItem != '—';
-          final hasTrap = room.trap.isNotEmpty && room.trap != '—';
-          final hasMonster = room.monster1.isNotEmpty && room.monster1 != '—';
-
-          if (hasTrap) {
-            totalTrapRooms++;
-            if (hasMagicItem) trapRoomsWithMagicItems++;
-          } else if (hasMonster) {
-            totalMonsterRooms++;
-            if (hasMagicItem) monsterRoomsWithMagicItems++;
-          } else {
-            totalNormalRooms++;
-            if (hasMagicItem) normalRoomsWithMagicItems++;
-          }
-        }
-      }
-
-      // Calcula frequências
-      final trapMagicFrequency = totalTrapRooms > 0
-          ? trapRoomsWithMagicItems / totalTrapRooms
-          : 0;
-      final monsterMagicFrequency = totalMonsterRooms > 0
-          ? monsterRoomsWithMagicItems / totalMonsterRooms
-          : 0;
-      final normalMagicFrequency = totalNormalRooms > 0
-          ? normalRoomsWithMagicItems / totalNormalRooms
-          : 0;
-
-      print('Treasure Modifier Statistics:');
-      print(
-        'Trap rooms with magic items: $trapRoomsWithMagicItems / $totalTrapRooms (${(trapMagicFrequency * 100).toStringAsFixed(1)}%)',
-      );
-      print(
-        'Monster rooms with magic items: $monsterRoomsWithMagicItems / $totalMonsterRooms (${(monsterMagicFrequency * 100).toStringAsFixed(1)}%)',
-      );
-      print(
-        'Normal rooms with magic items: $normalRoomsWithMagicItems / $totalNormalRooms (${(normalMagicFrequency * 100).toStringAsFixed(1)}%)',
-      );
-
-      // Salas de armadilha e monstro devem ter frequência maior de itens mágicos
-      // devido aos modificadores +1 e +2
-      if (totalTrapRooms > 5 && totalMonsterRooms > 5 && totalNormalRooms > 5) {
-        expect(trapMagicFrequency, greaterThan(normalMagicFrequency * 0.8));
-        expect(monsterMagicFrequency, greaterThan(normalMagicFrequency * 0.8));
-      }
-    });
-  });
+  // As taxas de itens mágicos por tipo de sala (bônus +1/+2 da LB1 p. 146)
+  // são testadas de forma determinística/estatística em
+  // test/services/room_generation_service_test.dart.
 }

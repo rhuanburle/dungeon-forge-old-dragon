@@ -61,7 +61,30 @@ void main() {
         rumorLocation: RumorLocation.nearbyVillage,
       );
 
-      expect(dto.fullObjective, equals('Defender tesouro que está intacto'));
+      // LB1 p. 142: colunas 4 + 5 ("UM/UMA") + 6 ("QUE ESTÁ").
+      expect(dto.fullObjective, equals('Defender um tesouro que está intacto'));
+    });
+
+    test('fullObjective concorda o gênero do alvo (LB1 p. 142)', () {
+      final dto = DungeonGenerationDto(
+        type: DungeonType.lostConstruction,
+        builderOrInhabitant: DungeonBuilder.unknown,
+        status: DungeonStatus.lost,
+        objective: DungeonObjective.protect,
+        target: DungeonTarget.sword,
+        targetStatus: DungeonTargetStatus.stolen,
+        location: DungeonLocation.wildForest,
+        entry: DungeonEntry.secretTunnel,
+        sizeFormula: '1d6 + 4 salas',
+        occupantI: 'Trolls',
+        occupantII: 'Kobolds',
+        leader: 'Hobgoblin',
+        rumorSubject: RumorSubject.drunkPeasant,
+        rumorAction: RumorAction.seenNear,
+        rumorLocation: RumorLocation.nearbyVillage,
+      );
+
+      expect(dto.fullObjective, equals('Proteger uma espada que está roubada'));
     });
 
     test('should generate correct fullRumor with resolved references', () {
@@ -84,9 +107,11 @@ void main() {
       );
 
       expect(
-          dto.fullRumor,
-          equals(
-              'Um/uma Kobolds decapitada/o foi visto próximo a aldeia vizinha próxima'));
+        dto.fullRumor,
+        equals(
+          'Um/uma Kobolds decapitada/o foi visto próximo a aldeia vizinha próxima',
+        ),
+      );
     });
 
     test('should create a copy with new values', () {
@@ -138,8 +163,8 @@ void main() {
         trap: Trap.hiddenGuillotine,
         specialTrap: SpecialTrap.waterWell,
         treasure: Treasure.magicItem,
-        specialTreasure: SpecialTreasure.rollAgainPlusMagicItem,
-        magicItem: MagicItem.any1,
+        specialTreasures: [SpecialTreasure.rollAgainPlusMagicItem],
+        magicItems: [MagicItem.any1],
       );
     });
 
@@ -158,19 +183,28 @@ void main() {
       expect(dto.specialTrap, equals(SpecialTrap.waterWell));
       expect(dto.treasure, equals(Treasure.magicItem));
       expect(
-          dto.specialTreasure, equals(SpecialTreasure.rollAgainPlusMagicItem));
-      expect(dto.magicItem, equals(MagicItem.any1));
+        dto.specialTreasures,
+        equals([SpecialTreasure.rollAgainPlusMagicItem]),
+      );
+      expect(dto.magicItems, equals([MagicItem.any1]));
     });
 
     test('hasTrap should return true for trap and specialTrap types', () {
       final trapDto = dto.copyWith(
-          type: RoomType.trap, trap: Trap.hiddenGuillotine, monster: null);
+        type: RoomType.trap,
+        trap: Trap.hiddenGuillotine,
+        monster: null,
+      );
       final specialTrapDto = dto.copyWith(
-          type: RoomType.specialTrap,
-          specialTrap: SpecialTrap.waterWell,
-          monster: null);
-      final monsterDto =
-          dto.copyWith(type: RoomType.monster, trap: null, specialTrap: null);
+        type: RoomType.specialTrap,
+        specialTrap: SpecialTrap.waterWell,
+        monster: null,
+      );
+      final monsterDto = dto.copyWith(
+        type: RoomType.monster,
+        trap: null,
+        specialTrap: null,
+      );
 
       expect(trapDto.hasTraps, isTrue);
       expect(specialTrapDto.hasTraps, isTrue);
@@ -179,10 +213,11 @@ void main() {
 
     test('hasMonster should return true for monster type', () {
       final monsterDto = dto.copyWith(
-          type: RoomType.monster,
-          monster: Monster.newMonster,
-          trap: null,
-          specialTrap: null);
+        type: RoomType.monster,
+        monster: Monster.newMonster,
+        trap: null,
+        specialTrap: null,
+      );
       final trapDto = dto.copyWith(type: RoomType.trap, monster: null);
 
       expect(monsterDto.hasMonsters, isTrue);
@@ -210,10 +245,14 @@ void main() {
       const dtoWithSilver = TreasureDto(description: 'Test', silverPieces: 50);
       const dtoWithGold = TreasureDto(description: 'Test', goldPieces: 25);
       const dtoWithGems = TreasureDto(description: 'Test', gems: 3);
-      const dtoWithValuable =
-          TreasureDto(description: 'Test', valuableObjects: 2);
-      const dtoWithMagic =
-          TreasureDto(description: 'Test', magicItem: 'Sword +1');
+      const dtoWithValuable = TreasureDto(
+        description: 'Test',
+        valuableObjects: 2,
+      );
+      const dtoWithMagic = TreasureDto(
+        description: 'Test',
+        magicItem: 'Sword +1',
+      );
       const dtoEmpty = TreasureDto(description: 'Test');
 
       expect(dtoWithCopper.hasValue, isTrue);
@@ -246,43 +285,4 @@ void main() {
       expect(dto.hasValue, isTrue);
     });
   });
-}
-
-// Extension para facilitar testes
-extension RoomGenerationDtoExtension on RoomGenerationDto {
-  RoomGenerationDto copyWith({
-    RoomType? type,
-    AirCurrent? airCurrent,
-    Smell? smell,
-    Sound? sound,
-    FoundItem? foundItem,
-    SpecialItem? specialItem,
-    CommonRoom? commonRoom,
-    SpecialRoom? specialRoom,
-    SpecialRoom2? specialRoom2,
-    Monster? monster,
-    Trap? trap,
-    SpecialTrap? specialTrap,
-    Treasure? treasure,
-    SpecialTreasure? specialTreasure,
-    MagicItem? magicItem,
-  }) {
-    return RoomGenerationDto(
-      type: type ?? this.type,
-      airCurrent: airCurrent ?? this.airCurrent,
-      smell: smell ?? this.smell,
-      sound: sound ?? this.sound,
-      foundItem: foundItem ?? this.foundItem,
-      specialItem: specialItem ?? this.specialItem,
-      commonRoom: commonRoom ?? this.commonRoom,
-      specialRoom: specialRoom ?? this.specialRoom,
-      specialRoom2: specialRoom2 ?? this.specialRoom2,
-      monster: monster ?? this.monster,
-      trap: trap ?? this.trap,
-      specialTrap: specialTrap ?? this.specialTrap,
-      treasure: treasure ?? this.treasure,
-      specialTreasure: specialTreasure ?? this.specialTreasure,
-      magicItem: magicItem ?? this.magicItem,
-    );
-  }
 }

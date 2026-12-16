@@ -32,5 +32,14 @@ void main() {
       final d = svc.getFinalChamberForRolls(5, 6);
       expect(d.subText, contains('irreversível'));
     });
+
+    // Exemplo do livro (LB2 p.167): 4 (deu certo em parte) e, na subtabela C,
+    // 3 (o construtor foi amaldiçoado). Subtabela A usa 1d6.
+    test('book example A=4, C=3 → "o construtor foi amaldiçoado"', () {
+      final r = SoloDragonService.scripted([4, 3]).rollFinalChamber();
+      expect(r.subTable, 'C');
+      expect(r.aText, 'deu certo em parte (C)');
+      expect(r.subText, 'o construtor foi amaldiçoado');
+    });
   });
 }

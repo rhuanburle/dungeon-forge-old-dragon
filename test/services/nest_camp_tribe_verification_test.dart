@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
-import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/enums/exploration_enums.dart';
 
 void main() {
   group('Nest, Camp, and Tribe Tables Verification Tests', () {
@@ -241,7 +241,9 @@ void main() {
             matches(RegExp(r'\d+ Cultistas')),
             matches(RegExp(r'\d+ Mercenários')),
             matches(RegExp(r'\d+ Patrulha')),
-            equals('Especial'),
+            // Tipo 6 "Especial…" vira o resultado da coluna Especial
+            // (Guia Ermos p. 60).
+            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
           ),
         );
 
@@ -278,7 +280,9 @@ void main() {
             matches(RegExp(r'\d+ Cultistas')),
             matches(RegExp(r'\d+ Mercenários')),
             matches(RegExp(r'\d+ Patrulha')),
-            equals('Especial'),
+            // Tipo 6 "Especial…" vira o resultado da coluna Especial
+            // (Guia Ermos p. 60).
+            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
           ),
         );
 
@@ -315,7 +319,9 @@ void main() {
             matches(RegExp(r'\d+ Cultistas')),
             matches(RegExp(r'\d+ Mercenários')),
             matches(RegExp(r'\d+ Patrulha')),
-            equals('Especial'),
+            // Tipo 6 "Especial…" vira o resultado da coluna Especial
+            // (Guia Ermos p. 60).
+            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
           ),
         );
 
@@ -352,7 +358,9 @@ void main() {
             matches(RegExp(r'\d+ Cultistas')),
             matches(RegExp(r'\d+ Mercenários')),
             matches(RegExp(r'\d+ Patrulha')),
-            equals('Especial'),
+            // Tipo 6 "Especial…" vira o resultado da coluna Especial
+            // (Guia Ermos p. 60).
+            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
           ),
         );
 
@@ -389,7 +397,9 @@ void main() {
             matches(RegExp(r'\d+ Cultistas')),
             matches(RegExp(r'\d+ Mercenários')),
             matches(RegExp(r'\d+ Patrulha')),
-            equals('Especial'),
+            // Tipo 6 "Especial…" vira o resultado da coluna Especial
+            // (Guia Ermos p. 60).
+            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
           ),
         );
 
@@ -426,7 +436,9 @@ void main() {
             matches(RegExp(r'\d+ Cultistas')),
             matches(RegExp(r'\d+ Mercenários')),
             matches(RegExp(r'\d+ Patrulha')),
-            equals('Especial'),
+            // Tipo 6 "Especial…" vira o resultado da coluna Especial
+            // (Guia Ermos p. 60).
+            matches(RegExp(r'^(\d+ (Elfos|Anões)|Jogue na tabela 4\.23)$')),
           ),
         );
 
@@ -448,7 +460,7 @@ void main() {
 
     group('Table 4.23 - Tribos Tests', () {
       test('Subterranean - Roll 1: Orc', () {
-        final tribe = service.generateTribe(TerrainType.subterranean);
+        final tribe = service.generateTribe(HexTerrain.ocean);
         print('=== TABELA 4.23 SUBTERRANEAN ROLL 1 ===');
         print('Type: ${tribe.type}');
         print('Members: ${tribe.members}');
@@ -474,7 +486,7 @@ void main() {
       });
 
       test('Forests - Roll 1: Orc', () {
-        final tribe = service.generateTribe(TerrainType.forests);
+        final tribe = service.generateTribe(HexTerrain.forest);
         print('=== TABELA 4.23 FORESTS ROLL 1 ===');
         print('Type: ${tribe.type}');
         print('Members: ${tribe.members}');
@@ -500,7 +512,7 @@ void main() {
       });
 
       test('Plains - Roll 1: Orc', () {
-        final tribe = service.generateTribe(TerrainType.plains);
+        final tribe = service.generateTribe(HexTerrain.plain);
         print('=== TABELA 4.23 PLAINS ROLL 1 ===');
         print('Type: ${tribe.type}');
         print('Members: ${tribe.members}');
@@ -526,7 +538,7 @@ void main() {
       });
 
       test('Deserts - Roll 1: Ogro', () {
-        final tribe = service.generateTribe(TerrainType.deserts);
+        final tribe = service.generateTribe(HexTerrain.desert);
         print('=== TABELA 4.23 DESERTS ROLL 1 ===');
         print('Type: ${tribe.type}');
         print('Members: ${tribe.members}');
@@ -552,7 +564,7 @@ void main() {
       });
 
       test('Hills - Roll 1: Goblin', () {
-        final tribe = service.generateTribe(TerrainType.hills);
+        final tribe = service.generateTribe(HexTerrain.hill);
         print('=== TABELA 4.23 HILLS ROLL 1 ===');
         print('Type: ${tribe.type}');
         print('Members: ${tribe.members}');
@@ -578,7 +590,7 @@ void main() {
       });
 
       test('Mountains - Roll 1: Ogro', () {
-        final tribe = service.generateTribe(TerrainType.mountains);
+        final tribe = service.generateTribe(HexTerrain.mountain);
         print('=== TABELA 4.23 MOUNTAINS ROLL 1 ===');
         print('Type: ${tribe.type}');
         print('Members: ${tribe.members}');

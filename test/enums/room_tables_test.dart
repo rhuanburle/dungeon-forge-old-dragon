@@ -10,7 +10,7 @@ void main() {
         expect(RoomType.specialRoom.description, equals('Sala Especial'));
         expect(RoomType.trap.description, equals('Armadilha'));
         expect(RoomType.commonRoom.description, equals('Sala Comum'));
-        expect(RoomType.monster.description, equals('Encontro'));
+        expect(RoomType.monster.description, equals('Monstro'));
         expect(RoomType.specialTrap.description,
             equals('Sala Armadilha Especial'));
       });
@@ -247,7 +247,7 @@ void main() {
         expect(SpecialTreasure.copperSilverGemsMagicItem.description,
             equals('1d6 x 1.000 PP + 1d6 x 200 PO + 1d6 Gemas + Item Mágico'));
         expect(SpecialTreasure.rollAgainPlusMagicItem2.description,
-            equals('Jogue Novamente + Item Mágico 2'));
+            equals('Jogue Novamente + Item Mágico'));
       });
 
       test('should have all expected values', () {

@@ -898,10 +898,6 @@ void main() {
         customRoomCount: 5,
       );
 
-      // Simula navegação na primeira masmorra
-      Set<int> visitedRooms1 = {1, 2, 3};
-      int currentRoom1 = 3;
-
       // Gera segunda masmorra
       final dungeon2 = generator.generate(
         level: 3,

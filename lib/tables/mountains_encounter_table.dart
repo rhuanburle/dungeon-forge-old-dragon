@@ -5,9 +5,8 @@ import 'base_table.dart';
 
 /// Tabela A13.4 - Encontros em Montanhas
 ///
-/// Esta tabela gera encontros para montanhas e picos elevados,
-/// organizados por nível de dificuldade do grupo de aventureiros.
-class MountainsEncounterTable extends MonsterTable<dynamic> {
+/// Fonte: OD2 Guia de Campanha: Ermos, Apêndice C, p. 90.
+class MountainsEncounterTable extends TerrainEncounterTable {
   @override
   String get tableName => 'Tabela A13.4 - Encontros em Montanhas';
 
@@ -16,81 +15,59 @@ class MountainsEncounterTable extends MonsterTable<dynamic> {
       'Tabela de encontros para montanhas e picos elevados';
 
   @override
-  int get columnCount => 3;
-
-  @override
-  DifficultyLevel get difficultyLevel => DifficultyLevel.challenging;
+  String get source => 'Guia de Campanha: Ermos, p. 90';
 
   @override
   TerrainType get terrainType => TerrainType.mountains;
 
   @override
-  List<List<dynamic>> get columns => [
-    // Coluna 1: Iniciantes (1º a 2º Nível)
+  List<List<EncounterEntry>> get columns => _columns;
+
+  static const List<List<EncounterEntry>> _columns = [
+    // Iniciantes (1º e 2º nível)
     [
-      TableReference.animalsTable,
-      MonsterType.kobold,
-      MonsterType.goblin,
-      TableReference.anyTableI,
-      TableReference.humansTable,
-      MonsterType.troglodyte,
-      TableReference.extraplanarTableI,
-      MonsterType.thoul,
-      MonsterType.bugbear,
-      MonsterType.giantEagle,
-      TableReference.anyTableII,
-      MonsterType.youngRedDragon,
+      EncounterEntry.roll(TableReference.animalsTable), // 1
+      EncounterEntry(MonsterType.kobold, '4d4'), // 2
+      EncounterEntry(MonsterType.goblin, '1d6'), // 3
+      EncounterEntry.roll(TableReference.anyTableI), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.troglodyte, '1d8'), // 6
+      EncounterEntry.roll(TableReference.extraplanarTableI), // 7
+      EncounterEntry(MonsterType.thoul, '1d6'), // 8
+      EncounterEntry(MonsterType.bugbear, '2d4'), // 9
+      EncounterEntry(MonsterType.giantEagle), // 10
+      EncounterEntry.roll(TableReference.anyTableII), // 11
+      EncounterEntry(MonsterType.youngRedDragon), // 12
     ],
-    // Coluna 2: Heroicos (3º a 5º Nível)
+    // Heroicos (3º a 5º nível)
     [
-      TableReference.animalsTable,
-      MonsterType.ogre,
-      MonsterType.fireGiant,
-      TableReference.anyTableII,
-      TableReference.humansTable,
-      MonsterType.griffon,
-      TableReference.extraplanarTableII,
-      MonsterType.troll,
-      MonsterType.manticore,
-      MonsterType.wyvern,
-      TableReference.anyTableIII,
-      MonsterType.redDragon,
+      EncounterEntry.roll(TableReference.animalsTable), // 1
+      EncounterEntry(MonsterType.ogre, '1d6'), // 2
+      EncounterEntry(MonsterType.refractoryBeast, '1d4'), // 3
+      EncounterEntry.roll(TableReference.anyTableII), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.griffon, '1d3'), // 6
+      EncounterEntry.roll(TableReference.extraplanarTableII), // 7
+      EncounterEntry(MonsterType.troll, '1d6'), // 8
+      EncounterEntry(MonsterType.manticore, '1d2'), // 9
+      EncounterEntry(MonsterType.wyvern, '1d2'), // 10
+      EncounterEntry.roll(TableReference.anyTableIII), // 11
+      EncounterEntry(MonsterType.redDragon), // 12
     ],
-    // Coluna 3: Avançado (6º Nível ou Maior)
+    // Avançado (6º nível ou maior)
     [
-      TableReference.animalsTable,
-      MonsterType.harpy,
-      MonsterType.chimera,
-      TableReference.anyTableIII,
-      TableReference.humansTable,
-      MonsterType.deathKnight,
-      TableReference.extraplanarTableIII,
-      MonsterType.ettin,
-      MonsterType.boneDragon,
-      MonsterType.iceGiant,
-      MonsterType.fireGiant2,
-      MonsterType.oldRedDragon,
+      EncounterEntry.roll(TableReference.animalsTable), // 1
+      EncounterEntry(MonsterType.harpy, '1d6'), // 2
+      EncounterEntry(MonsterType.chimera), // 3
+      EncounterEntry.roll(TableReference.anyTableIII), // 4
+      EncounterEntry.roll(TableReference.humansTable), // 5
+      EncounterEntry(MonsterType.deathKnight), // 6
+      EncounterEntry.roll(TableReference.extraplanarTableIII), // 7
+      EncounterEntry(MonsterType.ettin), // 8
+      EncounterEntry(MonsterType.boneDragon), // 9
+      EncounterEntry(MonsterType.hillGiant, '1d4'), // 10
+      EncounterEntry(MonsterType.fireGiant), // 11
+      EncounterEntry(MonsterType.oldRedDragon), // 12
     ],
   ];
-
-  /// Obtém o resultado para iniciantes (1º a 2º Nível)
-  dynamic getBeginners(int roll) => getColumnValue(1, roll);
-
-  /// Obtém o resultado para heroicos (3º a 5º Nível)
-  dynamic getHeroic(int roll) => getColumnValue(2, roll);
-
-  /// Obtém o resultado para avançado (6º Nível ou Maior)
-  dynamic getAdvanced(int roll) => getColumnValue(3, roll);
-
-  /// Obtém o resultado baseado no nível do grupo
-  dynamic getByPartyLevel(PartyLevel partyLevel, int roll) {
-    switch (partyLevel) {
-      case PartyLevel.beginners:
-        return getBeginners(roll);
-      case PartyLevel.heroic:
-        return getHeroic(roll);
-      case PartyLevel.advanced:
-        return getAdvanced(roll);
-    }
-  }
 }

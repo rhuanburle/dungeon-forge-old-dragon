@@ -4,6 +4,7 @@ import '../models/dungeon.dart';
 import '../models/dto/dungeon_generation_dto.dart';
 import '../models/room.dart';
 import '../enums/table_enums.dart';
+import '../utils/dice_roller.dart';
 import '../utils/treasure_resolver.dart';
 
 /// Mapper responsável por converter DTOs em modelos de domínio
@@ -26,37 +27,37 @@ class DungeonMapper {
     );
   }
 
-  /// Converte RoomGenerationDto em Room
+  /// Converte RoomGenerationDto em Room.
+  ///
+  /// [dice] permite resolver as fórmulas de tesouro de forma determinística.
   static Room fromRoomDto(
     RoomGenerationDto dto,
     int index,
     DungeonGenerationDto dungeonDto, {
     TreasureLevel? treasureLevel,
     bool useTreasureByLevel = false,
+    DiceRoller? dice,
   }) {
-    // Determina o tesouro a ser usado
+    final roller = dice ?? DiceRoller();
     String treasure;
     String specialTreasure;
     String magicItem;
-    String specialItem;
 
     if (useTreasureByLevel) {
-      // Usa tesouro por nível - coloca tudo no campo treasure
-      final levelToUse =
-          treasureLevel ?? TreasureLevel.level1; // Usa nível 1 como padrão
-      final treasureByLevel = TreasureResolver.resolveByLevel(levelToUse);
-      treasure = treasureByLevel;
-      specialTreasure =
-          ''; // Limpa specialTreasure quando usa tesouro por nível
-      magicItem = ''; // Limpa magicItem quando usa tesouro por nível
-      specialItem = _buildSpecialItem(dto); // Usa o item especial da tabela
+      // Tabela 9.3 no lugar das colunas 13-15 (tudo no campo treasure).
+      treasure = TreasureResolver.resolveByLevel(
+        treasureLevel ?? TreasureLevel.level1,
+        dice: roller,
+      );
+      specialTreasure = '';
+      magicItem = '';
     } else {
-      // Usa tesouro da tabela padrão
-      treasure = _buildTreasure(dto);
-      specialTreasure = _buildSpecialTreasure(dto);
-      magicItem = _buildMagicItem(dto);
-      specialItem = _buildSpecialItem(dto);
+      treasure = _buildTreasure(dto, roller);
+      specialTreasure = _buildSpecialTreasure(dto, roller);
+      magicItem = _buildMagicItem(dto, roller);
     }
+
+    final monsters = _buildMonsters(dto, dungeonDto);
 
     return Room(
       index: index,
@@ -65,14 +66,14 @@ class DungeonMapper {
       smell: dto.smell.description,
       sound: dto.sound.description,
       item: dto.foundItem.description,
-      specialItem: specialItem,
-      monster1: _buildMonster1(dto, dungeonDto),
-      monster2: _buildMonster2(dto, dungeonDto),
+      specialItem: dto.specialItem?.description ?? '',
+      monster1: monsters.isNotEmpty ? monsters[0] : '',
+      monster2: monsters.length > 1 ? monsters[1] : '',
       trap: _buildTrap(dto),
-      specialTrap: _buildSpecialTrap(dto),
+      specialTrap: dto.specialTrap?.description ?? '',
       roomCommon: _buildRoomCommon(dto),
       roomSpecial: _buildRoomSpecial(dto),
-      roomSpecial2: _buildRoomSpecial2(dto),
+      roomSpecial2: dto.specialRoom2?.description ?? '',
       treasure: treasure,
       specialTreasure: specialTreasure,
       magicItem: magicItem,
@@ -115,264 +116,105 @@ class DungeonMapper {
     );
   }
 
-  /// Constrói o tipo de sala baseado no DTO
+  /// Rótulo do tipo de sala com o detalhe das colunas 7-12.
   static String _buildRoomType(RoomGenerationDto dto) {
+    final String label = dto.typeDescription;
+    final String detail;
     switch (dto.type) {
       case RoomType.specialRoom:
-        final description = dto.specialRoom?.description ?? '';
-        final specialRoom2Description = dto.specialRoom2?.description ?? '';
-
-        if (description.isNotEmpty && !description.endsWith('…')) {
-          return 'Sala Especial ($description)';
-        } else if (specialRoom2Description.isNotEmpty) {
-          return 'Sala Especial ($specialRoom2Description)';
-        } else {
-          return 'Sala Especial';
-        }
-      case RoomType.trap:
-        final description = dto.trap?.description ?? '';
-        final specialTrapDescription = dto.specialTrap?.description ?? '';
-
-        if (description.isNotEmpty && !description.endsWith('…')) {
-          return 'Armadilha ($description)';
-        } else if (specialTrapDescription.isNotEmpty) {
-          return 'Armadilha ($specialTrapDescription)';
-        } else {
-          return 'Armadilha';
-        }
+        detail = _buildRoomSpecial(dto);
+        break;
       case RoomType.commonRoom:
-        final description = dto.commonRoom?.description ?? '';
-        final specialRoomDescription = dto.specialRoom?.description ?? '';
-
-        if (description.isNotEmpty && !description.endsWith('…')) {
-          return 'Sala Comum ($description)';
-        } else if (specialRoomDescription.isNotEmpty) {
-          return 'Sala Comum ($specialRoomDescription)';
-        } else {
-          return 'Sala Comum';
-        }
-      case RoomType.monster:
-        return 'Encontro';
+        detail = _buildRoomCommon(dto);
+        break;
+      case RoomType.trap:
+        detail = _buildTrap(dto);
+        break;
       case RoomType.specialTrap:
-        final description = dto.specialTrap?.description ?? '';
-        return description.isNotEmpty
-            ? 'Sala Armadilha Especial ($description)'
-            : 'Sala Armadilha Especial';
+        detail = dto.specialTrap?.description ?? '';
+        break;
+      case RoomType.monster:
+        detail = '';
+        break;
     }
+    return detail.isEmpty ? label : '$label ($detail)';
   }
 
-  /// Constrói o primeiro monstro baseado no DTO
-  static String _buildMonster1(
+  /// Monstros da Coluna 10 com os ocupantes da masmorra substituídos.
+  static List<String> _buildMonsters(
     RoomGenerationDto dto,
     DungeonGenerationDto dungeonDto,
   ) {
-    if (dto.monster == null) return '';
-
-    final monsterDesc = dto.monster!.description;
-    String result;
-
-    if (monsterDesc.contains(' + ')) {
-      result = monsterDesc.split(' + ')[0].trim();
-    } else {
-      result = monsterDesc;
-    }
-
-    // Resolve referências de ocupantes
-    result = result.replaceAll('Ocupante I', dungeonDto.occupantI);
-    result = result.replaceAll('Ocupante II', dungeonDto.occupantII);
-
-    // Se ainda contém referências não resolvidas, retorna string vazia
-    if (result.contains('Ocupante I') || result.contains('Ocupante II')) {
-      return '';
-    }
-
-    // Se o resultado for "Novo Monstro", retorna um monstro genérico
-    if (result == 'Novo Monstro') {
-      return 'Novo Monstro';
-    }
-
-    // Se o resultado estiver vazio, retorna um monstro genérico
-    if (result.isEmpty) {
-      return 'Monstro Genérico';
-    }
-
-    return result;
+    final monster = dto.monster;
+    if (monster == null) return const [];
+    return [
+      for (final slot in monster.slots)
+        switch (slot) {
+          MonsterSlot.newMonster => 'Novo Monstro',
+          MonsterSlot.occupantI => dungeonDto.occupantI,
+          MonsterSlot.occupantII => dungeonDto.occupantII,
+        },
+    ];
   }
 
-  /// Constrói o segundo monstro baseado no DTO
-  static String _buildMonster2(
-    RoomGenerationDto dto,
-    DungeonGenerationDto dungeonDto,
-  ) {
-    if (dto.monster == null) return '';
-
-    final monsterDesc = dto.monster!.description;
-    String result = '';
-
-    if (monsterDesc.contains(' + ')) {
-      final parts = monsterDesc.split(' + ');
-      result = parts.length > 1 ? parts[1].trim() : '';
-    }
-
-    if (result.isNotEmpty) {
-      // Resolve referências de ocupantes
-      result = result.replaceAll('Ocupante I', dungeonDto.occupantI);
-      result = result.replaceAll('Ocupante II', dungeonDto.occupantII);
-
-      // Se ainda contém referências não resolvidas, retorna string vazia
-      if (result.contains('Ocupante I') || result.contains('Ocupante II')) {
-        return '';
-      }
-
-      // Se o resultado for "Novo Monstro", retorna um monstro genérico
-      if (result == 'Novo Monstro') {
-        return 'Novo Monstro';
-      }
-    }
-
-    return result;
-  }
-
-  /// Constrói a armadilha baseado no DTO
+  /// Armadilha da Coluna 11; "Armadilha Especial…" é completada pela 12.
   static String _buildTrap(RoomGenerationDto dto) {
-    if (dto.trap == null) return '';
-
-    if (dto.trap == Trap.specialTrap) {
-      return dto.specialTrap?.description ?? '';
-    }
-    return dto.trap!.description;
+    final trap = dto.trap;
+    if (trap == null) return '';
+    if (trap == Trap.specialTrap) return dto.specialTrap?.description ?? '';
+    return trap.description;
   }
 
-  /// Constrói a armadilha especial baseado no DTO
-  static String _buildSpecialTrap(RoomGenerationDto dto) {
-    if (dto.trap != Trap.specialTrap) return '';
-    return dto.specialTrap?.description ?? '';
-  }
-
-  /// Constrói a sala comum baseado no DTO
+  /// Sala comum (Coluna 7); "especial…" é completada pelas colunas 8/9.
   static String _buildRoomCommon(RoomGenerationDto dto) {
-    if (dto.commonRoom == null) return '';
-
-    if (dto.commonRoom == CommonRoom.special) {
-      return dto.specialRoom?.description ?? '';
-    }
-    return dto.commonRoom!.description;
+    final commonRoom = dto.commonRoom;
+    if (commonRoom == null) return '';
+    if (commonRoom == CommonRoom.special) return _buildRoomSpecial(dto);
+    return commonRoom.description;
   }
 
-  /// Constrói a sala especial baseado no DTO
+  /// Sala especial (Coluna 8); "especial 2…" é completada pela Coluna 9.
   static String _buildRoomSpecial(RoomGenerationDto dto) {
-    if (dto.specialRoom == null) return '';
-
-    if (dto.specialRoom == SpecialRoom.special2) {
+    final specialRoom = dto.specialRoom;
+    if (specialRoom == null) return '';
+    if (specialRoom == SpecialRoom.special2) {
       return dto.specialRoom2?.description ?? '';
     }
-    return dto.specialRoom!.description;
+    return specialRoom.description;
   }
 
-  /// Constrói a sala especial 2 baseado no DTO
-  static String _buildRoomSpecial2(RoomGenerationDto dto) {
-    if (dto.specialRoom != SpecialRoom.special2) return '';
-    return dto.specialRoom2?.description ?? '';
-  }
-
-  /// Constrói o tesouro baseado no DTO
-  static String _buildTreasure(RoomGenerationDto dto) {
-    String treasureDescription;
-
-    if (dto.treasure == Treasure.specialTreasure) {
-      treasureDescription = dto.specialTreasure?.description ?? '';
-    } else {
-      treasureDescription = dto.treasure.description;
+  /// Coluna 13. Quando dá "Tesouro Especial…" o valor fica no campo
+  /// specialTreasure (Coluna 14), sem resolver o tesouro duas vezes.
+  static String _buildTreasure(RoomGenerationDto dto, DiceRoller dice) {
+    switch (dto.treasure) {
+      case Treasure.noTreasure:
+        return 'Nenhum';
+      case Treasure.specialTreasure:
+        return 'Tesouro Especial';
+      case Treasure.magicItem:
+        return 'Item Mágico';
+      case Treasure.copperSilver:
+      case Treasure.silverGems:
+        return TreasureResolver.resolve(dto.treasure.formula!, dice: dice);
     }
-
-    // Resolve fórmulas de tesouro usando TreasureResolver
-    return TreasureResolver.resolve(treasureDescription);
   }
 
-  /// Constrói o tesouro especial baseado no DTO
-  static String _buildSpecialTreasure(RoomGenerationDto dto) {
-    if (dto.treasure != Treasure.specialTreasure) return '';
-    final treasureDescription = dto.specialTreasure?.description ?? '';
-    return TreasureResolver.resolve(treasureDescription);
+  /// Coluna 14: soma das partes em moedas/gemas/objetos de todas as
+  /// jogadas (os itens mágicos vão para o campo magicItem).
+  static String _buildSpecialTreasure(RoomGenerationDto dto, DiceRoller dice) {
+    return [
+      for (final special in dto.specialTreasures)
+        if (special.formula != null)
+          TreasureResolver.resolve(special.formula!, dice: dice),
+    ].join(' + ');
   }
 
-  /// Constrói o item especial baseado no DTO
-  static String _buildSpecialItem(RoomGenerationDto dto) {
-    // Só retorna specialItem se foundItem for "itens encontrados especial…"
-    if (dto.foundItem == FoundItem.specialItems) {
-      return dto.specialItem?.description ?? '';
-    }
-    return '';
-  }
-
-  /// Constrói o item mágico baseado no DTO
-  static String _buildMagicItem(RoomGenerationDto dto) {
-    if (dto.magicItem == null) return '';
-    final magicItemDescription = dto.magicItem!.description;
-    return TreasureResolver.resolve(magicItemDescription);
-  }
-
-  /// Extrai os componentes do tesouro por nível
-  static Map<String, String> _extractTreasureComponents(
-    String treasureByLevel,
-  ) {
-    final components = <String, String>{};
-    final lines = treasureByLevel.split(' + ');
-
-    String treasure = '';
-    String specialTreasure = '';
-    String magicItem = '';
-
-    for (final line in lines) {
-      if (line.contains('PO:') || line.contains('PP:')) {
-        treasure += (treasure.isNotEmpty ? ' + ' : '') + line;
-      } else if (line.contains('Gemas:')) {
-        // Remove "Nenhuma Gema"
-        if (!line.contains('Nenhuma Gema')) {
-          // Extrai apenas a quantidade, sem os detalhes
-          final cleanLine = _extractQuantityOnly(line);
-          specialTreasure +=
-              (specialTreasure.isNotEmpty ? ' + ' : '') + cleanLine;
-        }
-      } else if (line.contains('Objetos de Valor:')) {
-        // Remove "Nenhum Objeto de Valor"
-        if (!line.contains('Nenhum Objeto de Valor')) {
-          // Extrai apenas a quantidade, sem os detalhes
-          final cleanLine = _extractQuantityOnly(line);
-          specialTreasure +=
-              (specialTreasure.isNotEmpty ? ' + ' : '') + cleanLine;
-        }
-      } else if (line.contains('Itens Mágicos:')) {
-        // Sempre inclui itens mágicos, mesmo que seja "Nenhum Item Mágico"
-        magicItem += (magicItem.isNotEmpty ? ' + ' : '') + line;
-      }
-    }
-
-    components['treasure'] = treasure;
-    components['specialTreasure'] = specialTreasure;
-    components['magicItem'] = magicItem;
-
-    return components;
-  }
-
-  /// Extrai apenas a quantidade de gemas/objetos, sem os detalhes
-  static String _extractQuantityOnly(String line) {
-    // Exemplo: "8 Gemas: Decorativa (10 PO), Semipreciosa (100 PO), ..."
-    // Retorna: "8 Gemas"
-
-    // Exemplo: "5 Objetos de Valor: Objetos de Marfim, Sacas de Especiaria, ..."
-    // Retorna: "5 Objetos de Valor"
-
-    final regex = RegExp(r'^(\d+)\s+(Gemas|Objetos de Valor):');
-    final match = regex.firstMatch(line);
-
-    if (match != null) {
-      final quantity = match.group(1)!;
-      final type = match.group(2)!;
-      return '$quantity $type';
-    }
-
-    return line; // Se não conseguir extrair, retorna a linha original
+  /// Coluna 15: um sorteio por "Item Mágico" obtido nas colunas 13/14.
+  static String _buildMagicItem(RoomGenerationDto dto, DiceRoller dice) {
+    return [
+      for (final item in dto.magicItems)
+        TreasureResolver.resolveMagicItem(item, dice: dice),
+    ].join(', ');
   }
 
   /// Encontra o enum DungeonType baseado na descrição

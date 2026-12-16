@@ -1,293 +1,202 @@
-// presentation/features/main/main_page.dart
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../app/secoes.dart';
+import '../../../constants/image_path.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/app_theme.dart';
+import '../../shared/widgets/parchment.dart';
 import '../dungeon/dungeon_page.dart';
 import '../encounters/encounters_page.dart';
 import '../ermos/ermos_page.dart';
+import '../salvos/salvos_page.dart';
 import '../solo_dragon/solo_dragon_page.dart';
-import '../../../constants/image_path.dart';
-import '../../../theme/app_colors.dart';
+import '../urbano/urbano_page.dart';
 
+/// Moldura do app: trilho lateral no desktop, faixa de seções no celular.
+/// As páginas ficam vivas num IndexedStack, então trocar de seção não
+/// apaga o que já foi gerado.
 class MainPage extends StatefulWidget {
-  const MainPage({super.key});
+  final Secao inicial;
+  const MainPage({super.key, this.inicial = Secao.masmorras});
 
   @override
   State<MainPage> createState() => _MainPageState();
 }
 
 class _MainPageState extends State<MainPage> {
-  int _currentIndex = 0;
+  late Secao _atual = widget.inicial;
 
-  final List<Widget> _pages = [
-    const DungeonPage(),
-    const EncountersPage(),
-    const ErmosPage(),
-    const SoloDragonPage(),
-  ];
+  static const _paginas = <Secao, Widget>{
+    Secao.masmorras: DungeonPage(),
+    Secao.encontros: EncountersPage(),
+    Secao.ermos: ErmosPage(),
+    Secao.urbano: UrbanoPage(),
+    Secao.solo: SoloDragonPage(),
+    Secao.salvos: SalvosPage(),
+  };
 
-  final List<NavigationItem> _navigationItems = [
-    NavigationItem(
-      title: 'Masmorras',
-      icon: Icons.castle,
-      page: const DungeonPage(),
-    ),
-    NavigationItem(
-      title: 'Encontros',
-      icon: Icons.shield,
-      page: const EncountersPage(),
-    ),
-    NavigationItem(title: 'Ermos', icon: Icons.forest, page: const ErmosPage()),
-    NavigationItem(
-      title: 'Solo Dragon',
-      icon: Icons.casino,
-      page: const SoloDragonPage(),
-    ),
-  ];
+  void _ir(Secao s) {
+    if (s == _atual) return;
+    setState(() => _atual = s);
+    SystemNavigator.routeInformationUpdated(
+      uri: Uri(path: s.caminho),
+      replace: true,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
+    final largo = MediaQuery.sizeOf(context).width >= 1000;
+    final conteudo = IndexedStack(
+      index: Secao.values.indexOf(_atual),
+      children: [for (final s in Secao.values) _paginas[s]!],
+    );
+
+    return Title(
+      title: '${_atual.titulo} | Dungeon Forge',
+      color: AppColors.primary,
+      child: Scaffold(
+        body: largo
+            ? Row(
+                children: [
+                  _Trilho(atual: _atual, aoEscolher: _ir),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: conteudo),
+                ],
+              )
+            : Column(
+                children: [
+                  _Topo(atual: _atual, aoEscolher: _ir),
+                  Expanded(child: conteudo),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _Marca extends StatelessWidget {
+  final double tamanho;
+  const _Marca({this.tamanho = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Ilustracao(Ilustracoes.icone, width: tamanho * 1.9, height: tamanho * 1.9),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Dungeon Forge',
+              style: AppTheme.display(tamanho, weight: FontWeight.w700),
+            ),
+            Text(
+              'para Old Dragon 2',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Trilho extends StatelessWidget {
+  final Secao atual;
+  final ValueChanged<Secao> aoEscolher;
+
+  const _Trilho({required this.atual, required this.aoEscolher});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 252,
+      color: AppColors.surfaceLight,
+      padding: const EdgeInsets.fromLTRB(20, 28, 12, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildResponsiveNavigation(),
-          Expanded(child: _pages[_currentIndex]),
+          const _Marca(),
+          const SizedBox(height: 36),
+          for (final s in Secao.values)
+            _ItemTrilho(
+              secao: s,
+              selecionado: s == atual,
+              aoTocar: () => aoEscolher(s),
+            ),
+          const Spacer(),
+          Text(
+            'Ferramenta de fã, sem vínculo com a editora. '
+            'As regras vêm dos livros de Old Dragon 2.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textTertiary,
+              fontSize: 12.5,
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildResponsiveNavigation() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isMobile = constraints.maxWidth < 768;
-        final isTablet =
-            constraints.maxWidth >= 768 && constraints.maxWidth < 1200;
+class _ItemTrilho extends StatelessWidget {
+  final Secao secao;
+  final bool selecionado;
+  final VoidCallback aoTocar;
 
-        return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 16 : 24,
-            vertical: isMobile ? 12 : 16,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border(
-              bottom: BorderSide(color: AppColors.border, width: 1),
-            ),
-          ),
-          child: isMobile
-              ? _buildMobileNavigation(isMobile)
-              : _buildDesktopNavigation(isMobile, isTablet),
-        );
-      },
-    );
-  }
+  const _ItemTrilho({
+    required this.secao,
+    required this.selecionado,
+    required this.aoTocar,
+  });
 
-  Widget _buildMobileNavigation(bool isMobile) {
-    return Column(
-      children: [
-        // Logo e título em linha única
-        Row(
-          children: [
-            Image.asset(
-              ImagePath.swords,
-              width: 28,
-              height: 28,
-              color: AppColors.primary,
-            ),
-            const SizedBox(width: 8),
-            const Expanded(
-              child: Text(
-                'Dungeon Forge',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        color: selecionado ? AppColors.background : Colors.transparent,
+        child: InkWell(
+          onTap: aoTocar,
+          hoverColor: AppColors.hover,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 9, 10, 10),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: selecionado ? AppColors.primary : Colors.transparent,
+                  width: 3,
                 ),
               ),
             ),
-            Text(
-              'Old Dragon 2',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        // Navegação em botões horizontais
-        Row(
-          children: _navigationItems.asMap().entries.map((entry) {
-            final index = entry.key;
-            final item = entry.value;
-            final isSelected = _currentIndex == index;
-
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  right: index < _navigationItems.length - 1 ? 8 : 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  secao.titulo,
+                  style: AppTheme.display(
+                    18,
+                    color: selecionado
+                        ? AppColors.primary
+                        : AppColors.textPrimary,
+                  ),
                 ),
-                child: _buildMobileNavigationButton(item, index, isSelected),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDesktopNavigation(bool isMobile, bool isTablet) {
-    return Row(
-      children: [
-        // Logo e título
-        Row(
-          children: [
-            Image.asset(
-              ImagePath.swords,
-              width: isTablet ? 30 : 32,
-              height: isTablet ? 30 : 32,
-              color: AppColors.primary,
-            ),
-            SizedBox(width: isTablet ? 10 : 12),
-            Text(
-              'Dungeon Forge',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: isTablet ? 18 : 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(width: isTablet ? 6 : 8),
-            Text(
-              'Old Dragon 2',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: isTablet ? 12 : 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        const Spacer(),
-        // Navegação
-        Row(
-          children: _navigationItems.asMap().entries.map((entry) {
-            final index = entry.key;
-            final item = entry.value;
-            final isSelected = _currentIndex == index;
-
-            return Padding(
-              padding: EdgeInsets.only(left: isTablet ? 6 : 8),
-              child: _buildNavigationButton(item, index, isSelected, isTablet),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMobileNavigationButton(
-    NavigationItem item,
-    int index,
-    bool isSelected,
-  ) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.selected : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: isSelected
-                ? Border.all(color: AppColors.primary, width: 1)
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                item.icon,
-                color: isSelected
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
-                size: 18,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.title,
-                style: TextStyle(
-                  color: isSelected
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  fontSize: 11,
+                Text(
+                  secao.resumo,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: 12.5,
+                  ),
                 ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavigationButton(
-    NavigationItem item,
-    int index,
-    bool isSelected,
-    bool isTablet,
-  ) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isTablet ? 12 : 16,
-            vertical: isTablet ? 10 : 12,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.selected : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: isSelected
-                ? Border.all(color: AppColors.primary, width: 1)
-                : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                item.icon,
-                color: isSelected
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
-                size: isTablet ? 18 : 20,
-              ),
-              SizedBox(width: isTablet ? 6 : 8),
-              Text(
-                item.title,
-                style: TextStyle(
-                  color: isSelected
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  fontSize: isTablet ? 13 : 14,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -295,10 +204,63 @@ class _MainPageState extends State<MainPage> {
   }
 }
 
-class NavigationItem {
-  final String title;
-  final IconData icon;
-  final Widget page;
+class _Topo extends StatelessWidget {
+  final Secao atual;
+  final ValueChanged<Secao> aoEscolher;
 
-  NavigationItem({required this.title, required this.icon, required this.page});
+  const _Topo({required this.atual, required this.aoEscolher});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceLight,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: _Marca(tamanho: 21),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  for (final s in Secao.values)
+                    InkWell(
+                      onTap: () => aoEscolher(s),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: s == atual
+                                  ? AppColors.primary
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          s.titulo,
+                          style: AppTheme.display(
+                            16,
+                            color: s == atual
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+          ],
+        ),
+      ),
+    );
+  }
 }

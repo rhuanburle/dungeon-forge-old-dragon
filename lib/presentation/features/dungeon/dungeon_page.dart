@@ -1,17 +1,20 @@
-// presentation/features/dungeon/dungeon_page.dart
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../app/secoes.dart';
+import '../../../constants/image_path.dart';
 import '../../../enums/table_enums.dart';
-import '../../../services/dungeon_generator_refactored.dart';
+import '../../../models/documento.dart';
 import '../../../models/dungeon.dart';
 import '../../../models/room.dart';
+import '../../../services/dungeon_generator_refactored.dart';
 import '../../../theme/app_colors.dart';
-import '../../../constants/image_path.dart';
-import '../../shared/widgets/dungeon_info_card.dart';
-import '../../shared/widgets/action_button.dart';
-import '../../shared/widgets/custom_text_field.dart';
-import '../../shared/widgets/navigable_room_card.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/treasure_resolver.dart';
+import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/pagina.dart';
+import '../../shared/widgets/parchment.dart';
+import 'dungeon_documento.dart';
 
 class DungeonPage extends StatefulWidget {
   const DungeonPage({super.key});
@@ -22,1153 +25,501 @@ class DungeonPage extends StatefulWidget {
 
 class _DungeonPageState extends State<DungeonPage> {
   late Dungeon _dungeon;
-  int _customRoomCount = 0; // 0 = usar valor da tabela
-  int _minRooms = 0;
-  int _maxRooms = 0;
-  final TextEditingController _roomCountController = TextEditingController();
-  final TextEditingController _minRoomsController = TextEditingController();
-  final TextEditingController _maxRoomsController = TextEditingController();
 
-  // Configurações de encontros para ocupantes
-  TerrainType _selectedTerrain = TerrainType.subterranean;
-  DifficultyLevel _selectedDifficulty = DifficultyLevel.medium;
-  PartyLevel _selectedPartyLevel = PartyLevel.beginners;
-  bool _useEncounterTables = false;
+  final _salasFixas = TextEditingController();
+  final _salasMin = TextEditingController();
+  final _salasMax = TextEditingController();
 
-  // Configurações de tesouros por nível
-  TreasureLevel _selectedTreasureLevel = TreasureLevel.level1;
-  bool _useTreasureByLevel = false;
+  bool _usarEncontros = false;
+  TerrainType _terreno = TerrainType.subterranean;
+  DifficultyLevel _dificuldade = DifficultyLevel.medium;
+  PartyLevel _nivelGrupo = PartyLevel.beginners;
 
-  // Estado de navegação das salas
-  int _currentRoomIndex = 1; // Sala atual (padrão: sala 1)
-  final Set<int> _visitedRooms = <int>{}; // Salas visitadas
+  bool _usarTesouroPorNivel = false;
+  TreasureLevel _nivelTesouro = TreasureLevel.level1;
 
-  // Mapa com descrições das armadilhas
-  static const Map<String, String> _trapDescriptions = {
-    'Alarme':
-        'Dispara sinetas escondidas e amarradas com cordões por toda a extensão da sala, alertando a todos num raio de 50 metros e impedindo que todos nesta área sejam surpreendidos pelos personagens.',
-    'Bloco que Cai': 'Do teto da masmorra. Causa 1d10 de dano aos atingidos.',
-    'Dardos Envenenados':
-        '1d6 dardos são expelidos por buracos nas paredes e causam 1d4 pontos de dano cada. Você determina o efeito do veneno.',
-    'Desmoronamento':
-        'De pedras soltas causou a interrupção do caminho atual. Ou os jogadores decidem remover todas as pedras do caminho (levando 3d6+10 turnos) ou simplesmente dão meia volta e tentam outro caminho para explorar.',
-    'Fosso':
-        'É um buraco no chão que se abre revelando a armadilha, formada por estacas afiadas causando 2d6 de dano aos personagens que caírem dentro do fosso. Há 1-2 chances em 1d6 de não haver estacas, e sim uma passagem levando aqueles que caíram a um nível inferior da masmorra.',
-    'Guilhotina Oculta':
-        'Corta com uma rápida lâmina escondida. Causa 1d8 pontos de dano.',
-    'Poço de Água':
-        'Suspeita no centro da sala, jorrando inexplicavelmente. Pode ser desde uma fonte inofensiva de água potável a até mesmo água profana, benta ou envenenada.',
-    'Porta Secreta':
-        'Escondida em algum ponto da sala. Só revele este resultado caso algum personagem descubra a existência da porta. Caso contrário, haja como se a sala estivesse vazia.',
-    'Portal Dimensional':
-        'Pode levar os personagens para outras salas aleatórias da mesma masmorra, acabando de vez com os planos de mapear corretamente o ambiente.',
-    'Spray Ácido':
-        'Atinge todos até 6 metros da armadilha. Causa 1d4 de dano ácido aos atingidos.',
-    'Teto Retrátil':
-        'Faz o teto da sala descer até esmagar todos dentro da mesma. Um Desarmar Armadilhas precisa ser realizado por um Ladrão ou todos morrerão em até 1d8 turnos.',
-  };
+  int _salaAtual = 1;
+  final Set<int> _visitadas = {1};
 
   @override
   void initState() {
     super.initState();
-    _generate();
+    _gerar(notificar: false);
   }
 
   @override
   void dispose() {
-    _roomCountController.dispose();
-    _minRoomsController.dispose();
-    _maxRoomsController.dispose();
+    _salasFixas.dispose();
+    _salasMin.dispose();
+    _salasMax.dispose();
     super.dispose();
   }
 
-  void _generate() {
-    final generator = DungeonGeneratorRefactored();
-    _dungeon = generator.generate(
+  int? _numero(TextEditingController c) {
+    final v = int.tryParse(c.text.trim());
+    return (v == null || v <= 0) ? null : v;
+  }
+
+  void _gerar({bool notificar = true}) {
+    _dungeon = DungeonGeneratorRefactored().generate(
       level: 3,
       theme: 'Recuperar artefato',
-      customRoomCount: _customRoomCount > 0 ? _customRoomCount : null,
-      minRooms: _minRooms > 0 ? _minRooms : null,
-      maxRooms: _maxRooms > 0 ? _maxRooms : null,
-      terrainType: _useEncounterTables ? _selectedTerrain : null,
-      difficultyLevel: _useEncounterTables ? _selectedDifficulty : null,
-      partyLevel: _useEncounterTables ? _selectedPartyLevel : null,
-      useEncounterTables: _useEncounterTables,
-      treasureLevel: _useTreasureByLevel ? _selectedTreasureLevel : null,
-      useTreasureByLevel: _useTreasureByLevel,
+      customRoomCount: _numero(_salasFixas),
+      minRooms: _numero(_salasMin),
+      maxRooms: _numero(_salasMax),
+      terrainType: _usarEncontros ? _terreno : null,
+      difficultyLevel: _usarEncontros ? _dificuldade : null,
+      partyLevel: _usarEncontros ? _nivelGrupo : null,
+      useEncounterTables: _usarEncontros,
+      treasureLevel: _usarTesouroPorNivel ? _nivelTesouro : null,
+      useTreasureByLevel: _usarTesouroPorNivel,
     );
-
-    // Resetar navegação quando gerar nova masmorra
-    _currentRoomIndex = 1;
-    _visitedRooms.clear();
-    _visitedRooms.add(1); // Marcar sala 1 como visitada por padrão
-
-    setState(() {});
+    _salaAtual = 1;
+    _visitadas
+      ..clear()
+      ..add(1);
+    if (notificar) setState(() {});
   }
 
-  /// Marca uma sala como atual
-  void _setCurrentRoom(int roomIndex) {
-    if (roomIndex >= 1 && roomIndex <= _dungeon.roomsCount) {
-      setState(() {
-        _currentRoomIndex = roomIndex;
-        _visitedRooms.add(roomIndex); // Adiciona à lista de visitadas
-      });
-    }
+  /// Tesouro por nível acompanha o nível do grupo quando os encontros
+  /// por terreno estão ligados.
+  void _sincronizarTesouro() {
+    if (!_usarEncontros) return;
+    _usarTesouroPorNivel = true;
+    _nivelTesouro = switch (_nivelGrupo) {
+      PartyLevel.beginners => TreasureLevel.level1,
+      PartyLevel.heroic => TreasureLevel.level2to3,
+      PartyLevel.advanced => TreasureLevel.level6to7,
+    };
   }
 
-  /// Marca uma sala como visitada
-  void _markRoomAsVisited(int roomIndex) {
-    if (roomIndex >= 1 && roomIndex <= _dungeon.roomsCount) {
-      setState(() {
-        _visitedRooms.add(roomIndex);
-      });
-    }
-  }
+  void _irPara(int sala) => setState(() {
+    _salaAtual = sala;
+    _visitadas.add(sala);
+  });
 
-  /// Limpa todas as marcações de navegação
-  void _clearNavigation() {
-    setState(() {
-      _currentRoomIndex = 1;
-      _visitedRooms.clear();
-      _visitedRooms.add(1);
-    });
-  }
+  Documento _documento() => dungeonParaDocumento(_dungeon);
 
-  void _regenerateOccupants() {
-    if (!_useEncounterTables) return;
-
-    final generator = DungeonGeneratorRefactored();
-    generator.regenerateOccupants(
-      terrainType: _selectedTerrain,
-      difficultyLevel: _selectedDifficulty,
-      partyLevel: _selectedPartyLevel,
-    );
-
-    // Regenera a masmorra para aplicar os novos ocupantes
-    _generate();
-  }
-
-  void _showGenerationDialog() {
-    // Limpar controllers
-    _roomCountController.clear();
-    _minRoomsController.clear();
-    _maxRoomsController.clear();
-
-    showDialog(
+  void _amostraTesouro() {
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.add_circle_outline, color: AppColors.primaryDark),
-            const SizedBox(width: 8),
-            const Text('Gerar Nova Masmorra'),
-          ],
-        ),
-        content: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Quantidade específica
-              NumberTextField(
-                label: 'Quantidade fixa de salas (opcional)',
-                hint: 'Ex: 5 (deixe vazio para usar tabela)',
-                controller: _roomCountController,
-                min: 1,
-                max: 50,
-              ),
-              const SizedBox(height: 16),
-
-              // Mínimo e máximo
-              Row(
+      builder: (context) {
+        var amostra = TreasureResolver.resolveByLevel(_nivelTesouro);
+        return StatefulBuilder(
+          builder: (context, set) => AlertDialog(
+            title: Text('Tesouro, ${_nivelTesouro.description}'),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: NumberTextField(
-                      label: 'Mínimo de salas',
-                      hint: 'Ex: 3',
-                      controller: _minRoomsController,
-                      min: 1,
-                      max: 50,
-                    ),
+                  SelectableText(
+                    amostra,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: NumberTextField(
-                      label: 'Máximo de salas',
-                      hint: 'Ex: 8',
-                      controller: _maxRoomsController,
-                      min: 1,
-                      max: 50,
-                    ),
-                  ),
+                  const SizedBox(height: 16),
+                  _Formulas(_nivelTesouro),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // Dicas
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryDark.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primaryDark),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Fechar'),
+              ),
+              FilledButton(
+                onPressed: () => set(
+                  () => amostra = TreasureResolver.resolveByLevel(_nivelTesouro),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.info,
-                          color: AppColors.primaryLight,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Dicas:',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '• Deixe todos vazios → Usar valor da Tabela 9-1 (aleatório)\n'
-                      '• Digite apenas quantidade → Valor fixo de salas\n'
-                      '• Use min/max → Intervalo de salas (ex: 3-8 salas)\n'
-                      '• Mínimo e máximo → Aplicam-se ao valor da tabela\n'
-                      '• Tabelas A13 → Usar encontros específicos por terreno',
-                      style: TextStyle(fontSize: 12, color: Colors.white),
-                    ),
-                  ],
-                ),
+                child: const Text('Rolar de novo'),
               ),
             ],
           ),
-        ),
-        actions: [
-          SecondaryActionButton(
-            text: 'Cancelar',
-            icon: Icons.cancel,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          ActionButton(
-            text: 'Gerar Nova Masmorra',
-            icon: Icons.add_circle_outline,
-            onPressed: () {
-              final roomCount = _roomCountController.text.trim();
-              final minRooms = _minRoomsController.text.trim();
-              final maxRooms = _maxRoomsController.text.trim();
-
-              _customRoomCount = roomCount.isEmpty
-                  ? 0
-                  : int.tryParse(roomCount) ?? 0;
-              _minRooms = minRooms.isEmpty ? 0 : int.tryParse(minRooms) ?? 0;
-              _maxRooms = maxRooms.isEmpty ? 0 : int.tryParse(maxRooms) ?? 0;
-
-              Navigator.of(context).pop();
-              _generate();
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showTreasureExample() {
-    final treasure = TreasureResolver.resolveByLevel(_selectedTreasureLevel);
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.diamond, color: AppColors.primaryDark),
-            const SizedBox(width: 8),
-            Text('Exemplo de Tesouro - ${_selectedTreasureLevel.description}'),
-          ],
-        ),
-        content: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tesouro Gerado:',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryLight,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primaryDark),
-                ),
-                child: SelectableText(
-                  treasure,
-                  style: const TextStyle(fontSize: 14, color: Colors.white),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Fórmulas do ${_selectedTreasureLevel.description}:',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryLight,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'PO: ${_selectedTreasureLevel.goldFormula}\n'
-                'PP: ${_selectedTreasureLevel.silverFormula}\n'
-                'Gemas: ${_selectedTreasureLevel.gemsFormula}\n'
-                'Objetos: ${_selectedTreasureLevel.valuableObjectsFormula}\n'
-                'Mágicos: ${_selectedTreasureLevel.magicItemsFormula}',
-                style: TextStyle(fontSize: 11, color: Colors.white),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Fechar'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              _showTreasureExample();
-            },
-            child: const Text('Novo Exemplo'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTerrainDropdown() {
-    return DropdownButtonFormField<TerrainType>(
-      initialValue: _selectedTerrain,
-      decoration: const InputDecoration(
-        labelText: 'Terreno',
-        labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-        border: OutlineInputBorder(),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.white30),
-        ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      ),
-      dropdownColor: AppColors.surfaceLight,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
-      items: TerrainType.values.map((terrain) {
-        return DropdownMenuItem(
-          value: terrain,
-          child: Text(terrain.description, style: TextStyle(fontSize: 12)),
         );
-      }).toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedTerrain = value!;
-        });
       },
     );
-  }
-
-  Widget _buildDifficultyDropdown() {
-    return DropdownButtonFormField<DifficultyLevel>(
-      initialValue: _selectedDifficulty,
-      decoration: const InputDecoration(
-        labelText: 'Dificuldade',
-        labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-        border: OutlineInputBorder(),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.white30),
-        ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      ),
-      dropdownColor: AppColors.surfaceLight,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
-      items: DifficultyLevel.values
-          .where((difficulty) => !difficulty.name.startsWith('custom'))
-          .map((difficulty) {
-            return DropdownMenuItem(
-              value: difficulty,
-              child: Text(
-                '${difficulty.description} (1d${difficulty.diceSides})',
-                style: TextStyle(fontSize: 12),
-              ),
-            );
-          })
-          .toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedDifficulty = value!;
-        });
-      },
-    );
-  }
-
-  Widget _buildPartyLevelDropdown() {
-    return DropdownButtonFormField<PartyLevel>(
-      initialValue: _selectedPartyLevel,
-      decoration: const InputDecoration(
-        labelText: 'Nível do Grupo',
-        labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-        border: OutlineInputBorder(),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.white30),
-        ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      ),
-      dropdownColor: AppColors.surfaceLight,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
-      items: PartyLevel.values.map((level) {
-        return DropdownMenuItem(
-          value: level,
-          child: Text(
-            '${level.description} (${level.levelRange})',
-            style: TextStyle(fontSize: 12),
-          ),
-        );
-      }).toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedPartyLevel = value!;
-
-          // Auto-configuração de tesouro por nível baseada no nível do grupo
-          if (_useEncounterTables) {
-            _useTreasureByLevel = true;
-
-            // Mapeia o nível do grupo para o nível de tesouro
-            switch (value) {
-              case PartyLevel.beginners:
-                _selectedTreasureLevel = TreasureLevel.level1;
-                break;
-              case PartyLevel.heroic:
-                _selectedTreasureLevel = TreasureLevel.level2to3;
-                break;
-              case PartyLevel.advanced:
-                _selectedTreasureLevel = TreasureLevel.level6to7;
-                break;
-            }
-          }
-        });
-      },
-    );
-  }
-
-  Widget _buildTreasureLevelDropdown() {
-    return DropdownButtonFormField<TreasureLevel>(
-      initialValue: _selectedTreasureLevel,
-      decoration: const InputDecoration(
-        labelText: 'Nível de Tesouro',
-        labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
-        border: OutlineInputBorder(),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.white30),
-        ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      ),
-      dropdownColor: AppColors.surfaceLight,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
-      items: TreasureLevel.values.map((level) {
-        return DropdownMenuItem(
-          value: level,
-          child: Text(level.description, style: TextStyle(fontSize: 12)),
-        );
-      }).toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedTreasureLevel = value!;
-        });
-      },
-    );
-  }
-
-  void _showRoomDetails(Room room) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(
-              room.index == 1
-                  ? Icons.input
-                  : room.index == _dungeon.roomsCount
-                  ? Icons.warning
-                  : Icons.room,
-              color: room.index == 1
-                  ? AppColors.primary
-                  : room.index == _dungeon.roomsCount
-                  ? AppColors.error
-                  : AppColors.primary,
-            ),
-            const SizedBox(width: 8),
-            SelectableText(
-              'Sala ${room.index}${room.index == 1
-                  ? ' (Entrada da Masmorra)'
-                  : room.index == _dungeon.roomsCount
-                  ? ' (Sala do Boss)'
-                  : ' (Sala Normal)'}',
-            ),
-          ],
-        ),
-        content: SizedBox(
-          width: 400,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildRoomInfo('Tipo', room.type),
-                _buildRoomInfo('Ar', room.air),
-                _buildRoomInfo('Cheiro', room.smell),
-                _buildRoomInfo('Som', room.sound),
-                _buildRoomInfo('Item', room.item),
-                _buildRoomInfo('Item Especial', room.specialItem),
-                _buildRoomInfo('Monstro', _buildMonsterText(room)),
-                _buildRoomInfo('Armadilha', room.trap),
-                _buildRoomInfo('Armadilha Especial', room.specialTrap),
-                _buildRoomInfo('Tesouro', room.treasure),
-                _buildRoomInfo('Tesouro Especial', room.specialTreasure),
-                _buildRoomInfo('Item Mágico', room.magicItem),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Fechar Detalhes'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoomInfo(String label, String value) {
-    // Verifica se é uma armadilha e tem descrição
-    String? description;
-    if ((label == 'Armadilha' || label == 'Armadilha Especial') &&
-        value.isNotEmpty &&
-        _trapDescriptions.containsKey(value)) {
-      description = _trapDescriptions[value];
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SelectableText(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryLight,
-              fontSize: 12,
-            ),
-          ),
-          SelectableText(
-            value,
-            style: const TextStyle(fontSize: 14, color: Colors.white),
-          ),
-          if (description != null) ...[
-            const SizedBox(height: 4),
-            SelectableText(
-              description,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade400,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _buildMonsterText(Room room) {
-    if (room.monster2.isEmpty) {
-      return room.monster1;
-    } else {
-      return '${room.monster1}, ${room.monster2}';
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
-    return Container(
-      color: AppColors.background,
-      child: Padding(
-        padding: EdgeInsets.all(isMobile ? 8 : 16),
-        child: Column(
-          children: [
-            // Botões de ação
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border, width: 1),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.castle, color: AppColors.primary, size: 24),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Gerador de Masmorras',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    icon: Icon(
-                      Icons.add_circle_outline,
-                      color: AppColors.primary,
-                    ),
-                    tooltip: 'Gerar Nova Masmorra (Configurar parâmetros)',
-                    onPressed: _showGenerationDialog,
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.refresh, color: AppColors.primary),
-                    tooltip: 'Regenerar Masmorra Atual (Manter configurações)',
-                    onPressed: _generate,
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.clear_all, color: AppColors.primary),
-                    tooltip: 'Limpar Navegação das Salas',
-                    onPressed: _clearNavigation,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Conteúdo principal
-            Expanded(
-              child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
-            ),
-          ],
-        ),
+    return Pagina(
+      capa: CapaPagina(
+        imagem: Ilustracoes.capaMasmorras,
+        titulo: 'Masmorras',
+        abertura:
+            'Uma masmorra inteira em um clique: quem a construiu, quem mora '
+            'lá agora e o que espera em cada sala. Tabelas 9.1 a 9.3 do '
+            'Livro I.',
+        acoes: [
+          FilledButton(onPressed: _gerar, child: const Text('Nova masmorra')),
+          AcoesDocumento(secao: Secao.masmorras, documento: _documento),
+        ],
+      ),
+      corpo: LayoutBuilder(
+        builder: (context, c) {
+          final lateral = Column(
+            children: [
+              _ficha(),
+              const SizedBox(height: 16),
+              _ajustes(),
+            ],
+          );
+          final salas = _salas();
+          if (c.maxWidth < 900) {
+            return Column(
+              children: [lateral, const SizedBox(height: 24), salas],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 340, child: lateral),
+              const SizedBox(width: 24),
+              Expanded(child: salas),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildDesktopLayout() {
+  Widget _ficha() {
+    final d = _dungeon;
+    return Painel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TituloSecao(d.type),
+          LinhaFicha('Construída por', d.builderOrInhabitant),
+          LinhaFicha('Estado', d.status),
+          LinhaFicha('Objetivo', d.objective),
+          LinhaFicha('Localização', d.location),
+          LinhaFicha('Entrada', d.entry),
+          LinhaFicha('Ocupantes', [d.occupant1, d.occupant2]
+              .where((o) => o.trim().isNotEmpty)
+              .join(' e ')),
+          LinhaFicha('Líder', d.leader),
+          LinhaFicha('Rumor', d.rumor1),
+          const Divider(),
+          Row(
+            children: [
+              Expanded(child: Marcador('${d.roomsCount}', 'salas')),
+              Expanded(
+                child: Marcador(
+                  '${_visitadas.length}',
+                  _visitadas.length == 1 ? 'explorada' : 'exploradas',
+                ),
+              ),
+              Expanded(child: Marcador('$_salaAtual', 'sala atual')),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ajustes() {
+    final tema = Theme.of(context);
+    final digitos = [FilteringTextInputFormatter.digitsOnly];
+    return Painel(
+      color: AppColors.surfaceLight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const TituloSecao(
+            'Ajustes',
+            subtitulo: 'Em branco, o número de salas vem da tabela.',
+          ),
+          TextField(
+            controller: _salasFixas,
+            inputFormatters: digitos,
+            decoration: const InputDecoration(labelText: 'Salas, número fixo'),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _salasMin,
+                  inputFormatters: digitos,
+                  decoration: const InputDecoration(labelText: 'Mínimo'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: _salasMax,
+                  inputFormatters: digitos,
+                  decoration: const InputDecoration(labelText: 'Máximo'),
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 32),
+          _chave(
+            'Ocupantes pelas tabelas de encontro',
+            'Usa o terreno e o nível do grupo, Guia dos Ermos.',
+            _usarEncontros,
+            (v) => setState(() {
+              _usarEncontros = v;
+              _sincronizarTesouro();
+            }),
+          ),
+          if (_usarEncontros) ...[
+            const SizedBox(height: 12),
+            Seletor<TerrainType>(
+              rotulo: 'Terreno',
+              valor: _terreno,
+              opcoes: TerrainType.values,
+              nome: (t) => t.description,
+              aoMudar: (v) => setState(() => _terreno = v),
+            ),
+            const SizedBox(height: 10),
+            Seletor<DifficultyLevel>(
+              rotulo: 'Perigo',
+              valor: _dificuldade,
+              opcoes: DifficultyLevel.values
+                  .where((d) => !d.name.startsWith('custom'))
+                  .toList(),
+              nome: (d) => '${d.description}, 1d${d.diceSides}',
+              aoMudar: (v) => setState(() => _dificuldade = v),
+            ),
+            const SizedBox(height: 10),
+            Seletor<PartyLevel>(
+              rotulo: 'Nível do grupo',
+              valor: _nivelGrupo,
+              opcoes: PartyLevel.values,
+              nome: (l) => '${l.description}, ${l.levelRange}',
+              aoMudar: (v) => setState(() {
+                _nivelGrupo = v;
+                _sincronizarTesouro();
+              }),
+            ),
+          ],
+          const Divider(height: 32),
+          _chave(
+            'Tesouro por nível',
+            'Tabela 9.3 no lugar do tesouro de cada sala.',
+            _usarTesouroPorNivel,
+            (v) => setState(() => _usarTesouroPorNivel = v),
+          ),
+          if (_usarTesouroPorNivel) ...[
+            const SizedBox(height: 12),
+            Seletor<TreasureLevel>(
+              rotulo: 'Nível do tesouro',
+              valor: _nivelTesouro,
+              opcoes: TreasureLevel.values,
+              nome: (l) => l.description,
+              aoMudar: (v) => setState(() => _nivelTesouro = v),
+            ),
+            const SizedBox(height: 10),
+            _Formulas(_nivelTesouro),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: _amostraTesouro,
+              child: const Text('Rolar um tesouro de exemplo'),
+            ),
+          ],
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: _gerar,
+              child: const Text('Gerar com estes ajustes'),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Os ajustes valem a partir da próxima masmorra.',
+              style: tema.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chave(
+    String titulo,
+    String nota,
+    bool valor,
+    ValueChanged<bool> aoMudar,
+  ) {
+    final tema = Theme.of(context);
     return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(titulo, style: tema.textTheme.titleSmall),
+              Text(nota, style: tema.textTheme.bodySmall),
+            ],
+          ),
+        ),
+        Switch(value: valor, onChanged: aoMudar),
+      ],
+    );
+  }
+
+  Widget _salas() {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Informações da Masmorra - 30%
-        Expanded(flex: 3, child: _buildDungeonInfoCard()),
-        const SizedBox(width: 16),
-        // Lista de Salas - 70%
-        Expanded(flex: 7, child: _buildRoomsGrid()),
+        TituloSecao(
+          'Salas',
+          trailing: Text(
+            'Toque em "Estamos aqui" para marcar o avanço do grupo.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        Grade(
+          larguraMinima: 330,
+          children: [
+            for (final sala in _dungeon.rooms)
+              _CartaoSala(
+                sala: sala,
+                entrada: sala.index == 1,
+                ultima: sala.index == _dungeon.roomsCount,
+                atual: sala.index == _salaAtual,
+                visitada: _visitadas.contains(sala.index),
+                aoMarcar: () => _irPara(sala.index),
+              ),
+          ],
+        ),
       ],
     );
   }
+}
 
-  Widget _buildMobileLayout() {
+class _Formulas extends StatelessWidget {
+  final TreasureLevel nivel;
+  const _Formulas(this.nivel);
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Informações da Masmorra
-        Expanded(flex: 1, child: _buildDungeonInfoCard()),
-        const SizedBox(height: 16),
-        // Lista de Salas
-        Expanded(flex: 2, child: _buildRoomsGrid()),
+        LinhaFicha('Peças de ouro', nivel.goldFormula),
+        LinhaFicha('Peças de prata', nivel.silverFormula),
+        LinhaFicha('Gemas', nivel.gemsFormula),
+        LinhaFicha('Objetos de valor', nivel.valuableObjectsFormula),
+        LinhaFicha('Itens mágicos', nivel.magicItemsFormula),
       ],
     );
   }
+}
 
-  Widget _buildDungeonInfoCard() {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          // Card principal da masmorra
-          DungeonInfoCard(dungeon: _dungeon, showDetails: true),
+/// O tipo da sala às vezes já traz o detalhe entre parênteses.
+bool _repete(String tipo, String detalhe) =>
+    detalhe.trim().isNotEmpty &&
+    tipo.toLowerCase().contains(detalhe.trim().toLowerCase());
 
-          // Configurações de encontros na lateral
-          const SizedBox(height: 16),
-          _buildNavigationProgressCard(),
+class _CartaoSala extends StatelessWidget {
+  final Room sala;
+  final bool entrada;
+  final bool ultima;
+  final bool atual;
+  final bool visitada;
+  final VoidCallback aoMarcar;
 
-          // Indicador de navegação
-          const SizedBox(height: 16),
-          _buildEncounterSettingsCard(),
+  const _CartaoSala({
+    required this.sala,
+    required this.entrada,
+    required this.ultima,
+    required this.atual,
+    required this.visitada,
+    required this.aoMarcar,
+  });
 
-          // Configurações de tesouros na lateral
-          const SizedBox(height: 16),
-          _buildTreasureSettingsCard(),
-        ],
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final monstros = [sala.monster1, sala.monster2]
+        .where((m) => m.trim().isNotEmpty)
+        .join(', ');
+    final papel = entrada
+        ? 'Entrada'
+        : ultima
+        ? 'Última sala'
+        : null;
 
-  Widget _buildEncounterSettingsCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primaryDark, width: 1),
-      ),
+    return Painel(
+      destaque: atual,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            children: [
-              Icon(Icons.pets, color: AppColors.primaryLight, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'Configurações de Encontros',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Switch para ativar/desativar
-          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  'Usar Tabelas A13 para Ocupantes:',
-                  style: TextStyle(color: Colors.white, fontSize: 14),
-                ),
-              ),
-              Switch(
-                value: _useEncounterTables,
-                onChanged: (value) {
-                  setState(() {
-                    _useEncounterTables = value;
-
-                    // Auto-configuração de tesouro por nível quando ativar tabelas de encontro
-                    if (value) {
-                      _useTreasureByLevel = true;
-
-                      // Mapeia o nível do grupo atual para o nível de tesouro
-                      switch (_selectedPartyLevel) {
-                        case PartyLevel.beginners:
-                          _selectedTreasureLevel = TreasureLevel.level1;
-                          break;
-                        case PartyLevel.heroic:
-                          _selectedTreasureLevel = TreasureLevel.level2to3;
-                          break;
-                        case PartyLevel.advanced:
-                          _selectedTreasureLevel = TreasureLevel.level6to7;
-                          break;
-                      }
-                    }
-                  });
-                },
-                activeThumbColor: AppColors.primary,
-              ),
-            ],
-          ),
-
-          if (_useEncounterTables) ...[
-            const SizedBox(height: 16),
-            Flexible(
-              child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildTerrainDropdown(),
-                    const SizedBox(height: 12),
-                    _buildDifficultyDropdown(),
-                    const SizedBox(height: 12),
-                    _buildPartyLevelDropdown(),
-                    const SizedBox(height: 12),
-
-                    // Botão para regenerar com novas configurações
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _regenerateOccupants,
-                        icon: Icon(Icons.refresh, size: 16),
-                        label: const Text('Regenerar Ocupantes'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
+                    Text(
+                      papel == null ? 'Sala ${sala.index}' : 'Sala ${sala.index}, $papel',
+                      style: AppTheme.display(
+                        19,
+                        color: atual ? AppColors.primary : null,
                       ),
                     ),
+                    Text(sala.type, style: tema.textTheme.titleSmall),
                   ],
                 ),
               ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTreasureSettingsCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primaryDark, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.diamond, color: AppColors.primaryLight, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'Configurações de Tesouros',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
+              Ilustracao(vinhetaDaSala(sala), width: 64, height: 64),
             ],
           ),
-          const SizedBox(height: 12),
-
-          // Switch para ativar/desativar
+          const SizedBox(height: 10),
+          LinhaFicha('Ar', sala.air),
+          LinhaFicha('Cheiro', sala.smell),
+          LinhaFicha('Som', sala.sound),
+          if (!_repete(sala.type, sala.roomCommon))
+            LinhaFicha('Detalhe', sala.roomCommon),
+          if (!_repete(sala.type, sala.roomSpecial))
+            LinhaFicha('Sala especial', sala.roomSpecial),
+          if (!_repete(sala.type, sala.roomSpecial2))
+            LinhaFicha('Detalhe especial', sala.roomSpecial2),
+          LinhaFicha('Item', sala.item),
+          LinhaFicha('Item especial', sala.specialItem),
+          LinhaFicha('Monstros', monstros),
+          LinhaFicha('Armadilha', sala.trap, nota: descricaoArmadilha(sala.trap)),
+          LinhaFicha(
+            'Armadilha especial',
+            sala.specialTrap,
+            nota: descricaoArmadilha(sala.specialTrap),
+          ),
+          LinhaFicha('Tesouro', sala.treasure),
+          LinhaFicha('Tesouro especial', sala.specialTreasure),
+          LinhaFicha('Item mágico', sala.magicItem),
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  'Usar Tabela 9.3 para Tesouros:',
-                  style: TextStyle(color: Colors.white, fontSize: 14),
-                ),
-              ),
-              Switch(
-                value: _useTreasureByLevel,
-                onChanged: (value) {
-                  setState(() {
-                    _useTreasureByLevel = value;
-                  });
-                },
-                activeThumbColor: AppColors.primary,
-              ),
-            ],
-          ),
-
-          if (_useTreasureByLevel) ...[
-            const SizedBox(height: 16),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildTreasureLevelDropdown(),
-                    const SizedBox(height: 12),
-
-                    // Informações sobre o nível selecionado
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryDark.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.primaryDark),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.info,
-                                color: AppColors.primaryLight,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Fórmulas do ${_selectedTreasureLevel.description}:',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryLight,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'PO: ${_selectedTreasureLevel.goldFormula}\n'
-                            'PP: ${_selectedTreasureLevel.silverFormula}\n'
-                            'Gemas: ${_selectedTreasureLevel.gemsFormula}\n'
-                            'Objetos: ${_selectedTreasureLevel.valuableObjectsFormula}\n'
-                            'Mágicos: ${_selectedTreasureLevel.magicItemsFormula}',
-                            style: TextStyle(fontSize: 11, color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Botão para testar tesouro
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _showTreasureExample,
-                        icon: Icon(Icons.casino, size: 16),
-                        label: const Text('Testar Tesouro'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavigationProgressCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primaryDark, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.navigation, color: AppColors.primaryLight, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'Progresso de Navegação',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SelectableText(
-            'Sala Atual: $_currentRoomIndex',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.primaryLight,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 8),
-          SelectableText(
-            'Salas Visitadas: ${_visitedRooms.length}/${_dungeon.roomsCount}',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.primaryLight,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 8),
-          SelectableText(
-            'Total de Salas: ${_dungeon.roomsCount}',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.primaryLight,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoomsGrid() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 12 : 20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2a2a2a),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primaryDark, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Image.asset(
-                ImagePath.treasure,
-                width: 24,
-                height: 24,
-                color: AppColors.primaryLight,
-              ),
-              const SizedBox(width: 8),
-              SelectableText(
-                'Salas da Masmorra',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryLight,
-                ),
-              ),
-              const Spacer(),
-              SelectableText(
-                '${_dungeon.rooms.length} salas',
-                style: TextStyle(
-                  color: AppColors.primaryLight,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          const Divider(height: 24, color: AppColors.primary),
-          Expanded(
-            child: SingleChildScrollView(
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: MediaQuery.of(context).size.width < 768
-                      ? 1
-                      : 2,
-                  childAspectRatio: 1.2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                ),
-                itemCount: _dungeon.rooms.length,
-                itemBuilder: (context, index) {
-                  final room = _dungeon.rooms[index];
-                  return _buildRoomCard(room);
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(String label, String value, IconData icon) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF3a3a3a),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.primaryLight),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: AppColors.primaryLight),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SelectableText(
-                  label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryLight,
-                    fontSize: 12,
+              if (visitada && !atual)
+                Text(
+                  'Explorada',
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-                const SizedBox(height: 4),
-                SelectableText(
-                  value,
-                  style: const TextStyle(fontSize: 14, color: Colors.white),
+              const Spacer(),
+              if (atual)
+                Text(
+                  'O grupo está aqui',
+                  style: AppTheme.display(15, color: AppColors.primary),
+                )
+              else
+                TextButton(
+                  onPressed: aoMarcar,
+                  child: const Text('Estamos aqui'),
                 ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildRumorItem(String number, String rumor) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primaryLight),
-            ),
-            child: Center(
-              child: Text(
-                number,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: SelectableText(
-              rumor,
-              style: const TextStyle(fontSize: 14, color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoomCard(Room room) {
-    final isEntrance = room.index == 1;
-    final isBoss = room.index == _dungeon.roomsCount;
-    final isCurrentRoom = room.index == _currentRoomIndex;
-    final isVisited = _visitedRooms.contains(room.index);
-
-    return NavigableRoomCard(
-      room: room,
-      isCurrentRoom: isCurrentRoom,
-      isVisited: isVisited,
-      isEntrance: isEntrance,
-      isBoss: isBoss,
-      onRoomTap: () => _showRoomDetails(room),
-      onNavigationTap: () => _setCurrentRoom(room.index),
     );
   }
 }

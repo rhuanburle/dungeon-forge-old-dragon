@@ -14,14 +14,6 @@ void main() {
       test('Ocean Hex - All Rolls (1-6) - Dice Resolution', () {
         print('\n=== TABELA 4.25 OCEAN HEX ALL ROLLS DEEP VERIFICATION ===');
         
-        final expectedTypes = [
-          RiversRoadsIslandsType.road,    // Roll 1
-          RiversRoadsIslandsType.river,   // Roll 2
-          RiversRoadsIslandsType.island,  // Roll 3
-          RiversRoadsIslandsType.island,  // Roll 4
-          RiversRoadsIslandsType.island,  // Roll 5
-          RiversRoadsIslandsType.island,  // Roll 6
-        ];
         
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
@@ -44,14 +36,6 @@ void main() {
       test('River Hex - All Rolls (1-6) - Dice Resolution', () {
         print('\n=== TABELA 4.25 RIVER HEX ALL ROLLS DEEP VERIFICATION ===');
         
-        final expectedTypes = [
-          RiversRoadsIslandsType.road,    // Roll 1
-          RiversRoadsIslandsType.road,    // Roll 2
-          RiversRoadsIslandsType.river,   // Roll 3
-          RiversRoadsIslandsType.river,   // Roll 4
-          RiversRoadsIslandsType.river,   // Roll 5
-          RiversRoadsIslandsType.island,  // Roll 6
-        ];
         
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
@@ -72,14 +56,6 @@ void main() {
       test('Other Hex - All Rolls (1-6) - Dice Resolution', () {
         print('\n=== TABELA 4.25 OTHER HEX ALL ROLLS DEEP VERIFICATION ===');
         
-        final expectedTypes = [
-          RiversRoadsIslandsType.road,    // Roll 1
-          RiversRoadsIslandsType.road,    // Roll 2
-          RiversRoadsIslandsType.road,    // Roll 3
-          RiversRoadsIslandsType.river,   // Roll 4
-          RiversRoadsIslandsType.river,   // Roll 5
-          RiversRoadsIslandsType.river,   // Roll 6
-        ];
         
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
@@ -160,131 +136,123 @@ void main() {
       });
     });
 
-    group('Table 4.26 - Determinando Rios Deep Verification', () {
-      test('River Direction Logic - All Rolls (1-6) - Dice Resolution', () {
-        print('\n=== TABELA 4.26 RIVER DIRECTION LOGIC DEEP VERIFICATION ===');
-        
-        final expectedDirections = [
-          '1 para 3 (Mesma Direção)',
-          '5 para 1 (Mesma Direção)',
-          '4 para 2 (Mesma Direção)',
-          '2 para 6 (Curva Esquerda)',
-          '3 para 5 (Curva Direita)',
-          '6 para 4 (Especial)',
-        ];
-        
-        for (int roll = 1; roll <= 6; roll++) {
-          final direction = service.generateRiversRoadsIslands(
-            isOcean: false,
-            hasRiver: false,
-          ).direction;
-          print('Roll $roll: Direction: $direction');
-          
-          // Verify direction format
-          expect(direction, isA<String>());
-          expect(direction.length, greaterThan(0));
-        }
-        
-        print('✅ River direction logic deep verification passed!');
-      });
+    // Guia Ermos p. 62-64: tabela 4.25 por coluna e coluna "Encontrando"
+    // das tabelas 4.26/4.27 rolada à parte para a direção.
+    group('Table 4.25 - Colunas por tipo de Hex', () {
+      const road = RiversRoadsIslandsType.road;
+      const river = RiversRoadsIslandsType.river;
+      const island = RiversRoadsIslandsType.island;
+      final columns = {
+        (true, false): [road, river, island, island, island, island],
+        (false, true): [road, road, river, river, river, island],
+        (false, false): [road, road, road, river, river, river],
+      };
+      for (final entry in columns.entries) {
+        test('oceano=${entry.key.$1}, rio=${entry.key.$2}', () {
+          for (var roll = 1; roll <= 6; roll++) {
+            final result = service.generateRiversRoadsIslandsWithRolls(
+              isOcean: entry.key.$1,
+              hasRiver: entry.key.$2,
+              typeRoll: roll,
+              directionRoll: 1,
+            );
+            expect(result.type, entry.value[roll - 1]);
+          }
+        });
+      }
 
-      test('River Finding Logic - Dice Resolution', () {
-        print('\n=== TABELA 4.26 RIVER FINDING LOGIC DEEP VERIFICATION ===');
-        
-        // Test river finding scenarios
-        final riverScenarios = [
-          {'from': 1, 'to': 3, 'description': 'Mesma Direção'},
-          {'from': 5, 'to': 1, 'description': 'Mesma Direção'},
-          {'from': 4, 'to': 2, 'description': 'Mesma Direção'},
-          {'from': 2, 'to': 6, 'description': 'Curva Esquerda'},
-          {'from': 3, 'to': 5, 'description': 'Curva Direita'},
-          {'from': 6, 'to': 4, 'description': 'Especial'},
-        ];
-        
-        for (int i = 0; i < 10; i++) {
-          final result = service.generateRiversRoadsIslands(
-            isOcean: false,
-            hasRiver: false,
+      test('terreno Oceano usa a coluna Oceano', () {
+        final seen = <RiversRoadsIslandsType>{};
+        for (var i = 0; i < 200; i++) {
+          seen.add(
+            service
+                .generateRiversRoadsIslands(
+                  isOcean: false,
+                  hasRiver: false,
+                  terrain: HexTerrain.ocean,
+                )
+                .type,
           );
-          print('River iteration ${i + 1}: Direction: ${result.direction}');
-          
-          // Verify direction contains expected elements
-          expect(result.direction, contains('para'));
-          expect(result.direction, anyOf(
-            contains('Mesma Direção'),
-            contains('Curva Esquerda'),
-            contains('Curva Direita'),
-            contains('Especial'),
-          ));
         }
-        
-        print('✅ River finding logic deep verification passed!');
+        expect(seen, contains(RiversRoadsIslandsType.island));
       });
     });
 
-    group('Table 4.27 - Estradas Deep Verification', () {
-      test('Road Direction Logic - All Rolls (1-6) - Dice Resolution', () {
-        print('\n=== TABELA 4.27 ROAD DIRECTION LOGIC DEEP VERIFICATION ===');
-        
-        final expectedDirections = [
-          '1 para 3 (Mesma Direção)',
-          '5 para 1 (Mesma Direção)',
-          '4 para 2 (Mesma Direção)',
-          '2 para 6 (Curva Esquerda)',
-          '3 para 5 (Curva Direita)',
-          '6 para 4 (Especial)',
-        ];
-        
-        for (int roll = 1; roll <= 6; roll++) {
-          final result = service.generateRiversRoadsIslands(
+    group('Tables 4.26/4.27 - Encontrando Rios e Estradas', () {
+      const directions = [
+        '1 para 3',
+        '5 para 1',
+        '4 para 2',
+        '2 para 6',
+        '3 para 5',
+        '6 para 4',
+      ];
+
+      test('a direção vem do próprio 1d6, não do dado do tipo', () {
+        for (var roll = 1; roll <= 6; roll++) {
+          final riverResult = service.generateRiversRoadsIslandsWithRolls(
             isOcean: false,
             hasRiver: false,
+            typeRoll: 6,
+            directionRoll: roll,
           );
-          print('Roll $roll: Type: ${result.type}, Direction: ${result.direction}');
-          
-          // Verify direction format for roads
-          if (result.type == RiversRoadsIslandsType.road) {
-            expect(result.direction, isA<String>());
-            expect(result.direction.length, greaterThan(0));
-          }
+          expect(riverResult.type, RiversRoadsIslandsType.river);
+          expect(riverResult.direction, directions[roll - 1]);
+
+          final roadResult = service.generateRiversRoadsIslandsWithRolls(
+            isOcean: false,
+            hasRiver: false,
+            typeRoll: 1,
+            directionRoll: roll,
+          );
+          expect(roadResult.type, RiversRoadsIslandsType.road);
+          expect(roadResult.direction, directions[roll - 1]);
         }
-        
-        print('✅ Road direction logic deep verification passed!');
       });
 
-      test('Road Finding Logic - Dice Resolution', () {
-        print('\n=== TABELA 4.27 ROAD FINDING LOGIC DEEP VERIFICATION ===');
-        
-        // Test road finding scenarios
-        final roadScenarios = [
-          {'from': 1, 'to': 3, 'description': 'Mesma Direção'},
-          {'from': 5, 'to': 1, 'description': 'Mesma Direção'},
-          {'from': 4, 'to': 2, 'description': 'Mesma Direção'},
-          {'from': 2, 'to': 6, 'description': 'Curva Esquerda'},
-          {'from': 3, 'to': 5, 'description': 'Curva Direita'},
-          {'from': 6, 'to': 4, 'description': 'Especial'},
-        ];
-        
-        for (int i = 0; i < 10; i++) {
-          final result = service.generateRiversRoadsIslands(
+      test('estrada é trilha em 1-4 de 1d6 (Guia Ermos p. 62)', () {
+        var trails = 0;
+        const trials = 3000;
+        for (var i = 0; i < trials; i++) {
+          final result = service.generateRiversRoadsIslandsWithRolls(
             isOcean: false,
             hasRiver: false,
+            typeRoll: 1,
+            directionRoll: 1,
           );
-          print('Road iteration ${i + 1}: Type: ${result.type}, Direction: ${result.direction}');
-          
-          // Verify direction contains expected elements for roads
-          if (result.type == RiversRoadsIslandsType.road) {
-            expect(result.direction, contains('para'));
-            expect(result.direction, anyOf(
-              contains('Mesma Direção'),
-              contains('Curva Esquerda'),
-              contains('Curva Direita'),
-              contains('Especial'),
-            ));
+          if (result.details.contains('Trilha')) {
+            trails++;
+          } else {
+            expect(result.details, contains('Estrada pavimentada'));
           }
         }
-        
-        print('✅ Road finding logic deep verification passed!');
+        final rate = trails / trials;
+        expect(rate, greaterThan(0.6));
+        expect(rate, lessThan(0.73));
+      });
+
+      test('Continuação: só "Especial…" consulta a coluna Especial', () {
+        const riverSpecials = [
+          'Corredeiras',
+          'Cachoeira',
+          'Deságua em rio maior',
+          'Recebe um afluente',
+          'Deságua em lago',
+          'Forma um cânion',
+        ];
+        for (var i = 0; i < 200; i++) {
+          final next = service.continueRiverOrRoad(
+            RiversRoadsIslandsType.river,
+          );
+          if (next.startsWith('Especial: ')) {
+            expect(riverSpecials, contains(next.substring(10)));
+          } else {
+            expect(
+              next,
+              anyOf('Mesma Direção', 'Curva Esquerda', 'Curva Direita'),
+            );
+          }
+        }
       });
     });
 
@@ -292,14 +260,6 @@ void main() {
       test('Island Type Logic - All Rolls (1-6) - Dice Resolution', () {
         print('\n=== TABELA 4.28 ISLAND TYPE LOGIC DEEP VERIFICATION ===');
         
-        final expectedTypes = [
-          'Pedras estéreis',
-          'Banco de areia',
-          'Ilhota',
-          'Ilha Pequena',
-          'Ilha Média',
-          'Ilha Grande',
-        ];
         
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
@@ -323,14 +283,6 @@ void main() {
         print('\n=== TABELA 4.28 ISLAND SIZE CALCULATIONS DEEP VERIFICATION ===');
         
         // Test island size calculations
-        final islandSizes = [
-          {'type': 'Pedras estéreis', 'size': '1d6+2 metros'},
-          {'type': 'Banco de areia', 'size': '2d10 x 20 metros'},
-          {'type': 'Ilhota', 'size': '1d10 x 10 metros'},
-          {'type': 'Ilha Pequena', 'size': '5d10 x 10'},
-          {'type': 'Ilha Média', 'size': '5d10 x 100 metros'},
-          {'type': 'Ilha Grande', 'size': '2d6+5 km'},
-        ];
         
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
@@ -354,14 +306,6 @@ void main() {
       test('Island Detail Logic - All Categories - Dice Resolution', () {
         print('\n=== TABELA 4.29 ISLAND DETAIL LOGIC DEEP VERIFICATION ===');
         
-        final detailCategories = [
-          'Problemas',
-          'Provisões',
-          'Relevo Dominante',
-          'Tema',
-          'Habitantes',
-          'Especial',
-        ];
         
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
@@ -384,55 +328,6 @@ void main() {
         print('\n=== TABELA 4.29 ISLAND DETAIL CATEGORIES DEEP VERIFICATION ===');
         
         // Test island detail categories
-        final detailSubcategories = [
-          // Problemas
-          'Areia movediça',
-          'Espinheiro',
-          'Recifes pontiagudos',
-          'Nativos canibais',
-          'Plantas carnívoras',
-          'Piratas/Bandidos',
-          
-          // Provisões
-          'Peixes e crustáceos (Pescar)',
-          'Frutas (forragear)',
-          'Ovos de aves (forragear)',
-          'Animais (caçar)',
-          'Animais (caçar)',
-          'Água de coco (Buscar água)',
-          
-          // Relevo Dominante
-          'Colina',
-          'Montanha',
-          'Planície',
-          'Pântanos',
-          'Florestas',
-          'Deserto',
-          
-          // Tema
-          'Vale perdido',
-          'Ilha Fungoide',
-          'Ilha Gigante',
-          'Paraíso dos Insetos',
-          'Ilha dos Mortos-Vivos',
-          'Ilha Pirata',
-          
-          // Guardiões
-          'Nenhum',
-          'Armadilhas',
-          'Gigantes',
-          'Mortos-Vivos',
-          'Outros',
-          'Dragões',
-          
-          // Especial
-          'Mina de Metal',
-          'Mina de Gemas',
-          'Antigo Naufrágio',
-          'Poço de betume',
-          'Ruínas',
-          'Vulcão',
-        ];
         
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
@@ -457,12 +352,6 @@ void main() {
         print('\n=== COMPLEX RIVER CONTINUATION LOGIC DEEP VERIFICATION ===');
         
         // Test river continuation scenarios
-        final riverContinuations = [
-          {'direction': 'Mesma Direção', 'description': 'River continues in same direction'},
-          {'direction': 'Curva Esquerda', 'description': 'River turns left'},
-          {'direction': 'Curva Direita', 'description': 'River turns right'},
-          {'direction': 'Especial', 'description': 'Special river feature'},
-        ];
         
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
@@ -485,12 +374,6 @@ void main() {
         print('\n=== COMPLEX ROAD CONTINUATION LOGIC DEEP VERIFICATION ===');
         
         // Test road continuation scenarios
-        final roadContinuations = [
-          {'direction': 'Mesma Direção', 'description': 'Road continues in same direction'},
-          {'direction': 'Curva Esquerda', 'description': 'Road turns left'},
-          {'direction': 'Curva Direita', 'description': 'Road turns right'},
-          {'direction': 'Especial', 'description': 'Special road feature'},
-        ];
         
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
@@ -513,14 +396,6 @@ void main() {
         print('\n=== COMPLEX ISLAND DETAIL COUNT LOGIC DEEP VERIFICATION ===');
         
         // Test island detail count scenarios
-        final islandDetailCounts = [
-          {'type': 'Pedras estéreis', 'details': 0},
-          {'type': 'Banco de areia', 'details': 1},
-          {'type': 'Ilhota', 'details': '1d2'},
-          {'type': 'Ilha Pequena', 'details': '1d3'},
-          {'type': 'Ilha Média', 'details': '1d4'},
-          {'type': 'Ilha Grande', 'details': '1d4+2'},
-        ];
         
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(

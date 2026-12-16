@@ -1,10 +1,9 @@
 // tables/table_manager.dart
 
+import '../enums/table_enums.dart';
 import 'base_table.dart';
 import 'dungeon_table.dart';
 import 'room_table.dart';
-import 'rumor_table.dart';
-import 'occupant_table.dart';
 import 'subterranean_encounter_table.dart';
 import 'plains_encounter_table.dart';
 import 'hills_encounter_table.dart';
@@ -30,8 +29,6 @@ class TableManager {
   // Instâncias das tabelas
   final DungeonTable _dungeonTable = DungeonTable();
   final RoomTable _roomTable = RoomTable();
-  final RumorTable _rumorTable = RumorTable();
-  final OccupantTable _occupantTable = OccupantTable();
   final SubterraneanEncounterTable _subterraneanEncounterTable =
       SubterraneanEncounterTable();
   final PlainsEncounterTable _plainsEncounterTable = PlainsEncounterTable();
@@ -53,12 +50,6 @@ class TableManager {
 
   /// Obtém a tabela de salas (Tabela 9.2)
   RoomTable get roomTable => _roomTable;
-
-  /// Obtém a tabela de rumores (Colunas 13-15 da Tabela 9.1)
-  RumorTable get rumorTable => _rumorTable;
-
-  /// Obtém a tabela de ocupantes (Colunas 10-12 da Tabela 9.1)
-  OccupantTable get occupantTable => _occupantTable;
 
   /// Obtém a tabela de encontros subterrâneos (Tabela A13.1)
   SubterraneanEncounterTable get subterraneanEncounterTable =>
@@ -86,7 +77,7 @@ class TableManager {
   /// Obtém a tabela de encontros em florestas (Tabela A13.8)
   ForestsEncounterTable get forestsEncounterTable => _forestsEncounterTable;
 
-  /// Obtém a tabela de animais (Tabela A13.2)
+  /// Obtém a tabela de animais (Tabela A13.12)
   AnimalsTable get animalsTable => _animalsTable;
 
   /// Obtém a tabela de humanos e semi-humanos (Tabela A13.11)
@@ -98,12 +89,40 @@ class TableManager {
   /// Obtém a tabela de encontros em qualquer habitat (Tabela A13.9)
   AnyHabitatTable get anyHabitatTable => _anyHabitatTable;
 
+  /// Tabela de encontros (A13.1 a A13.10) usada para um terreno.
+  ///
+  /// Oceanos não têm tabela própria: o Guia Ermos (p. 86) manda usar o
+  /// terreno vizinho ou a A13.9, então aqui retorna a A13.9.
+  LeveledEncounterTable encounterTableFor(TerrainType terrain) {
+    switch (terrain) {
+      case TerrainType.subterranean:
+        return _subterraneanEncounterTable;
+      case TerrainType.plains:
+        return _plainsEncounterTable;
+      case TerrainType.hills:
+        return _hillsEncounterTable;
+      case TerrainType.mountains:
+        return _mountainsEncounterTable;
+      case TerrainType.swamps:
+        return _swampsEncounterTable;
+      case TerrainType.glaciers:
+        return _glaciersEncounterTable;
+      case TerrainType.deserts:
+        return _desertsEncounterTable;
+      case TerrainType.forests:
+        return _forestsEncounterTable;
+      case TerrainType.any:
+      case TerrainType.oceans:
+        return _anyHabitatTable;
+      case TerrainType.extraplanar:
+        return _extraplanarTable;
+    }
+  }
+
   /// Lista todas as tabelas disponíveis
   List<BaseTable> get allTables => [
     _dungeonTable,
     _roomTable,
-    _rumorTable,
-    _occupantTable,
     _subterraneanEncounterTable,
     _plainsEncounterTable,
     _hillsEncounterTable,

@@ -279,12 +279,16 @@ void main() {
 
       test('should generate correct special for roll 2 (Túnel para cima)', () {
         final cave = service.generateCaveWithDetailedRolls(1, 2, 2, 2);
+        // A coluna Especial só é consultada pelo Conteúdo 1 ("Jogue na
+        // coluna Especial", Guia Ermos p. 58).
+        final special = service.generateCaveWithDetailedRolls(1, 2, 1, 2);
+        expect(cave.chamberDetails!, isNot(contains('Túnel para cima')));
         print('Testing special roll 2 - Special: ${cave.chamberDetails}');
-        expect(cave.chamberDetails!, contains('Túnel para cima'));
+        expect(special.chamberDetails!, contains('Túnel para cima'));
 
         // Verificar se tem dimensões corretas (3d6+10 metros e 1d3 metros)
         expect(
-          cave.chamberDetails!,
+          special.chamberDetails!,
           matches(
             RegExp(r'Túnel para cima \(\d+ metros e \d+ metros de diâmetro\)'),
           ),
@@ -293,21 +297,29 @@ void main() {
 
       test('should generate correct special for roll 3 (Relíquias)', () {
         final cave = service.generateCaveWithDetailedRolls(1, 3, 3, 3);
+        // A coluna Especial só é consultada pelo Conteúdo 1 ("Jogue na
+        // coluna Especial", Guia Ermos p. 58).
+        final special = service.generateCaveWithDetailedRolls(1, 3, 1, 3);
+        expect(cave.chamberDetails!, isNot(contains('Relíquias')));
         print('Testing special roll 3 - Special: ${cave.chamberDetails}');
-        expect(cave.chamberDetails!, contains('Relíquias'));
-        expect(cave.chamberDetails!, contains('tabela 4.6'));
+        expect(special.chamberDetails!, contains('Relíquias'));
+        expect(special.chamberDetails!, contains('tabela 4.6'));
       });
 
       test(
         'should generate correct special for roll 4 (Riacho subterrâneo)',
         () {
           final cave = service.generateCaveWithDetailedRolls(1, 4, 4, 4);
+          // A coluna Especial só é consultada pelo Conteúdo 1 ("Jogue na
+          // coluna Especial", Guia Ermos p. 58).
+          final special = service.generateCaveWithDetailedRolls(1, 4, 1, 4);
+          expect(cave.chamberDetails!, isNot(contains('Riacho subterrâneo')));
           print('Testing special roll 4 - Special: ${cave.chamberDetails}');
-          expect(cave.chamberDetails!, contains('Riacho subterrâneo'));
+          expect(special.chamberDetails!, contains('Riacho subterrâneo'));
 
           // Verificar se tem largura correta (2d6+1 metros)
           expect(
-            cave.chamberDetails!,
+            special.chamberDetails!,
             matches(RegExp(r'Riacho subterrâneo \(\d+ metros de largura\)')),
           );
         },
@@ -315,24 +327,32 @@ void main() {
 
       test('should generate correct special for roll 5 (Lago subterrâneo)', () {
         final cave = service.generateCaveWithDetailedRolls(1, 5, 5, 5);
+        // A coluna Especial só é consultada pelo Conteúdo 1 ("Jogue na
+        // coluna Especial", Guia Ermos p. 58).
+        final special = service.generateCaveWithDetailedRolls(1, 5, 1, 5);
+        expect(cave.chamberDetails!, isNot(contains('Lago subterrâneo')));
         print('Testing special roll 5 - Special: ${cave.chamberDetails}');
-        expect(cave.chamberDetails!, contains('Lago subterrâneo'));
+        expect(special.chamberDetails!, contains('Lago subterrâneo'));
 
         // Verificar se tem profundidade correta (1d6+1 metros)
         expect(
-          cave.chamberDetails!,
+          special.chamberDetails!,
           matches(RegExp(r'Lago subterrâneo \(\d+ metros de profundidade\)')),
         );
       });
 
       test('should generate correct special for roll 6 (Encruzilhada)', () {
         final cave = service.generateCaveWithDetailedRolls(1, 6, 6, 6);
+        // A coluna Especial só é consultada pelo Conteúdo 1 ("Jogue na
+        // coluna Especial", Guia Ermos p. 58).
+        final special = service.generateCaveWithDetailedRolls(1, 6, 1, 6);
+        expect(cave.chamberDetails!, isNot(contains('Encruzilhada')));
         print('Testing special roll 6 - Special: ${cave.chamberDetails}');
-        expect(cave.chamberDetails!, contains('Encruzilhada'));
+        expect(special.chamberDetails!, contains('Encruzilhada'));
 
         // Verificar se tem número de direções correto (1d3)
         expect(
-          cave.chamberDetails!,
+          special.chamberDetails!,
           matches(RegExp(r'Encruzilhada para \d+ novas direções')),
         );
       });

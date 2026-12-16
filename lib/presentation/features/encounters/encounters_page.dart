@@ -1,11 +1,17 @@
-// presentation/features/encounters/encounters_page.dart
-
 import 'package:flutter/material.dart';
+
+import '../../../app/secoes.dart';
+import '../../../constants/image_path.dart';
 import '../../../enums/table_enums.dart';
+import '../../../models/documento.dart';
 import '../../../models/encounter_generation.dart';
 import '../../../services/encounter_generation_service.dart';
-import '../../shared/widgets/action_button.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/app_theme.dart';
+import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/pagina.dart';
+import '../../shared/widgets/parchment.dart';
+import 'encounters_documento.dart';
 
 class EncountersPage extends StatefulWidget {
   const EncountersPage({super.key});
@@ -15,634 +21,521 @@ class EncountersPage extends StatefulWidget {
 }
 
 class _EncountersPageState extends State<EncountersPage> {
-  final EncounterGenerationService _service = EncounterGenerationService();
+  static const _limiteHistorico = 10;
 
-  DifficultyLevel _selectedDifficulty = DifficultyLevel.challenging;
-  PartyLevel _selectedPartyLevel = PartyLevel.beginners;
-  TerrainType _selectedTerrain = TerrainType.subterranean;
-  double _quantityAdjustment = 0.0;
+  /// Terrenos que podem ser vizinhos de um Hex de oceano. "Qualquer Habitat"
+  /// faz o papel de "sem vizinho": o livro manda usar a A13.9.
+  static const _vizinhos = [
+    TerrainType.any,
+    TerrainType.plains,
+    TerrainType.hills,
+    TerrainType.mountains,
+    TerrainType.swamps,
+    TerrainType.glaciers,
+    TerrainType.deserts,
+    TerrainType.forests,
+  ];
 
-  EncounterGeneration? _currentEncounter;
-  bool _isGenerating = false;
+  static const _dificuldades = [
+    DifficultyLevel.easy,
+    DifficultyLevel.medium,
+    DifficultyLevel.challenging,
+  ];
+
+  final _servico = EncounterGenerationService();
+
+  TerrainType _terreno = TerrainType.plains;
+  TerrainType _vizinho = TerrainType.any;
+  DifficultyLevel _dificuldade = DifficultyLevel.challenging;
+  PartyLevel _nivel = PartyLevel.beginners;
+  double _ajuste = 0;
+
+  EncounterGeneration? _atual;
+  final List<EncounterGeneration> _historico = [];
+
+  DangerLevel _periculosidade = DangerLevel.normal;
+  bool _explorar = false;
+  bool _cacar = false;
+  List<EncounterCheck>? _testes;
+
+  void _rolar() {
+    final encontro = _servico.generateEncounter(
+      EncounterGenerationRequest(
+        terrainType: _terreno,
+        difficultyLevel: _dificuldade,
+        partyLevel: _nivel,
+        quantityAdjustment: _ajuste,
+        neighborTerrain: _terreno == TerrainType.oceans ? _vizinho : null,
+      ),
+    );
+    setState(() {
+      _atual = encontro;
+      _historico.insert(0, encontro);
+      if (_historico.length > _limiteHistorico) _historico.removeLast();
+    });
+  }
+
+  void _testarHex() {
+    setState(() {
+      _testes = _servico.checksForHex(
+        terrain: _terreno,
+        danger: _periculosidade,
+        exploring: _explorar,
+        hunting: _cacar,
+      );
+    });
+  }
+
+  void _mudarTerreno(TerrainType t) => setState(() {
+    _terreno = t;
+    _testes = null;
+  });
+
+  Documento _documento() =>
+      encontrosParaDocumento(_atual!, _historico, ajuste: _ajuste);
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
-    return Container(
-      color: AppColors.background,
-      child: Padding(
-        padding: EdgeInsets.all(isMobile ? 8 : 16),
-        child: Column(
-          children: [
-            // Header
-            Container(
-              padding: EdgeInsets.all(isMobile ? 12 : 16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border, width: 1),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.shield, color: AppColors.primaryLight, size: 24),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Gerador de Encontros',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: isMobile ? 15 : 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    icon: Icon(Icons.refresh, color: AppColors.primaryLight),
-                    tooltip: 'Gerar Novo Encontro',
-                    onPressed: _isGenerating ? null : _generateEncounter,
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: isMobile ? 10 : 16),
-            // Conteúdo principal
-            Expanded(
-              child: isMobile
-                  ? _buildMobileLayout(isMobile)
-                  : _buildDesktopLayout(isMobile),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDesktopLayout(bool isMobile) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Painel de Configuração - 40%
-        Expanded(
-          flex: 4,
-          child: _buildConfigurationPanel(isMobile),
-        ),
-        const SizedBox(width: 16),
-        // Painel de Resultado - 60%
-        Expanded(
-          flex: 6,
-          child: _buildResultPanel(isMobile),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMobileLayout(bool isMobile) {
-    return Column(
-      children: [
-        // Painel de Configuração
-        Expanded(
-          flex: 1,
-          child: _buildConfigurationPanel(isMobile),
-        ),
-        const SizedBox(height: 16),
-        // Painel de Resultado
-        Expanded(
-          flex: 1,
-          child: _buildResultPanel(isMobile),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildConfigurationPanel(bool isMobile) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceDark,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
+    return Pagina(
+      capa: CapaPagina(
+        imagem: Ilustracoes.capaEncontros,
+        titulo: 'Encontros',
+        abertura:
+            'Quem cruza o caminho do grupo: o terreno escolhe a tabela e o '
+            'nível do grupo escolhe a coluna, como no Apêndice C do Guia de '
+            'Campanha Ermos.',
+        acoes: [
+          FilledButton(onPressed: _rolar, child: const Text('Rolar encontro')),
+          if (_atual != null)
+            AcoesDocumento(secao: Secao.encontros, documento: _documento),
         ],
       ),
+      corpo: LayoutBuilder(
+        builder: (context, c) {
+          final lateral = Column(
+            children: [_ajustes(), const SizedBox(height: 16), _teste()],
+          );
+          final resultado = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _resultado(),
+              if (_historico.length > 1) ...[
+                const SizedBox(height: 24),
+                _listaHistorico(),
+              ],
+            ],
+          );
+          if (c.maxWidth < 900) {
+            return Column(
+              children: [resultado, const SizedBox(height: 24), lateral],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 340, child: lateral),
+              const SizedBox(width: 24),
+              Expanded(child: resultado),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ajustes
+  // ---------------------------------------------------------------------------
+
+  Widget _ajustes() {
+    final tema = Theme.of(context);
+    return Painel(
+      color: AppColors.surfaceLight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const TituloSecao(
+            'Ajustes',
+            subtitulo: 'Valem a partir da próxima rolagem.',
+          ),
+          Seletor<TerrainType>(
+            rotulo: 'Terreno',
+            valor: _terreno,
+            opcoes: TerrainType.values,
+            nome: (t) => t.description,
+            aoMudar: _mudarTerreno,
+          ),
+          if (_terreno == TerrainType.oceans) ...[
+            const SizedBox(height: 10),
+            Seletor<TerrainType>(
+              rotulo: 'Terreno vizinho',
+              valor: _vizinho,
+              opcoes: _vizinhos,
+              nome: (t) => t == TerrainType.any
+                  ? 'Nenhum, usar Qualquer Habitat'
+                  : t.description,
+              aoMudar: (v) => setState(() => _vizinho = v),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'O mar não tem tabela própria. Use a do terreno vizinho ou a de '
+              'Qualquer Habitat.',
+              style: tema.textTheme.bodySmall,
+            ),
+          ],
+          const SizedBox(height: 10),
+          Seletor<DifficultyLevel>(
+            rotulo: 'Dificuldade da tabela',
+            valor: _dificuldade,
+            opcoes: _dificuldades,
+            nome: (d) => '${d.description}, 1d${d.diceSides}',
+            aoMudar: (v) => setState(() => _dificuldade = v),
+          ),
+          const SizedBox(height: 10),
+          Seletor<PartyLevel>(
+            rotulo: 'Nível do grupo',
+            valor: _nivel,
+            opcoes: PartyLevel.values,
+            nome: (l) => '${l.description}, ${l.levelRange}',
+            aoMudar: (v) => setState(() => _nivel = v),
+          ),
+          const Divider(height: 32),
           Row(
             children: [
-              Icon(Icons.settings, color: AppColors.textPrimary, size: 24),
-              SizedBox(width: isMobile ? 6 : 8),
+              Expanded(
+                child: Text(
+                  'Ajuste do número',
+                  style: tema.textTheme.titleSmall,
+                ),
+              ),
               Text(
-                'Configuração do Encontro',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                      fontSize: isMobile ? 15 : null,
-                    ),
+                _ajuste == 0 ? 'Nenhum' : porcentagem(_ajuste),
+                style: AppTheme.display(16, color: AppColors.primary),
               ),
             ],
           ),
-          Divider(height: isMobile ? 16 : 24, color: AppColors.border),
-          Expanded(
-            child: SingleChildScrollView(
+          Slider(
+            value: _ajuste,
+            min: -EncounterGeneration.maxAdjustment,
+            max: EncounterGeneration.maxAdjustment,
+            divisions: 10,
+            label: porcentagem(_ajuste),
+            onChanged: (v) => setState(() => _ajuste = v),
+          ),
+          Text(
+            'O Mestre pode aumentar ou diminuir em até 50% o número sorteado. '
+            'Solitários não mudam.',
+            style: tema.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Teste de encontro (Tabela 3.1)
+  // ---------------------------------------------------------------------------
+
+  Widget _teste() {
+    final tema = Theme.of(context);
+    final dado = EncounterGenerationService.encounterCheckDie(_terreno);
+    return Painel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const TituloSecao('O encontro acontece?'),
+          if (dado == null)
+            Text(
+              'O Guia Ermos não traz teste de encontro para '
+              '${_terreno.description}.',
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+                fontStyle: FontStyle.italic,
+              ),
+            )
+          else ...[
+            Text(
+              'Tabela 3.1: um teste ao entrar no Hex, mais um ao explorar e '
+              'outro ao caçar.',
+              style: tema.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Seletor<DangerLevel>(
+              rotulo: 'Periculosidade do Hex',
+              valor: _periculosidade,
+              opcoes: DangerLevel.values,
+              nome: (p) => '${p.description}, ${_chances(p, dado)}',
+              aoMudar: (v) => setState(() {
+                _periculosidade = v;
+                _testes = null;
+              }),
+            ),
+            const SizedBox(height: 8),
+            _chave('O grupo explora o Hex', _explorar, (v) {
+              setState(() {
+                _explorar = v;
+                _testes = null;
+              });
+            }),
+            _chave('Alguém sai para caçar', _cacar, (v) {
+              setState(() {
+                _cacar = v;
+                _testes = null;
+              });
+            }),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: _testarHex,
+                child: const Text('Testar o Hex'),
+              ),
+            ),
+            if (_testes != null) ..._resultadoTestes(_testes!),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _chances(DangerLevel p, int dado) => p.chances == 1
+      ? '1 chance em 1d$dado'
+      : '1-${p.chances} chances em 1d$dado';
+
+  List<Widget> _resultadoTestes(List<EncounterCheck> testes) {
+    final tema = Theme.of(context);
+    final algum = testes.any((t) => t.hasEncounter);
+    return [
+      const SizedBox(height: 14),
+      for (final t in testes)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text.rich(
+            TextSpan(
+              style: tema.textTheme.bodyMedium,
+              children: [
+                TextSpan(text: '${t.reason.description}: ${t.dice} deu '),
+                TextSpan(
+                  text: '${t.roll}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const TextSpan(text: ', '),
+                TextSpan(
+                  text: t.hasEncounter ? 'encontro.' : 'nada.',
+                  style: t.hasEncounter
+                      ? AppTheme.display(16, color: AppColors.primary)
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+      const SizedBox(height: 6),
+      if (algum)
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _rolar,
+            child: const Text('Rolar quem aparece'),
+          ),
+        )
+      else
+        Text(
+          'O dia passa sem visitas.',
+          style: tema.textTheme.bodySmall?.copyWith(
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+    ];
+  }
+
+  Widget _chave(String titulo, bool valor, ValueChanged<bool> aoMudar) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(titulo, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+        Switch(value: valor, onChanged: aoMudar),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Resultado
+  // ---------------------------------------------------------------------------
+
+  Widget _resultado() {
+    final e = _atual;
+    if (e == null) {
+      return Painel(
+        child: Vazio(
+          imagem: Ilustracoes.dados,
+          texto: 'Escolha o terreno e o nível do grupo, depois role.',
+          acao: FilledButton(
+            onPressed: _rolar,
+            child: const Text('Rolar encontro'),
+          ),
+        ),
+      );
+    }
+    return _CartaoEncontro(encontro: e, ajuste: _ajuste);
+  }
+
+  Widget _listaHistorico() {
+    final tema = Theme.of(context);
+    final anteriores = _historico.skip(1).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TituloSecao(
+          'Nesta sessão',
+          trailing: Text(
+            'Os últimos $_limiteHistorico ficam aqui.',
+            style: tema.textTheme.bodySmall,
+          ),
+        ),
+        Painel(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: Column(
+            children: [
+              for (var i = 0; i < anteriores.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                _LinhaHistorico(
+                  encontro: anteriores[i],
+                  aoAbrir: () => setState(() => _atual = anteriores[i]),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CartaoEncontro extends StatelessWidget {
+  final EncounterGeneration encontro;
+  final double ajuste;
+
+  const _CartaoEncontro({required this.encontro, required this.ajuste});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final e = encontro;
+    final estreito = MediaQuery.sizeOf(context).width < 600;
+
+    final texto = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Encontro em ${e.terrainType.description}',
+          style: AppTheme.display(15, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 4),
+        Text(e.monsterName, style: AppTheme.display(estreito ? 30 : 36)),
+        const SizedBox(height: 6),
+        const Fio(largura: 72),
+        const SizedBox(height: 10),
+        Text(
+          quantidadeComAjuste(e, ajuste),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontFamily: AppFonts.body,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+        ),
+        if (e.quantityUnspecified)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'A tabela de Humanos não dá número. O tamanho do grupo está no '
+              'Livro de Monstros.',
+              style: tema.textTheme.bodySmall,
+            ),
+          ),
+      ],
+    );
+
+    return Painel(
+      destaque: true,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (estreito) ...[
+            Center(
+              child: Ilustracao(vinhetaDoTerreno(e.terrainType), height: 120),
+            ),
+            const SizedBox(height: 12),
+            texto,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: texto),
+                const SizedBox(width: 16),
+                Ilustracao(
+                  vinhetaDoTerreno(e.terrainType),
+                  width: 170,
+                  height: 140,
+                ),
+              ],
+            ),
+          const Divider(height: 32),
+          LinhaFicha('Caminho das tabelas', caminhoComDados(e)),
+          if (e.tableTerrain != e.terrainType)
+            LinhaFicha('Tabela usada', e.tableTerrain.description),
+          LinhaFicha(
+            'Nível do grupo',
+            '${e.partyLevel.description}, ${e.partyLevel.levelRange}',
+          ),
+          LinhaFicha(
+            'Dificuldade',
+            '${e.difficultyLevel.description}, '
+                '1d${e.difficultyLevel.diceSides}',
+          ),
+          if (e.source != null) LinhaFicha('Fonte', e.source!),
+        ],
+      ),
+    );
+  }
+}
+
+class _LinhaHistorico extends StatelessWidget {
+  final EncounterGeneration encontro;
+  final VoidCallback aoAbrir;
+
+  const _LinhaHistorico({required this.encontro, required this.aoAbrir});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final e = encontro;
+    return InkWell(
+      onTap: aoAbrir,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildConfigurationSection(
-                    'Dificuldade',
-                    Icons.trending_up,
-                    'Selecione o nível de perigo do encontro',
-                    _buildDifficultyDropdown(),
-                    isMobile,
-                  ),
-                  const SizedBox(height: 20),
-                  _buildConfigurationSection(
-                    'Nível do Grupo',
-                    Icons.group,
-                    'Selecione o nível médio dos personagens',
-                    _buildPartyLevelDropdown(),
-                    isMobile,
-                  ),
-                  const SizedBox(height: 20),
-                  _buildConfigurationSection(
-                    'Tipo de Terreno',
-                    Icons.landscape,
-                    'Selecione o ambiente do encontro',
-                    _buildTerrainDropdown(),
-                    isMobile,
-                  ),
-                  const SizedBox(height: 20),
-                  _buildConfigurationSection(
-                    'Ajuste de Quantidade',
-                    Icons.tune,
-                    'Ajuste a quantidade de inimigos (±50%)',
-                    _buildQuantityAdjustment(isMobile),
-                    isMobile,
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ActionButton(
-                      text: _isGenerating ? 'Gerando...' : 'Gerar Encontro',
-                      icon:
-                          _isGenerating ? Icons.hourglass_empty : Icons.casino,
-                      onPressed: _isGenerating ? null : _generateEncounter,
-                    ),
+                  Text(e.monsterName, style: AppTheme.display(17)),
+                  Text(
+                    e.tableTerrain != e.terrainType
+                        ? '${e.terrainType.description}, ${e.chainDescription}'
+                        : e.chainDescription,
+                    style: tema.textTheme.bodySmall,
                   ),
                 ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildConfigurationSection(
-    String title,
-    IconData icon,
-    String description,
-    Widget content,
-    bool isMobile,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, color: AppColors.textPrimary, size: 20),
-            SizedBox(width: isMobile ? 6 : 8),
-            Text(
-              title,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-                fontSize: isMobile ? 13 : 16,
-              ),
-            ),
+            const SizedBox(width: 12),
+            Text(e.quantityLabel, style: tema.textTheme.bodyMedium),
           ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          description,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: isMobile ? 11 : 12,
-          ),
-        ),
-        const SizedBox(height: 8),
-        content,
-      ],
-    );
-  }
-
-  Widget _buildDifficultyDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<DifficultyLevel>(
-          value: _selectedDifficulty,
-          dropdownColor: AppColors.surfaceLight,
-          style: const TextStyle(color: Colors.white),
-          items: DifficultyLevel.values
-              .where((difficulty) => !difficulty.name.startsWith('custom'))
-              .map((difficulty) {
-            return DropdownMenuItem(
-              value: difficulty,
-              child:
-                  Text('${difficulty.description} (1d${difficulty.diceSides})'),
-            );
-          }).toList(),
-          onChanged: (value) {
-            setState(() {
-              _selectedDifficulty = value!;
-            });
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPartyLevelDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<PartyLevel>(
-          value: _selectedPartyLevel,
-          dropdownColor: AppColors.surfaceLight,
-          style: const TextStyle(color: Colors.white),
-          items: PartyLevel.values.map((level) {
-            return DropdownMenuItem(
-              value: level,
-              child: Text('${level.description} - ${level.levelRange}'),
-            );
-          }).toList(),
-          onChanged: (value) {
-            setState(() {
-              _selectedPartyLevel = value!;
-            });
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTerrainDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<TerrainType>(
-          value: _selectedTerrain,
-          dropdownColor: AppColors.surfaceLight,
-          style: const TextStyle(color: Colors.white),
-          items: TerrainType.values.map((terrain) {
-            return DropdownMenuItem(
-              value: terrain,
-              child: Text(terrain.description),
-            );
-          }).toList(),
-          onChanged: (value) {
-            setState(() {
-              _selectedTerrain = value!;
-            });
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuantityAdjustment(bool isMobile) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Slider(
-                value: _quantityAdjustment,
-                min: -0.5,
-                max: 0.5,
-                divisions: 10,
-                activeColor: AppColors.textPrimary,
-                inactiveColor: AppColors.border,
-                onChanged: (value) {
-                  setState(() {
-                    _quantityAdjustment = value;
-                  });
-                },
-              ),
-            ),
-            const SizedBox(width: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: _quantityAdjustment == 0
-                    ? AppColors.success
-                    : _quantityAdjustment > 0
-                        ? AppColors.primaryDark
-                        : AppColors.warning,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Text(
-                '${(_quantityAdjustment * 100).round()}%',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('-50%', style: TextStyle(color: AppColors.warning)),
-            Text('0%', style: TextStyle(color: AppColors.textPrimary)),
-            Text('+50%', style: TextStyle(color: AppColors.success)),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildResultPanel(bool isMobile) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceDark,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primaryDark, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.person, color: AppColors.primaryLight, size: 24),
-              SizedBox(width: isMobile ? 6 : 8),
-              Text(
-                'Encontro Gerado',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryLight,
-                      fontSize: isMobile ? 15 : null,
-                    ),
-              ),
-            ],
-          ),
-          Divider(height: isMobile ? 16 : 24, color: AppColors.primary),
-          Expanded(
-            child: _currentEncounter == null
-                ? _buildEmptyState(isMobile)
-                : _buildEncounterResult(isMobile),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(bool isMobile) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.casino,
-            size: 64,
-            color: AppColors.primaryLight,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Configure os parâmetros e gere um encontro',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'O resultado aparecerá aqui',
-            style: TextStyle(
-              color: AppColors.textTertiary,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEncounterResult(bool isMobile) {
-    final encounter = _currentEncounter!;
-    final adjustedQuantity = encounter.getAdjustedQuantity(_quantityAdjustment);
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildResultCard(
-            'Informações do Encontro',
-            Icons.info,
-            [
-              _buildResultRow(
-                  'Terreno', encounter.terrainType.description, isMobile),
-              _buildResultRow('Dificuldade',
-                  encounter.difficultyLevel.description, isMobile),
-              _buildResultRow(
-                  'Nível do Grupo', encounter.partyLevel.description, isMobile),
-              _buildResultRow(
-                  'Monstro', encounter.monsterType.description, isMobile),
-              _buildResultRow('Quantidade Original',
-                  encounter.quantity.toString(), isMobile),
-              _buildResultRow(
-                  'Quantidade Ajustada', adjustedQuantity.toString(), isMobile),
-              _buildResultRow('Tipo',
-                  encounter.isSolitary ? 'Solitário' : 'Grupo', isMobile),
-            ],
-            isMobile,
-          ),
-          const SizedBox(height: 16),
-          _buildResultCard(
-            'Descrição do Encontro',
-            Icons.description,
-            [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Text(
-                  encounter
-                      .generateDescriptionWithAdjustment(_quantityAdjustment),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-            isMobile,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: ActionButton(
-                  text: 'Gerar Novamente',
-                  icon: Icons.refresh,
-                  onPressed: _generateEncounter,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ActionButton(
-                  text: 'Compartilhar',
-                  icon: Icons.share,
-                  onPressed: () => _shareEncounter(encounter),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResultCard(
-      String title, IconData icon, List<Widget> children, bool isMobile) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: AppColors.primaryLight, size: 20),
-              SizedBox(width: isMobile ? 6 : 8),
-              Text(
-                title,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryLight,
-                  fontSize: isMobile ? 13 : 16,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResultRow(String label, String value, bool isMobile) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              '$label:',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryLight,
-                fontSize: isMobile ? 12 : 14,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _generateEncounter() async {
-    setState(() {
-      _isGenerating = true;
-    });
-
-    try {
-      final request = EncounterGenerationRequest(
-        terrainType: _selectedTerrain,
-        difficultyLevel: _selectedDifficulty,
-        partyLevel: _selectedPartyLevel,
-        quantityAdjustment: _quantityAdjustment,
-      );
-
-      final encounter = _service.generateEncounter(request);
-
-      setState(() {
-        _currentEncounter = encounter;
-        _isGenerating = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isGenerating = false;
-      });
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erro ao gerar encontro: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
-
-  void _shareEncounter(EncounterGeneration encounter) {
-    // Implementar compartilhamento
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Funcionalidade de compartilhamento em desenvolvimento'),
       ),
     );
   }

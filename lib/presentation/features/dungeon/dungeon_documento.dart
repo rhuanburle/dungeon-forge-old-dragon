@@ -1,4 +1,5 @@
 import '../../../constants/image_path.dart';
+import '../../../data/monstros_lb3.dart';
 import '../../../models/documento.dart';
 import '../../../models/dungeon.dart';
 import '../../../models/room.dart';
@@ -59,6 +60,8 @@ List<CampoSala> camposDaMasmorra(Dungeon d) {
       ].where((o) => o.trim().isNotEmpty).join(' e '),
     ),
     CampoSala('Líder', d.leaderLabel),
+    // Onde estão as fichas dos ocupantes e do líder no Livro III.
+    CampoSala('Ficha', fichaLb3([d.occupant1, d.occupant2, d.leader]) ?? ''),
     CampoSala('Rumor', d.rumor1),
   ]);
 }

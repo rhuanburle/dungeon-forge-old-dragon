@@ -181,3 +181,10 @@ Arquivos de trabalho: `(arquivo de trabalho local)` (script de comparação, liv
 **Decisões e limites**
 - Animais (A13.12), Extraplanar (A13.10) e Humanos (A13.11) não trazem número no livro. Animais e Extraplanar ficam solitários pela regra da p. 86. Humanos ficam como "Grupo (tamanho no LB3)", porque o LB3 não está disponível.
 - A Tabela 3.1 não cobre Subterrâneo, Qualquer Habitat, Extraplanar nem Oceanos. Para esses terrenos, `checkForEncounter` lança `ArgumentError`.
+
+## Livro III (Monstros & Inimigos)
+
+- `lib/data/monstros_lb3.dart` dá a página e a Quantidade de Encontro X (Y) de todas as criaturas que as A13 sorteiam. O cartão e o documento mostram "Ficha: Livro III, p. N".
+- Os grupos de humanos (A13.11) rolam a composição do Apêndice VI (p. 180 a 191). A decisão antiga de "Grupo (tamanho no LB3)" não vale mais.
+- As tabelas do Apêndice XIII (LB3 p. 213 a 219) são as mesmas A13. O número da célula continua valendo para o encontro, e em 89 das 166 criaturas ele não é o X da entrada.
+- Subterrâneo: o seletor "Encontros" escolhe a frequência da p. 213, comuns a cada 2 turnos, incomuns a cada 3 e raros a cada 4. O dado continua 1 em 1d6, 1-2 com barulho ou luz.

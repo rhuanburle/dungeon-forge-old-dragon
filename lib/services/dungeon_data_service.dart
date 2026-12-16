@@ -1,6 +1,7 @@
 // services/dungeon_data_service.dart
 
 import '../enums/table_enums.dart';
+import '../data/monstros_lb3.dart';
 import '../models/dungeon.dart';
 import '../models/dto/dungeon_generation_dto.dart';
 import '../tables/table_manager.dart';
@@ -184,7 +185,14 @@ class DungeonDataService {
           : column == 11
           ? dungeonTable.getColumn11(roll)
           : dungeonTable.getColumn10(roll);
-      return DungeonOccupantRoll(occupant.description);
+      // O Líder é um só. Os ocupantes moram na masmorra, então vale o
+      // número de covil da Quantidade de Encontro, o Y de "X (Y)" (LB3
+      // p. 8).
+      if (column == 12) return DungeonOccupantRoll(occupant.description);
+      return DungeonOccupantRoll(
+        occupant.description,
+        lairQuantity(occupant.description),
+      );
     }
 
     return rollEncounterMonster(
@@ -216,11 +224,35 @@ class DungeonDataService {
           : 'solitário';
     } else if (encounter.quantityUnspecified) {
       quantity = 'grupo, tamanho no LB3';
-    } else {
+    } else if (encounter.isGroup || encounter.quantityExpression == null) {
       quantity = '${encounter.quantity}';
+    } else {
+      // Encontro com monstros errantes: vale o número impresso na célula
+      // da tabela A13 (LB3 p. 213, "Número de Encontro"), que muda com a
+      // dificuldade e o nível e nem sempre é o X de "X (Y)" da entrada do
+      // monstro. Serve ao Novo Monstro e aos ocupantes tirados das tabelas.
+      quantity = rolagemVisivel(
+        encounter.quantityExpression!,
+        encounter.quantity,
+      );
     }
     return DungeonOccupantRoll(encounter.monsterName, quantity);
   }
+
+  /// Quantos vivem no covil, o Y de "X (Y)" do LB3, com a rolagem à
+  /// mostra: "1d6 × 10: 40". Vazio quando o livro não tem a criatura (o
+  /// Necromante) ou quando ela não costuma ter covil.
+  String lairQuantity(String name) {
+    final covil = entradaLb3(name)?.covil;
+    if (covil == null || covil == '0') return '';
+    return rolagemVisivel(covil, _encounterService.rollExpression(covil));
+  }
+
+  /// "3d6: 11", "1d6 × 10: 40"; um número fixo fica só o número.
+  static String rolagemVisivel(String expression, int value) =>
+      int.tryParse(expression) != null
+      ? '$value'
+      : '${EncounterGenerationService.expressaoLegivel(expression)}: $value';
 
   /// Resolve referências de ocupantes nos rumores
   String resolveOccupantReferences(
@@ -241,14 +273,14 @@ class DungeonDataService {
   }
 }
 
-/// Um grupo da masmorra: o nome do monstro e, quando vem das tabelas de
-/// encontro, a quantidade ("5", "solitário").
+/// Um grupo da masmorra: o nome do monstro e a quantidade com a rolagem
+/// ("3d10: 17", "solitário"); vazia para o Líder da Tabela 9.1.
 class DungeonOccupantRoll {
   final String name;
   final String quantity;
 
   const DungeonOccupantRoll(this.name, [this.quantity = '']);
 
-  /// Ex.: "Orc (5)", "Lobo (solitário)" ou só "Trolls".
+  /// Ex.: "Orcs, 1d6 × 10: 40", "Lobo (solitário)" ou só "Trolls".
   String get label => Dungeon.withQuantity(name, quantity);
 }

@@ -9,6 +9,7 @@ Em dezembro de 2026 cada gerador foi comparado, tabela por tabela, com os livros
 | Ermos | Guia de Campanha Ermos, cap. 4 e apêndice B | [ermos](auditoria/ermos.md) |
 | Solo Dragon | Livro II, Solo Dragon (p. 157 a 167) | [solo](auditoria/solo.md) |
 | Cidades (novo) | Guia de Campanha Urbana | [urbano](auditoria/urbano.md) |
+| Fichas dos monstros | Livro III, Monstros & Inimigos | esta página, seção Livro III |
 
 ## O que estava errado
 
@@ -29,6 +30,19 @@ Onde o livro deixa margem, ficou a leitura mais literal, com um comentário no c
 - "Jogue Novamente" rola a mesma coluna;
 - a sobreposição de faixas da A1.1 segue a tabela impressa;
 - nas tabelas de encontro, animais sem número saem solitários, como manda a p. 86;
-- grupos de humanos indicam o tamanho do LB3, que não foi consultado.
+- grupos de humanos seguem a composição do Livro III (Apêndice VI, p. 180 a 191).
 
 Os relatórios de cada módulo listam os pontos que continuam incertos.
+
+## Livro III: Monstros & Inimigos
+
+O índice `lib/data/monstros_lb3.dart` guarda, para cada criatura, só o nome, a página impressa e a Quantidade de Encontro X (Y). Nada de descrição ou de ficha de combate. Todas as criaturas que as tabelas A13 sorteiam estão no índice. Também estão os ocupantes e líderes da Tabela 9.1, os guardiões e covis dos Ermos e os encontros do Solo Dragon, com os plurais que cada gerador escreve. No PDF, a página é a impressa mais 2.
+
+- **Quantidade de Encontro (p. 8).** X é quantos andam vagando; Y, entre parênteses, quantos vivem no covil. Dragões jovens e velhos e elementais menores e maiores ficam num quadro "Variações" sem número próprio, e repetem o da entrada.
+- **Masmorras.** Os ocupantes I e II da Tabela 9.1 moram na masmorra, então rolam Y com a rolagem à mostra ("Orcs, 1d6 × 10: 40"). O líder é um só. A ficha e o documento ganham "Ficha: Livro III, Orcs na p. 141 e ...". O Necromante não tem entrada no LB3 e fica sem página.
+- **Monstros errantes.** O Novo Monstro e os ocupantes tirados das A13 usam o número da célula, como manda a p. 213 ("Número de Encontro"). Esse número muda com a dificuldade e o nível. Em 89 das 166 criaturas ele não é o X da entrada; quase sempre a célula não traz número, e o encontro é solitário.
+- **Frequência (p. 213).** O teste é 1 em 1d6: a cada 2 turnos se os encontros são comuns, 3 se incomuns, 4 se raros. O livro não dá raridade por monstro, então o Mestre escolhe no seletor "Encontros" da página de Encontros, no Subterrâneo. O barulho ou a luz continuam subindo a chance para 1-2 (LB1 p. 72).
+- **Encontros.** O cartão e o documento mostram "Ficha: Livro III, p. N". Os grupos de humanos rolam a composição do Apêndice VI. As tabelas das p. 213 a 219 são as mesmas A13 do Guia Ermos.
+- **Ermos.** Os blocos com guardião, morador, ocupante, dono, povo, quem está no acampamento, lorde ou guarnição ganham uma linha "Ficha". Os "bárbaros" do acampamento são os Nômades (p. 189), que o livro diz serem chamados assim e que têm a mesma tribo de 3d10x10.
+- **Solo Dragon.** Cada encontro da A5.x mostra a página, por exemplo "Minotauro: Livro III, p. 133".
+- **Sem entrada no LB3.** Necromante (Tabela 9.1), Aranha Peluda Gigante (Tabela 4.19 dos Ermos; o livro só tem a Aranha Caçadora, descrita como peluda, mas a 4.19 traz as duas), Kawamung e os ocupantes humanos genéricos de castelos.

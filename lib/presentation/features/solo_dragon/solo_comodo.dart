@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../constants/image_path.dart';
+import '../../../data/monstros_lb3.dart';
 import '../../../services/solo_dragon/solo_dragon_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
@@ -92,6 +93,10 @@ class PainelComodo extends StatelessWidget {
               'Encontro',
               s.encounter,
               dado: 'd6+d6: ${s.encounterRoll}',
+              nota: switch (fichaLb3([s.encounter])) {
+                final ficha? => 'Ficha: $ficha',
+                null => null,
+              },
             ),
           if (s.contentRoll == null)
             Text(

@@ -61,6 +61,7 @@ class _EncountersPageState extends State<EncountersPage> {
   bool _explorar = false;
   bool _cacar = false;
   bool _barulhoOuLuz = false;
+  DungeonEncounterFrequency _frequencia = DungeonEncounterFrequency.common;
   List<EncounterCheck>? _testes;
 
   /// Encontro rolado para cada teste positivo, na posição do teste.
@@ -93,7 +94,12 @@ class _EncountersPageState extends State<EncountersPage> {
     setState(() {
       _encontrosDosTestes.clear();
       _testes = _terreno == TerrainType.subterranean
-          ? [_servico.checkDungeon(noiseOrLight: _barulhoOuLuz)]
+          ? [
+              _servico.checkDungeon(
+                noiseOrLight: _barulhoOuLuz,
+                frequency: _frequencia,
+              ),
+            ]
           : _servico.checksForHex(
               terrain: _terreno,
               danger: _periculosidade,
@@ -282,10 +288,22 @@ class _EncountersPageState extends State<EncountersPage> {
           const TituloSecao('O encontro acontece?'),
           if (_terreno == TerrainType.subterranean) ...[
             Text(
-              'Na masmorra, um teste a cada 2 turnos: 1 chance em 1d6. '
+              'Na masmorra, 1 chance em 1d6. Onde os encontros são comuns, '
+              'teste a cada 2 turnos; incomuns, a cada 3; raros, a cada 4. '
               'Barulho alto ou luz de tocha, fogueira ou lanterna sobe para '
               '1-2.',
               style: tema.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            Seletor<DungeonEncounterFrequency>(
+              rotulo: 'Encontros',
+              valor: _frequencia,
+              opcoes: DungeonEncounterFrequency.values,
+              nome: (f) => '${f.description}, a cada ${f.turns} turnos',
+              aoMudar: (v) => setState(() {
+                _frequencia = v;
+                _limparTestes();
+              }),
             ),
             const SizedBox(height: 8),
             _chave('Barulho alto ou luz acesa', _barulhoOuLuz, (v) {
@@ -299,7 +317,7 @@ class _EncountersPageState extends State<EncountersPage> {
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: _testarHex,
-                child: const Text('Testar os 2 turnos'),
+                child: Text('Testar os ${_frequencia.turns} turnos'),
               ),
             ),
             if (_testes != null) ..._resultadoTestes(_testes!),
@@ -380,7 +398,7 @@ class _EncountersPageState extends State<EncountersPage> {
                   children: [
                     TextSpan(
                       text:
-                          '${testes[i].reason.description}: '
+                          '${testes[i].reasonLabel}: '
                           '${testes[i].dice} deu ',
                     ),
                     TextSpan(

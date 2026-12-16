@@ -337,3 +337,10 @@ Testes ajustados:
 - `civilization_ui_test`.
 
 Resultado: 389 testes da área passando. `flutter analyze` não acusa nada nos arquivos do serviço, do modelo e do enum. Todos os testes em `test/services`, `test/presentation/features/ermos` e `test/solo_dragon` passam.
+
+## Livro III (Monstros & Inimigos)
+
+- Blocos com Guardião, Morador, Ocupante, Ocupantes, Dono, Quem está lá, Povo, Especiais, Especial, Lorde ou Guarnição ganham a linha "Ficha" com a página do LB3 de cada criatura citada (`GeradorDeAchados.comFichas`). Os guardiões das descobertas ancestrais e das masmorras, os moradores das cavernas (4.16), os ocupantes das tocas (4.19), os donos dos ninhos (4.21), os acampamentos (4.22) e os povos das tribos (4.23) estão no índice.
+- Os nomes já batiam com o LB3: Gigante do Fogo, Gigante do Gelo, Golem de Ferro, Pudim Negro, Homem Lagarto. A Aranha Caçadora Gigante é a "Aranha Caçadora" da p. 114, e a ficha mostra o nome do livro.
+- "Bárbaros" do acampamento são os Nômades (p. 189): o livro diz que eles "muitas vezes" são chamados de Bárbaros, e a tribo deles tem os mesmos 3d10x10.
+- A Aranha Peluda Gigante da 4.19 não tem entrada. O LB3 descreve a Aranha Caçadora como peluda, mas a 4.19 traz as duas aranhas, então a peluda ficou sem página.

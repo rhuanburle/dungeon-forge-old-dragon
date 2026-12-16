@@ -308,15 +308,21 @@ class EncounterGenerationService {
   static int dungeonCheckChances({bool noiseOrLight = false}) =>
       noiseOrLight ? 2 : 1;
 
-  /// Teste de encontro aleatório na masmorra (LB1 p. 72): 1d6 a cada 2
-  /// turnos. Vale para o Subterrâneo, que a Tabela 3.1 não cobre.
-  EncounterCheck checkDungeon({bool noiseOrLight = false}) {
+  /// Teste de encontro aleatório na masmorra: 1 em 1d6 a cada 2 turnos
+  /// (LB1 p. 72), ou a cada 3 ou 4 turnos quando os encontros são
+  /// incomuns ou raros (LB3 p. 213). Vale para o Subterrâneo, que a Tabela
+  /// 3.1 não cobre.
+  EncounterCheck checkDungeon({
+    bool noiseOrLight = false,
+    DungeonEncounterFrequency frequency = DungeonEncounterFrequency.common,
+  }) {
     return EncounterCheck(
       terrain: TerrainType.subterranean,
       reason: EncounterCheckReason.dungeonTurns,
       dieSides: 6,
       chances: dungeonCheckChances(noiseOrLight: noiseOrLight),
       roll: _rollDie(6),
+      turns: frequency.turns,
     );
   }
 

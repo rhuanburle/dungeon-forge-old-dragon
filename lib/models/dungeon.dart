@@ -14,8 +14,8 @@ class Dungeon {
   final String occupant2;
   final String leader;
 
-  /// Quantidade de cada grupo quando vem das tabelas de encontro A13
-  /// ("5", "solitário"); vazio quando vem da Tabela 9.1.
+  /// Quantidade de cada grupo com a rolagem ("3d10: 17", "solitário").
+  /// Na Tabela 9.1 é o número de covil do LB3; o Líder fica vazio.
   final String occupant1Quantity;
   final String occupant2Quantity;
   final String leaderQuantity;
@@ -44,11 +44,13 @@ class Dungeon {
     required this.rooms,
   });
 
-  /// Grupo com a quantidade, ex.: "Orc (5)", "Hidra (5 cabeças,
-  /// solitário)" ou só "Trolls".
+  /// Grupo com a quantidade, ex.: "Orcs, 1d6 × 10: 40" quando a
+  /// quantidade traz a rolagem, "Hidra (5 cabeças, solitário)" ou só
+  /// "Trolls".
   static String withQuantity(String name, String quantity) {
     final q = quantity.trim();
     if (q.isEmpty || name.trim().isEmpty) return name;
+    if (q.contains(': ')) return '$name, $q';
     if (name.endsWith(')')) {
       return '${name.substring(0, name.length - 1)}, $q)';
     }

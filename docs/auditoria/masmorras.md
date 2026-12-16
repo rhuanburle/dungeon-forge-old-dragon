@@ -263,3 +263,11 @@ Decisões aplicadas: fonte = Livro I (9.1/9.2/9.3/A1.1); bônus +1 armadilha / +
 - **Ajustes.** Ligar os encontros não liga mais o tesouro por nível. "Perigo" virou "Dificuldade da tabela". O nível do grupo heroico (3º-5º) usa a faixa 4º-5º da 9.3 quando o nível do tesouro não foi escolhido, e as seis faixas continuam selecionáveis.
 - **Tesouro por nível (9.3).** A coluna 13 continua decidindo se a sala tem tesouro, e a 9.3 dá o valor de quem tem. O livro só diz "adotar um padrão de equivalência como a apresentada na tabela 9-3" (p. 148, "Equilibrando Tesouros").
 - `Dungeon.toString`/`Room.toString` em português.
+
+### Livro III (Monstros & Inimigos)
+
+- **Ocupantes da 9.1.** Os ocupantes I e II rolam o número de covil, o Y de "X (Y)" (LB3 p. 8), com a rolagem à mostra: "Orcs, 1d6 × 10: 40", "Limo Cinzento, 1". O Líder é um só e fica sem número. Fungos Pigmeu dão 3d10 × 10 no covil, e o número fica como está no livro.
+- **Ficha.** A ficha e o documento ganham "Ficha: Livro III, Orcs na p. 141, Kobolds na p. 118 e Hobgoblin na p. 110". "Dragão" aponta para a abertura dos Dragões (p. 44). O Necromante não tem entrada no LB3.
+- **Tabelas A13.** O Novo Monstro e os ocupantes tirados das A13 mostram a rolagem da célula ("Orc, 2d4: 5"). Vale o número da tabela (LB3 p. 213), que nem sempre é o X da entrada.
+- **Frequência.** A p. 213 manda testar a cada 2, 3 ou 4 turnos conforme os encontros sejam comuns, incomuns ou raros, sem dar raridade por monstro. O seletor ficou na página de Encontros, no Subterrâneo, e não na ficha da masmorra.
+- Testes em `test/data/monstros_lb3_uso_test.dart`.

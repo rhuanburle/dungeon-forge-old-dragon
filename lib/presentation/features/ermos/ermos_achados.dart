@@ -1,4 +1,5 @@
 import '../../../constants/image_path.dart';
+import '../../../data/monstros_lb3.dart';
 import '../../../enums/exploration_enums.dart';
 import '../../../models/documento.dart';
 import '../../../models/exploration.dart';
@@ -175,7 +176,7 @@ class GeradorDeAchados {
   }
 
   Achado gerar(DiscoveryType tipo, HexTerrain terreno, {bool comRio = false}) {
-    return switch (tipo) {
+    return comFichas(switch (tipo) {
       DiscoveryType.ancestralDiscoveries => ancestral(
         servico.generateDetailedAncestralDiscovery(),
         terreno,
@@ -205,7 +206,52 @@ class GeradorDeAchados {
         servico.generateCivilization(),
         terreno,
       ),
-    };
+    });
+  }
+
+  /// Linhas que podem citar criaturas: guardiões, moradores e donos de
+  /// covis, povos, ocupantes de castelos e templos.
+  static const _rotulosComCriaturas = {
+    'Guardião',
+    'Guardiões',
+    'Morador',
+    'Ocupante',
+    'Ocupantes',
+    'Dono',
+    'Quem está lá',
+    'Povo',
+    'Especiais',
+    'Especial',
+    'Lorde',
+    'Guarnição',
+  };
+
+  /// Põe em cada bloco uma linha "Ficha" com a página do Livro III das
+  /// criaturas que ele cita.
+  static Achado comFichas(Achado a) {
+    Bloco comFicha(Bloco b) {
+      final ficha = fichaLb3([
+        for (final c in b.campos)
+          if (_rotulosComCriaturas.contains(c.rotulo)) c.valor,
+      ]);
+      if (ficha == null) return b;
+      return Bloco(
+        b.titulo,
+        campos: [...b.campos, Campo('Ficha', ficha)],
+        paragrafos: b.paragrafos,
+      );
+    }
+
+    return Achado(
+      tipo: a.tipo,
+      titulo: a.titulo,
+      resumo: a.resumo,
+      imagem: a.imagem,
+      terreno: a.terreno,
+      marcadores: a.marcadores,
+      blocos: [for (final b in a.blocos) comFicha(b)],
+      curso: a.curso,
+    );
   }
 
   /// Próximo trecho de um rio ou estrada, pela coluna Continuação. Depois

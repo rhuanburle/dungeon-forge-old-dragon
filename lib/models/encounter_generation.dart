@@ -329,11 +329,27 @@ enum EncounterCheckReason {
   explore('Exploração do Hex'),
   hunt('Caçada'),
 
-  /// Masmorra: um teste a cada 2 turnos (LB1 p. 72).
-  dungeonTurns('Dois turnos na masmorra');
+  /// Masmorra: um teste a cada 2 turnos (LB1 p. 72), ou a cada 3 ou 4
+  /// quando os encontros são incomuns ou raros (LB3 p. 213).
+  dungeonTurns('Turnos na masmorra');
 
   const EncounterCheckReason(this.description);
   final String description;
+}
+
+/// Frequência dos encontros na masmorra (LB3 p. 213): o teste continua 1
+/// em 1d6, mas o intervalo muda com o quanto o lugar é povoado. O livro não
+/// dá raridade por monstro; o Mestre escolhe pela masmorra ou pelo nível.
+enum DungeonEncounterFrequency {
+  common('Comuns', 2),
+  uncommon('Incomuns', 3),
+  rare('Raros', 4);
+
+  const DungeonEncounterFrequency(this.description, this.turns);
+  final String description;
+
+  /// Turnos entre um teste e outro.
+  final int turns;
 }
 
 /// Resultado de um teste de encontro aleatório: rola o dado; resultado até
@@ -356,6 +372,9 @@ class EncounterCheck {
   /// Resultado do dado.
   final int roll;
 
+  /// Turnos entre os testes na masmorra; nulo nos Ermos.
+  final int? turns;
+
   const EncounterCheck({
     required this.terrain,
     required this.reason,
@@ -363,7 +382,16 @@ class EncounterCheck {
     required this.chances,
     required this.roll,
     this.danger,
+    this.turns,
   });
+
+  /// Motivo do teste, por exemplo "Hex adentrado" ou "Três turnos na
+  /// masmorra".
+  String get reasonLabel {
+    if (turns == null) return reason.description;
+    const extenso = {2: 'Dois', 3: 'Três', 4: 'Quatro'};
+    return '${extenso[turns] ?? '$turns'} turnos na masmorra';
+  }
 
   /// Dado usado, por exemplo "1d8".
   String get dice => '1d$dieSides';
@@ -377,6 +405,6 @@ class EncounterCheck {
 
   @override
   String toString() =>
-      '${reason.description}: $chanceLabel, rolou $roll → '
+      '$reasonLabel: $chanceLabel, rolou $roll → '
       '${hasEncounter ? 'encontro' : 'nada'}';
 }

@@ -207,3 +207,7 @@ Uma coluna nunca pode ficar vazia. Depois de A1 e A2, sortear A3 deve migrar par
 - `flutter analyze` (serviço, página e testes): nenhum aviso novo. Continuam as 11 infos que já existiam na página: 10 de `withOpacity` e 1 de `unnecessary_underscores`.
 - `flutter test test/solo_dragon/solo_dragon_*_test.dart`: **48/48 passam**.
 - `test/solo_dragon/exploration_refactor_structure_test.dart` (não é do Solo Dragon; testa o `ExplorationService`) não compila no momento. O erro é `NaturalDangerType.bog` sem caso no switch de `lib/services/exploration_service.dart:5212`, que está sendo editado por outro agente. O erro do compilador também derruba o carregamento de outro arquivo no mesmo lote, quando a pasta roda inteira.
+
+## 7. Livro III (Monstros & Inimigos)
+
+- Cada encontro das tabelas A5.x mostra a página do LB3, na tela como nota da linha Encontro e no documento como linha "Ficha". O Minotauro está na p. 133, e os 22 nomes da coluna estão no índice.

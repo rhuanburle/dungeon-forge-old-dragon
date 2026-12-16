@@ -1,3 +1,4 @@
+import '../../../data/monstros_lb3.dart';
 import '../../../models/documento.dart';
 import '../../../services/solo_dragon/solo_dragon_service.dart';
 import 'solo_sessao.dart';
@@ -92,6 +93,7 @@ Bloco comodoParaBloco(int i, SoloRoom r) {
       'Encontro': r.encounterRoll == null
           ? null
           : '${r.encounter}, d6+d6: ${r.encounterRoll}',
+      'Ficha': r.encounterRoll == null ? null : fichaLb3([r.encounter]),
       'Porta secreta': !r.secretDoorPossible
           ? null
           : r.secretDoorSearch == null

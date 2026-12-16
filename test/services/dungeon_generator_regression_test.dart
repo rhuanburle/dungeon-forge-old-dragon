@@ -3,9 +3,8 @@
 import 'package:test/test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'dart:math';
-import '../../lib/services/dungeon_generator_refactored.dart';
-import '../../lib/utils/dice_roller.dart';
-import '../../lib/enums/table_enums.dart';
+import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 /// Mock class para testar com valores determinísticos
 class MockRandom extends Mock implements Random {}

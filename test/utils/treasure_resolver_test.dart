@@ -1,8 +1,8 @@
 // test/utils/treasure_resolver_test.dart
 
 import 'package:test/test.dart';
-import '../../lib/utils/treasure_resolver.dart';
-import '../../lib/enums/table_enums.dart';
+import 'package:dungeon_forge/utils/treasure_resolver.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('TreasureResolver Tests', () {

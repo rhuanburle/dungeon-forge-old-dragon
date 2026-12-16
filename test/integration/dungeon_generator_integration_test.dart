@@ -1,11 +1,10 @@
 // test/integration/dungeon_generator_integration_test.dart
 
 import 'package:test/test.dart';
-import '../../lib/services/dungeon_generator_refactored.dart';
-import '../../lib/models/dungeon.dart';
-import '../../lib/models/room.dart';
-import '../../lib/enums/table_enums.dart';
-import '../../lib/enums/dice_enums.dart';
+import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/models/dungeon.dart';
+import 'package:dungeon_forge/models/room.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('Dungeon Generator Integration Tests', () {

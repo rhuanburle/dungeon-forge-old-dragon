@@ -1,5 +1,4 @@
 import '../enums/exploration_enums.dart';
-import '../enums/table_enums.dart';
 
 /// Modelo para resultado de exploração de hex
 class ExplorationResult {

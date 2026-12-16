@@ -8,7 +8,6 @@ import '../enums/table_enums.dart';
 import 'dungeon_data_service.dart';
 import 'room_generation_service.dart';
 import 'room_size_calculator.dart';
-import '../utils/treasure_resolver.dart';
 
 /// Gerador de masmorras refatorado com estrutura mais profissional
 /// Utiliza serviços especializados para cada responsabilidade

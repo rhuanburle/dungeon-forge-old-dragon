@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../../../../lib/services/exploration_service.dart';
-import '../../../../lib/enums/exploration_enums.dart';
+import 'package:dungeon_forge/services/exploration_service.dart';
 
 String _extractField(String details, String fieldName) {
   final lines = details.split('\n');

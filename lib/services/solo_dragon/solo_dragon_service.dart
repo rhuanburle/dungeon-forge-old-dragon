@@ -324,7 +324,7 @@ class SoloDragonService {
       final parts = formula.split(' em 1d6 para ');
       final count = parts[0];
       final dice = parts[1];
-      return '${count}${dice}';
+      return '$count$dice';
     }
 
     return formula;

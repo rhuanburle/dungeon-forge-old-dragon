@@ -1,7 +1,7 @@
 // test/services/tables/plains_encounter_table_test.dart
 
-import '../../../lib/enums/table_enums.dart';
-import '../../../lib/tables/plains_encounter_table.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/tables/plains_encounter_table.dart';
 import 'package:test/test.dart';
 
 void main() {

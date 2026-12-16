@@ -4,7 +4,6 @@ import '../enums/table_enums.dart';
 import '../models/dto/dungeon_generation_dto.dart';
 import '../tables/table_manager.dart';
 import '../utils/dice_roller.dart';
-import '../utils/treasure_resolver.dart';
 
 /// Serviço responsável por gerar salas usando a Tabela 9.2
 class RoomGenerationService {

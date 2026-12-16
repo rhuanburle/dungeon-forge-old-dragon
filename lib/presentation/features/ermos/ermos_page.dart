@@ -249,7 +249,7 @@ class _ErmosPageState extends State<ErmosPage> {
 
   Widget _buildDiscoveryTypeDropdown(bool isMobile) {
     return DropdownButtonFormField<DiscoveryType>(
-      value: _selectedDiscoveryType,
+      initialValue: _selectedDiscoveryType,
       decoration: InputDecoration(
         labelText: 'Selecione o tipo de descoberta',
         labelStyle: TextStyle(color: Colors.white70, fontSize: 12),

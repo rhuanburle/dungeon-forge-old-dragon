@@ -109,7 +109,7 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
             const Text('Opcional', style: TextStyle(color: Colors.white70)),
             Switch(
               value: _optionalMode,
-              activeColor: AppColors.primary,
+              activeThumbColor: AppColors.primary,
               onChanged: (v) => setState(() => _optionalMode = v),
             ),
           ],
@@ -247,15 +247,15 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
                     if (occurs) {
                       final en = _service.rollOptionalEncounter1d20();
                       final info = en.isLeader
-                          ? 'Turno ${_dungeonTurns}: Encontro — ${en.name} (Líder)'
-                          : 'Turno ${_dungeonTurns}: Encontro — ${en.name}';
+                          ? 'Turno $_dungeonTurns: Encontro — ${en.name} (Líder)'
+                          : 'Turno $_dungeonTurns: Encontro — ${en.name}';
                       setState(() => _lastOptionalEncounter = info);
                       _showInfo('Encontro Aleatório', info);
                     } else {
-                      _showInfo('Turno ${_dungeonTurns}', 'Sem encontro.');
+                      _showInfo('Turno $_dungeonTurns', 'Sem encontro.');
                     }
                   } else {
-                    _showInfo('Turno ${_dungeonTurns}', 'Exploração em curso.');
+                    _showInfo('Turno $_dungeonTurns', 'Exploração em curso.');
                   }
                 },
               ),

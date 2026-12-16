@@ -1,8 +1,8 @@
 // test/services/tables/any_habitat_table_test.dart
 
 import 'package:flutter_test/flutter_test.dart';
-import '../../../lib/tables/any_habitat_table.dart';
-import '../../../lib/enums/table_enums.dart';
+import 'package:dungeon_forge/tables/any_habitat_table.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('AnyHabitatTable', () {

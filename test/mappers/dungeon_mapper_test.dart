@@ -1,11 +1,11 @@
 // test/mappers/dungeon_mapper_test.dart
 
 import 'package:test/test.dart';
-import '../../lib/enums/table_enums.dart';
-import '../../lib/mappers/dungeon_mapper.dart';
-import '../../lib/models/dungeon.dart';
-import '../../lib/models/dto/dungeon_generation_dto.dart';
-import '../../lib/models/room.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/mappers/dungeon_mapper.dart';
+import 'package:dungeon_forge/models/dungeon.dart';
+import 'package:dungeon_forge/models/dto/dungeon_generation_dto.dart';
+import 'package:dungeon_forge/models/room.dart';
 
 void main() {
   group('DungeonMapper', () {

@@ -1,7 +1,7 @@
 // test/services/tables/table_manager_test.dart
 
 import 'package:flutter_test/flutter_test.dart';
-import '../../../lib/tables/table_manager.dart';
+import 'package:dungeon_forge/tables/table_manager.dart';
 
 void main() {
   group('TableManager', () {

@@ -1,6 +1,5 @@
 import 'package:test/test.dart';
-import '../../lib/services/exploration_service.dart';
-import '../../lib/models/exploration.dart';
+import 'package:dungeon_forge/services/exploration_service.dart';
 
 void main() {
   group('Detailed Cave Tables Tests', () {

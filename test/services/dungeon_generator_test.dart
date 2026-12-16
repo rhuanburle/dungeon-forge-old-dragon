@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../../lib/services/dungeon_generator_refactored.dart';
-import '../../lib/enums/table_enums.dart';
-import '../../lib/utils/treasure_resolver.dart';
+import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('DungeonGenerator Tests', () {

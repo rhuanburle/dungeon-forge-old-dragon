@@ -1,6 +1,7 @@
 /// ========================================
 /// ENUMS PARA DADOS (D2 a D100)
 /// ========================================
+library;
 
 /// Enum para representar tipos de dados de D2 a D100
 enum DiceType {

@@ -1,8 +1,8 @@
 import 'package:test/test.dart';
-import '../../lib/services/exploration_service.dart';
-import '../../lib/models/exploration.dart';
-import '../../lib/enums/exploration_enums.dart';
-import '../../lib/enums/table_enums.dart';
+import 'package:dungeon_forge/services/exploration_service.dart';
+import 'package:dungeon_forge/models/exploration.dart';
+import 'package:dungeon_forge/enums/exploration_enums.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('Lair Automation Tests', () {

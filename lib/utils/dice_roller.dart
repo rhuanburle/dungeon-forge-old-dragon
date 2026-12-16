@@ -18,8 +18,9 @@ class DiceRoll {
     final regex = RegExp(r'^(\d+)?d(\d+)([+-]\d+)?$');
     final match = regex.firstMatch(exp);
 
-    if (match == null)
+    if (match == null) {
       throw FormatException('Invalid dice notation: $notation');
+    }
 
     final qty = int.tryParse(match[1] ?? '1') ?? 1;
     final sides = int.parse(match[2]!);

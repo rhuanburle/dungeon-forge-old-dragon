@@ -1,8 +1,8 @@
 // test/models/dto/dungeon_generation_dto_test.dart
 
 import 'package:test/test.dart';
-import '../../../lib/enums/table_enums.dart';
-import '../../../lib/models/dto/dungeon_generation_dto.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/models/dto/dungeon_generation_dto.dart';
 
 void main() {
   group('DungeonGenerationDto', () {

@@ -1,9 +1,9 @@
 // test/services/encounter_generation_simple_test.dart
 
 import 'package:test/test.dart';
-import '../../lib/enums/table_enums.dart';
-import '../../lib/models/encounter_generation.dart';
-import '../../lib/services/encounter_generation_service.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/models/encounter_generation.dart';
+import 'package:dungeon_forge/services/encounter_generation_service.dart';
 
 void main() {
   group('EncounterGenerationService Terrain Test', () {

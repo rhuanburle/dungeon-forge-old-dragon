@@ -41,7 +41,7 @@ class _DungeonPageState extends State<DungeonPage> {
 
   // Estado de navegação das salas
   int _currentRoomIndex = 1; // Sala atual (padrão: sala 1)
-  Set<int> _visitedRooms = <int>{}; // Salas visitadas
+  final Set<int> _visitedRooms = <int>{}; // Salas visitadas
 
   // Mapa com descrições das armadilhas
   static const Map<String, String> _trapDescriptions = {
@@ -357,7 +357,7 @@ class _DungeonPageState extends State<DungeonPage> {
 
   Widget _buildTerrainDropdown() {
     return DropdownButtonFormField<TerrainType>(
-      value: _selectedTerrain,
+      initialValue: _selectedTerrain,
       decoration: const InputDecoration(
         labelText: 'Terreno',
         labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
@@ -385,7 +385,7 @@ class _DungeonPageState extends State<DungeonPage> {
 
   Widget _buildDifficultyDropdown() {
     return DropdownButtonFormField<DifficultyLevel>(
-      value: _selectedDifficulty,
+      initialValue: _selectedDifficulty,
       decoration: const InputDecoration(
         labelText: 'Dificuldade',
         labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
@@ -419,7 +419,7 @@ class _DungeonPageState extends State<DungeonPage> {
 
   Widget _buildPartyLevelDropdown() {
     return DropdownButtonFormField<PartyLevel>(
-      value: _selectedPartyLevel,
+      initialValue: _selectedPartyLevel,
       decoration: const InputDecoration(
         labelText: 'Nível do Grupo',
         labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
@@ -468,7 +468,7 @@ class _DungeonPageState extends State<DungeonPage> {
 
   Widget _buildTreasureLevelDropdown() {
     return DropdownButtonFormField<TreasureLevel>(
-      value: _selectedTreasureLevel,
+      initialValue: _selectedTreasureLevel,
       decoration: const InputDecoration(
         labelText: 'Nível de Tesouro',
         labelStyle: TextStyle(color: Colors.white70, fontSize: 12),
@@ -778,7 +778,7 @@ class _DungeonPageState extends State<DungeonPage> {
                     }
                   });
                 },
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
               ),
             ],
           ),
@@ -866,7 +866,7 @@ class _DungeonPageState extends State<DungeonPage> {
                     _useTreasureByLevel = value;
                   });
                 },
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
               ),
             ],
           ),
@@ -977,7 +977,7 @@ class _DungeonPageState extends State<DungeonPage> {
           ),
           const SizedBox(height: 12),
           SelectableText(
-            'Sala Atual: ${_currentRoomIndex}',
+            'Sala Atual: $_currentRoomIndex',
             style: TextStyle(
               fontSize: 14,
               color: AppColors.primaryLight,

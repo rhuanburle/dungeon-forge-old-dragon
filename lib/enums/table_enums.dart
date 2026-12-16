@@ -1,6 +1,7 @@
 /// ========================================
 /// ENUMS PARA TABELA 9.1 - GERAÇÃO DE MASMORRAS
 /// ========================================
+library;
 
 /// Enum para representar os tipos de masmorra (Coluna 1 - Tabela 9.1)
 enum DungeonType {

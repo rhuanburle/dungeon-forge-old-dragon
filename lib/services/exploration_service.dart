@@ -1956,28 +1956,28 @@ Tabelas Utilizadas:
       case 1:
         final diameter = DiceRoller.rollStatic(2, 4) + 2;
         final depth = DiceRoller.rollStatic(3, 6) + 10;
-        return 'Fenda Profunda no solo com ${diameter} metros de diâmetro e ${depth} metros de profundidade';
+        return 'Fenda Profunda no solo com $diameter metros de diâmetro e $depth metros de profundidade';
       case 2:
         final diameter = DiceRoller.rollStatic(1, 4) + 1;
         final depth = DiceRoller.rollStatic(1, 6) + 3;
-        return 'Fenda Rasa no solo com ${diameter} metros de diâmetro e ${depth} metros de profundidade';
+        return 'Fenda Rasa no solo com $diameter metros de diâmetro e $depth metros de profundidade';
       case 3:
         final cells = DiceRoller.rollStatic(1, 10) * 3;
-        return 'Colmeia Gigante em fenda na rocha com ${cells} células hexagonais';
+        return 'Colmeia Gigante em fenda na rocha com $cells células hexagonais';
       case 4:
         final cells = DiceRoller.rollStatic(1, 10) * 3;
-        return 'Colmeia Gigante em túnel escavado com ${cells} células hexagonais';
+        return 'Colmeia Gigante em túnel escavado com $cells células hexagonais';
       case 5:
         final diameter = DiceRoller.rollStatic(2, 4);
         final depth = DiceRoller.rollStatic(2, 6) + 2;
-        return 'Toca Escavada na terra com ${diameter} metros de diâmetro e ${depth} metros de profundidade';
+        return 'Toca Escavada na terra com $diameter metros de diâmetro e $depth metros de profundidade';
       case 6:
         final height = DiceRoller.rollStatic(1, 4) + 1;
-        return 'Formigueiro Gigante com ${height} metros de altura';
+        return 'Formigueiro Gigante com $height metros de altura';
       default:
         final diameter = DiceRoller.rollStatic(2, 4) + 2;
         final depth = DiceRoller.rollStatic(3, 6) + 10;
-        return 'Fenda Profunda no solo com ${diameter} metros de diâmetro e ${depth} metros de profundidade';
+        return 'Fenda Profunda no solo com $diameter metros de diâmetro e $depth metros de profundidade';
     }
   }
 
@@ -6194,19 +6194,19 @@ Tabelas Utilizadas:
         return '${DiceRoller.rollStatic(1, 6) + 2} metros';
       case 2:
         final width = DiceRoller.rollStatic(2, 10);
-        return '${width} x 20 metros';
+        return '$width x 20 metros';
       case 3:
         final width = DiceRoller.rollStatic(1, 10);
-        return '${width} x 10 metros';
+        return '$width x 10 metros';
       case 4:
         final width = DiceRoller.rollStatic(5, 10);
-        return '${width} x 10 metros';
+        return '$width x 10 metros';
       case 5:
         final width = DiceRoller.rollStatic(5, 10);
-        return '${width} x 100 metros';
+        return '$width x 100 metros';
       case 6:
         final width = DiceRoller.rollStatic(2, 6) + 5;
-        return '${width} km';
+        return '$width km';
       default:
         return '${DiceRoller.rollStatic(1, 6) + 2} metros';
     }

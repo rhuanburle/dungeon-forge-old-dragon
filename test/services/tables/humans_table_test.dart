@@ -1,8 +1,8 @@
 // test/services/tables/humans_table_test.dart
 
 import 'package:flutter_test/flutter_test.dart';
-import '../../../lib/tables/humans_table.dart';
-import '../../../lib/enums/table_enums.dart';
+import 'package:dungeon_forge/tables/humans_table.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('HumansTable', () {

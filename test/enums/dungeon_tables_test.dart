@@ -1,7 +1,7 @@
 // test/enums/dungeon_tables_test.dart
 
 import 'package:test/test.dart';
-import '../../lib/enums/table_enums.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('Dungeon Enums', () {

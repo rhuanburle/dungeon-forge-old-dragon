@@ -1,9 +1,8 @@
 // test/utils/dice_roller_test.dart
 
 import 'package:test/test.dart';
-import 'dart:math';
-import '../../lib/utils/dice_roller.dart';
-import '../../lib/enums/dice_enums.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
+import 'package:dungeon_forge/enums/dice_enums.dart';
 
 void main() {
   group('DiceRoll', () {

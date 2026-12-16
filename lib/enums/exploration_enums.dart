@@ -1,6 +1,7 @@
 /// ========================================
 /// ENUMS PARA SISTEMA DE EXPLORAÇÃO DOS ERMOS
 /// ========================================
+library;
 
 /// Enum para representar tipos de descoberta (Tabela 4.3)
 enum DiscoveryType {

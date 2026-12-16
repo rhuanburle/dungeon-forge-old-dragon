@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../../lib/services/room_size_calculator.dart';
+import 'package:dungeon_forge/services/room_size_calculator.dart';
 
 void main() {
   group('RoomSizeCalculator Tests', () {

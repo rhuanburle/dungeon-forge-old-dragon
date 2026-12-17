@@ -121,7 +121,10 @@ class _DungeonPageState extends State<DungeonPage> {
       final nivelTesouro = TreasureLevel.values.byName(
         j['nivelTesouro'] as String,
       );
-      final relogio = RelogioTurnos.fromJson(mapa(j['relogio']));
+      // Sessões gravadas antes do relógio não têm relógio nem registro.
+      final relogio = j['relogio'] == null
+          ? RelogioTurnos()
+          : RelogioTurnos.fromJson(mapa(j['relogio']));
       _edicoes.restaurar(mapa(j['edicoes']));
       _dungeon = masmorra;
       _receita = receita;
@@ -139,10 +142,12 @@ class _DungeonPageState extends State<DungeonPage> {
       _usarTesouroPorNivel = j['usarTesouroPorNivel'] as bool;
       _nivelTesouro = nivelTesouro;
       _relogio = relogio;
-      _luzOuBarulho = j['luzOuBarulho'] as bool;
+      _luzOuBarulho = j['luzOuBarulho'] as bool? ?? false;
       _registroTurnos
         ..clear()
-        ..addAll([for (final t in j['registroTurnos'] as List) t as String]);
+        ..addAll([
+          for (final t in j['registroTurnos'] as List? ?? const []) t as String,
+        ]);
       return true;
     } catch (erro) {
       debugPrint('Sessão da masmorra ilegível: $erro');

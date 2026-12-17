@@ -1,13 +1,17 @@
 // Página e documento de Masmorras (Tabelas 9.1 a 9.3 do LB1).
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/room.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_page.dart';
 import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/sessao_service.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
 
@@ -255,4 +259,58 @@ void main() {
       expect(find.text('0 min'), findsOneWidget);
     });
   });
+
+  group('Sessão guardada', () {
+    setUp(() => SessaoService.instance.usarCaixa(_CaixaEmMemoria()));
+    tearDown(() => SessaoService.instance.usarCaixa(null));
+
+    testWidgets('sessão de antes do relógio abre a mesma masmorra', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget pagina() => MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: DungeonPage(key: UniqueKey())),
+      );
+      await tester.pumpWidget(pagina());
+      final gravada = SessaoService.instance.ler('masmorra')!;
+      final antiga = Map<String, dynamic>.of(gravada)
+        ..remove('v')
+        ..remove('relogio')
+        ..remove('luzOuBarulho')
+        ..remove('registroTurnos');
+      SessaoService.instance.gravar('masmorra', antiga);
+
+      await tester.pumpWidget(pagina());
+      final depois = SessaoService.instance.ler('masmorra')!;
+      expect(
+        jsonEncode(depois['masmorra']),
+        jsonEncode(gravada['masmorra']),
+        reason: 'sem relógio, a masmorra guardada não pode ser trocada',
+      );
+      expect(find.text('Relógio de turnos'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+/// Caixa do Hive só em memória: a de disco não termina de gravar dentro do
+/// relógio falso dos widget tests.
+class _CaixaEmMemoria implements Box<String> {
+  final _dados = <dynamic, String>{};
+
+  @override
+  String? get(dynamic key, {String? defaultValue}) =>
+      _dados[key] ?? defaultValue;
+
+  @override
+  Future<void> put(dynamic key, String value) async => _dados[key] = value;
+
+  @override
+  Future<void> delete(dynamic key) async => _dados.remove(key);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

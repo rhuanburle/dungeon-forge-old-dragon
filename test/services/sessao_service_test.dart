@@ -69,6 +69,23 @@ void main() {
     expect(volta.diario.first.titulo, s.diario.first.titulo);
   });
 
+  test('Solo Dragon: sessão de antes do relógio volta com os turnos', () {
+    final s = SessaoSolo(SoloDragonService.withSeed(5))
+      ..avancar()
+      ..passarTurno()
+      ..passarTurno()
+      ..passarTurno();
+    final antiga = s.toJson()
+      ..remove('relogio')
+      ..remove('luzOuBarulho')
+      ..['turnos'] = 3;
+    final volta = SessaoSolo(SoloDragonService.withSeed(99));
+    expect(volta.restaurar(antiga), isTrue);
+    expect(volta.turnos, 3);
+    expect(volta.luzOuBarulho, isFalse);
+    expect(volta.comodos.length, s.comodos.length);
+  });
+
   test('Solo Dragon: JSON estragado não muda a aventura atual', () {
     final s = SessaoSolo(SoloDragonService.withSeed(5))..avancar();
     final antes = s.toJson();

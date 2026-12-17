@@ -136,8 +136,11 @@ class SessaoSolo {
         for (final a in json['ajudantes'] as List) ajudanteDeJson(mapa(a)),
       ];
       final novaComposicao = composicaoDeJson(json['composicao']);
-      final novoRelogio = RelogioTurnos.fromJson(mapa(json['relogio']));
-      final luz = json['luzOuBarulho'] as bool;
+      // Sessões gravadas antes do relógio só tinham a contagem de turnos.
+      final novoRelogio = json['relogio'] == null
+          ? (RelogioTurnos()..turno = json['turnos'] as int? ?? 0)
+          : RelogioTurnos.fromJson(mapa(json['relogio']));
+      final luz = json['luzOuBarulho'] as bool? ?? false;
       final dano = json['danoNoAventureiro'] as int;
 
       aventura++;

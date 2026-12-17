@@ -719,6 +719,7 @@ class _DungeonPageState extends State<DungeonPage> {
           aoRefazer: () => setState(
             () => _receita = _receita.comSemente(_sorteio.nextInt(1 << 30)),
           ),
+          aoMudarReceita: (r) => setState(() => _receita = r),
         ),
         const SizedBox(height: 24),
         TituloSecao(

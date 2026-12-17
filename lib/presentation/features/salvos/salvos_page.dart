@@ -502,7 +502,21 @@ class _DocumentoViewState extends State<DocumentoView> {
             ),
           ),
         if (doc.mapa != null) ...[
-          PainelMapa(receita: doc.mapa!, titulo: doc.titulo),
+          PainelMapa(
+            receita: doc.mapa!,
+            titulo: doc.titulo,
+            // A iluminação escolhida fica guardada com o item.
+            aoMudarReceita: widget.aoMudar == null
+                ? null
+                : (r) => widget.aoMudar!(
+                    Documento(
+                      titulo: doc.titulo,
+                      subtitulo: doc.subtitulo,
+                      blocos: doc.blocos,
+                      mapa: r,
+                    ),
+                  ),
+          ),
           const SizedBox(height: 16),
         ],
         Grade(

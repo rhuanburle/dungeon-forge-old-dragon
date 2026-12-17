@@ -20,6 +20,9 @@ class PainelMapa extends StatefulWidget {
   /// Sorteia outro traçado para as mesmas salas.
   final VoidCallback? aoRefazer;
 
+  /// O Mestre mudou a iluminação da mesa virtual; nulo guarda só na tela.
+  final ValueChanged<ReceitaMapa>? aoMudarReceita;
+
   const PainelMapa({
     super.key,
     required this.receita,
@@ -27,6 +30,7 @@ class PainelMapa extends StatefulWidget {
     this.salaAtual,
     this.aoTocarSala,
     this.aoRefazer,
+    this.aoMudarReceita,
   });
 
   @override
@@ -37,6 +41,21 @@ class _PainelMapaState extends State<PainelMapa> {
   late MapaMasmorra _mapa = gerarMapaDe(widget.receita);
   final _zoom = TransformationController();
   bool _baixando = false;
+  late bool _escura = widget.receita.escura;
+  late Set<int> _luzes = widget.receita.luzes.toSet();
+
+  IluminacaoVtt get _iluminacao =>
+      IluminacaoVtt(escura: _escura, salasComLuz: _luzes);
+
+  void _mudarIluminacao({bool? escura, Set<int>? luzes}) {
+    setState(() {
+      _escura = escura ?? _escura;
+      _luzes = luzes ?? _luzes;
+    });
+    widget.aoMudarReceita?.call(
+      widget.receita.comIluminacao(escura: _escura, luzes: _luzes.toList()..sort()),
+    );
+  }
 
   @override
   void didUpdateWidget(PainelMapa old) {
@@ -47,6 +66,10 @@ class _PainelMapaState extends State<PainelMapa> {
       _mapa = gerarMapaDe(b);
       _zoom.value = Matrix4.identity();
     }
+    if (a.escura != b.escura || a.luzes.join(',') != b.luzes.join(',')) {
+      _escura = b.escura;
+      _luzes = b.luzes.toSet();
+    }
   }
 
   @override
@@ -55,13 +78,30 @@ class _PainelMapaState extends State<PainelMapa> {
     super.dispose();
   }
 
-  Future<void> _baixar({required bool vtt}) async {
+  Future<void> _baixar({required bool vtt, bool foundry = false}) async {
     setState(() => _baixando = true);
     try {
       final ppq = pixelsPorQuadrado(_mapa);
-      final png = await mapaPng(_mapa, pixels: ppq, paraJogadores: vtt);
-      if (vtt) {
-        final texto = mapaUniversalVttTexto(_mapa, png: png, pixelsPorQuadrado: ppq);
+      final png = await mapaPng(_mapa, pixels: ppq, paraJogadores: vtt || foundry);
+      if (foundry) {
+        baixarArquivo(
+          Exportacao.nomeArquivo('${widget.titulo} foundry', 'zip'),
+          pacoteFoundry(
+            _mapa,
+            titulo: widget.titulo,
+            png: png,
+            pixelsPorQuadrado: ppq,
+            iluminacao: _iluminacao,
+          ),
+          'application/zip',
+        );
+      } else if (vtt) {
+        final texto = mapaUniversalVttTexto(
+          _mapa,
+          png: png,
+          pixelsPorQuadrado: ppq,
+          iluminacao: _iluminacao,
+        );
         baixarArquivo(
           Exportacao.nomeArquivo(widget.titulo, 'dd2vtt'),
           utf8.encode(texto),
@@ -156,15 +196,59 @@ class _PainelMapaState extends State<PainelMapa> {
                 onPressed: _baixando ? null : () => _baixar(vtt: true),
                 child: const Text('Baixar para mesa virtual'),
               ),
+              OutlinedButton(
+                onPressed: _baixando ? null : () => _baixar(vtt: true, foundry: true),
+                child: const Text('Baixar cena do Foundry'),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
+          SwitchListTile(
+            value: _escura,
+            onChanged: (v) => _mudarIluminacao(escura: v),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: const Text('Masmorra escura na mesa virtual'),
+            subtitle: const Text(
+              'Sem luz ambiente: iluminam as tochas dos personagens e as salas '
+              'marcadas abaixo.',
+            ),
+          ),
+          if (_escura) ...[
+            Text(
+              'Salas com uma tocha acesa (${raioDaTochaEmMetros.toStringAsFixed(0)} m '
+              'de luz, LB1 p.70):',
+              style: tema.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final s in _mapa.salas)
+                  FilterChip(
+                    label: Text('${s.numero}'),
+                    selected: _luzes.contains(s.numero),
+                    tooltip: 'Luz na sala ${s.numero}',
+                    onSelected: (v) => _mudarIluminacao(
+                      luzes: v ? {..._luzes, s.numero} : ({..._luzes}..remove(s.numero)),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
           Text(
             '${_mapa.salaPrincipal == null ? '' : 'O anel marca a sala '
                 'principal, onde o grupo pode achar o Líder. '}'
-            'O arquivo .dd2vtt leva a imagem, as paredes e as portas. No '
-            'Foundry, importe com o módulo Universal Battlemap Importer. '
-            'A porta secreta vem como parede, até o grupo encontrá-la.',
+            'Cada quadrado vale ${_metros(metrosPorQuadrado)} m. O arquivo '
+            '.dd2vtt leva a imagem, as paredes, as portas, as colunas e as '
+            'luzes; no Foundry, importe com o módulo Universal Battlemap '
+            'Importer, e a porta secreta vem como parede até o grupo '
+            'encontrá-la. A cena do Foundry (v12 e v13) vem num zip com a '
+            'imagem: ponha a imagem na pasta $pastaNoFoundry dos dados do '
+            'Foundry, crie uma cena vazia e use Importar dados com o JSON. '
+            'Nela a porta secreta já é porta secreta.',
             style: tema.textTheme.bodySmall,
           ),
         ],
@@ -172,3 +256,7 @@ class _PainelMapaState extends State<PainelMapa> {
     );
   }
 }
+
+/// "1,5" em vez de "1.5".
+String _metros(double m) =>
+    m == m.roundToDouble() ? m.toStringAsFixed(0) : m.toString().replaceAll('.', ',');

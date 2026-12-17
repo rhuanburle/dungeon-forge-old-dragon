@@ -11,6 +11,7 @@ import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/room.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_page.dart';
+import 'package:dungeon_forge/presentation/shared/widgets/parchment.dart';
 import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
 import 'package:dungeon_forge/services/sessao_service.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
@@ -217,12 +218,19 @@ void main() {
 
     testWidgets('encontros não ligam o tesouro por nível', (tester) async {
       await abrir(tester);
-      final chave = find.byType(Switch);
-      expect(chave, findsNWidgets(2));
-      await tester.ensureVisible(chave.first);
-      await tester.tap(chave.first);
+      // As chaves dos ajustes; a do mapa (masmorra escura) fica de fora.
+      final ajustes = find.descendant(
+        of: find.ancestor(
+          of: find.text('Gerar com estes ajustes'),
+          matching: find.byType(Painel),
+        ),
+        matching: find.byType(Switch),
+      );
+      expect(ajustes, findsNWidgets(2));
+      await tester.ensureVisible(ajustes.first);
+      await tester.tap(ajustes.first);
       await tester.pump();
-      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
+      final switches = tester.widgetList<Switch>(ajustes).toList();
       expect(switches.first.value, isTrue);
       expect(switches.last.value, isFalse);
       expect(find.text('Dificuldade da tabela'), findsOneWidget);
@@ -276,6 +284,32 @@ void main() {
       await tester.tap(nova);
       await tester.pump();
       expect(find.text('0 min'), findsOneWidget);
+    });
+  });
+
+  group('Mapa', () {
+    testWidgets('masmorra escura com luz nas salas marcadas', (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: DungeonPage()),
+        ),
+      );
+      await tester.pump();
+      final escura = find.text('Masmorra escura na mesa virtual');
+      await tester.ensureVisible(escura);
+      await tester.tap(escura);
+      await tester.pump();
+      expect(find.textContaining('Salas com uma tocha acesa (9 m'), findsOne);
+      final sala = find.widgetWithText(FilterChip, '1');
+      await tester.ensureVisible(sala);
+      await tester.tap(sala);
+      await tester.pump();
+      expect(tester.widget<FilterChip>(sala).selected, isTrue);
+      expect(find.text('Baixar cena do Foundry'), findsOneWidget);
     });
   });
 

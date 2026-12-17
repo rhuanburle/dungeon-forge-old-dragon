@@ -1,7 +1,44 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:archive/archive.dart';
+
+import '../exportacao.dart';
 import 'mapa_masmorra.dart';
+
+/// Um quadrado do mapa na mesa: 1,5 m, como o Mestre usa à mesa.
+const metrosPorQuadrado = 1.5;
+
+/// Raio de luz de uma tocha (LB1 p.70).
+const raioDaTochaEmMetros = 9.0;
+
+/// Raio da tocha em quadrados do mapa.
+double get raioDaTochaEmQuadrados => raioDaTochaEmMetros / metrosPorQuadrado;
+
+/// Meio lado da caixa que tapa a visão em volta de uma coluna, em quadrados
+/// (o mesmo raio do desenho da coluna).
+const _meiaColuna = 0.17;
+
+/// Iluminação da masmorra na mesa virtual: escura ou clara, e as salas com
+/// uma luz acesa no meio.
+class IluminacaoVtt {
+  final bool escura;
+  final Set<int> salasComLuz;
+  const IluminacaoVtt({this.escura = false, this.salasComLuz = const {}});
+}
+
+/// Centro das salas com luz, em quadrados.
+List<(double, double)> _pontosDeLuz(MapaMasmorra m, IluminacaoVtt luz) => [
+  for (final s in m.salas)
+    if (luz.salasComLuz.contains(s.numero)) (s.centroX, s.centroY),
+];
+
+/// Caixas em volta das colunas, em quadrados: x1, y1, x2, y2.
+List<(double, double, double, double)> _caixasDasColunas(MapaMasmorra m) => [
+  for (final s in m.salas)
+    for (final (px, py) in s.colunas)
+      (px - _meiaColuna, py - _meiaColuna, px + _meiaColuna, py + _meiaColuna),
+];
 
 /// Arquivo Universal VTT (.dd2vtt): imagem, paredes e portas num JSON só.
 ///
@@ -9,11 +46,13 @@ import 'mapa_masmorra.dart';
 /// virtuais também leem o formato. Coordenadas em quadrados.
 ///
 /// Porta secreta vai como parede: quando o grupo a encontrar, o Mestre
-/// troca a parede por porta na mesa virtual.
+/// troca a parede por porta na mesa virtual. As colunas tapam a visão; na
+/// masmorra escura, cada sala marcada ganha a luz de uma tocha.
 Map<String, dynamic> mapaUniversalVtt(
   MapaMasmorra m, {
   required List<int> png,
   required int pixelsPorQuadrado,
+  IluminacaoVtt iluminacao = const IluminacaoVtt(),
 }) {
   Map<String, double> ponto(double x, double y) => {'x': x, 'y': y};
   return {
@@ -26,7 +65,10 @@ Map<String, dynamic> mapaUniversalVtt(
     'line_of_sight': [
       for (final w in m.paredes) [ponto(w.x1, w.y1), ponto(w.x2, w.y2)],
     ],
-    'objects_line_of_sight': <Object>[],
+    'objects_line_of_sight': [
+      for (final (x1, y1, x2, y2) in _caixasDasColunas(m))
+        [ponto(x1, y1), ponto(x2, y1), ponto(x2, y2), ponto(x1, y2), ponto(x1, y1)],
+    ],
     'portals': [
       for (final p in m.portas.where((p) => p.tipo == TipoPorta.porta))
         {
@@ -41,8 +83,20 @@ Map<String, dynamic> mapaUniversalVtt(
           'freestanding': false,
         },
     ],
-    'environment': {'baked_lighting': true, 'ambient_light': 'ffffffff'},
-    'lights': <Object>[],
+    'environment': iluminacao.escura
+        ? {'baked_lighting': false, 'ambient_light': 'ff000000'}
+        : {'baked_lighting': true, 'ambient_light': 'ffffffff'},
+    'lights': [
+      if (iluminacao.escura)
+        for (final (x, y) in _pontosDeLuz(m, iluminacao))
+          {
+            'position': ponto(x, y),
+            'range': raioDaTochaEmQuadrados,
+            'intensity': 1.0,
+            'color': 'ffffb46b',
+            'shadows': true,
+          },
+    ],
     'image': base64Encode(png),
   };
 }
@@ -51,4 +105,146 @@ String mapaUniversalVttTexto(
   MapaMasmorra m, {
   required List<int> png,
   required int pixelsPorQuadrado,
-}) => jsonEncode(mapaUniversalVtt(m, png: png, pixelsPorQuadrado: pixelsPorQuadrado));
+  IluminacaoVtt iluminacao = const IluminacaoVtt(),
+}) => jsonEncode(
+  mapaUniversalVtt(m, png: png, pixelsPorQuadrado: pixelsPorQuadrado, iluminacao: iluminacao),
+);
+
+/// Paredes sem as arestas das portas secretas, que no Foundry viram porta
+/// secreta (só o Mestre vê) em vez de parede.
+List<Parede> paredesSemSecretas(MapaMasmorra m) {
+  final secretas = {
+    for (final p in m.portas.where((p) => p.tipo == TipoPorta.secreta))
+      (p.x, p.y, p.vertical),
+  };
+  if (secretas.isEmpty) return m.paredes;
+  final saida = <Parede>[];
+  for (final w in m.paredes) {
+    final vertical = w.x1 == w.x2;
+    final fixo = (vertical ? w.x1 : w.y1).round();
+    final ini = (vertical ? w.y1 : w.x1).round();
+    final fim = (vertical ? w.y2 : w.x2).round();
+    int? comeco;
+    void fechar(int ate) {
+      if (comeco == null) return;
+      final a = comeco!.toDouble(), b = ate.toDouble(), k = fixo.toDouble();
+      saida.add(vertical ? Parede(k, a, k, b) : Parede(a, k, b, k));
+      comeco = null;
+    }
+
+    for (var i = ini; i < fim; i++) {
+      final ehSecreta = vertical
+          ? secretas.contains((fixo, i, true))
+          : secretas.contains((i, fixo, false));
+      if (ehSecreta) {
+        fechar(i);
+      } else {
+        comeco ??= i;
+      }
+    }
+    fechar(fim);
+  }
+  return saida;
+}
+
+/// Cena do Foundry VTT (v12 e v13) para "Importar dados" numa cena vazia:
+/// paredes, portas comuns e secretas, colunas, grade de 1,5 m e, na
+/// masmorra escura, as luzes das salas marcadas. A imagem não vai dentro:
+/// [imagem] é o caminho dela nos dados do Foundry.
+Map<String, dynamic> cenaFoundry(
+  MapaMasmorra m, {
+  required String nome,
+  required String imagem,
+  required int pixelsPorQuadrado,
+  IluminacaoVtt iluminacao = const IluminacaoVtt(),
+}) {
+  final q = pixelsPorQuadrado.toDouble();
+  // Sentidos de parede do Foundry: 20 é o normal (bloqueia).
+  Map<String, dynamic> parede(double x1, double y1, double x2, double y2, {int porta = 0}) => {
+    'c': [x1 * q, y1 * q, x2 * q, y2 * q],
+    'move': 20,
+    'sight': 20,
+    'light': 20,
+    'sound': 20,
+    'door': porta,
+    'ds': 0,
+  };
+  return {
+    'name': nome,
+    'width': m.largura * pixelsPorQuadrado,
+    'height': m.altura * pixelsPorQuadrado,
+    'padding': 0,
+    'background': {'src': imagem},
+    'grid': {'type': 1, 'size': pixelsPorQuadrado, 'distance': metrosPorQuadrado, 'units': 'm'},
+    'tokenVision': true,
+    'fog': {'exploration': true},
+    'environment': {
+      'darknessLevel': iluminacao.escura ? 1 : 0,
+      'globalLight': {'enabled': !iluminacao.escura},
+    },
+    'walls': [
+      for (final w in paredesSemSecretas(m)) parede(w.x1, w.y1, w.x2, w.y2),
+      for (final p in m.portas.where((p) => p.tipo != TipoPorta.aberta))
+        parede(
+          p.x.toDouble(),
+          p.y.toDouble(),
+          p.vertical ? p.x.toDouble() : p.x + 1.0,
+          p.vertical ? p.y + 1.0 : p.y.toDouble(),
+          porta: p.tipo == TipoPorta.secreta ? 2 : 1,
+        ),
+      for (final (x1, y1, x2, y2) in _caixasDasColunas(m)) ...[
+        parede(x1, y1, x2, y1),
+        parede(x2, y1, x2, y2),
+        parede(x2, y2, x1, y2),
+        parede(x1, y2, x1, y1),
+      ],
+    ],
+    'lights': [
+      if (iluminacao.escura)
+        for (final (x, y) in _pontosDeLuz(m, iluminacao))
+          {
+            'x': x * q,
+            'y': y * q,
+            'config': {
+              // O LB1 dá um raio só para a tocha: luz plena até 9 m.
+              'bright': raioDaTochaEmMetros,
+              'dim': raioDaTochaEmMetros,
+              'color': '#ffb46b',
+              'alpha': 0.4,
+              'animation': {'type': 'torch', 'speed': 5, 'intensity': 5},
+            },
+          },
+    ],
+  };
+}
+
+/// Pasta dos dados do Foundry onde o Mestre põe a imagem do mapa.
+const pastaNoFoundry = 'dungeon-forge';
+
+/// Zip com a imagem para os jogadores e a cena do Foundry que aponta para
+/// ela em [pastaNoFoundry].
+List<int> pacoteFoundry(
+  MapaMasmorra m, {
+  required String titulo,
+  required List<int> png,
+  required int pixelsPorQuadrado,
+  IluminacaoVtt iluminacao = const IluminacaoVtt(),
+}) {
+  final imagem = Exportacao.nomeArquivo(titulo, 'png');
+  final cena = cenaFoundry(
+    m,
+    nome: titulo,
+    imagem: '$pastaNoFoundry/$imagem',
+    pixelsPorQuadrado: pixelsPorQuadrado,
+    iluminacao: iluminacao,
+  );
+  final pacote = Archive()
+    ..addFile(ArchiveFile.bytes(imagem, png))
+    ..addFile(
+      ArchiveFile.string(
+        Exportacao.nomeArquivo('$titulo cena foundry', 'json'),
+        const JsonEncoder.withIndent('  ').convert(cena),
+      ),
+    );
+  return ZipEncoder().encode(pacote);
+}

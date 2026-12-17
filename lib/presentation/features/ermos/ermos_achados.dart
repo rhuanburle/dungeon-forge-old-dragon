@@ -4,7 +4,6 @@ import '../../../enums/exploration_enums.dart';
 import '../../../models/documento.dart';
 import '../../../models/exploration.dart';
 import '../../../services/exploration_service.dart';
-import '../../../utils/dice_roller.dart';
 
 /// Vinheta de cada terreno do Hex.
 String vinhetaDoHex(HexTerrain t) => Ilustracoes.terreno(switch (t) {
@@ -228,7 +227,7 @@ class GeradorDeAchados {
     required bool comRio,
     List<String> jornada = const [],
   }) {
-    final teste = Rolagem('Teste de Explorar', 6, DiceRoller.rollStatic(1, 6));
+    final teste = Rolagem('Teste de Explorar', 6, servico.dados.rollDice(1, 6));
     if (teste.valor != 1) {
       return HexExplorado(
         numero: numero,
@@ -239,7 +238,7 @@ class GeradorDeAchados {
       );
     }
     final lados = selvagem ? 6 : 8;
-    final tipo = Rolagem('Tabela 4.3', lados, DiceRoller.rollStatic(1, lados));
+    final tipo = Rolagem('Tabela 4.3', lados, servico.dados.rollDice(1, lados));
     final resultado = servico.exploreHexWithRolls(
       isWilderness: selvagem,
       explorationRoll: teste.valor,
@@ -434,8 +433,8 @@ class GeradorDeAchados {
 
   Achado covil(HexTerrain terreno) {
     final (tipoDoCovil, ocupacaoDoCovil) = servico.lairTypeAndOccupation(
-      DiceRoller.rollStatic(1, 6),
-      DiceRoller.rollStatic(1, 6),
+      servico.dados.rollDice(1, 6),
+      servico.dados.rollDice(1, 6),
     );
     final ocupacao = Bloco(
       'O covil',

@@ -3,11 +3,11 @@ part of '../exploration_service.dart';
 AncestralDiscovery generateAncestralDiscoveryBasicImpl(
   ExplorationService service,
 ) {
-  final typeRoll = DiceRoller.rollStatic(1, 6);
-  final conditionRoll = DiceRoller.rollStatic(1, 6);
-  final materialRoll = DiceRoller.rollStatic(1, 6);
-  final stateRoll = DiceRoller.rollStatic(1, 6);
-  final guardianRoll = DiceRoller.rollStatic(1, 6);
+  final typeRoll = service._dados.rollDice(1, 6);
+  final conditionRoll = service._dados.rollDice(1, 6);
+  final materialRoll = service._dados.rollDice(1, 6);
+  final stateRoll = service._dados.rollDice(1, 6);
+  final guardianRoll = service._dados.rollDice(1, 6);
 
   final type = service._getAncestralThingType(typeRoll);
   final condition = service._getAncestralCondition(conditionRoll);

@@ -380,6 +380,22 @@ if (arquivo) {
     } else {
       cena.background = { ...dados.cena.background, src: envio.path };
     }
+    // Cada quadrado vale a medida do mundo (2 m no Dragonbane, 5 ft no
+    // D&D...). As luzes vêm em metros: num mundo em pés, viram pés.
+    const mundo = game.system?.grid ?? {};
+    if (mundo.distance) {
+      const unidade = mundo.units || cena.grid.units;
+      const fator = /^(ft|feet|p[ée]s?)\.?$/i.test(unidade) ? 3.28084 : 1;
+      cena.grid = { ...cena.grid, distance: mundo.distance, units: unidade };
+      cena.lights = (cena.lights ?? []).map((l) => ({
+        ...l,
+        config: {
+          ...l.config,
+          bright: Math.round(l.config.bright * fator * 10) / 10,
+          dim: Math.round(l.config.dim * fator * 10) / 10,
+        },
+      }));
+    }
     if (dados.salas.length) {
       const diario = await JournalEntry.create({
         name: dados.diario,

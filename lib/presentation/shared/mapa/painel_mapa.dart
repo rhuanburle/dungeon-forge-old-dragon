@@ -284,9 +284,10 @@ class _PainelMapaState extends State<PainelMapa> {
             'encontrá-la. Para o Foundry (v12 a v14) sem módulo: na primeira '
             'vez, copie a macro e cole numa macro nova do tipo Script. A cada '
             'mapa, execute a macro e escolha o arquivo baixado em "Baixar '
-            'para o Foundry": ela cria a cena, com a porta secreta já como '
-            'porta secreta, e um diário com o texto de cada sala, ligado a um '
-            'alfinete no mapa. Diário e alfinetes ficam só para o Mestre.',
+            'para o Foundry": ela cria a cena na medida de quadrado do seu '
+            'mundo, com a porta secreta já como porta secreta, e um diário '
+            'com o texto de cada sala, ligado a um alfinete no mapa. Diário '
+            'e alfinetes ficam só para o Mestre.',
             style: tema.textTheme.bodySmall,
           ),
         ],

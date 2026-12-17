@@ -185,6 +185,8 @@ void main() {
       expect(macroImportarFoundry, contains('"$formatoFoundry"'));
       // No v14 a imagem vai no nível da cena.
       expect(macroImportarFoundry, contains('cena.levels = [{'));
+      // A grade segue a medida do mundo.
+      expect(macroImportarFoundry, contains('game.system?.grid'));
     });
 
     test('a receita guarda a iluminação e lê a de antes dela', () {

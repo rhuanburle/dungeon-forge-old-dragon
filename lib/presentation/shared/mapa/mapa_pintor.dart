@@ -21,13 +21,23 @@ class MapaPintor extends CustomPainter {
   /// onde ela fica só como parede até alguém encontrá-la (LB1 p. 148).
   final bool revelarSecretas;
 
-  MapaPintor(this.mapa, {this.salaAtual, this.fundo = true, this.revelarSecretas = true});
+  /// Pontilha a grade no chão. Desligado na imagem da mesa virtual, que
+  /// desenha a própria grade.
+  final bool grade;
+
+  MapaPintor(
+    this.mapa, {
+    this.salaAtual,
+    this.fundo = true,
+    this.revelarSecretas = true,
+    this.grade = true,
+  });
 
   static const papel = Color(0xFFE9DFCC);
   static const chao = Color(0xFFF8F3E8);
   static const halo = Color(0xFFCFC5B3);
   static const tinta = Color(0xFF2B2420);
-  static const grade = Color(0xFF9A8C7A);
+  static const corDaGrade = Color(0xFF9A8C7A);
   static const rubrica = Color(0xFF9E1F1A);
 
   late final Float32List _hachura = Float32List.fromList(mapa.hachura);
@@ -70,29 +80,7 @@ class MapaPintor extends CustomPainter {
     }
 
     // Grade pontilhada entre quadrados de chão.
-    final pontos = <double>[];
-    const passos = 6;
-    for (final k in m.piso) {
-      final x = k % m.largura, y = k ~/ m.largura;
-      if (m.temPiso(x + 1, y)) {
-        for (var i = 1; i < passos; i++) {
-          pontos.addAll([(x + 1) * c, (y + i / passos) * c]);
-        }
-      }
-      if (m.temPiso(x, y + 1)) {
-        for (var i = 1; i < passos; i++) {
-          pontos.addAll([(x + i / passos) * c, (y + 1) * c]);
-        }
-      }
-    }
-    canvas.drawRawPoints(
-      ui.PointMode.points,
-      Float32List.fromList(pontos),
-      Paint()
-        ..color = grade
-        ..strokeWidth = (c * 0.04).clamp(1.0, 4.0)
-        ..strokeCap = StrokeCap.round,
-    );
+    if (grade) _pontilhar(canvas, m, c);
 
     // Escada de entrada: degraus atravessando o nicho.
     final esc = m.escada;
@@ -230,12 +218,39 @@ class MapaPintor extends CustomPainter {
     tp.paint(canvas, centro - Offset(tp.width / 2, tp.height / 2));
   }
 
+  void _pontilhar(Canvas canvas, MapaMasmorra m, double c) {
+    final pontos = <double>[];
+    const passos = 6;
+    for (final k in m.piso) {
+      final x = k % m.largura, y = k ~/ m.largura;
+      if (m.temPiso(x + 1, y)) {
+        for (var i = 1; i < passos; i++) {
+          pontos.addAll([(x + 1) * c, (y + i / passos) * c]);
+        }
+      }
+      if (m.temPiso(x, y + 1)) {
+        for (var i = 1; i < passos; i++) {
+          pontos.addAll([(x + i / passos) * c, (y + 1) * c]);
+        }
+      }
+    }
+    canvas.drawRawPoints(
+      ui.PointMode.points,
+      Float32List.fromList(pontos),
+      Paint()
+        ..color = corDaGrade
+        ..strokeWidth = (c * 0.04).clamp(1.0, 4.0)
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
   @override
   bool shouldRepaint(MapaPintor old) =>
       old.mapa != mapa ||
       old.salaAtual != salaAtual ||
       old.fundo != fundo ||
-      old.revelarSecretas != revelarSecretas;
+      old.revelarSecretas != revelarSecretas ||
+      old.grade != grade;
 }
 
 /// Pixels por quadrado na imagem exportada: 70, menos em mapas grandes
@@ -248,13 +263,23 @@ int pixelsPorQuadrado(MapaMasmorra m) {
 }
 
 /// A planta em PNG, com fundo de papel. [paraJogadores] esconde a porta
-/// secreta: é a imagem que vai para a mesa virtual.
-Future<Uint8List> mapaPng(MapaMasmorra m, {int? pixels, bool paraJogadores = false}) async {
+/// secreta e tira a grade pontilhada: é a imagem que vai para a mesa
+/// virtual, que tem grade própria.
+Future<Uint8List> mapaPng(
+  MapaMasmorra m, {
+  int? pixels,
+  bool paraJogadores = false,
+  bool? grade,
+}) async {
   final ppq = pixels ?? pixelsPorQuadrado(m);
   final largura = m.largura * ppq, altura = m.altura * ppq;
   final gravador = ui.PictureRecorder();
   final canvas = Canvas(gravador);
-  MapaPintor(m, revelarSecretas: !paraJogadores).paint(canvas, Size(largura.toDouble(), altura.toDouble()));
+  MapaPintor(
+    m,
+    revelarSecretas: !paraJogadores,
+    grade: grade ?? !paraJogadores,
+  ).paint(canvas, Size(largura.toDouble(), altura.toDouble()));
   final imagem = await gravador.endRecording().toImage(largura, altura);
   final dados = await imagem.toByteData(format: ui.ImageByteFormat.png);
   imagem.dispose();

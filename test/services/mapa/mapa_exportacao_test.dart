@@ -29,11 +29,14 @@ void main() {
       final jogadores = await mapaPng(comSecreta, pixels: 20, paraJogadores: true);
       // O "S" só aparece na imagem do Mestre.
       expect(jogadores, isNot(equals(mestre)));
-      // Sem porta secreta as duas imagens são iguais.
+      // Sem porta secreta, a dos jogadores só perde a grade pontilhada,
+      // que a mesa virtual já desenha.
+      final semGrade = await mapaPng(semSecreta, pixels: 20, grade: false);
       expect(
         await mapaPng(semSecreta, pixels: 20, paraJogadores: true),
-        equals(await mapaPng(semSecreta, pixels: 20)),
+        equals(semGrade),
       );
+      expect(await mapaPng(semSecreta, pixels: 20), isNot(equals(semGrade)));
     });
   });
 }

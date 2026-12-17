@@ -3,6 +3,7 @@
 import '../data/monstros_lb3.dart';
 import '../enums/dice_enums.dart';
 import '../enums/table_enums.dart';
+import '../models/aproximacao.dart';
 import '../models/encounter_generation.dart';
 import '../tables/animals_table.dart';
 import '../tables/base_table.dart';
@@ -392,6 +393,20 @@ class EncounterGenerationService {
   String _shortName(MonsterTable table) => table.terrainType.description;
 
   static String _roman(int column) => const ['I', 'II', 'III'][column - 1];
+
+  /// Distância, surpresa e reação do encontro (LB2 p.84, LB1 p.80).
+  AproximacaoDoEncontro rollApproach(TerrainType terrain) {
+    final dados = AproximacaoDoEncontro.dadosPara(terrain);
+    final distancia = dados == null ? null : _roll(dados.$1, 6);
+    return AproximacaoDoEncontro(
+      dadosDaDistancia: dados == null ? null : '${dados.$1}d6 × ${dados.$2} m',
+      rolagemDaDistancia: distancia,
+      metros: dados == null ? null : distancia! * dados.$2,
+      surpresaDoGrupo: _rollDie(6),
+      surpresaDosMonstros: _rollDie(6),
+      reacao: _roll2d6(),
+    );
+  }
 
   int _rollDie(int sides) => _roll(1, sides);
 

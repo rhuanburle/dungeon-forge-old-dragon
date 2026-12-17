@@ -1,4 +1,5 @@
 import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/models/aproximacao.dart';
 import 'package:dungeon_forge/models/encounter_generation.dart';
 import 'package:dungeon_forge/presentation/features/encounters/encounters_documento.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,26 @@ void main() {
     expect(md, contains('Encontro nas Planícies'));
     expect(md, contains('9: 2d4 deu 6, mais 50%'));
     expect(md, contains('Desafiador, 1d12'));
+  });
+
+  test('documento traz distância, surpresa e reação (LB2 p.84)', () {
+    final e = _orc();
+    final md = encontrosParaDocumento(
+      e,
+      [e],
+      aproximacao: const AproximacaoDoEncontro(
+        dadosDaDistancia: '4d6 × 10 m',
+        rolagemDaDistancia: 14,
+        metros: 140,
+        surpresaDoGrupo: 2,
+        surpresaDosMonstros: 6,
+        reacao: 7,
+      ),
+    ).toMarkdown();
+    expect(md, contains('140 m, 4d6 × 10 m: 14'));
+    expect(md, contains('O grupo é pego de surpresa'));
+    expect(md, contains('2d6: 7'));
+    expect(md, contains('Neutralidade'));
   });
 
   test('documento traz os testes da Tabela 3.1 com quem apareceu', () {

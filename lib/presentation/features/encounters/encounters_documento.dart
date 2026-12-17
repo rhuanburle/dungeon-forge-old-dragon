@@ -1,5 +1,6 @@
 import '../../../constants/image_path.dart';
 import '../../../enums/table_enums.dart';
+import '../../../models/aproximacao.dart';
 import '../../../models/documento.dart';
 import '../../../models/encounter_generation.dart';
 import '../../../services/encounter_generation_service.dart';
@@ -64,11 +65,18 @@ String vinhetaDoTerreno(TerrainType t) => switch (t) {
   TerrainType.any || TerrainType.extraplanar => Ilustracoes.dados,
 };
 
-Bloco _encontroParaBloco(String titulo, EncounterGeneration e) => Bloco(
+Bloco _encontroParaBloco(
+  String titulo,
+  EncounterGeneration e, [
+  AproximacaoDoEncontro? a,
+]) => Bloco(
   titulo,
   campos: campos({
     'Monstro': e.monsterName,
     'Quantidade': quantidadeComAjuste(e),
+    'Distância': a?.distancia,
+    'Surpresa': a?.surpresa,
+    'Reação': a?.reacaoTexto,
     'Terreno': e.terrainType.description,
     'Tabela usada': e.tableTerrain != e.terrainType
         ? e.tableTerrain.description
@@ -95,6 +103,7 @@ Documento encontrosParaDocumento(
   List<EncounterGeneration> historico, {
   List<EncounterCheck>? testes,
   Map<int, EncounterGeneration> encontrosDosTestes = const {},
+  AproximacaoDoEncontro? aproximacao,
 }) {
   final anteriores = historico.where((e) => !identical(e, atual)).toList();
   return Documento(
@@ -103,7 +112,7 @@ Documento encontrosParaDocumento(
         'Encontro ${atual.terrainType.lugar}, '
         '${atual.partyLevel.description.toLowerCase()}',
     blocos: [
-      _encontroParaBloco('O encontro', atual),
+      _encontroParaBloco('O encontro', atual, aproximacao),
       if (testes != null && testes.isNotEmpty)
         Bloco(
           'Testes de encontro',

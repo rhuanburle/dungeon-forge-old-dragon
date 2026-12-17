@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../enums/table_enums.dart';
+import '../../../models/aproximacao.dart';
 import '../../../models/documento.dart';
 import '../../../models/encounter_generation.dart';
 import '../../../services/encounter_generation_service.dart';
@@ -58,6 +59,10 @@ class _EncountersPageState extends State<EncountersPage> {
   EncounterGeneration? _atual;
   final List<EncounterGeneration> _historico = [];
 
+  /// Distância, surpresa e reação de cada encontro do histórico.
+  final Map<EncounterGeneration, AproximacaoDoEncontro> _aproximacoes =
+      Map.identity();
+
   DangerLevel _periculosidade = DangerLevel.normal;
   bool _explorar = false;
   bool _cacar = false;
@@ -79,9 +84,10 @@ class _EncountersPageState extends State<EncountersPage> {
   void _guardar(List<EncounterGeneration> novos) {
     for (final e in novos.reversed) {
       _historico.insert(0, e);
+      _aproximacoes[e] = _servico.rollApproach(e.terrainType);
     }
     while (_historico.length > _limiteHistorico) {
-      _historico.removeLast();
+      _aproximacoes.remove(_historico.removeLast());
     }
     _atual = novos.first;
   }
@@ -143,6 +149,7 @@ class _EncountersPageState extends State<EncountersPage> {
     _historico,
     testes: _testes,
     encontrosDosTestes: _encontrosDosTestes,
+    aproximacao: _aproximacoes[_atual],
   );
 
   @override
@@ -491,7 +498,7 @@ class _EncountersPageState extends State<EncountersPage> {
         ),
       );
     }
-    return _CartaoEncontro(encontro: e);
+    return _CartaoEncontro(encontro: e, aproximacao: _aproximacoes[e]);
   }
 
   Widget _listaHistorico() {
@@ -528,8 +535,9 @@ class _EncountersPageState extends State<EncountersPage> {
 
 class _CartaoEncontro extends StatelessWidget {
   final EncounterGeneration encontro;
+  final AproximacaoDoEncontro? aproximacao;
 
-  const _CartaoEncontro({required this.encontro});
+  const _CartaoEncontro({required this.encontro, this.aproximacao});
 
   @override
   Widget build(BuildContext context) {
@@ -598,6 +606,12 @@ class _CartaoEncontro extends StatelessWidget {
                 ),
               ],
             ),
+          if (aproximacao case final a?) ...[
+            const Divider(height: 32),
+            LinhaFicha('Distância', a.distancia),
+            LinhaFicha('Surpresa', a.surpresa),
+            LinhaFicha('Reação', a.reacaoTexto),
+          ],
           const Divider(height: 32),
           LinhaFicha('Caminho das tabelas', ajustarTexto(caminhoComDados(e))),
           if (e.tableTerrain != e.terrainType)

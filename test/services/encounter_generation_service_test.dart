@@ -6,6 +6,7 @@
 // - Capítulo 3 (pp. 38-39): Tabela 3.1, periculosidade e frequência.
 
 import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/models/aproximacao.dart';
 import 'package:dungeon_forge/models/encounter_generation.dart';
 import 'package:dungeon_forge/services/encounter_generation_service.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
@@ -673,6 +674,76 @@ void main() {
       expect(hit.chanceLabel, '1-2 chances em 1d6');
       expect(hit.hasEncounter, isTrue);
       expect(service.checkDungeon(noiseOrLight: true).hasEncounter, isFalse);
+    });
+  });
+
+  group('Aproximação: distância (LB2 p.84), surpresa (LB1 p.80), reação', () {
+    AproximacaoDoEncontro rolar(TerrainType t, List<int> dados) {
+      final fake = FakeDiceRoller(dados);
+      final a = EncounterGenerationService(diceRoller: fake).rollApproach(t);
+      expect(fake.exhausted, isTrue);
+      return a;
+    }
+
+    test('masmorra: 1d6 × 3 metros', () {
+      final a = rolar(TerrainType.subterranean, [5, 3, 4, 8]);
+      expect(a.metros, 15);
+      expect(a.distancia, '15 m, 1d6 × 3 m: 5');
+    });
+
+    test('ermos abertos e água: 4d6 × 10; fechados: 1d6 × 10', () {
+      for (final t in [
+        TerrainType.plains,
+        TerrainType.hills,
+        TerrainType.glaciers,
+        TerrainType.deserts,
+        TerrainType.oceans,
+      ]) {
+        expect(rolar(t, [12, 3, 4, 8]).metros, 120, reason: t.name);
+      }
+      for (final t in [
+        TerrainType.mountains,
+        TerrainType.forests,
+        TerrainType.swamps,
+      ]) {
+        expect(rolar(t, [2, 3, 4, 8]).metros, 20, reason: t.name);
+      }
+    });
+
+    test('sem distância no livro, só surpresa e reação', () {
+      final a = rolar(TerrainType.any, [3, 4, 8]);
+      expect(a.metros, isNull);
+      expect(a.distancia, contains('critério do Mestre'));
+    });
+
+    test('surpresa com 1-2 em 1d6, ou 1-3 com o outro escondido', () {
+      expect(AproximacaoDoEncontro.surpreso(2), isTrue);
+      expect(AproximacaoDoEncontro.surpreso(3), isFalse);
+      expect(AproximacaoDoEncontro.surpreso(3, outroEscondido: true), isTrue);
+      final a = rolar(TerrainType.subterranean, [1, 5, 2, 8]);
+      expect(a.surpresa, contains('Os monstros são pegos de surpresa'));
+    });
+
+    test('faixas da Tabela 6.15 de reação (LB2 p.84)', () {
+      String faixa(int n) =>
+          AproximacaoDoEncontro.faixaDaReacao(n).split(':').first;
+      expect(
+        [for (var n = 2; n <= 13; n++) faixa(n)],
+        [
+          'Hostil',
+          'Hostil',
+          'Ameaça',
+          'Ameaça',
+          'Ameaça',
+          'Neutralidade',
+          'Neutralidade',
+          'Neutralidade',
+          'Indiferente',
+          'Indiferente',
+          'Amigável',
+          'Amigável',
+        ],
+      );
     });
   });
 }

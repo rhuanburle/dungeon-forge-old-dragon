@@ -17,6 +17,9 @@ import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 
+/// Abaixo desta largura, abrir um item leva a uma tela só dele.
+const larguraParaAbrirNaLista = 760.0;
+
 class SalvosPage extends StatefulWidget {
   const SalvosPage({super.key});
 
@@ -67,7 +70,8 @@ class _SalvosPageState extends State<SalvosPage> {
     }
   }
 
-  Future<void> _apagar(ItemSalvo item) async {
+  /// Devolve verdadeiro se o item saiu dos Salvos.
+  Future<bool> _apagar(ItemSalvo item) async {
     final sim = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -85,13 +89,33 @@ class _SalvosPageState extends State<SalvosPage> {
         ],
       ),
     );
-    if (sim == true && mounted) {
-      await comAviso(
-        context,
-        () => _servico.apagar(item),
-        'Não deu para apagar.',
-      );
+    if (sim != true || !mounted) return false;
+    var apagou = false;
+    await comAviso(context, () async {
+      await _servico.apagar(item);
+      apagou = true;
+    }, 'Não deu para apagar.');
+    return apagou;
+  }
+
+  /// No celular o item abre numa tela só dele, sem painéis em volta, com
+  /// as ações na barra de cima; na tela larga ele se abre na lista.
+  void _abrir(ItemSalvo item) {
+    if (MediaQuery.sizeOf(context).width >= larguraParaAbrirNaLista) {
+      setState(() => _aberto = _aberto == item.id ? null : item.id);
+      return;
     }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (rota) => _LeitorSalvo(
+          id: item.id,
+          aoRenomear: _renomear,
+          aoApagar: (i) async {
+            if (await _apagar(i) && rota.mounted) Navigator.of(rota).pop();
+          },
+        ),
+      ),
+    );
   }
 
   void _aviso(String texto) {
@@ -196,9 +220,7 @@ class _SalvosPageState extends State<SalvosPage> {
                       _Linha(
                         item: item,
                         aberto: _aberto == item.id,
-                        aoAbrir: () => setState(
-                          () => _aberto = _aberto == item.id ? null : item.id,
-                        ),
+                        aoAbrir: () => _abrir(item),
                         aoRenomear: () => _renomear(item),
                         aoApagar: () => _apagar(item),
                       ),
@@ -265,6 +287,12 @@ class _Linha extends StatelessWidget {
             ),
           ),
           if (aberto) ...[
+            const SizedBox(height: 8),
+            _AcoesDoItem(
+              item: item,
+              aoRenomear: aoRenomear,
+              aoApagar: aoApagar,
+            ),
             const Divider(),
             DocumentoView(
               item.documento,
@@ -274,37 +302,119 @@ class _Linha extends StatelessWidget {
                 'Não deu para guardar a edição.',
               ),
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton(
-                  onPressed: () => comAviso(
-                    context,
-                    () => Exportacao.baixarMarkdown(item.documento),
-                    'Não deu para baixar o Markdown.',
-                  ),
-                  child: const Text('Markdown'),
-                ),
-                OutlinedButton(
-                  onPressed: () => comAviso(
-                    context,
-                    () => Exportacao.imprimir(item.documento),
-                    'Não deu para abrir a impressão.',
-                  ),
-                  child: const Text('Imprimir'),
-                ),
-                TextButton(
-                  onPressed: aoRenomear,
-                  child: const Text('Renomear'),
-                ),
-                TextButton(onPressed: aoApagar, child: const Text('Apagar')),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: aoAbrir,
+                child: const Text('Fechar'),
+              ),
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Markdown, Imprimir, Renomear e Apagar de um item guardado.
+class _AcoesDoItem extends StatelessWidget {
+  final ItemSalvo item;
+  final VoidCallback aoRenomear;
+  final VoidCallback aoApagar;
+
+  const _AcoesDoItem({
+    required this.item,
+    required this.aoRenomear,
+    required this.aoApagar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        OutlinedButton(
+          onPressed: () => comAviso(
+            context,
+            () => Exportacao.baixarMarkdown(item.documento),
+            'Não deu para baixar o Markdown.',
+          ),
+          child: const Text('Markdown'),
+        ),
+        OutlinedButton(
+          onPressed: () => comAviso(
+            context,
+            () => Exportacao.imprimir(item.documento),
+            'Não deu para abrir a impressão.',
+          ),
+          child: const Text('Imprimir'),
+        ),
+        TextButton(onPressed: aoRenomear, child: const Text('Renomear')),
+        TextButton(onPressed: aoApagar, child: const Text('Apagar')),
+      ],
+    );
+  }
+}
+
+/// Um item guardado aberto sozinho, na tela estreita. Segue o item pelo
+/// id, para mostrar o nome novo e as edições assim que são gravados.
+class _LeitorSalvo extends StatelessWidget {
+  final String id;
+  final ValueChanged<ItemSalvo> aoRenomear;
+  final ValueChanged<ItemSalvo> aoApagar;
+
+  const _LeitorSalvo({
+    required this.id,
+    required this.aoRenomear,
+    required this.aoApagar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final servico = SalvosService.instance;
+    return ValueListenableBuilder<int>(
+      valueListenable: servico.versao,
+      builder: (context, _, _) {
+        final item = servico.todos().where((i) => i.id == id).firstOrNull;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              item?.titulo ?? 'Salvos',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          body: item == null
+              ? const SizedBox.shrink()
+              : SelectionArea(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                    children: [
+                      Text(
+                        '${item.secao.titulo}, ${_data(item.criadoEm)}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      _AcoesDoItem(
+                        item: item,
+                        aoRenomear: () => aoRenomear(item),
+                        aoApagar: () => aoApagar(item),
+                      ),
+                      const Divider(height: 24),
+                      DocumentoView(
+                        item.documento,
+                        aoMudar: (novo) => comAviso(
+                          context,
+                          () => servico.atualizar(item, novo),
+                          'Não deu para guardar a edição.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        );
+      },
     );
   }
 }

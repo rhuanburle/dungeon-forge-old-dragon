@@ -131,6 +131,26 @@ class _ErmosPageState extends State<ErmosPage> {
     }
   }
 
+  final _chaveResultado = GlobalKey();
+
+  /// Colunas uma sobre a outra (tela estreita): o resultado fica abaixo
+  /// dos controles, fora da vista.
+  bool _empilhado = false;
+
+  /// Na tela estreita, rola até o resultado novo.
+  void _mostrarResultado() {
+    if (!_empilhado) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final alvo = _chaveResultado.currentContext;
+      if (alvo == null || !alvo.mounted) return;
+      Scrollable.ensureVisible(
+        alvo,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   void _explorar() {
     final hex = _gerador.explorar(
       numero: ++_contador,
@@ -144,6 +164,7 @@ class _ErmosPageState extends State<ErmosPage> {
       _diario.insert(0, hex);
       if (_diario.length > _limiteDiario) _diario.removeLast();
     });
+    _mostrarResultado();
   }
 
   /// Entra no próximo Hex: Tabela 4.2, navegação, custo em pontos de
@@ -247,6 +268,7 @@ class _ErmosPageState extends State<ErmosPage> {
       _diario.insert(0, hex);
       if (_diario.length > _limiteDiario) _diario.removeLast();
     });
+    _mostrarResultado();
   }
 
   void _descansar() => setState(() {
@@ -276,14 +298,18 @@ class _ErmosPageState extends State<ErmosPage> {
       _hexAtual = null;
       _achado = _gerador.gerar(tipo, _terreno, comRio: _comRio);
     });
+    _mostrarResultado();
   }
 
   void _seguir() => setState(() => _gerador.seguir(_achado!));
 
-  void _abrir(HexExplorado h) => setState(() {
-    _hexAtual = h;
-    _achado = h.achado;
-  });
+  void _abrir(HexExplorado h) {
+    setState(() {
+      _hexAtual = h;
+      _achado = h.achado;
+    });
+    _mostrarResultado();
+  }
 
   Documento _documento() =>
       ermosParaDocumento(_achado, _diario, explorados: _contador);
@@ -342,7 +368,7 @@ class _ErmosPageState extends State<ErmosPage> {
           final resultado = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _resultado(),
+              KeyedSubtree(key: _chaveResultado, child: _resultado()),
               if (_diario.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 DiarioHex(
@@ -353,7 +379,8 @@ class _ErmosPageState extends State<ErmosPage> {
               ],
             ],
           );
-          if (c.maxWidth < 900) {
+          _empilhado = c.maxWidth < 900;
+          if (_empilhado) {
             return Column(
               children: [controles, const SizedBox(height: 24), resultado],
             );

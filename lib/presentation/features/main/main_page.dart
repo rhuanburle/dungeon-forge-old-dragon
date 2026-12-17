@@ -234,10 +234,11 @@ class _Topo extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: _Marca(tamanho: 21),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            // Quebra a linha em vez de rolar de lado: no celular todas as
+            // seções ficam à vista, sem esconder Solo Dragon e Salvos.
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
+              child: Wrap(
                 children: [
                   for (final s in Secao.values)
                     InkWell(

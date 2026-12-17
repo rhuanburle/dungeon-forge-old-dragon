@@ -29,8 +29,10 @@ void main() {
       expect(find.text('Escolha o terreno do Hex e explore.'), findsOneWidget);
 
       for (var i = 0; i < 8; i++) {
-        await tester.tap(find.text('Explorar o hexágono').first);
-        await tester.pump();
+        final explorar = find.text('Explorar o hexágono').first;
+        await tester.ensureVisible(explorar);
+        await tester.tap(explorar);
+        await tester.pumpAndSettle();
       }
       expect(find.text('Diário da jornada'), findsOneWidget);
       expect(find.textContaining('Teste de Explorar 1d6: '), findsWidgets);
@@ -53,6 +55,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('no celular a tela rola até o resultado novo', (tester) async {
+    await _abrir(tester, const Size(375, 700));
+    final covil = find.widgetWithText(OutlinedButton, 'Covil');
+    await tester.ensureVisible(covil);
+    await tester.pumpAndSettle();
+    await tester.tap(covil);
+    await tester.pumpAndSettle();
+    final ficha = tester.getRect(find.byType(FichaAchado));
+    // O topo da ficha está na tela, e não lá embaixo dos controles.
+    expect(ficha.top, greaterThanOrEqualTo(0));
+    expect(ficha.top, lessThan(700));
+  });
 
   testWidgets('seguir viagem gasta pontos e anota Hex, navegação e encontro', (
     tester,

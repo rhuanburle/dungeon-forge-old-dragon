@@ -221,12 +221,15 @@ const _dy = [-1, 0, 1, 0];
   return null;
 }
 
-MapaMasmorra gerarMapaDe(ReceitaMapa r) => gerarMapa(
-  salas: r.salas,
-  porte: r.porte,
-  salasComPortaSecreta: r.secretas.toSet(),
-  semente: r.semente,
-);
+MapaMasmorra gerarMapaDe(ReceitaMapa r) => r.caverna
+    ? gerarCaverna(r.camaras, semente: r.semente)
+    : gerarMapa(
+        salas: r.salas,
+        porte: r.porte,
+        salasComPortaSecreta: r.secretas.toSet(),
+        semente: r.semente,
+        tamanhos: r.tamanhos.isEmpty ? null : r.tamanhos,
+      );
 
 /// Monta a planta de uma masmorra com [salas] salas.
 ///
@@ -238,8 +241,16 @@ MapaMasmorra gerarMapa({
   String porte = 'Média',
   Set<int> salasComPortaSecreta = const {},
   required int semente,
+  List<(int, int)>? tamanhos,
 }) {
   final r = _Sorteio(semente);
+  // Tamanho fixo de uma sala, deitado ou em pé ao acaso.
+  (int, int)? fixo(int i) {
+    if (tamanhos == null || i >= tamanhos.length) return null;
+    final (w, h) = tamanhos[i];
+    return r.chance(0.5) ? (w, h) : (h, w);
+  }
+
   final total = salas.clamp(1, 200);
   final (minLado, maxLado, maxCorredor) = switch (porte.toLowerCase()) {
     'pequena' => (2, 4, 3),
@@ -297,7 +308,8 @@ MapaMasmorra gerarMapa({
   }
 
   // Primeira sala.
-  rets.add(_Ret(0, 0, r.entre(minLado + 1, maxLado), r.entre(minLado + 1, maxLado)));
+  final t0 = fixo(0);
+  rets.add(_Ret(0, 0, t0?.$1 ?? r.entre(minLado + 1, maxLado), t0?.$2 ?? r.entre(minLado + 1, maxLado)));
   marcarSala(rets[0], 0);
 
   for (var n = 1; n < total; n++) {
@@ -344,8 +356,9 @@ MapaMasmorra gerarMapa({
         cy += _dy[dirFinal];
       }
       // (cx, cy) é a primeira célula da sala nova.
-      final w = r.entre(minLado, maxLado);
-      final h = r.entre(minLado, maxLado);
+      final tn = fixo(n);
+      final w = tn?.$1 ?? r.entre(minLado, maxLado);
+      final h = tn?.$2 ?? r.entre(minLado, maxLado);
       int nx, ny;
       switch (dirFinal) {
         case 0:
@@ -715,3 +728,222 @@ List<double> _hachura(_Sorteio r, Set<int> piso, int largura, int altura) {
   }
   return tracos;
 }
+
+// ---------------------------------------------------------------------------
+// Cavernas (Tabelas 4.16 e 4.17, Guia Ermos p. 57-58)
+// ---------------------------------------------------------------------------
+
+/// Quadrados de 1,5 m para uma medida em metros (pelo menos 1).
+int quadradosDe(double metros) {
+  final q = (metros / 1.5).round();
+  return q < 1 ? 1 : q;
+}
+
+/// Planta de uma caverna: cada câmara da Tabela 4.17 no tamanho sorteado,
+/// em quadrados de 1,5 m, ligada à câmara de onde se chega a ela. Câmaras
+/// têm contorno irregular; corredores em curva e túneis são passagens de
+/// um quadrado. O traçado é nosso; as medidas e as ramificações são do
+/// livro.
+MapaMasmorra gerarCaverna(List<CamaraPlanta> camaras, {required int semente}) {
+  final r = _Sorteio(semente);
+  final ocupado = <(int, int), int>{};
+  final celulas = <List<(int, int)>>[];
+  // Ponta de cada passagem e o rumo dela, para os filhos seguirem dali.
+  final pontas = <((int, int), int)?>[];
+
+  /// Células de uma câmara aberta, com origem em (0, 0).
+  List<(int, int)> bolha(int w, int h) {
+    if (w <= 2 || h <= 2) {
+      return [for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) (x, y)];
+    }
+    final cx = w / 2, cy = h / 2;
+    return [
+      for (var y = 0; y < h; y++)
+        for (var x = 0; x < w; x++)
+          if (_dentro(x, y, cx, cy) <= 1 + r.real() * 0.3 || (y == h ~/ 2) || (x == w ~/ 2)) (x, y),
+    ];
+  }
+
+  /// Passagem a partir de (sx, sy) no rumo [d]: reta, ou dobrando para a
+  /// esquerda ou a direita no meio.
+  (List<(int, int)>, (int, int), int) passagem(FormaCamara f, int sx, int sy, int d) {
+    final cel = <(int, int)>[];
+    var x = sx, y = sy, rumo = d;
+    final dobra = switch (f) {
+      FormaCamara.curvaEsquerda => (d + 3) % 4,
+      FormaCamara.curvaDireita => (d + 1) % 4,
+      _ => null,
+    };
+    final total = dobra == null ? 4 : 6;
+    for (var i = 0; i < total; i++) {
+      if (dobra != null && i == 3) rumo = dobra;
+      if (i > 0) {
+        x += _dx[rumo];
+        y += _dy[rumo];
+      }
+      cel.add((x, y));
+    }
+    return (cel, (x, y), rumo);
+  }
+
+  bool livre(List<(int, int)> novas, int pai) {
+    final proprio = novas.toSet();
+    for (final (x, y) in novas) {
+      if (ocupado.containsKey((x, y))) return false;
+      for (var oy = -1; oy <= 1; oy++) {
+        for (var ox = -1; ox <= 1; ox++) {
+          final v = (x + ox, y + oy);
+          if (proprio.contains(v)) continue;
+          final dono = ocupado[v];
+          if (dono != null && dono != pai) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  for (var i = 0; i < camaras.length; i++) {
+    final c = camaras[i];
+    final w = c.forma.passagem ? 1 : quadradosDe(c.largura);
+    final h = c.forma.passagem ? 1 : quadradosDe(c.comprimento);
+    List<(int, int)>? escolhidas;
+    ((int, int), int)? ponta;
+    if (i == 0 || c.pai == null) {
+      if (c.forma.passagem) {
+        final (cel, fim, rumo) = passagem(c.forma, 0, 0, 1);
+        escolhidas = cel;
+        ponta = (fim, rumo);
+      } else {
+        escolhidas = bolha(w, h);
+      }
+    } else {
+      final pai = c.pai!;
+      for (var tentativa = 0; tentativa < 400 && escolhidas == null; tentativa++) {
+        final folga = tentativa ~/ 80;
+        // Saída: a ponta da passagem do pai, ou uma borda dele ao acaso.
+        final pp = pontas[pai];
+        int sx, sy, d;
+        if (pp != null && tentativa < 40) {
+          d = tentativa < 20 ? pp.$2 : (pp.$2 + (r.chance(0.5) ? 1 : 3)) % 4;
+          sx = pp.$1.$1 + _dx[d];
+          sy = pp.$1.$2 + _dy[d];
+        } else {
+          final base = celulas[pai][r.ate(celulas[pai].length)];
+          d = r.ate(4);
+          sx = base.$1 + _dx[d];
+          sy = base.$2 + _dy[d];
+          if (ocupado[(sx, sy)] == pai) continue;
+        }
+        // Túnel curto até a câmara (as passagens já são o túnel).
+        final tunel = <(int, int)>[];
+        var tx = sx, ty = sy;
+        final comprimento = c.forma.passagem ? 0 : r.entre(1, 3) + folga;
+        for (var k = 0; k < comprimento; k++) {
+          tunel.add((tx, ty));
+          tx += _dx[d];
+          ty += _dy[d];
+        }
+        List<(int, int)> novas;
+        ((int, int), int)? novaPonta;
+        if (c.forma.passagem) {
+          final (cel, fim, rumo) = passagem(c.forma, tx, ty, d);
+          novas = cel;
+          novaPonta = (fim, rumo);
+        } else {
+          // A câmara encosta no fim do túnel pelo lado de onde ele vem.
+          final forma = bolha(w, h);
+          final int x0, y0;
+          switch (d) {
+            case 0:
+              x0 = tx - w ~/ 2;
+              y0 = ty - h + 1;
+            case 1:
+              x0 = tx;
+              y0 = ty - h ~/ 2;
+            case 2:
+              x0 = tx - w ~/ 2;
+              y0 = ty;
+            default:
+              x0 = tx - w + 1;
+              y0 = ty - h ~/ 2;
+          }
+          novas = [for (final (x, y) in forma) (x + x0, y + y0)];
+          if (!novas.contains((tx, ty))) novas.add((tx, ty));
+        }
+        final todas = [...tunel, ...novas];
+        if (livre(todas, pai)) {
+          escolhidas = novas;
+          ponta = novaPonta;
+          for (final t in tunel) {
+            ocupado[t] = i;
+          }
+        }
+      }
+      // Sem lugar perto: segue por um túnel comprido para longe de tudo.
+      if (escolhidas == null) {
+        final xs = ocupado.keys.map((k) => k.$1);
+        final x0 = xs.reduce((a, b) => a > b ? a : b) + 3;
+        final base = celulas[pai].reduce((a, b) => a.$1 >= b.$1 ? a : b);
+        for (var x = base.$1 + 1; x < x0; x++) {
+          if (!ocupado.containsKey((x, base.$2))) ocupado[(x, base.$2)] = i;
+        }
+        escolhidas = c.forma.passagem
+            ? [for (var k = 0; k < 4; k++) (x0 + k, base.$2)]
+            : [for (final (x, y) in bolha(w, h)) (x + x0, y + base.$2 - h ~/ 2)];
+        if (!escolhidas.contains((x0, base.$2))) escolhidas.add((x0, base.$2));
+        ponta = c.forma.passagem ? ((x0 + 3, base.$2), 1) : null;
+      }
+    }
+    for (final k in escolhidas) {
+      ocupado[k] = i;
+    }
+    celulas.add(escolhidas);
+    pontas.add(ponta);
+  }
+
+  // Entrada: um nicho a oeste da primeira câmara.
+  final primeira = celulas.isEmpty ? [(0, 0)] : celulas.first;
+  final entrada = primeira.reduce((a, b) => a.$1 < b.$1 || (a.$1 == b.$1 && a.$2 < b.$2) ? a : b);
+  final nicho = (entrada.$1 - 1, entrada.$2);
+  ocupado[nicho] = -1;
+
+  const margem = 2;
+  final xs = ocupado.keys.map((k) => k.$1);
+  final ys = ocupado.keys.map((k) => k.$2);
+  final minX = xs.reduce((a, b) => a < b ? a : b);
+  final minY = ys.reduce((a, b) => a < b ? a : b);
+  final maxX = xs.reduce((a, b) => a > b ? a : b);
+  final maxY = ys.reduce((a, b) => a > b ? a : b);
+  final ox = margem - minX, oy = margem - minY;
+  final largura = maxX - minX + 1 + margem * 2;
+  final altura = maxY - minY + 1 + margem * 2;
+  final piso = {for (final k in ocupado.keys) (k.$2 + oy) * largura + k.$1 + ox};
+
+  final salas = <SalaMapa>[];
+  for (var i = 0; i < celulas.length; i++) {
+    final cel = celulas[i];
+    final x0 = cel.map((k) => k.$1).reduce((a, b) => a < b ? a : b);
+    final y0 = cel.map((k) => k.$2).reduce((a, b) => a < b ? a : b);
+    final x1 = cel.map((k) => k.$1).reduce((a, b) => a > b ? a : b);
+    final y1 = cel.map((k) => k.$2).reduce((a, b) => a > b ? a : b);
+    salas.add(SalaMapa(i + 1, x0 + ox, y0 + oy, x1 - x0 + 1, y1 - y0 + 1));
+  }
+
+  return MapaMasmorra(
+    semente: semente,
+    largura: largura,
+    altura: altura,
+    salas: salas,
+    piso: piso,
+    portas: const [],
+    paredes: _paredes(piso, largura, altura, const []),
+    escada: (nicho.$1 + ox, nicho.$2 + oy, 3),
+    hachura: _hachura(r, piso, largura, altura),
+  );
+}
+
+double _dentro(int x, int y, double cx, double cy) {
+  final dx = (x + 0.5 - cx) / cx, dy = (y + 0.5 - cy) / cy;
+  return dx * dx + dy * dy;
+}
+

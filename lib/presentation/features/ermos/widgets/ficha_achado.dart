@@ -5,6 +5,7 @@ import '../../../../models/documento.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../shared/widgets/parchment.dart';
+import '../covil_page.dart';
 import '../ermos_achados.dart';
 
 /// Ficha do que o grupo encontrou no Hex.
@@ -72,6 +73,20 @@ class FichaAchado extends StatelessWidget {
                 Ilustracao(a.imagem, width: 170, height: 140),
               ],
             ),
+          if (a.plantas.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => CovilPage(achado: a)),
+              ),
+              icon: const Icon(Icons.map_outlined, size: 18),
+              label: Text(
+                a.plantas.first.caverna
+                    ? 'Explorar a caverna com mapa'
+                    : 'Explorar a masmorra com mapa',
+              ),
+            ),
+          ],
           for (final b in a.blocos) _BlocoFicha(b),
           if (a.curso != null) ...[
             const Divider(height: 32),

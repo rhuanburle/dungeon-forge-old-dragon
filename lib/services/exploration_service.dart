@@ -1,5 +1,6 @@
 import '../enums/exploration_enums.dart';
 import '../models/exploration.dart';
+import '../models/receita_mapa.dart';
 import '../utils/dice_roller.dart';
 part 'exploration/ancestral_detailed.dart';
 part 'exploration/ruins_detailed.dart';
@@ -299,19 +300,24 @@ ${tables.map((t) => '• $t').join('\n')}
   /// morador usam um 1d6 cada (uma rolagem por coluna; o livro não diz
   /// que as colunas são ligadas). As câmaras são abertas até todas as
   /// direções terminarem em "Sem saída" (p. 56).
-  Cave generateCave() => _buildCave(
-    _getCaveEntry(_dados.rollDice(1, 6)),
-    _getCaveInhabitant(_dados.rollDice(1, 6)),
-    _openCaveChambers(),
-  );
+  Cave generateCave() {
+    final entry = _getCaveEntry(_dados.rollDice(1, 6));
+    final inhabitant = _getCaveInhabitant(_dados.rollDice(1, 6));
+    final (chambers, planta) = _openCaveChambers();
+    return _buildCave(entry, inhabitant, chambers, planta);
+  }
 
   /// Caverna com linha fixa para entrada e morador (para testes). Se
   /// [inhabitantRoll] for omitido, usa a mesma linha.
-  Cave generateCaveWithRoll(int entryRoll, [int? inhabitantRoll]) => _buildCave(
-    _getCaveEntry(entryRoll),
-    _getCaveInhabitant(inhabitantRoll ?? entryRoll),
-    _openCaveChambers(),
-  );
+  Cave generateCaveWithRoll(int entryRoll, [int? inhabitantRoll]) {
+    final (chambers, planta) = _openCaveChambers();
+    return _buildCave(
+      _getCaveEntry(entryRoll),
+      _getCaveInhabitant(inhabitantRoll ?? entryRoll),
+      chambers,
+      planta,
+    );
+  }
 
   /// Caverna com uma única câmara determinística (para testes). A coluna
   /// Especial só é consultada quando o Conteúdo manda ("Jogue na coluna
@@ -328,8 +334,14 @@ ${tables.map((t) => '• $t').join('\n')}
     ]);
   }
 
-  Cave _buildCave(String entry, String inhabitant, List<String> chambers) {
+  Cave _buildCave(
+    String entry,
+    String inhabitant,
+    List<String> chambers, [
+    List<CamaraPlanta> planta = const [],
+  ]) {
     return Cave(
+      planta: planta,
       entry: entry,
       inhabitant: inhabitant,
       description: 'Caverna com entrada "$entry", habitada por $inhabitant',
@@ -346,12 +358,12 @@ Tabelas Utilizadas:
     );
   }
 
-  ({String text, bool deadEnd, int newDirections}) _cavechamber(
+  ({String text, bool deadEnd, int newDirections, FormaCamara forma, double largura, double comprimento}) _cavechamber(
     int typeRoll,
     int contentRoll,
     int specialRoll,
   ) {
-    final type = _getCaveChamberType(typeRoll);
+    final (type, forma, largura, comprimento) = _getCaveChamberType(typeRoll);
     var newDirections = 0;
     String content;
     if (contentRoll == 1) {
@@ -367,29 +379,48 @@ Tabelas Utilizadas:
       text: '• Tipo de Câmara: $type | Conteúdo: $content',
       deadEnd: contentRoll >= 5,
       newDirections: newDirections,
+      forma: forma,
+      largura: largura,
+      comprimento: comprimento,
     );
   }
 
-  List<String> _openCaveChambers({int maxChambers = 20}) {
+  /// Abre câmaras até todas as direções terminarem em "Sem saída" (4.17).
+  /// Cada câmara sai de uma direção aberta; se não for sem saída, segue
+  /// por uma direção, e a encruzilhada abre mais 1d3. Devolve o texto de
+  /// cada câmara e a planta, com a câmara de onde se chega a cada uma.
+  (List<String>, List<CamaraPlanta>) _openCaveChambers({int maxChambers = 20}) {
     final chambers = <String>[];
-    var openDirections = 1;
-    while (openDirections > 0 && chambers.length < maxChambers) {
+    final planta = <CamaraPlanta>[];
+    final abertas = <int?>[null];
+    while (abertas.isNotEmpty && chambers.length < maxChambers) {
+      final pai = abertas.removeLast();
       final chamber = _cavechamber(
         _dados.rollDice(1, 6),
         _dados.rollDice(1, 6),
         _dados.rollDice(1, 6),
       );
+      final indice = chambers.length;
       chambers.add(chamber.text);
-      if (chamber.deadEnd) openDirections--;
-      openDirections += chamber.newDirections;
+      planta.add(CamaraPlanta(
+        pai: pai,
+        forma: chamber.forma,
+        largura: chamber.largura,
+        comprimento: chamber.comprimento,
+      ));
+      if (!chamber.deadEnd) abertas.add(indice);
+      for (var k = 0; k < chamber.newDirections; k++) {
+        abertas.add(indice);
+      }
     }
+    final openDirections = abertas.length;
     if (openDirections > 0) {
       chambers.add(
         '• ${openDirections == 1 ? 'Ainda há 1 passagem' : 'Ainda há $openDirections passagens'} '
         'por explorar.',
       );
     }
-    return chambers;
+    return (chambers, planta);
   }
 
   /// Gera toca (Tabelas 4.18, 4.19 e 4.20, Guia Ermos p. 58-59).
@@ -1972,30 +2003,32 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
   String _monstros(int n, String singular) =>
       _qtd(n, singular, _pluralDeMonstro[singular] ?? singular);
 
-  String _getCaveChamberType(int roll) {
+  /// Coluna Tipo de Câmara da 4.17: o texto e a forma com as medidas em
+  /// metros, para a planta.
+  (String, FormaCamara, double, double) _getCaveChamberType(int roll) {
     switch (roll) {
       case 1:
         final width = _dados.rollDice(1, 10) + 10;
         final length = _dados.rollDice(1, 10) + 10;
-        return 'Câmara larga ($width x $length metros)';
+        return ('Câmara larga ($width x $length metros)', FormaCamara.larga, width.toDouble(), length.toDouble());
       case 2:
         // 1d6+1 x 1d6+1 metros: duas rolagens (Guia Ermos p. 58).
         final width = _dados.rollDice(1, 6) + 1;
         final length = _dados.rollDice(1, 6) + 1;
-        return 'Câmara pequena ($width x $length metros)';
+        return ('Câmara pequena ($width x $length metros)', FormaCamara.pequena, width.toDouble(), length.toDouble());
       case 3:
-        return 'Corredor em curva para a esquerda (1 metro de diâmetro)';
+        return ('Corredor em curva para a esquerda (1 metro de diâmetro)', FormaCamara.curvaEsquerda, 1.0, 1.0);
       case 4:
-        return 'Corredor em curva para a direita (1 metro de diâmetro)';
+        return ('Corredor em curva para a direita (1 metro de diâmetro)', FormaCamara.curvaDireita, 1.0, 1.0);
       case 5:
         final width = _dados.rollDice(1, 6) + 2;
-        return 'Túnel estreito (${width * 10} cm de largura)';
+        return ('Túnel estreito (${width * 10} cm de largura)', FormaCamara.tunelEstreito, width / 10, 1.0);
       case 6:
         final height = _dados.rollDice(1, 6) + 2;
-        return 'Túnel baixo (${height * 10} cm de altura)';
+        return ('Túnel baixo (${height * 10} cm de altura)', FormaCamara.tunelBaixo, 1.0, 1.0);
       default:
         final size = _dados.rollDice(1, 6) + 1;
-        return 'Câmara pequena ($size x $size metros)';
+        return ('Câmara pequena ($size x $size metros)', FormaCamara.pequena, size.toDouble(), size.toDouble());
     }
   }
 

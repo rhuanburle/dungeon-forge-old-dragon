@@ -1,4 +1,5 @@
 import '../enums/exploration_enums.dart';
+import 'receita_mapa.dart';
 
 /// Modelo para resultado de exploração de hex
 class ExplorationResult {
@@ -202,12 +203,16 @@ class Cave {
   /// Câmaras abertas até todas as direções terminarem em "Sem saída" (4.17).
   final List<String> chambers;
 
+  /// Forma, medidas e ligação de cada câmara, para desenhar a planta.
+  final List<CamaraPlanta> planta;
+
   const Cave({
     required this.entry,
     required this.inhabitant,
     required this.description,
     this.chamberDetails,
     this.chambers = const [],
+    this.planta = const [],
   });
 }
 

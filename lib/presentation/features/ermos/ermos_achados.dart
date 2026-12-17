@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import '../../../constants/image_path.dart';
 import '../../../data/monstros_lb3.dart';
 import '../../../enums/exploration_enums.dart';
 import '../../../models/documento.dart';
 import '../../../models/exploration.dart';
+import '../../../models/receita_mapa.dart';
 import '../../../services/exploration_service.dart';
 
 /// Vinheta de cada terreno do Hex.
@@ -72,6 +75,13 @@ class Achado {
   /// O rio ou a estrada acabou (lago, ermo, ruína, aldeia).
   bool encerrado = false;
 
+  /// Planta de cada nível de um covil que dá para explorar como masmorra
+  /// (masmorra da 4.14 ou caverna da 4.16); vazia nos demais achados.
+  final List<ReceitaMapa> plantas;
+
+  /// Ocupação do covil (Tabela 4.13), para o dono voltar no relógio.
+  final LairOccupation? ocupacao;
+
   Achado({
     required this.tipo,
     required this.titulo,
@@ -81,6 +91,8 @@ class Achado {
     this.marcadores = const [],
     this.blocos = const [],
     this.curso,
+    this.plantas = const [],
+    this.ocupacao,
   });
 
   Map<String, dynamic> toJson() => {
@@ -96,6 +108,8 @@ class Achado {
     'curso': curso?.name,
     'trechos': trechos,
     'encerrado': encerrado,
+    if (plantas.isNotEmpty) 'plantas': [for (final p in plantas) p.toJson()],
+    if (ocupacao != null) 'ocupacao': ocupacao!.name,
   };
 
   factory Achado.fromJson(Map<String, dynamic> j) {
@@ -115,6 +129,13 @@ class Achado {
       curso: j['curso'] == null
           ? null
           : RiversRoadsIslandsType.values.byName(j['curso'] as String),
+      plantas: [
+        for (final p in j['plantas'] as List? ?? const [])
+          ReceitaMapa.fromJson(_mapaJson(p)),
+      ],
+      ocupacao: j['ocupacao'] == null
+          ? null
+          : LairOccupation.values.byName(j['ocupacao'] as String),
     );
     a.trechos.addAll([for (final t in j['trechos'] as List) t as String]);
     a.encerrado = j['encerrado'] as bool;
@@ -332,6 +353,8 @@ class GeradorDeAchados {
       marcadores: a.marcadores,
       blocos: [for (final b in a.blocos) comFicha(b)],
       curso: a.curso,
+      plantas: a.plantas,
+      ocupacao: a.ocupacao,
     );
   }
 
@@ -431,6 +454,11 @@ class GeradorDeAchados {
   // Covis (tabelas 4.13 a 4.24)
   // -------------------------------------------------------------------------
 
+  /// Semente do traçado da planta: fora dos dados, para não mudar as
+  /// rolagens das tabelas.
+  final _tracado = Random();
+  int _semente() => _tracado.nextInt(1 << 30);
+
   Achado covil(HexTerrain terreno) {
     final (tipoDoCovil, ocupacaoDoCovil) = servico.lairTypeAndOccupation(
       servico.dados.rollDice(1, 6),
@@ -455,6 +483,8 @@ class GeradorDeAchados {
           resumo: 'Entrada: ${d.entry.toLowerCase()}.',
           imagem: base.imagem,
           terreno: terreno,
+          ocupacao: ocupacaoDoCovil,
+          plantas: plantasDaMasmorra(d.roomDetails ?? '', _semente),
           marcadores: [
             ('${d.floors}', _qtd(d.floors, 'nível', 'níveis')),
             ('${d.rooms}', _qtd(d.rooms, 'sala', 'salas')),
@@ -489,6 +519,17 @@ class GeradorDeAchados {
           resumo: 'Habitada por ${c.inhabitant}.',
           imagem: base.imagem,
           terreno: terreno,
+          ocupacao: ocupacaoDoCovil,
+          plantas: [
+            if (c.planta.isNotEmpty)
+              ReceitaMapa(
+                salas: c.planta.length,
+                porte: 'Média',
+                secretas: const [],
+                semente: _semente(),
+                camaras: c.planta,
+              ),
+          ],
           marcadores: [
             (
               '${c.chambers.where((t) => !t.contains('por explorar')).length}',
@@ -791,3 +832,46 @@ class GeradorDeAchados {
 
 String _maiuscula(String s) =>
     s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+/// Tamanho, em quadrados de 1,5 m, de cada Tipo de Sala da Tabela 4.15. O
+/// livro não dá medidas: são as nossas, só para a planta.
+const tamanhosDaTabela415 = {
+  'Sala quadrada normal': (4, 4),
+  'Corredor reto': (1, 6),
+  'Corredor em curva para a esquerda': (1, 5),
+  'Corredor em curva para a direita': (1, 5),
+  'Sala retangular': (4, 6),
+  'Grande salão': (7, 9),
+};
+
+/// Uma planta por nível da masmorra da 4.14, a partir das linhas da 4.15
+/// ("Nível 1, Sala 2: tipo; conteúdo: ...; ocorrência: ..."). Porta
+/// secreta na ocorrência põe a porta secreta naquela sala.
+List<ReceitaMapa> plantasDaMasmorra(String salas, int Function() semente) {
+  final linha = RegExp(r'^Nível (\d+), Sala (\d+): ([^;]+); (.*)$');
+  final porNivel = <int, List<(String, bool)>>{};
+  for (final l in salas.split('\n')) {
+    final m = linha.firstMatch(l.trim());
+    if (m == null) continue;
+    porNivel.putIfAbsent(int.parse(m.group(1)!), () => []).add((
+      m.group(3)!,
+      m.group(4)!.contains('Porta secreta'),
+    ));
+  }
+  return [
+    for (final nivel in porNivel.keys.toList()..sort())
+      ReceitaMapa(
+        salas: porNivel[nivel]!.length,
+        porte: 'Média',
+        secretas: [
+          for (var i = 0; i < porNivel[nivel]!.length; i++)
+            if (porNivel[nivel]![i].$2) i + 1,
+        ],
+        semente: semente(),
+        tamanhos: [
+          for (final (tipo, _) in porNivel[nivel]!)
+            tamanhosDaTabela415[tipo] ?? (4, 4),
+        ],
+      ),
+  ];
+}

@@ -188,3 +188,20 @@ Arquivos de trabalho: `(arquivo de trabalho local)` (script de comparação, liv
 - Os grupos de humanos (A13.11) rolam a composição do Apêndice VI (p. 180 a 191). A decisão antiga de "Grupo (tamanho no LB3)" não vale mais.
 - As tabelas do Apêndice XIII (LB3 p. 213 a 219) são as mesmas A13. O número da célula continua valendo para o encontro, e em 89 das 166 criaturas ele não é o X da entrada.
 - Subterrâneo: o seletor "Encontros" escolhe a frequência da p. 213, comuns a cada 2 turnos, incomuns a cada 3 e raros a cada 4. O dado continua 1 em 1d6, 1-2 com barulho ou luz.
+
+## Revisão de 17/12/2026 (branch `correcoes-review`)
+- **Documento** (88e04c9): leva os testes de encontro da tela e quem apareceu em cada teste positivo. Os encontros anteriores só mostram o terreno quando ele é diferente da tabela usada.
+- **Grupos pequenos do LB3** (Elfos, Anões, Halflings, Gnomos e Berserkers; 88e04c9): sempre 1 Líder.
+  - Com 1-2 em 1d6, um aventureiro (Elfo, Anão ou Halfling) lidera no lugar dele.
+  - Nomes no plural quando há mais de um.
+- **Com as tabelas A13 na masmorra** (e5f4213): o Líder é um só e as três posições não repetem a criatura.
+- **Aproximação no cartão e no documento** (e3c690e):
+  - Distância pelo terreno (LB2 p.84): Subterrâneo 1d6 × 3 m; Planícies, Colinas, Geleiras, Desertos e Oceanos 4d6 × 10 m; Montanhas, Florestas e Pântanos 1d6 × 10 m. Qualquer Habitat e Extraplanar ficam a critério do Mestre.
+  - Surpresa: 1d6 para cada lado, surpreso com 1-2, ou 1-3 se o outro lado estava escondido (LB1 p.80).
+  - Reação: 2d6 na Tabela 6.15 (LB2 p.84). O Carisma do porta-voz não entra no total; o texto lembra de somá-lo.
+- **Ermos** (374dbab): cada Hex adentrado na viagem faz o teste da Tabela 3.1, com a periculosidade vinda da Tabela 4.2. O oceano não tem dado na 3.1 e fica sem teste.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1128 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

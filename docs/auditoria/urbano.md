@@ -82,3 +82,20 @@ Sussurro, Especialidade literal, dado fora da folha, nível da água, rótulos e
   todas as tabelas, entradas por página, geradores determinísticos com dublê de DiceRoller, 300 sementes,
   frase do Sussurro em todas as combinações das pistas, página com todos os botões em dois tamanhos).
 - LLM local: nada delegado (transcrição exata de tabelas não é verificável barato com modelo de 9b).
+
+## Revisão de 17/12/2026 (branch `correcoes-review`)
+- **Textos próprios com o sentido do livro** (644c369):
+  - as consequências do Sussurro viraram substantivos ("o que pode levar à ruína do comércio");
+  - o Status 1 da localidade diz que as gangues mandam;
+  - o bandido campeão da Emboscada é um dos atacantes.
+- **Regras** (1ed71d7):
+  - Enxurrada nas galerias com a chance de afogamento do LB1 p.69: 1-2 em 1d6, mais 1 sobrecarregado, mais 1 de armadura pesada.
+  - Grupo perdido nas galerias: "Perdido!" liga o estado, "Acesso" o desliga, e com o grupo perdido o Acesso não vira Atalho.
+  - Rumores da mesma noite sem repetição.
+  - Quantidades da construção abandonada resolvidas dentro do texto, ex.: "1d4 (3)".
+- **Fora do escopo**: a distância de encontro nas ruas (LB2 p.84: 1d6 × 3 m de dia, 1d6 × 10 m à noite) não entrou, porque Cidades não tem cartão de encontro. Ela já está em `AproximacaoDoEncontro`, se um dia entrar.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1128 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

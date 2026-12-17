@@ -344,3 +344,25 @@ Resultado: 389 testes da área passando. `flutter analyze` não acusa nada nos a
 - Os nomes já batiam com o LB3: Gigante do Fogo, Gigante do Gelo, Golem de Ferro, Pudim Negro, Homem Lagarto. A Aranha Caçadora Gigante é a "Aranha Caçadora" da p. 114, e a ficha mostra o nome do livro.
 - "Bárbaros" do acampamento são os Nômades (p. 189): o livro diz que eles "muitas vezes" são chamados de Bárbaros, e a tribo deles tem os mesmos 3d10x10.
 - A Aranha Peluda Gigante da 4.19 não tem entrada. O LB3 descreve a Aranha Caçadora como peluda, mas a 4.19 traz as duas aranhas, então a peluda ficou sem página.
+
+## Revisão de 17/12/2026 (branch `correcoes-review`)
+- **Contagem, fichas e tribo** (a13783d):
+  - o documento conta todos os Hex da sessão e avisa os que ficaram fora do diário;
+  - "Habitantes" ganhou ficha do LB3;
+  - os especiais zerados da tribo saem do texto;
+  - o covil usa o tipo no singular no título.
+- **Sessão guardada** (337f29c): diário, Hex aberto, achado e o dia de viagem voltam depois de recarregar.
+- **Seguir viagem** (374dbab):
+  - Próximo Hex pela Tabela 4.2 (p.47), conferida coluna a coluna. Com 1-3 repete o terreno, menos a Geleira tropical, que vira Pântano. Com 4 a periculosidade fica igual, com 5 cai e com 6 sobe.
+  - Navegação livre: 2d6 com os redutores da Tabela 2.3 e o desvio do diagrama (p.24), usando o terreno do Hex adentrado, como no exemplo da p.23.
+  - Custo da Tabela 2.2 (p.20), com trilha −1 e estrada −2 (mínimo 1) e marcha pela metade (p.21).
+  - Pontos do dia, descanso de 1 ponto (2 depois de marchar) e exaustão a partir da metade (p.22).
+  - Teste de encontro da Tabela 3.1 e Teste de Explorar gratuito em cada Hex (p.45-46).
+  - Sem pontos, o Hex sorteado fica guardado para o dia seguinte.
+- **Dados injetados** (37d6225): o `ExplorationService` recebe um `DiceRoller`. Com `DiceRoller.withSeed`, a mesma semente repete os achados de todos os tipos.
+- **Fora do escopo**: as ações Explorar (dobro do custo), Forragear, Caçar, Pescar, Procurar Água e Reorientar da Tabela 4.1 (p.46) não têm botão. O clima do dia (Tabelas 1.1 a 1.3) também não é rolado.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1128 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

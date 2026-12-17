@@ -271,3 +271,26 @@ Decisões aplicadas: fonte = Livro I (9.1/9.2/9.3/A1.1); bônus +1 armadilha / +
 - **Tabelas A13.** O Novo Monstro e os ocupantes tirados das A13 mostram a rolagem da célula ("Orc, 2d4: 5"). Vale o número da tabela (LB3 p. 213), que nem sempre é o X da entrada.
 - **Frequência.** A p. 213 manda testar a cada 2, 3 ou 4 turnos conforme os encontros sejam comuns, incomuns ou raros, sem dar raridade por monstro. O seletor ficou na página de Encontros, no Subterrâneo, e não na ficha da masmorra.
 - Testes em `test/data/monstros_lb3_uso_test.dart`.
+
+## Revisão de 17/12/2026 (branch `correcoes-review`)
+- **Porte e código morto** (a90663c): o porte segue o número de salas. Fora das faixas da tabela, até 10 salas é Pequena, até 13 Média, e acima disso Grande. Saíram `toDto`, `regenerateOccupants` e o `TreasureDto`.
+- **Edições do Mestre** (e5f4213):
+  - trocar ocupante ou líder muda as salas, o rumor e a "Ficha";
+  - Porta Secreta posta ou tirada muda a planta;
+  - o .dd2vtt sai sem o "S" (LB1 p.148);
+  - o PDF respeita 4096 px.
+- **Sessão guardada** (337f29c): masmorra, mapa, edições, sala atual e ajustes voltam depois de recarregar.
+- **Relógio de turnos** (27f8c2c, LB1 p.72-73):
+  - teste de errante a cada 2 turnos; o monstro fica a critério do Mestre;
+  - tocha de 6 turnos e lanterna de 24;
+  - descanso a cada 5 turnos, com exaustão.
+- **Sala principal** (9f5071f, LB1 p.144):
+  - é a sala com mais corredores até a entrada, já que o livro pede caminho longo entre as duas;
+  - o mapa marca com um anel e o cartão diz que o Líder pode estar ali;
+  - o documento leva a linha "Sala principal" e o Líder na sala.
+  - A escolha pelo grafo é do app: o livro só diz para destacá-la.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1128 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

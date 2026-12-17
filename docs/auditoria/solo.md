@@ -211,3 +211,26 @@ Uma coluna nunca pode ficar vazia. Depois de A1 e A2, sortear A3 deve migrar par
 ## 7. Livro III (Monstros & Inimigos)
 
 - Cada encontro das tabelas A5.x mostra a página do LB3, na tela como nota da linha Encontro e no documento como linha "Ficha". O Minotauro está na p. 133, e os 22 nomes da coluna estão no índice.
+
+## Revisão de 17/12/2026 (branch `correcoes-review`)
+
+O Solo Dragon segue sem ser cópia fiel do Apêndice V. Continuam como escolha de design, e não como erro:
+- a investigação automática ao entrar numa câmara;
+- o caminho linear de cômodo em cômodo;
+- os ajudantes;
+- a leitura "b" da A5.6.
+
+Nesta rodada só entraram correções de coerência e recursos da mesa:
+- **Quadro de rumores sem trecho repetido** (6e4b119): um trecho que se repete na coluna é rolado de novo, para o quadro não ter duas linhas iguais.
+- **Ficha do monstro errante** (6e4b119): o turno com errante traz a página do LB3, como o encontro do cômodo.
+- **Confirmação antes de outra masmorra** (6e4b119): com cômodos explorados e a aventura em andamento, o botão da capa pergunta antes de descartar.
+- **Aventura guardada no navegador** (337f29c): quadro, cômodos, diário, Câmara Final, grupo e relógio voltam depois de recarregar a página. O JSON tem versão.
+- **Relógio de turnos** (27f8c2c, LB1 p.72-73):
+  - errante a cada 2 turnos, com 1 em 1d6, ou 1-2 com luz ou barulho;
+  - tocha de 6 turnos e lanterna de 24;
+  - 1 turno de descanso a cada 5, com aviso de exaustão.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1128 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

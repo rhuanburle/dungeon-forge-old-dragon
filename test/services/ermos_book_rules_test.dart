@@ -91,7 +91,11 @@ void main() {
     });
 
     test('Hobgoblins: especiais por nome (Guia Ermos p. 61)', () {
-      final tribe = service.generateTribeWithRoll(HexTerrain.ocean, 2);
+      var tribe = service.generateTribeWithRoll(HexTerrain.ocean, 2);
+      // Com menos de 25 membros Montado e Campeão dão zero e não aparecem.
+      for (var i = 0; i < 200 && tribe.members < 25; i++) {
+        tribe = service.generateTribeWithRoll(HexTerrain.ocean, 2);
+      }
       expect(tribe.type, 'Hobgoblin');
       expect(tribe.specialDescription, contains('Batedor: '));
       expect(tribe.specialDescription, contains('Montado: '));

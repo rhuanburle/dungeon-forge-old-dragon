@@ -819,7 +819,13 @@ void _verifyTribeMemberCalculations(Tribe tribe) {
   for (final entry in specials.entries) {
     final count = m ~/ entry.value;
     total += count;
-    expect(tribe.specialDescription, contains('${entry.key}: $count'));
+    // Especial zerado não aparece (tribo pequena não chega a nenhum).
+    expect(
+      tribe.specialDescription,
+      count > 0
+          ? contains('${entry.key}: $count')
+          : isNot(contains('${entry.key}:')),
+    );
   }
   expect(tribe.special, total);
 }

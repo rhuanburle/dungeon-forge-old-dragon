@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../models/documento.dart';
 import '../../../models/receita_mapa.dart';
 import '../../../services/download/baixar.dart';
 import '../../../services/exportacao.dart';
@@ -23,6 +25,10 @@ class PainelMapa extends StatefulWidget {
   /// O Mestre mudou a iluminação da mesa virtual; nulo guarda só na tela.
   final ValueChanged<ReceitaMapa>? aoMudarReceita;
 
+  /// Texto de cada sala pelo número, para o diário do Foundry. Só é lido
+  /// na hora de baixar.
+  final Map<int, Bloco> Function()? textoDasSalas;
+
   const PainelMapa({
     super.key,
     required this.receita,
@@ -31,6 +37,7 @@ class PainelMapa extends StatefulWidget {
     this.aoTocarSala,
     this.aoRefazer,
     this.aoMudarReceita,
+    this.textoDasSalas,
   });
 
   @override
@@ -84,16 +91,18 @@ class _PainelMapaState extends State<PainelMapa> {
       final ppq = pixelsPorQuadrado(_mapa);
       final png = await mapaPng(_mapa, pixels: ppq, paraJogadores: vtt || foundry);
       if (foundry) {
+        final texto = mapaFoundryTexto(
+          _mapa,
+          titulo: widget.titulo,
+          png: png,
+          pixelsPorQuadrado: ppq,
+          iluminacao: _iluminacao,
+          salas: widget.textoDasSalas?.call() ?? const {},
+        );
         baixarArquivo(
-          Exportacao.nomeArquivo('${widget.titulo} foundry', 'zip'),
-          pacoteFoundry(
-            _mapa,
-            titulo: widget.titulo,
-            png: png,
-            pixelsPorQuadrado: ppq,
-            iluminacao: _iluminacao,
-          ),
-          'application/zip',
+          Exportacao.nomeArquivo('${widget.titulo} foundry', 'json'),
+          utf8.encode(texto),
+          'application/json',
         );
       } else if (vtt) {
         final texto = mapaUniversalVttTexto(
@@ -120,6 +129,18 @@ class _PainelMapaState extends State<PainelMapa> {
     } finally {
       if (mounted) setState(() => _baixando = false);
     }
+  }
+
+  Future<void> _copiarMacro() async {
+    final mensageiro = ScaffoldMessenger.of(context);
+    await Clipboard.setData(const ClipboardData(text: macroImportarFoundry));
+    mensageiro.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Macro copiada. No Foundry, crie uma macro do tipo Script e cole.',
+        ),
+      ),
+    );
   }
 
   void _toque(Offset local, double c) {
@@ -209,7 +230,11 @@ class _PainelMapaState extends State<PainelMapa> {
               ),
               OutlinedButton(
                 onPressed: _baixando ? null : () => _baixar(vtt: true, foundry: true),
-                child: const Text('Baixar cena do Foundry'),
+                child: const Text('Baixar para o Foundry'),
+              ),
+              TextButton(
+                onPressed: _copiarMacro,
+                child: const Text('Copiar macro do Foundry'),
               ),
             ],
           ),
@@ -256,10 +281,12 @@ class _PainelMapaState extends State<PainelMapa> {
             '.dd2vtt leva a imagem, as paredes, as portas, as colunas e as '
             'luzes; no Foundry, importe com o módulo Universal Battlemap '
             'Importer, e a porta secreta vem como parede até o grupo '
-            'encontrá-la. A cena do Foundry (v12 e v13) vem num zip com a '
-            'imagem: ponha a imagem na pasta $pastaNoFoundry dos dados do '
-            'Foundry, crie uma cena vazia e use Importar dados com o JSON. '
-            'Nela a porta secreta já é porta secreta.',
+            'encontrá-la. Para o Foundry (v12 e v13) sem módulo: na primeira '
+            'vez, copie a macro e cole numa macro nova do tipo Script. A cada '
+            'mapa, execute a macro e escolha o arquivo baixado em "Baixar '
+            'para o Foundry": ela cria a cena, com a porta secreta já como '
+            'porta secreta, e um diário com o texto de cada sala, ligado a um '
+            'alfinete no mapa. Diário e alfinetes ficam só para o Mestre.',
             style: tema.textTheme.bodySmall,
           ),
         ],

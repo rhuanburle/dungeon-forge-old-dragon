@@ -12,6 +12,7 @@ import '../../../models/receita_mapa.dart';
 import '../../../models/room.dart';
 import '../../../services/dungeon_generator_refactored.dart';
 import '../../../services/mapa/mapa_masmorra.dart';
+import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/relogio_turnos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
@@ -720,6 +721,7 @@ class _DungeonPageState extends State<DungeonPage> {
             () => _receita = _receita.comSemente(_sorteio.nextInt(1 << 30)),
           ),
           aoMudarReceita: (r) => setState(() => _receita = r),
+          textoDasSalas: () => salasDoDocumento(_documento().blocos),
         ),
         const SizedBox(height: 24),
         TituloSecao(

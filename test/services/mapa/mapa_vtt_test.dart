@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:archive/archive.dart';
 import 'package:dungeon_forge/models/documento.dart';
 import 'package:dungeon_forge/models/receita_mapa.dart';
 import 'package:dungeon_forge/services/mapa/mapa_masmorra.dart';
@@ -120,17 +119,69 @@ void main() {
       expect(luz['config']['bright'], 9.0);
     });
 
-    test('o zip do Foundry leva a imagem e a cena que aponta para ela', () {
+    test('texto das salas: masmorra, covil por nível e caverna', () {
+      final masmorra = salasDoDocumento(const [
+        Bloco('A masmorra', campos: [Campo.bruto('Sala principal', 'Sala 2')]),
+        Bloco('Sala 1: Vazia', campos: [Campo.bruto('Ar', 'Frio')]),
+        Bloco('Sala 2, sala principal: Covil', campos: [Campo.bruto('Líder', 'Ogro')]),
+      ]);
+      expect(masmorra.keys, [1, 2]);
+      expect(masmorra[2]!.titulo, 'Sala 2, sala principal: Covil');
+
+      final covil = salasDoDocumento(const [
+        Bloco('Salas', paragrafos: [
+          'Nível 1, Sala 1: quarto; conteúdo: nada',
+          'Nível 2, Sala 1: templo; conteúdo: ídolo',
+          'Nível 2, Sala 2: cela; conteúdo: preso',
+        ]),
+      ], nivel: 2);
+      expect(covil.keys, [1, 2]);
+      expect(covil[1]!.titulo, 'Sala 1');
+      expect(covil[1]!.paragrafos, ['Templo; conteúdo: ídolo']);
+
+      final caverna = salasDoDocumento(const [
+        Bloco('Câmaras', paragrafos: ['Câmara 1: Larga.', 'Ainda há 2 câmaras por explorar.']),
+      ]);
+      expect(caverna.keys, [1]);
+      expect(caverna[1]!.paragrafos, ['Larga.']);
+    });
+
+    test('arquivo do Foundry: imagem, cena e uma página com alfinete por sala', () {
       final m = mapa();
-      final zip = ZipDecoder().decodeBytes(
-        pacoteFoundry(m, titulo: 'Cripta do Rei', png: const [7, 8, 9], pixelsPorQuadrado: 70),
+      final salas = {
+        1: const Bloco('Sala 1: Vazia', campos: [Campo.bruto('Ar', 'Frio <úmido> & "pesado"')]),
+        3: const Bloco('Sala 3', paragrafos: ['Ossos.']),
+      };
+      final dados = jsonDecode(
+        mapaFoundryTexto(
+          m,
+          titulo: 'Cripta do Rei',
+          png: const [7, 8, 9],
+          pixelsPorQuadrado: 70,
+          iluminacao: const IluminacaoVtt(escura: true, salasComLuz: {2}),
+          salas: salas,
+        ),
+      ) as Map<String, dynamic>;
+      expect(dados['formato'], formatoFoundry);
+      expect(dados['pasta'], pastaNoFoundry);
+      expect(dados['imagem']['nome'], 'cripta-do-rei-${m.semente}.png');
+      expect(base64Decode(dados['imagem']['png'] as String), [7, 8, 9]);
+      expect(dados['cena']['name'], 'Cripta do Rei');
+      expect(dados['cena']['walls'], isNotEmpty);
+      expect(dados['cena']['lights'], hasLength(1));
+      expect(dados['diario'], 'Cripta do Rei');
+
+      final lista = dados['salas'] as List;
+      expect([for (final s in lista) s['nome']], ['Sala 1: Vazia', 'Sala 3']);
+      final sala3 = m.salas.firstWhere((s) => s.numero == 3);
+      expect(lista[1]['x'], (sala3.centroX * 70).round());
+      expect(lista[1]['y'], (sala3.centroY * 70).round());
+      expect(
+        lista[0]['html'],
+        '<p><strong>Ar:</strong> Frio &lt;úmido&gt; &amp; &quot;pesado&quot;</p>',
       );
-      final nomes = [for (final f in zip.files) f.name];
-      expect(nomes, ['cripta-do-rei.png', 'cripta-do-rei-cena-foundry.json']);
-      expect(zip.files.first.content, [7, 8, 9]);
-      final cena = jsonDecode(utf8.decode(zip.files.last.content)) as Map<String, dynamic>;
-      expect(cena['background']['src'], 'dungeon-forge/cripta-do-rei.png');
-      expect(cena['name'], 'Cripta do Rei');
+      // A macro lê a mesma marca que o arquivo leva.
+      expect(macroImportarFoundry, contains('"$formatoFoundry"'));
     });
 
     test('a receita guarda a iluminação e lê a de antes dela', () {

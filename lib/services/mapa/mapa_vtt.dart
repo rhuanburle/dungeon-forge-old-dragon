@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:archive/archive.dart';
 
+import '../../models/documento.dart';
 import '../exportacao.dart';
 import 'mapa_masmorra.dart';
 
@@ -147,10 +147,10 @@ List<Parede> paredesSemSecretas(MapaMasmorra m) {
   return saida;
 }
 
-/// Cena do Foundry VTT (v12 e v13) para "Importar dados" numa cena vazia:
-/// paredes, portas comuns e secretas, colunas, grade de 1,5 m e, na
-/// masmorra escura, as luzes das salas marcadas. A imagem não vai dentro:
-/// [imagem] é o caminho dela nos dados do Foundry.
+/// Cena do Foundry VTT (v12 e v13): paredes, portas comuns e secretas,
+/// colunas, grade de 1,5 m e, na masmorra escura, as luzes das salas
+/// marcadas. A imagem não vai dentro: [imagem] é o caminho dela nos dados
+/// do Foundry.
 Map<String, dynamic> cenaFoundry(
   MapaMasmorra m, {
   required String nome,
@@ -218,33 +218,187 @@ Map<String, dynamic> cenaFoundry(
   };
 }
 
-/// Pasta dos dados do Foundry onde o Mestre põe a imagem do mapa.
+/// Texto de cada sala, pelo número dela no mapa. Lê as salas da masmorra
+/// (blocos "Sala 3: ..."), as do covil (parágrafos "Nível 1, Sala 3: ...",
+/// só as do [nivel]) e as câmaras da caverna ("Câmara 3: ...").
+Map<int, Bloco> salasDoDocumento(List<Bloco> blocos, {int nivel = 1}) {
+  final saida = <int, Bloco>{};
+  final cabeca = RegExp(r'^(?:Sala|Câmara) (\d+)\b');
+  final linha = RegExp(r'^((?:Sala|Câmara) (\d+)):\s*(.*)$', dotAll: true);
+  for (final b in blocos) {
+    final m = cabeca.firstMatch(b.titulo);
+    if (m != null) {
+      saida[int.parse(m.group(1)!)] = b;
+      continue;
+    }
+    if (b.titulo != 'Salas' && b.titulo != 'Câmaras') continue;
+    final doNivel = 'Nível $nivel, ';
+    for (var p in b.paragrafos) {
+      if (p.startsWith('Nível ')) {
+        if (!p.startsWith(doNivel)) continue;
+        p = p.substring(doNivel.length);
+      }
+      final l = linha.firstMatch(p);
+      if (l == null) continue;
+      final resto = l.group(3)!;
+      saida[int.parse(l.group(2)!)] = Bloco(
+        l.group(1)!,
+        paragrafos: [
+          if (resto.isNotEmpty) resto[0].toUpperCase() + resto.substring(1),
+        ],
+      );
+    }
+  }
+  return saida;
+}
+
+String _html(String t) => t
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\n', '<br>');
+
+/// Página do diário do Foundry com o texto de uma sala.
+String blocoEmHtml(Bloco b) => [
+  for (final c in b.campos)
+    if (c.valor.trim().isNotEmpty)
+      '<p><strong>${_html(c.rotulo)}:</strong> ${_html(c.valor)}</p>',
+  for (final p in b.paragrafos) '<p>${_html(p)}</p>',
+].join('\n');
+
+/// Pasta dos dados do Foundry onde vai a imagem do mapa.
 const pastaNoFoundry = 'dungeon-forge';
 
-/// Zip com a imagem para os jogadores e a cena do Foundry que aponta para
-/// ela em [pastaNoFoundry].
-List<int> pacoteFoundry(
+/// Marca do arquivo que a [macroImportarFoundry] lê.
+const formatoFoundry = 'dungeon-forge-foundry';
+
+/// Arquivo único para o Foundry (v12 e v13): a imagem para os jogadores,
+/// a cena (paredes, portas comuns e secretas, colunas, grade de 1,5 m e
+/// luzes) e o texto das [salas], que vira um diário com uma página por
+/// sala e um alfinete em cada uma, como no One Page Dungeon.
+///
+/// Quem importa é a [macroImportarFoundry]. O texto não cabe no .dd2vtt,
+/// e "Importar dados" daria outro id ao diário, deixando os alfinetes sem
+/// a página deles.
+Map<String, dynamic> mapaFoundry(
   MapaMasmorra m, {
   required String titulo,
   required List<int> png,
   required int pixelsPorQuadrado,
   IluminacaoVtt iluminacao = const IluminacaoVtt(),
+  Map<int, Bloco> salas = const {},
 }) {
-  final imagem = Exportacao.nomeArquivo(titulo, 'png');
-  final cena = cenaFoundry(
+  final q = pixelsPorQuadrado;
+  return {
+    'formato': formatoFoundry,
+    'versao': 1,
+    'pasta': pastaNoFoundry,
+    // A semente no nome: duas masmorras de mesmo título não trocam de imagem.
+    'imagem': {
+      'nome': Exportacao.nomeArquivo('$titulo ${m.semente}', 'png'),
+      'png': base64Encode(png),
+    },
+    'cena': cenaFoundry(
+      m,
+      nome: titulo,
+      imagem: '',
+      pixelsPorQuadrado: q,
+      iluminacao: iluminacao,
+    ),
+    'diario': titulo,
+    'icone': math.max(32, (q * 0.6).round()),
+    'salas': [
+      for (final s in m.salas)
+        if (salas[s.numero] case final b?)
+          {
+            'nome': b.titulo,
+            'html': blocoEmHtml(b),
+            'x': (s.centroX * q).round(),
+            'y': (s.centroY * q).round(),
+          },
+    ],
+  };
+}
+
+String mapaFoundryTexto(
+  MapaMasmorra m, {
+  required String titulo,
+  required List<int> png,
+  required int pixelsPorQuadrado,
+  IluminacaoVtt iluminacao = const IluminacaoVtt(),
+  Map<int, Bloco> salas = const {},
+}) => jsonEncode(
+  mapaFoundry(
     m,
-    nome: titulo,
-    imagem: '$pastaNoFoundry/$imagem',
+    titulo: titulo,
+    png: png,
     pixelsPorQuadrado: pixelsPorQuadrado,
     iluminacao: iluminacao,
-  );
-  final pacote = Archive()
-    ..addFile(ArchiveFile.bytes(imagem, png))
-    ..addFile(
-      ArchiveFile.string(
-        Exportacao.nomeArquivo('$titulo cena foundry', 'json'),
-        const JsonEncoder.withIndent('  ').convert(cena),
-      ),
-    );
-  return ZipEncoder().encode(pacote);
+    salas: salas,
+  ),
+);
+
+/// Macro do Foundry (v12 e v13) que importa o arquivo de [mapaFoundry]:
+/// o Mestre a cria uma vez e, a cada mapa, executa e escolhe o arquivo.
+const macroImportarFoundry = r'''
+// Dungeon Forge: importa um mapa baixado em "Baixar para o Foundry".
+// Crie esta macro uma vez, do tipo Script. Para cada mapa, execute-a e
+// escolha o arquivo .json: ela envia a imagem, cria a cena com paredes,
+// portas e luzes, e um diário com uma página por sala, ligada a um
+// alfinete na sala. O diário e os alfinetes ficam só para o Mestre.
+const FP = foundry.applications?.apps?.FilePicker?.implementation ?? FilePicker;
+const arquivo = await new Promise((ok) => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json,application/json";
+  input.addEventListener("change", () => ok(input.files[0] ?? null));
+  input.addEventListener("cancel", () => ok(null));
+  input.click();
+});
+if (arquivo) {
+  try {
+    const dados = JSON.parse(await arquivo.text());
+    if (dados.formato !== "dungeon-forge-foundry") {
+      throw new Error("este arquivo não é um mapa do Dungeon Forge para o Foundry.");
+    }
+    ui.notifications.info("Dungeon Forge: importando o mapa...");
+    const bytes = Uint8Array.from(atob(dados.imagem.png), (c) => c.charCodeAt(0));
+    const imagem = new File([bytes], dados.imagem.nome, { type: "image/png" });
+    await FP.createDirectory("data", dados.pasta).catch(() => {});
+    const envio = await FP.upload("data", dados.pasta, imagem, {}, { notify: false });
+    if (!envio?.path) throw new Error("não deu para enviar a imagem do mapa.");
+    const cena = { ...dados.cena, background: { ...dados.cena.background, src: envio.path } };
+    if (dados.salas.length) {
+      const diario = await JournalEntry.create({
+        name: dados.diario,
+        pages: dados.salas.map((s, i) => ({
+          name: s.nome,
+          type: "text",
+          sort: (i + 1) * 1000,
+          text: { content: s.html, format: 1 },
+        })),
+      });
+      const paginas = diario.pages.contents.sort((a, b) => a.sort - b.sort);
+      cena.notes = dados.salas.map((s, i) => ({
+        entryId: diario.id,
+        pageId: paginas[i].id,
+        x: s.x,
+        y: s.y,
+        text: s.nome,
+        iconSize: dados.icone,
+      }));
+    }
+    const nova = await Scene.create(cena);
+    try {
+      const miniatura = await nova.createThumbnail();
+      await nova.update({ thumb: miniatura.thumb });
+    } catch (e) {}
+    await nova.view();
+    ui.notifications.info(`Dungeon Forge: cena "${nova.name}" criada com ${dados.salas.length} salas no diário.`);
+  } catch (erro) {
+    console.error(erro);
+    ui.notifications.error(`Dungeon Forge: ${erro.message}`);
+  }
 }
+''';

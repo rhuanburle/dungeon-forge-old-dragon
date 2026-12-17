@@ -6,6 +6,7 @@ import '../../../app/secoes.dart';
 import '../../../enums/exploration_enums.dart';
 import '../../../models/documento.dart';
 import '../../../models/receita_mapa.dart';
+import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/relogio_turnos.dart';
 import '../../../theme/app_colors.dart';
 import '../../shared/mapa/painel_mapa.dart';
@@ -219,6 +220,8 @@ class _CovilPageState extends State<CovilPage> {
                     salaAtual: _salaAtual,
                     aoTocarSala: (n) => setState(() => _salaAtual = n),
                     aoMudarReceita: (r) => setState(() => _plantas[_nivel] = r),
+                    textoDasSalas: () =>
+                        salasDoDocumento(_a.blocos, nivel: _nivel + 1),
                   ),
                   if (!_caverna) ...[
                     const SizedBox(height: 8),

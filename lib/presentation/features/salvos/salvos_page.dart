@@ -8,6 +8,7 @@ import '../../../models/documento.dart';
 import '../../../services/download/abrir.dart';
 import '../../../services/download/baixar.dart';
 import '../../../services/exportacao.dart';
+import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/salvos_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
@@ -505,6 +506,7 @@ class _DocumentoViewState extends State<DocumentoView> {
           PainelMapa(
             receita: doc.mapa!,
             titulo: doc.titulo,
+            textoDasSalas: () => salasDoDocumento(doc.blocos),
             // A iluminação escolhida fica guardada com o item.
             aoMudarReceita: widget.aoMudar == null
                 ? null

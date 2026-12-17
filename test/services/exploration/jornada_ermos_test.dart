@@ -1,0 +1,215 @@
+// Viagem de Hex em Hex (Guia de Campanha Ermos, cap. 2 e 4).
+
+import 'package:dungeon_forge/enums/exploration_enums.dart';
+import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/services/exploration/jornada_ermos.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Dados extends DiceRoller {
+  _Dados(List<int> r) : _r = List.of(r);
+  final List<int> _r;
+
+  @override
+  int rollDice(int times, int sides) {
+    final v = _r.removeAt(0);
+    expect(v, inInclusiveRange(times, times * sides));
+    return v;
+  }
+}
+
+void main() {
+  group('Tabela 4.2, terreno e periculosidade (p.47)', () {
+    test('1-3 repete o terreno e a periculosidade', () {
+      for (final clima in ClimaHex.values) {
+        for (final d in [1, 2, 3]) {
+          expect(
+            JornadaErmos.proximo(
+              HexTerrain.forest,
+              clima,
+              DangerLevel.dangerous,
+              d,
+            ),
+            (HexTerrain.forest, DangerLevel.dangerous),
+          );
+        }
+      }
+    });
+
+    test('no clima tropical a Geleira com 1-3 vira Pântano', () {
+      expect(
+        JornadaErmos.proximo(
+          HexTerrain.glacier,
+          ClimaHex.tropical,
+          DangerLevel.normal,
+          2,
+        ).$1,
+        HexTerrain.swamp,
+      );
+    });
+
+    test('4 mantém, 5 baixa e 6 sobe a periculosidade', () {
+      const c = ClimaHex.temperado;
+      expect(
+        JornadaErmos.proximo(HexTerrain.plain, c, DangerLevel.dangerous, 4),
+        (HexTerrain.forest, DangerLevel.dangerous),
+      );
+      expect(
+        JornadaErmos.proximo(HexTerrain.plain, c, DangerLevel.dangerous, 5),
+        (HexTerrain.swamp, DangerLevel.normal),
+      );
+      expect(
+        JornadaErmos.proximo(HexTerrain.plain, c, DangerLevel.dangerous, 6),
+        (HexTerrain.hill, DangerLevel.extreme),
+      );
+      // Não passa de Extremo nem cai abaixo de Normal.
+      expect(
+        JornadaErmos.proximo(HexTerrain.plain, c, DangerLevel.extreme, 6).$2,
+        DangerLevel.extreme,
+      );
+      expect(
+        JornadaErmos.proximo(HexTerrain.plain, c, DangerLevel.normal, 5).$2,
+        DangerLevel.normal,
+      );
+    });
+
+    test('colunas conferidas com o livro', () {
+      List<HexTerrain> col(ClimaHex c, HexTerrain t) =>
+          JornadaErmos.tabela42[c]![t]!;
+      expect(col(ClimaHex.polar, HexTerrain.ocean), [
+        HexTerrain.glacier,
+        HexTerrain.plain,
+        HexTerrain.hill,
+      ]);
+      expect(col(ClimaHex.temperado, HexTerrain.mountain), [
+        HexTerrain.hill,
+        HexTerrain.forest,
+        HexTerrain.glacier,
+      ]);
+      expect(col(ClimaHex.tropical, HexTerrain.desert), [
+        HexTerrain.plain,
+        HexTerrain.hill,
+        HexTerrain.forest,
+      ]);
+      for (final c in ClimaHex.values) {
+        expect(
+          JornadaErmos.tabela42[c]!.keys.toSet(),
+          HexTerrain.values.toSet(),
+        );
+      }
+    });
+  });
+
+  group('Custo de entrada (Tabela 2.2, p.20)', () {
+    test('custo por terreno; oceano fica de fora', () {
+      expect(
+        {for (final t in HexTerrain.values) t: JornadaErmos.custoBase(t)},
+        {
+          HexTerrain.plain: 1,
+          HexTerrain.hill: 2,
+          HexTerrain.forest: 2,
+          HexTerrain.desert: 2,
+          HexTerrain.glacier: 3,
+          HexTerrain.swamp: 3,
+          HexTerrain.mountain: 4,
+          HexTerrain.ocean: null,
+        },
+      );
+    });
+
+    test('trilha -1, estrada -2, nunca abaixo de 1; marcha pela metade', () {
+      expect(
+        JornadaErmos.custo(HexTerrain.mountain, caminho: CaminhoHex.trilha),
+        3,
+      );
+      expect(
+        JornadaErmos.custo(HexTerrain.forest, caminho: CaminhoHex.estrada),
+        1,
+      );
+      expect(
+        JornadaErmos.custo(
+          HexTerrain.forest,
+          caminho: CaminhoHex.estrada,
+          marcha: true,
+        ),
+        0.5,
+      );
+      expect(JornadaErmos.custo(HexTerrain.mountain, marcha: true), 2);
+      expect(pontosLegiveis(0.5), '0,5');
+      expect(pontosLegiveis(2), '2');
+    });
+  });
+
+  group('Navegação (Tabela 2.3, p.24)', () {
+    test('redutores do terreno e das condições', () {
+      expect(JornadaErmos.redutor(HexTerrain.plain), 1);
+      expect(JornadaErmos.redutor(HexTerrain.mountain), 4);
+      // Exemplo do livro: floresta à noite, -6.
+      expect(JornadaErmos.redutor(HexTerrain.forest, noite: true), 6);
+      expect(
+        JornadaErmos.redutor(HexTerrain.swamp, nevoeiro: true, semLuz: true),
+        9,
+      );
+    });
+
+    test('2 ou mais segue; 1 ou menos se perde, com o desvio do diagrama', () {
+      expect(const Navegacao(7, 6).perdido, isTrue); // exemplo do livro
+      expect(const Navegacao(8, 6).perdido, isFalse);
+      expect(const Navegacao(7, 6).direcao, contains('um lado à direita'));
+      expect(const Navegacao(6, 6).direcao, contains('um lado à esquerda'));
+      expect(const Navegacao(5, 6).direcao, contains('dois lados à esquerda'));
+      expect(const Navegacao(4, 6).direcao, contains('dois lados à direita'));
+      expect(const Navegacao(2, 6).direcao, contains('oposta'));
+    });
+
+    test('seguir rola o Hex e a navegação no terreno adentrado', () {
+      final passo = JornadaErmos(_Dados([6, 9])).seguir(
+        atual: HexTerrain.plain,
+        clima: ClimaHex.temperado,
+        perigo: DangerLevel.normal,
+      );
+      expect(passo.terreno, HexTerrain.hill);
+      expect(passo.perigo, DangerLevel.dangerous);
+      expect(passo.navegacao!.redutor, 2); // colina
+      expect(passo.navegacao!.perdido, isFalse);
+      expect(passo.custo, 2);
+      expect(passo.textoDoHex, contains('sobe para Perigoso'));
+
+      final guiado = JornadaErmos(_Dados([2])).seguir(
+        atual: HexTerrain.plain,
+        clima: ClimaHex.temperado,
+        perigo: DangerLevel.normal,
+        navegacaoLivre: false,
+      );
+      expect(guiado.navegacao, isNull);
+    });
+  });
+
+  group('Dia de viagem (p.19-23)', () {
+    test('sem descanso depois da metade dos pontos, exaustão', () {
+      final d = DiaDeViagem()..pontosDoDia = 9;
+      d.gastos = 4;
+      expect(d.exausto, isFalse);
+      d.gastos = 5;
+      expect(d.exausto, isTrue);
+      expect(d.descansar(), isTrue);
+      expect(d.exausto, isFalse);
+      expect(d.restante, 3);
+      d.marcha = true;
+      expect(d.custoDoDescanso, 2);
+      d.novoDia();
+      expect(d.restante, 9);
+      expect(d.descansou, isFalse);
+    });
+
+    test('o dia volta igual do JSON', () {
+      final d = DiaDeViagem()
+        ..clima = ClimaHex.polar
+        ..perigo = DangerLevel.extreme
+        ..caminho = CaminhoHex.trilha
+        ..gastos = 2.5
+        ..noite = true;
+      expect(DiaDeViagem.fromJson(d.toJson()).toJson(), d.toJson());
+    });
+  });
+}

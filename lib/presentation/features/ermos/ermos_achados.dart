@@ -136,6 +136,11 @@ class HexExplorado {
   final Rolagem? tipo;
   final Achado? achado;
 
+  /// O que a viagem rolou para chegar aqui: Tabela 4.2, navegação, custo em
+  /// pontos de jornada e o teste de encontro. Vazio quando o Mestre só
+  /// explorou o Hex.
+  final List<String> jornada;
+
   const HexExplorado({
     required this.numero,
     required this.terreno,
@@ -143,6 +148,7 @@ class HexExplorado {
     required this.teste,
     this.tipo,
     this.achado,
+    this.jornada = const [],
   });
 
   String get resumo => achado == null
@@ -156,6 +162,7 @@ class HexExplorado {
     'teste': teste.toJson(),
     'tipo': tipo?.toJson(),
     'achado': achado?.toJson(),
+    'jornada': jornada,
   };
 
   factory HexExplorado.fromJson(Map<String, dynamic> j) => HexExplorado(
@@ -167,6 +174,7 @@ class HexExplorado {
     achado: j['achado'] == null
         ? null
         : Achado.fromJson(_mapaJson(j['achado'])),
+    jornada: [for (final t in j['jornada'] as List? ?? const []) t as String],
   );
 }
 
@@ -218,6 +226,7 @@ class GeradorDeAchados {
     required HexTerrain terreno,
     required bool selvagem,
     required bool comRio,
+    List<String> jornada = const [],
   }) {
     final teste = Rolagem('Teste de Explorar', 6, DiceRoller.rollStatic(1, 6));
     if (teste.valor != 1) {
@@ -226,6 +235,7 @@ class GeradorDeAchados {
         terreno: terreno,
         selvagem: selvagem,
         teste: teste,
+        jornada: jornada,
       );
     }
     final lados = selvagem ? 6 : 8;
@@ -242,6 +252,7 @@ class GeradorDeAchados {
       teste: teste,
       tipo: tipo,
       achado: gerar(resultado.discoveryType!, terreno, comRio: comRio),
+      jornada: jornada,
     );
   }
 

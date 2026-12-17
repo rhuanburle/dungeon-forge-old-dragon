@@ -85,6 +85,7 @@ class FichaAchado extends StatelessWidget {
 
 /// "Teste de Explorar 1d6: 1. Tabela 4.3 1d6: 2."
 String rolagensDoHex(HexExplorado h) => [
+  ...h.jornada,
   '${h.teste.tabela} ${h.teste.texto}.',
   if (h.tipo != null) '${h.tipo!.tabela} ${h.tipo!.texto}.',
 ].join(' ');

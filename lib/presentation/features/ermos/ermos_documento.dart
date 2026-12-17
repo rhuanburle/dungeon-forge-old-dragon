@@ -8,7 +8,9 @@ String linhaDoDiario(HexExplorado h) {
     '${h.teste.tabela} ${h.teste.texto}',
     if (h.tipo != null) '${h.tipo!.tabela} ${h.tipo!.texto}',
   ].join(', ');
-  return 'Hex ${h.numero}, ${h.terreno.description}: $rolagens. ${h.resumo}.';
+  final viagem = h.jornada.isEmpty ? '' : ' ${h.jornada.join(' ')}';
+  return 'Hex ${h.numero}, ${h.terreno.description}: $rolagens. '
+      '${h.resumo}.$viagem';
 }
 
 /// Achado atual e o diário da sessão em forma de documento. [explorados] é

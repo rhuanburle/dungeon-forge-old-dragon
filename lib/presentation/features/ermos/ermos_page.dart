@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../services/encounter_generation_service.dart';
+import '../../../services/exploration/jornada_ermos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
@@ -10,11 +12,13 @@ import '../../../theme/app_theme.dart';
 import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import '../encounters/encounters_documento.dart';
 import 'ermos_achados.dart';
 import 'ermos_documento.dart';
 import 'widgets/diario_hex.dart';
 import 'widgets/ficha_achado.dart';
 import 'widgets/painel_hex.dart';
+import 'widgets/painel_jornada.dart';
 
 class ErmosPage extends StatefulWidget {
   const ErmosPage({super.key});
@@ -40,6 +44,16 @@ class _ErmosPageState extends State<ErmosPage> {
 
   final List<HexExplorado> _diario = [];
   int _contador = 0;
+
+  /// Viagem de Hex em Hex (Guia Ermos p.19-24 e 45-47).
+  final _jornada = JornadaErmos();
+  final _encontros = EncounterGenerationService();
+  DiaDeViagem _dia = DiaDeViagem();
+  String? _avisoJornada;
+
+  /// Hex já sorteado que o grupo não teve pontos para entrar: é o mesmo
+  /// quando o dia recomeça.
+  PassoDaJornada? _pendente;
 
   static const _chaveSessao = 'ermos';
 
@@ -75,6 +89,7 @@ class _ErmosPageState extends State<ErmosPage> {
       'hex': hexNoDiario < 0 ? _hexAtual?.toJson() : null,
       'achadoNoDiario': achadoNoDiario,
       'achado': achadoNoDiario < 0 ? _achado?.toJson() : null,
+      'dia': _dia.toJson(),
     };
   }
 
@@ -102,6 +117,9 @@ class _ErmosPageState extends State<ErmosPage> {
         ..addAll(diario);
       _hexAtual = hex;
       _achado = achado;
+      if (j['dia'] case final Map<dynamic, dynamic> dia) {
+        _dia = DiaDeViagem.fromJson(mapa(dia));
+      }
     } catch (erro) {
       debugPrint('Sessão dos Ermos ilegível: $erro');
     }
@@ -121,6 +139,99 @@ class _ErmosPageState extends State<ErmosPage> {
       if (_diario.length > _limiteDiario) _diario.removeLast();
     });
   }
+
+  /// Entra no próximo Hex: Tabela 4.2, navegação, custo em pontos de
+  /// jornada, teste de encontro (Tabela 3.1) e o Teste de Explorar
+  /// gratuito (p.45-46).
+  void _seguirViagem() {
+    final d = _dia;
+    final passo =
+        _pendente ??
+        _jornada.seguir(
+          atual: _terreno,
+          clima: d.clima,
+          perigo: d.perigo,
+          caminho: d.caminho,
+          marcha: d.marcha,
+          navegacaoLivre: d.navegacaoLivre,
+          nevoeiro: d.nevoeiro,
+          semLuz: d.semLuz,
+          noite: d.noite,
+        );
+    final custo = JornadaErmos.custo(
+      passo.terreno,
+      caminho: d.caminho,
+      marcha: d.marcha,
+    );
+    if (custo != null && custo > d.restante) {
+      setState(() {
+        _pendente = passo;
+        _avisoJornada =
+            'Entrar ${noTerreno(passo.terreno)} custa '
+            '${pontosLegiveis(custo)} e restam ${pontosLegiveis(d.restante)}. '
+            'O grupo para neste Hex até o próximo dia.';
+      });
+      return;
+    }
+    final linhas = <String>[passo.textoDoHex];
+    if (passo.navegacao case final n?) linhas.add('Navegação ${n.texto}');
+    if (custo == null) {
+      linhas.add('O oceano não tem custo na Tabela 2.2: só de barco.');
+    } else {
+      d.gastos += custo;
+      linhas.add(
+        'Custo: ${pontosLegiveis(custo)} '
+        '${custo == 1 ? 'ponto' : 'pontos'} de jornada; '
+        'restam ${pontosLegiveis(d.restante)}.',
+      );
+    }
+    final terrenoDoEncontro = JornadaErmos.terrenoDeEncontro(passo.terreno);
+    if (EncounterGenerationService.encounterCheckDie(terrenoDoEncontro) ==
+        null) {
+      linhas.add('A Tabela 3.1 não tem teste de encontro no oceano.');
+    } else {
+      final t = _encontros.checkForEncounter(
+        terrain: terrenoDoEncontro,
+        danger: passo.perigo,
+      );
+      linhas.add(
+        '${linhaDoTeste(t)}'
+        '${t.hasEncounter ? ' Role o encontro na seção Encontros, '
+                  '${terrenoDoEncontro.lugar}.' : ''}',
+      );
+    }
+    if (d.exausto) {
+      linhas.add('Passou da metade dos pontos sem descanso: grupo exausto.');
+    }
+    final hex = _gerador.explorar(
+      numero: ++_contador,
+      terreno: passo.terreno,
+      selvagem: _selvagem,
+      comRio: _comRio,
+      jornada: linhas,
+    );
+    setState(() {
+      _pendente = null;
+      _avisoJornada = null;
+      _terreno = passo.terreno;
+      d.perigo = passo.perigo;
+      _hexAtual = hex;
+      _achado = hex.achado;
+      _diario.insert(0, hex);
+      if (_diario.length > _limiteDiario) _diario.removeLast();
+    });
+  }
+
+  void _descansar() => setState(() {
+    _avisoJornada = _dia.descansar()
+        ? 'O grupo descansou e a exaustão passa.'
+        : 'Não há pontos para descansar hoje.';
+  });
+
+  void _novoDia() => setState(() {
+    _dia.novoDia();
+    _avisoJornada = null;
+  });
 
   void _gerarDireto(DiscoveryType tipo) {
     setState(() {
@@ -170,6 +281,15 @@ class _ErmosPageState extends State<ErmosPage> {
                 aoMudarSelvagem: (v) => setState(() => _selvagem = v),
                 aoMudarRio: (v) => setState(() => _comRio = v),
                 aoExplorar: _explorar,
+              ),
+              const SizedBox(height: 16),
+              PainelJornada(
+                dia: _dia,
+                aoMudar: () => setState(() {}),
+                aoSeguir: _seguirViagem,
+                aoDescansar: _descansar,
+                aoNovoDia: _novoDia,
+                aviso: _avisoJornada,
               ),
               const SizedBox(height: 16),
               GeradoresDiretos(aoGerar: _gerarDireto),
@@ -236,6 +356,14 @@ class _ErmosPageState extends State<ErmosPage> {
               'Hex e segue viagem sem achar nada.',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
+            for (final linha in hex.jornada)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  linha,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
           ],
         ),
       );

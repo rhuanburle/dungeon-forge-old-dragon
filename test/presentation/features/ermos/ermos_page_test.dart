@@ -54,6 +54,28 @@ void main() {
     });
   }
 
+  testWidgets('seguir viagem gasta pontos e anota Hex, navegação e encontro', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    final entrar = find.text('Entrar no próximo Hex');
+    for (var i = 0; i < 6; i++) {
+      await tester.ensureVisible(entrar);
+      await tester.tap(entrar);
+      await tester.pump();
+    }
+    // Com 9 pontos, o grupo para quando o próximo Hex custa mais do que
+    // resta (Guia Ermos p.20), ou segue em terrenos baratos.
+    expect(find.textContaining('Tabela 4.2, 1d6: '), findsWidgets);
+    expect(find.textContaining('pontos de jornada'), findsWidgets);
+    final acampar = find.text('Acampar e começar outro dia');
+    await tester.ensureVisible(acampar);
+    await tester.tap(acampar);
+    await tester.pump();
+    expect(find.text('9 de 9'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('segue o rio ou a estrada pela coluna Continuação', (
     tester,
   ) async {

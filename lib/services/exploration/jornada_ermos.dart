@@ -47,9 +47,12 @@ class Navegacao {
     _ => 'na direção oposta à desejada',
   };
 
+  /// "2d6: 7 - 6 = 1".
+  String get rolagem =>
+      '2d6: $dados${redutor == 0 ? '' : ' - $redutor = $total'}';
+
   String get texto =>
-      '2d6: $dados${redutor == 0 ? '' : ' - $redutor = $total'}, '
-      '${perdido ? 'perdido, segue $direcao' : 'segue $direcao'}.';
+      '$rolagem, ${perdido ? 'perdido, segue $direcao' : 'segue $direcao'}.';
 }
 
 /// Um passo da viagem: o Hex sorteado na Tabela 4.2, a navegação e o custo.
@@ -216,6 +219,20 @@ class JornadaErmos {
     HexTerrain.mountain => TerrainType.mountains,
   };
 
+  /// Teste de navegação para [terreno] com as condições do [dia]; nulo na
+  /// navegação controlada (guia, mapa ou marco).
+  Navegacao? navegar(HexTerrain terreno, DiaDeViagem dia) => dia.navegacaoLivre
+      ? Navegacao(
+          _dados.rollDice(2, 6),
+          redutor(
+            terreno,
+            nevoeiro: dia.nevoeiro,
+            semLuz: dia.semLuz,
+            noite: dia.noite,
+          ),
+        )
+      : null;
+
   /// Rola o próximo Hex. O teste de navegação usa o terreno do Hex
   /// adentrado, como no exemplo da p.23; com [navegacaoLivre] falso (guia,
   /// mapa ou marco) não há teste.
@@ -283,6 +300,10 @@ class DiaDeViagem {
   /// [gastosEmMarcha] no último descanso: a marcha até ali já descansou.
   double marchaNoDescanso = 0;
 
+  /// Para onde o grupo segue desde a última falha de navegação; nulo na
+  /// direção desejada. Vale de um dia para o outro (p.24).
+  String? desvio;
+
   double get restante => pontosDoDia - gastos;
   double get metade => pontosDoDia / 2;
 
@@ -328,6 +349,45 @@ class DiaDeViagem {
     return true;
   }
 
+  /// Texto do teste de navegação ao entrar num Hex. Quem falha segue o
+  /// desvio do diagrama, e o desvio vale nos Hex seguintes até outra falha
+  /// (p.24) ou um Reorientar certeiro.
+  String navegar(Navegacao n) {
+    if (n.perdido) {
+      desvio = n.direcao;
+      return n.texto;
+    }
+    if (desvio case final d?) {
+      return '${n.rolagem}, sem nova falha: o grupo mantém o desvio e '
+          'segue $d.';
+    }
+    return n.texto;
+  }
+
+  /// Reorientar (p.24): 1 ponto parado no mesmo Hex, com outro teste de
+  /// navegação em segredo. Conta como descanso (não o dobrado da marcha).
+  /// Nulo quando não há ponto.
+  String? reorientar(Navegacao n) {
+    if (restante < 1) return null;
+    gastosNoDescanso = gastos;
+    gastos += 1;
+    final String resultado;
+    if (n.perdido) {
+      resultado = desvio == null
+          ? 'falha: o Mestre diz que estão na direção certa, e estão.'
+          : 'falha: o Mestre diz que estão na direção certa, mas o desvio '
+                'continua ($desvio).';
+    } else if (desvio != null) {
+      resultado =
+          'sucesso: estavam fora de curso. O Mestre confirma e aponta a '
+          'direção certa, sem dizer desde quando.';
+      desvio = null;
+    } else {
+      resultado = 'sucesso: o Mestre diz que estão na direção certa.';
+    }
+    return 'Reorientar, ${n.rolagem}, $resultado';
+  }
+
   /// Depois de acampar, a contagem recomeça (p.23).
   void novoDia() {
     gastos = 0;
@@ -350,6 +410,7 @@ class DiaDeViagem {
     'gastosEmMarcha': gastosEmMarcha,
     'gastosNoDescanso': gastosNoDescanso,
     'marchaNoDescanso': marchaNoDescanso,
+    'desvio': desvio,
   };
 
   factory DiaDeViagem.fromJson(Map<String, dynamic> j) => DiaDeViagem()
@@ -365,5 +426,6 @@ class DiaDeViagem {
     ..gastos = (j['gastos'] as num).toDouble()
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()
     ..gastosNoDescanso = (j['gastosNoDescanso'] as num?)?.toDouble()
-    ..marchaNoDescanso = (j['marchaNoDescanso'] as num? ?? 0).toDouble();
+    ..marchaNoDescanso = (j['marchaNoDescanso'] as num? ?? 0).toDouble()
+    ..desvio = j['desvio'] as String?;
 }

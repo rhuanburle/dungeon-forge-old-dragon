@@ -73,6 +73,13 @@ void main() {
     await tester.tap(acampar);
     await tester.pump();
     expect(find.text('9 de 9'), findsOneWidget);
+    // Reorientar custa 1 ponto e traz o novo teste (p.24).
+    final reorientar = find.text('Reorientar (1 ponto)');
+    await tester.ensureVisible(reorientar);
+    await tester.tap(reorientar);
+    await tester.pump();
+    expect(find.text('8 de 9'), findsOneWidget);
+    expect(find.textContaining('Reorientar, 2d6: '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

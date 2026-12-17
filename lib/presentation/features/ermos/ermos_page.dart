@@ -174,7 +174,7 @@ class _ErmosPageState extends State<ErmosPage> {
       return;
     }
     final linhas = <String>[passo.textoDoHex];
-    if (passo.navegacao case final n?) linhas.add('Navegação ${n.texto}');
+    if (passo.navegacao case final n?) linhas.add('Navegação ${d.navegar(n)}');
     if (custo == null) {
       linhas.add('O oceano não tem custo na Tabela 2.2: só de barco.');
     } else {
@@ -227,6 +227,14 @@ class _ErmosPageState extends State<ErmosPage> {
         ? 'O grupo descansou e a exaustão passa.'
         : 'O grupo descansou antes da metade dos pontos: o descanso do dia '
               'ainda falta.';
+  });
+
+  /// Reorienta no Hex atual: o redutor é o do terreno onde o grupo está.
+  void _reorientar() => setState(() {
+    final n = _jornada.navegar(_terreno, _dia);
+    _avisoJornada = n == null
+        ? 'Com guia, mapa ou marco o grupo não se perde.'
+        : _dia.reorientar(n) ?? 'Não há pontos para se reorientar hoje.';
   });
 
   void _novoDia() => setState(() {
@@ -289,6 +297,7 @@ class _ErmosPageState extends State<ErmosPage> {
                 aoMudar: () => setState(() {}),
                 aoSeguir: _seguirViagem,
                 aoDescansar: _descansar,
+                aoReorientar: _reorientar,
                 aoNovoDia: _novoDia,
                 aviso: _avisoJornada,
               ),

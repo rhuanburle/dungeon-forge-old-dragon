@@ -12,6 +12,7 @@ class PainelJornada extends StatelessWidget {
   final VoidCallback aoMudar;
   final VoidCallback aoSeguir;
   final VoidCallback aoDescansar;
+  final VoidCallback aoReorientar;
   final VoidCallback aoNovoDia;
 
   /// Recado da última tentativa, como faltar ponto para entrar no Hex.
@@ -23,6 +24,7 @@ class PainelJornada extends StatelessWidget {
     required this.aoMudar,
     required this.aoSeguir,
     required this.aoDescansar,
+    required this.aoReorientar,
     required this.aoNovoDia,
     this.aviso,
   });
@@ -105,6 +107,11 @@ class PainelJornada extends StatelessWidget {
             '${dia.motivoDaExaustao == null ? '' : ' ${dia.motivoDaExaustao}'}',
             style: tema.textTheme.bodySmall,
           ),
+          if (dia.desvio case final desvio?)
+            Text(
+              'Só para o Mestre: o grupo está perdido e segue $desvio.',
+              style: tema.textTheme.bodySmall,
+            ),
           _chave(
             'Marcha (metade do custo)',
             dia.marcha,
@@ -158,6 +165,11 @@ class PainelJornada extends StatelessWidget {
                   '${dia.custoDoDescanso == 1 ? 'ponto' : 'pontos'})',
                 ),
               ),
+              if (dia.navegacaoLivre)
+                OutlinedButton(
+                  onPressed: dia.restante >= 1 ? aoReorientar : null,
+                  child: const Text('Reorientar (1 ponto)'),
+                ),
               OutlinedButton(
                 onPressed: aoNovoDia,
                 child: const Text('Acampar e começar outro dia'),

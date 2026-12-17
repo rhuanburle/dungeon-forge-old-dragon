@@ -233,6 +233,36 @@ void main() {
       expect(d.custoDoDescanso, 2, reason: 'marchou e desligou a chave');
     });
 
+    test('o desvio vale nos Hex seguintes até outra falha (p.24)', () {
+      final d = DiaDeViagem();
+      expect(d.navegar(const Navegacao(3, 2)), contains('perdido'));
+      expect(d.desvio, 'um lado à direita da direção desejada');
+      final depois = d.navegar(const Navegacao(9, 2));
+      expect(depois, contains('mantém o desvio'));
+      expect(depois, contains('um lado à direita'));
+      d.navegar(const Navegacao(2, 2));
+      expect(d.desvio, 'um lado à esquerda da direção desejada');
+      d.novoDia();
+      expect(d.desvio, isNotNull, reason: 'acampar não acha o caminho');
+    });
+
+    test('Reorientar: 1 ponto, novo teste e conta como descanso (p.24)', () {
+      final d = DiaDeViagem()..pontosDoDia = 9;
+      d.gastar(5, emMarcha: false);
+      d.desvio = 'na direção oposta à desejada';
+      final falha = d.reorientar(const Navegacao(3, 2))!;
+      expect(falha, contains('o desvio continua'));
+      expect(d.desvio, isNotNull);
+      expect(d.restante, 3);
+      expect(d.exausto, isFalse, reason: 'reorientar também descansa');
+      final certo = d.reorientar(const Navegacao(8, 2))!;
+      expect(certo, contains('aponta a direção certa'));
+      expect(d.desvio, isNull);
+      d.gastar(1.5, emMarcha: false);
+      expect(d.restante, 0.5);
+      expect(d.reorientar(const Navegacao(8, 2)), isNull);
+    });
+
     test('o dia volta igual do JSON', () {
       final d = DiaDeViagem()
         ..clima = ClimaHex.polar
@@ -242,6 +272,7 @@ void main() {
         ..gastosEmMarcha = 1.5
         ..gastosNoDescanso = 1
         ..marchaNoDescanso = 0.5
+        ..desvio = 'na direção oposta à desejada'
         ..noite = true;
       expect(DiaDeViagem.fromJson(d.toJson()).toJson(), d.toJson());
     });

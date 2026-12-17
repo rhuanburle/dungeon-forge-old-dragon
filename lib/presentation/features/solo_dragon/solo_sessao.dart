@@ -1,4 +1,5 @@
 import '../../../data/monstros_lb3.dart';
+import '../../../services/relogio_turnos.dart';
 import '../../../services/solo_dragon/solo_dragon_json.dart';
 import '../../../services/solo_dragon/solo_dragon_service.dart';
 import '../../../utils/texto.dart';
@@ -24,7 +25,10 @@ class SessaoSolo {
   int atual = -1;
   final List<EntradaDiario> diario = [];
   FinalChamberResult? camaraFinal;
-  int turnos = 0;
+
+  /// Turnos, luz e descanso (LB1 p.72-73).
+  RelogioTurnos relogio = RelogioTurnos();
+  int get turnos => relogio.turno;
 
   /// Tochas acesas ou barulho: o encontro aleatório sobe para 1-2 em 1d6
   /// (LB1 p.72).
@@ -65,7 +69,7 @@ class SessaoSolo {
     atual = -1;
     diario.clear();
     camaraFinal = null;
-    turnos = 0;
+    relogio = RelogioTurnos();
     danoNoAventureiro = 0;
     // O grupo segue para a próxima masmorra: quem caiu fica para trás e
     // os demais voltam inteiros.
@@ -98,7 +102,7 @@ class SessaoSolo {
     'camaraFinal': camaraFinal == null
         ? null
         : camaraFinalParaJson(camaraFinal!),
-    'turnos': turnos,
+    'relogio': relogio.toJson(),
     'luzOuBarulho': luzOuBarulho,
     'composicao': composicao.name,
     'ajudantes': [for (final a in ajudantes) ajudanteParaJson(a)],
@@ -132,7 +136,7 @@ class SessaoSolo {
         for (final a in json['ajudantes'] as List) ajudanteDeJson(mapa(a)),
       ];
       final novaComposicao = composicaoDeJson(json['composicao']);
-      final novosTurnos = json['turnos'] as int;
+      final novoRelogio = RelogioTurnos.fromJson(mapa(json['relogio']));
       final luz = json['luzOuBarulho'] as bool;
       final dano = json['danoNoAventureiro'] as int;
 
@@ -146,7 +150,7 @@ class SessaoSolo {
         ..clear()
         ..addAll(novoDiario);
       camaraFinal = novaCamara;
-      turnos = novosTurnos;
+      relogio = novoRelogio;
       luzOuBarulho = luz;
       composicao = novaComposicao;
       ajudantes
@@ -229,14 +233,16 @@ class SessaoSolo {
     return r;
   }
 
-  /// Um turno de exploração. A cada 2 turnos, 1 em 1d6 de encontro
-  /// aleatório, ou 1-2 com luz ou barulho (LB1 p.72). O LB1 deixa o monstro
-  /// a cargo do Mestre; aqui ele sai da coluna Encontros da A5.5.
-  String? passarTurno() {
+  /// Um turno de exploração, ou de descanso com [descanso]. A cada 2
+  /// turnos, 1 em 1d6 de encontro aleatório, ou 1-2 com luz ou barulho
+  /// (LB1 p.72). O LB1 deixa o monstro a cargo do Mestre; aqui ele sai da
+  /// coluna Encontros da A5.5. No fim do turno entram a luz que apaga e o
+  /// descanso devido (p.72-73).
+  String? passarTurno({bool descanso = false}) {
     if (!podePassarTurno) return null;
-    turnos++;
+    final avisos = relogio.passar(descanso: descanso);
     String texto;
-    if (turnos % 2 != 0) {
+    if (!relogio.testeDeEncontro) {
       texto = 'Nada se move.';
     } else {
       final chance = luzOuBarulho ? '1-2 em 1d6' : '1 em 1d6';
@@ -257,8 +263,21 @@ class SessaoSolo {
         texto = '$chance, saiu $antes. Nada se move.';
       }
     }
-    _anotar('Turno $turnos', texto);
+    if (avisos.isNotEmpty) texto = '$texto ${avisos.join(' ')}';
+    _anotar(descanso ? 'Turno $turnos, descanso' : 'Turno $turnos', texto);
     return texto;
+  }
+
+  /// Acende uma tocha (6 turnos) ou uma lanterna (24), LB1 p.72.
+  void acender({bool lanterna = false}) {
+    if (!podePassarTurno) return;
+    if (lanterna) {
+      relogio.acenderLanterna();
+      _anotar('Luz', 'O grupo acende uma lanterna: 24 turnos de luz.');
+    } else {
+      relogio.acenderTocha();
+      _anotar('Luz', 'O grupo acende uma tocha: 6 turnos de luz.');
+    }
   }
 
   // Grupo

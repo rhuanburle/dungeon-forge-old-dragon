@@ -223,5 +223,36 @@ void main() {
       expect(find.text('Dificuldade da tabela'), findsOneWidget);
       expect(find.text('Perigo'), findsNothing);
     });
+
+    testWidgets('relógio de turnos: tocha, descanso e errante (LB1 p.72)', (
+      tester,
+    ) async {
+      await abrir(tester);
+      Future<void> tocar(String rotulo) async {
+        final botao = find.widgetWithText(TextButton, rotulo);
+        await tester.ensureVisible(botao);
+        await tester.tap(botao);
+        await tester.pump();
+      }
+
+      await tocar('Acender tocha');
+      expect(find.textContaining('tocha: 6 turnos'), findsOneWidget);
+      await tocar('Passar um turno');
+      expect(find.text('Turno 1: nada se move.'), findsOneWidget);
+      await tocar('Passar um turno');
+      // O 2º turno rola o errante: 1 em 1d6.
+      expect(find.textContaining('Turno 2: 1 em 1d6, saiu'), findsOneWidget);
+      expect(find.text('20 min'), findsOneWidget);
+      await tocar('Descansar um turno');
+      expect(find.textContaining('Turno 3, descanso'), findsOneWidget);
+      expect(find.textContaining('tocha: 3 turnos'), findsOneWidget);
+
+      // Outra masmorra zera o relógio.
+      final nova = find.text('Nova masmorra');
+      await tester.ensureVisible(nova);
+      await tester.tap(nova);
+      await tester.pump();
+      expect(find.text('0 min'), findsOneWidget);
+    });
   });
 }

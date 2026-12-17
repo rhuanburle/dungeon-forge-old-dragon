@@ -96,6 +96,24 @@ void main() {
       },
     );
 
+    test(
+      'the turn clock puts out the torch and asks for rest (LB1 p.72-73)',
+      () {
+        final s = SessaoSolo(SoloDragonService.withSeed(3))
+          ..avancar()
+          ..acender();
+        expect(s.diario.first.texto, contains('6 turnos'));
+        final textos = [for (var i = 0; i < 6; i++) s.passarTurno()!];
+        expect(textos[4], contains('5 turnos sem descanso'));
+        expect(textos[5], contains('A tocha apaga.'));
+        expect(textos[5], contains('exausto'));
+        expect(s.relogio.exausto, isTrue);
+        s.passarTurno(descanso: true);
+        expect(s.diario.first.titulo, 'Turno 7, descanso');
+        expect(s.relogio.exausto, isFalse);
+      },
+    );
+
     test('mystery sentence uses contractions and articles', () {
       final q = RumorBoard.fromRumors(const [
         RumorEntry(

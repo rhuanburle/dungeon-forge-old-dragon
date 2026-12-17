@@ -9,6 +9,7 @@ import '../../../utils/texto.dart';
 import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import '../../shared/widgets/relogio.dart';
 import 'solo_comodo.dart';
 import 'solo_documento.dart';
 import 'solo_grupo.dart';
@@ -213,39 +214,39 @@ class _Masmorra extends StatelessWidget {
               dado: '1d6: ${m.entranceEliminationRoll}',
             ),
           const Divider(),
-          Row(
-            children: [
-              Expanded(child: Marcador('${sessao.comodos.length}', 'cômodos')),
-              Expanded(child: Marcador('${sessao.turnos}', 'turnos')),
-              TextButton(
-                onPressed: sessao.podePassarTurno
-                    ? () {
-                        sessao.passarTurno();
-                        aoMudar();
-                      }
-                    : null,
-                child: const Text('Passar um turno'),
-              ),
-            ],
-          ),
-          CheckboxListTile(
-            value: sessao.luzOuBarulho,
-            onChanged: (v) {
-              sessao.luzOuBarulho = v ?? false;
+          ControlesRelogio(
+            relogio: sessao.relogio,
+            marcadores: [Marcador('${sessao.comodos.length}', 'cômodos')],
+            luzOuBarulho: sessao.luzOuBarulho,
+            aoMudarLuz: (v) {
+              sessao.luzOuBarulho = v;
               aoMudar();
             },
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('Tochas acesas ou barulho'),
-          ),
-          Text(
-            sessao.luzOuBarulho
-                ? 'A cada 2 turnos, 1-2 em 1d6 de um monstro errante, '
-                      'tirado da coluna Encontros.'
-                : 'A cada 2 turnos, 1 em 1d6 de um monstro errante, '
-                      'tirado da coluna Encontros.',
-            style: tema.textTheme.bodySmall,
+            aoPassar: sessao.podePassarTurno
+                ? () {
+                    sessao.passarTurno();
+                    aoMudar();
+                  }
+                : null,
+            aoDescansar: sessao.podePassarTurno
+                ? () {
+                    sessao.passarTurno(descanso: true);
+                    aoMudar();
+                  }
+                : null,
+            aoAcenderTocha: sessao.podePassarTurno
+                ? () {
+                    sessao.acender();
+                    aoMudar();
+                  }
+                : null,
+            aoAcenderLanterna: sessao.podePassarTurno
+                ? () {
+                    sessao.acender(lanterna: true);
+                    aoMudar();
+                  }
+                : null,
+            origemDoErrante: 'tirado da coluna Encontros',
           ),
           if (q.isFinalMysteryRevealed) ...[
             const Divider(),

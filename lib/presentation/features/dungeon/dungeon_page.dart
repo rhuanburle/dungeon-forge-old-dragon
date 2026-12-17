@@ -11,6 +11,7 @@ import '../../../models/dungeon.dart';
 import '../../../models/receita_mapa.dart';
 import '../../../models/room.dart';
 import '../../../services/dungeon_generator_refactored.dart';
+import '../../../services/relogio_turnos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
@@ -20,6 +21,7 @@ import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import '../../shared/widgets/relogio.dart';
 import 'dungeon_documento.dart';
 
 class DungeonPage extends StatefulWidget {
@@ -54,6 +56,13 @@ class _DungeonPageState extends State<DungeonPage> {
   final _edicoes = EdicoesMasmorra();
   bool _editandoFicha = false;
   int? _editandoSala;
+
+  /// Relógio de turnos da exploração (LB1 p.72-73) e o que saiu nos
+  /// últimos turnos, do mais novo ao mais velho.
+  RelogioTurnos _relogio = RelogioTurnos();
+  bool _luzOuBarulho = false;
+  final List<String> _registroTurnos = [];
+  static const _limiteRegistro = 6;
 
   static const _chaveSessao = 'masmorra';
 
@@ -90,6 +99,9 @@ class _DungeonPageState extends State<DungeonPage> {
     'nivelGrupo': _nivelGrupo.name,
     'usarTesouroPorNivel': _usarTesouroPorNivel,
     'nivelTesouro': _nivelTesouro.name,
+    'relogio': _relogio.toJson(),
+    'luzOuBarulho': _luzOuBarulho,
+    'registroTurnos': _registroTurnos,
   };
 
   bool _restaurar(Map<String, dynamic> j) {
@@ -108,6 +120,7 @@ class _DungeonPageState extends State<DungeonPage> {
       final nivelTesouro = TreasureLevel.values.byName(
         j['nivelTesouro'] as String,
       );
+      final relogio = RelogioTurnos.fromJson(mapa(j['relogio']));
       _edicoes.restaurar(mapa(j['edicoes']));
       _dungeon = masmorra;
       _receita = receita;
@@ -124,6 +137,11 @@ class _DungeonPageState extends State<DungeonPage> {
       _nivelGrupo = nivelGrupo;
       _usarTesouroPorNivel = j['usarTesouroPorNivel'] as bool;
       _nivelTesouro = nivelTesouro;
+      _relogio = relogio;
+      _luzOuBarulho = j['luzOuBarulho'] as bool;
+      _registroTurnos
+        ..clear()
+        ..addAll([for (final t in j['registroTurnos'] as List) t as String]);
       return true;
     } catch (erro) {
       debugPrint('Sessão da masmorra ilegível: $erro');
@@ -203,7 +221,81 @@ class _DungeonPageState extends State<DungeonPage> {
     _edicoes.limpar();
     _editandoFicha = false;
     _editandoSala = null;
+    _relogio = RelogioTurnos();
+    _registroTurnos.clear();
     if (notificar) setState(() {});
+  }
+
+  void _anotarTurno(String texto) {
+    _registroTurnos.insert(0, texto);
+    if (_registroTurnos.length > _limiteRegistro) _registroTurnos.removeLast();
+  }
+
+  /// Passa um turno; a cada 2, 1 em 1d6 de monstro errante, ou 1-2 com luz
+  /// ou barulho (LB1 p.72). Quem é o monstro fica com o Mestre.
+  void _passarTurno({bool descanso = false}) => setState(() {
+    final avisos = _relogio.passar(descanso: descanso);
+    final partes = <String>[];
+    if (_relogio.testeDeEncontro) {
+      final d = _sorteio.nextInt(6) + 1;
+      final veio = _luzOuBarulho ? d <= 2 : d == 1;
+      final chance = _luzOuBarulho ? '1-2 em 1d6' : '1 em 1d6';
+      partes.add(
+        veio
+            ? '$chance, saiu $d: monstro errante! Um dos ocupantes ou um '
+                  'da seção Encontros.'
+            : '$chance, saiu $d: nada se move.',
+      );
+    }
+    partes.addAll(avisos);
+    final rotulo = descanso
+        ? 'Turno ${_relogio.turno}, descanso'
+        : 'Turno ${_relogio.turno}';
+    _anotarTurno(
+      partes.isEmpty
+          ? '$rotulo: nada se move.'
+          : '$rotulo: ${partes.join(' ')}',
+    );
+  });
+
+  void _acender({bool lanterna = false}) => setState(() {
+    if (lanterna) {
+      _relogio.acenderLanterna();
+      _anotarTurno('Lanterna acesa: 24 turnos de luz.');
+    } else {
+      _relogio.acenderTocha();
+      _anotarTurno('Tocha acesa: 6 turnos de luz.');
+    }
+  });
+
+  Widget _painelRelogio() {
+    final tema = Theme.of(context);
+    return Painel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const TituloSecao('Relógio de turnos'),
+          ControlesRelogio(
+            relogio: _relogio,
+            luzOuBarulho: _luzOuBarulho,
+            aoMudarLuz: (v) => setState(() => _luzOuBarulho = v),
+            aoPassar: _passarTurno,
+            aoDescansar: () => _passarTurno(descanso: true),
+            aoAcenderTocha: _acender,
+            aoAcenderLanterna: () => _acender(lanterna: true),
+            origemDoErrante: 'à escolha do Mestre',
+          ),
+          if (_registroTurnos.isNotEmpty) ...[
+            const Divider(),
+            for (final t in _registroTurnos)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(t, style: tema.textTheme.bodyMedium),
+              ),
+          ],
+        ],
+      ),
+    );
   }
 
   void _irPara(int sala) => setState(() {
@@ -289,7 +381,13 @@ class _DungeonPageState extends State<DungeonPage> {
       corpo: LayoutBuilder(
         builder: (context, c) {
           final lateral = Column(
-            children: [_ficha(), const SizedBox(height: 16), _ajustes()],
+            children: [
+              _ficha(),
+              const SizedBox(height: 16),
+              _painelRelogio(),
+              const SizedBox(height: 16),
+              _ajustes(),
+            ],
           );
           final salas = _salas();
           if (c.maxWidth < 900) {

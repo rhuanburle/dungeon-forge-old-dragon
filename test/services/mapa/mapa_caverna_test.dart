@@ -51,6 +51,22 @@ void main() {
       }
     });
 
+    test('o número de cada câmara fica no chão, não na rocha', () {
+      for (var semente = 1; semente <= 40; semente++) {
+        final c = ExplorationService(
+          dados: DiceRoller.withSeed(semente),
+        ).generateCave();
+        final m = gerarCaverna(c.planta, semente: semente);
+        for (final s in m.salas) {
+          expect(
+            m.temPiso(s.centroX.floor(), s.centroY.floor()),
+            isTrue,
+            reason: 'semente $semente, câmara ${s.numero}',
+          );
+        }
+      }
+    });
+
     test('câmara larga tem o tamanho sorteado em metros (Tabela 4.17)', () {
       const camaras = [
         CamaraPlanta(

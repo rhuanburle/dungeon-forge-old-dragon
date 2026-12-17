@@ -63,6 +63,10 @@ class SalaMapa {
   /// Colunas nos cruzamentos da grade, em coordenadas de canto.
   final List<(int, int)> colunas;
 
+  /// Onde vai o número: o centro de uma célula de chão. Nulo usa o centro
+  /// do retângulo (salas retangulares).
+  final (double, double)? rotulo;
+
   const SalaMapa(
     this.numero,
     this.x,
@@ -70,10 +74,11 @@ class SalaMapa {
     this.largura,
     this.altura, [
     this.colunas = const [],
+    this.rotulo,
   ]);
 
-  double get centroX => x + largura / 2;
-  double get centroY => y + altura / 2;
+  double get centroX => rotulo?.$1 ?? x + largura / 2;
+  double get centroY => rotulo?.$2 ?? y + altura / 2;
 }
 
 /// Segmento de parede em unidades de quadrado.
@@ -926,7 +931,15 @@ MapaMasmorra gerarCaverna(List<CamaraPlanta> camaras, {required int semente}) {
     final y0 = cel.map((k) => k.$2).reduce((a, b) => a < b ? a : b);
     final x1 = cel.map((k) => k.$1).reduce((a, b) => a > b ? a : b);
     final y1 = cel.map((k) => k.$2).reduce((a, b) => a > b ? a : b);
-    salas.add(SalaMapa(i + 1, x0 + ox, y0 + oy, x1 - x0 + 1, y1 - y0 + 1));
+    // Número na célula de chão mais perto do meio da câmara.
+    final mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    final meio = cel.reduce((a, b) {
+      final da = (a.$1 - mx).abs() + (a.$2 - my).abs();
+      final db = (b.$1 - mx).abs() + (b.$2 - my).abs();
+      return db < da ? b : a;
+    });
+    salas.add(SalaMapa(i + 1, x0 + ox, y0 + oy, x1 - x0 + 1, y1 - y0 + 1, const [],
+        (meio.$1 + ox + 0.5, meio.$2 + oy + 0.5)));
   }
 
   return MapaMasmorra(

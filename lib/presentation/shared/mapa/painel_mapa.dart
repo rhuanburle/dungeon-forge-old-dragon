@@ -124,11 +124,22 @@ class _PainelMapaState extends State<PainelMapa> {
 
   void _toque(Offset local, double c) {
     final x = local.dx / c, y = local.dy / c;
+    // Na caverna os retângulos das câmaras se cruzam: vale a de número
+    // mais perto do toque.
+    SalaMapa? melhor;
+    var menor = double.infinity;
     for (final s in _mapa.salas) {
       if (x >= s.x && x < s.x + s.largura && y >= s.y && y < s.y + s.altura) {
-        widget.aoTocarSala?.call(s.numero);
-        return;
+        final d = (s.centroX - x).abs() + (s.centroY - y).abs();
+        if (d < menor) {
+          menor = d;
+          melhor = s;
+        }
       }
+    }
+    if (melhor != null) {
+      widget.aoTocarSala?.call(melhor.numero);
+      return;
     }
   }
 

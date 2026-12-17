@@ -178,15 +178,20 @@ enum MagicalItemType {
 
 /// Enum para representar tipos de covis (Tabela 4.13)
 enum LairType {
-  dungeons('Masmorras'),
-  caves('Cavernas'),
-  burrows('Tocas'),
-  nests('Ninhos'),
-  camps('Acampamentos'),
-  tribes('Tribos');
+  dungeons('Masmorras', 'Masmorra'),
+  caves('Cavernas', 'Caverna'),
+  burrows('Tocas', 'Toca'),
+  nests('Ninhos', 'Ninho'),
+  camps('Acampamentos', 'Acampamento'),
+  tribes('Tribos', 'Tribo');
 
-  const LairType(this.description);
+  const LairType(this.description, this.singular);
+
+  /// Nome da coluna da Tabela 4.13, no plural.
   final String description;
+
+  /// Nome de um covil só, para o título da ficha.
+  final String singular;
 }
 
 /// Enum para representar ocupação de covis (Tabela 4.13, coluna Ocupação).

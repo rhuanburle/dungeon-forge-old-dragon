@@ -232,6 +232,13 @@ ${tables.map((t) => '• $t').join('\n')}
     terrain: terrain,
   );
 
+  /// Só o tipo e a ocupação da Tabela 4.13, sem gerar o covil em detalhe:
+  /// a tela gera o detalhe do tipo uma vez, com as tabelas 4.14 a 4.24.
+  (LairType, LairOccupation) lairTypeAndOccupation(
+    int typeRoll,
+    int occupationRoll,
+  ) => (_getLairType(typeRoll), _getLairOccupation(occupationRoll));
+
   /// Versão determinística de [generateLair].
   Lair generateLairWithRolls(
     int typeRoll,
@@ -475,7 +482,11 @@ Tabelas Utilizadas:
     final soldiers = _getTribeSoldiers(type, members);
     final leaders = _getTribeLeaders(type);
     final religious = _getTribeReligious(type, members);
-    final specials = _getTribeSpecials(type, members);
+    // Tribo pequena pode não chegar a nenhum especial: os zerados saem.
+    final specials = {
+      for (final e in _getTribeSpecials(type, members).entries)
+        if (e.value > 0) e.key: e.value,
+    };
     final special = specials.values.fold<int>(0, (a, b) => a + b);
     final specialDescription = specials.entries
         .map((e) => '${e.key}: ${e.value}')

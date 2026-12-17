@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
+import 'package:dungeon_forge/models/documento.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_documento.dart';
 
@@ -53,6 +54,53 @@ void main() {
         expect(rotulos, contains('Membros'));
         expect(rotulos, contains('Soldados'));
       }
+    });
+
+    test('tribo não mostra especial zerado (Guia Ermos p. 61)', () {
+      for (final terreno in HexTerrain.values) {
+        for (var roll = 1; roll <= 6; roll++) {
+          for (var i = 0; i < 20; i++) {
+            final t = gerador.servico.generateTribeWithRoll(terreno, roll);
+            expect(
+              t.specialDescription,
+              isNot(matches(RegExp(r': 0\b'))),
+              reason: t.type,
+            );
+          }
+        }
+      }
+    });
+
+    test('covil com título no singular (Guia Ermos p. 55)', () {
+      const singulares = {
+        'Masmorra',
+        'Caverna',
+        'Toca',
+        'Ninho',
+        'Acampamento',
+      };
+      for (var i = 0; i < 60; i++) {
+        final a = gerador.covil(HexTerrain.forest);
+        if (a.titulo.startsWith('Tribo')) continue;
+        expect(singulares, contains(a.titulo));
+      }
+      expect(gerador.servico.lairTypeAndOccupation(3, 1).$1, LairType.burrows);
+    });
+
+    test('habitantes da ilha ganham a linha Ficha (Guia Ermos p. 66)', () {
+      final a = GeradorDeAchados.comFichas(
+        Achado(
+          tipo: DiscoveryType.riversRoadsIslands,
+          titulo: 'Ilha',
+          resumo: 'Terra firme no meio da água.',
+          imagem: '',
+          terreno: HexTerrain.ocean,
+          blocos: [
+            Bloco('Ilha', campos: [Campo('Habitantes', 'Banshee')]),
+          ],
+        ),
+      );
+      expect(a.blocos.single.campos.map((c) => c.rotulo), contains('Ficha'));
     });
 
     test(
@@ -206,6 +254,21 @@ void main() {
       final doc = ermosParaDocumento(null, [h]);
       expect(doc.titulo, 'Diário dos ermos');
       expect(doc.toMarkdown(), contains('Nada encontrado'));
+    });
+
+    test('documento conta todos os Hex, não só os do diário', () {
+      const h = HexExplorado(
+        numero: 30,
+        terreno: HexTerrain.desert,
+        selvagem: false,
+        teste: Rolagem('Teste de Explorar', 6, 5),
+      );
+      final doc = ermosParaDocumento(null, [h], explorados: 30);
+      expect(doc.subtitulo, '30 Hex explorados nesta sessão');
+      expect(
+        doc.toMarkdown(),
+        contains('Os 29 primeiros Hex da sessão ficaram fora do diário'),
+      );
     });
 
     test('trechos seguidos entram no documento', () {

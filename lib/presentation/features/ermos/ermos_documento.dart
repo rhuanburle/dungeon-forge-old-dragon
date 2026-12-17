@@ -11,17 +11,33 @@ String linhaDoDiario(HexExplorado h) {
   return 'Hex ${h.numero}, ${h.terreno.description}: $rolagens. ${h.resumo}.';
 }
 
-/// Achado atual e o diário da sessão em forma de documento.
-Documento ermosParaDocumento(Achado? atual, List<HexExplorado> diario) {
+/// Achado atual e o diário da sessão em forma de documento. [explorados] é
+/// quantos Hex a sessão explorou; o diário guarda só os últimos.
+Documento ermosParaDocumento(
+  Achado? atual,
+  List<HexExplorado> diario, {
+  int? explorados,
+}) {
+  final total = explorados ?? diario.length;
+  final blocoDiario = Bloco(
+    'Diário',
+    paragrafos: [
+      for (final h in diario) linhaDoDiario(h),
+      if (total > diario.length)
+        total - diario.length == 1
+            ? 'O primeiro Hex da sessão ficou fora do diário, que guarda '
+                  'os últimos ${diario.length}.'
+            : 'Os ${total - diario.length} primeiros Hex da sessão ficaram '
+                  'fora do diário, que guarda os últimos ${diario.length}.',
+    ],
+  );
   if (atual == null) {
     return Documento(
       titulo: 'Diário dos ermos',
-      subtitulo: diario.length == 1
+      subtitulo: total == 1
           ? '1 Hex explorado nesta sessão'
-          : '${diario.length} Hex explorados nesta sessão',
-      blocos: [
-        Bloco('Diário', paragrafos: [for (final h in diario) linhaDoDiario(h)]),
-      ],
+          : '$total Hex explorados nesta sessão',
+      blocos: [blocoDiario],
     );
   }
   return Documento(
@@ -47,8 +63,7 @@ Documento ermosParaDocumento(Achado? atual, List<HexExplorado> diario) {
               'Hex ${i + 2}: ${_comPonto(atual.trechos[i])}',
           ],
         ),
-      if (diario.isNotEmpty)
-        Bloco('Diário', paragrafos: [for (final h in diario) linhaDoDiario(h)]),
+      if (diario.isNotEmpty) blocoDiario,
     ],
   );
 }

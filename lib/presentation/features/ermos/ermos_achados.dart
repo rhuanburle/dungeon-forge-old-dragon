@@ -224,6 +224,7 @@ class GeradorDeAchados {
     'Especial',
     'Lorde',
     'Guarnição',
+    'Habitantes',
   };
 
   /// Põe em cada bloco uma linha "Ficha" com a página do Livro III das
@@ -351,22 +352,21 @@ class GeradorDeAchados {
   // -------------------------------------------------------------------------
 
   Achado covil(HexTerrain terreno) {
-    final lair = servico.generateLairWithRolls(
+    final (tipoDoCovil, ocupacaoDoCovil) = servico.lairTypeAndOccupation(
       DiceRoller.rollStatic(1, 6),
       DiceRoller.rollStatic(1, 6),
-      terrain: terreno,
     );
     final ocupacao = Bloco(
       'O covil',
-      campos: [Campo('Ocupação', lair.occupation.description)],
+      campos: [Campo('Ocupação', ocupacaoDoCovil.description)],
     );
     final base = (
       tipo: DiscoveryType.lairs,
-      titulo: lair.type.description,
+      titulo: tipoDoCovil.singular,
       imagem: Ilustracoes.salaCovil,
     );
 
-    switch (lair.type) {
+    switch (tipoDoCovil) {
       case LairType.dungeons:
         final d = servico.generateDungeon();
         return Achado(

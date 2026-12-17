@@ -69,7 +69,8 @@ class _ErmosPageState extends State<ErmosPage> {
     _achado = h.achado;
   });
 
-  Documento _documento() => ermosParaDocumento(_achado, _diario);
+  Documento _documento() =>
+      ermosParaDocumento(_achado, _diario, explorados: _contador);
 
   @override
   Widget build(BuildContext context) {

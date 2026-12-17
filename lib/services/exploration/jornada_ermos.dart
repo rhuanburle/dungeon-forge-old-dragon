@@ -77,6 +77,35 @@ class PassoDaJornada {
     required this.custo,
   });
 
+  /// O mesmo Hex com outro teste de navegação: quem parou antes de entrar
+  /// testa a navegação quando entra de fato.
+  PassoDaJornada comNavegacao(Navegacao? n) => PassoDaJornada(
+    dadoDoHex: dadoDoHex,
+    terreno: terreno,
+    perigo: perigo,
+    perigoAnterior: perigoAnterior,
+    navegacao: n,
+    custo: custo,
+  );
+
+  /// Sem a navegação, que é rolada de novo na entrada.
+  Map<String, dynamic> toJson() => {
+    'dadoDoHex': dadoDoHex,
+    'terreno': terreno.name,
+    'perigo': perigo.name,
+    'perigoAnterior': perigoAnterior.name,
+    'custo': custo,
+  };
+
+  factory PassoDaJornada.fromJson(Map<String, dynamic> j) => PassoDaJornada(
+    dadoDoHex: j['dadoDoHex'] as int,
+    terreno: HexTerrain.values.byName(j['terreno'] as String),
+    perigo: DangerLevel.values.byName(j['perigo'] as String),
+    perigoAnterior: DangerLevel.values.byName(j['perigoAnterior'] as String),
+    navegacao: null,
+    custo: (j['custo'] as num?)?.toDouble(),
+  );
+
   String get textoDoHex {
     final mudou = perigo == perigoAnterior
         ? 'periculosidade segue ${perigo.description}'
@@ -85,6 +114,20 @@ class PassoDaJornada {
         : 'periculosidade cai para ${perigo.description}';
     return 'Tabela 4.2, 1d6: $dadoDoHex. ${terreno.description}, $mudou.';
   }
+}
+
+/// Se o grupo entra no próximo Hex agora.
+enum EntradaNoHex {
+  entra,
+
+  /// Oceano vindo da terra: a pé não se entra (a Tabela 2.2 não o cobre).
+  costa,
+
+  /// Custa mais que os pontos de um dia inteiro: nem amanhã.
+  alemDoDia,
+
+  /// Faltam pontos hoje: o grupo para e entra no próximo dia (p.20).
+  amanha,
 }
 
 class JornadaErmos {
@@ -218,6 +261,24 @@ class JornadaErmos {
     HexTerrain.hill => TerrainType.hills,
     HexTerrain.mountain => TerrainType.mountains,
   };
+
+  /// Se o grupo, em [atual], entra agora num Hex de [destino] que custa
+  /// [custo] (nulo no oceano). Já no oceano, de barco, segue sem pontos.
+  static EntradaNoHex entrada({
+    required HexTerrain atual,
+    required HexTerrain destino,
+    required double? custo,
+    required DiaDeViagem dia,
+  }) {
+    if (custo == null) {
+      return atual == HexTerrain.ocean
+          ? EntradaNoHex.entra
+          : EntradaNoHex.costa;
+    }
+    if (custo > dia.pontosDoDia) return EntradaNoHex.alemDoDia;
+    if (custo > dia.restante) return EntradaNoHex.amanha;
+    return EntradaNoHex.entra;
+  }
 
   /// Teste de navegação para [terreno] com as condições do [dia]; nulo na
   /// navegação controlada (guia, mapa ou marco).

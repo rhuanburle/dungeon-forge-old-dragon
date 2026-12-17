@@ -90,6 +90,8 @@ class _ErmosPageState extends State<ErmosPage> {
       'achadoNoDiario': achadoNoDiario,
       'achado': achadoNoDiario < 0 ? _achado?.toJson() : null,
       'dia': _dia.toJson(),
+      'pendente': _pendente?.toJson(),
+      'avisoJornada': _avisoJornada,
     };
   }
 
@@ -120,6 +122,10 @@ class _ErmosPageState extends State<ErmosPage> {
       if (j['dia'] case final Map<dynamic, dynamic> dia) {
         _dia = DiaDeViagem.fromJson(mapa(dia));
       }
+      _pendente = j['pendente'] == null
+          ? null
+          : PassoDaJornada.fromJson(mapa(j['pendente']));
+      _avisoJornada = j['avisoJornada'] as String?;
     } catch (erro) {
       debugPrint('Sessão dos Ermos ilegível: $erro');
     }
@@ -145,38 +151,61 @@ class _ErmosPageState extends State<ErmosPage> {
   /// gratuito (p.45-46).
   void _seguirViagem() {
     final d = _dia;
-    final passo =
-        _pendente ??
-        _jornada.seguir(
-          atual: _terreno,
-          clima: d.clima,
-          perigo: d.perigo,
-          caminho: d.caminho,
-          marcha: d.marcha,
-          navegacaoLivre: d.navegacaoLivre,
-          nevoeiro: d.nevoeiro,
-          semLuz: d.semLuz,
-          noite: d.noite,
-        );
+    // O Hex em que o grupo parou é o mesmo, mas a navegação é testada
+    // agora, com as condições de agora.
+    final pendente = _pendente;
+    final passo = pendente != null
+        ? pendente.comNavegacao(_jornada.navegar(pendente.terreno, d))
+        : _jornada.seguir(
+            atual: _terreno,
+            clima: d.clima,
+            perigo: d.perigo,
+            caminho: d.caminho,
+            marcha: d.marcha,
+            navegacaoLivre: d.navegacaoLivre,
+            nevoeiro: d.nevoeiro,
+            semLuz: d.semLuz,
+            noite: d.noite,
+          );
     final custo = JornadaErmos.custo(
       passo.terreno,
       caminho: d.caminho,
       marcha: d.marcha,
     );
-    if (custo != null && custo > d.restante) {
+    final entrada = JornadaErmos.entrada(
+      atual: _terreno,
+      destino: passo.terreno,
+      custo: custo,
+      dia: d,
+    );
+    final String? aviso = switch (entrada) {
+      EntradaNoHex.entra => null,
+      EntradaNoHex.costa =>
+        '${passo.textoDoHex} A pé o grupo para na costa: no oceano só '
+            'se entra de barco. Escolha outro rumo.',
+      EntradaNoHex.alemDoDia =>
+        'Entrar ${noTerreno(passo.terreno)} custa '
+            '${pontosLegiveis(custo!)}, mais que os ${d.pontosDoDia} pontos '
+            'de um dia inteiro. Marcha, trilha ou estrada baixam o custo; '
+            'senão, escolha outro rumo.',
+      EntradaNoHex.amanha =>
+        'Entrar ${noTerreno(passo.terreno)} custa '
+            '${pontosLegiveis(custo!)} e restam '
+            '${pontosLegiveis(d.restante)}. O grupo para neste Hex até o '
+            'próximo dia.',
+    };
+    if (aviso != null) {
+      // Só o Hex de amanhã fica guardado; os outros pedem outro rumo.
       setState(() {
-        _pendente = passo;
-        _avisoJornada =
-            'Entrar ${noTerreno(passo.terreno)} custa '
-            '${pontosLegiveis(custo)} e restam ${pontosLegiveis(d.restante)}. '
-            'O grupo para neste Hex até o próximo dia.';
+        _pendente = entrada == EntradaNoHex.amanha ? passo : null;
+        _avisoJornada = aviso;
       });
       return;
     }
     final linhas = <String>[passo.textoDoHex];
     if (passo.navegacao case final n?) linhas.add('Navegação ${d.navegar(n)}');
     if (custo == null) {
-      linhas.add('O oceano não tem custo na Tabela 2.2: só de barco.');
+      linhas.add('De barco no oceano: a Tabela 2.2 não cobra pontos.');
     } else {
       d.gastar(custo, emMarcha: d.marcha);
       linhas.add(
@@ -286,7 +315,12 @@ class _ErmosPageState extends State<ErmosPage> {
                 terreno: _terreno,
                 selvagem: _selvagem,
                 comRio: _comRio,
-                aoMudarTerreno: (t) => setState(() => _terreno = t),
+                // Outro Hex de partida: o Hex em que o grupo parou não vale.
+                aoMudarTerreno: (t) => setState(() {
+                  _terreno = t;
+                  _pendente = null;
+                  _avisoJornada = null;
+                }),
                 aoMudarSelvagem: (v) => setState(() => _selvagem = v),
                 aoMudarRio: (v) => setState(() => _comRio = v),
                 aoExplorar: _explorar,

@@ -263,6 +263,37 @@ void main() {
       expect(d.reorientar(const Navegacao(8, 2)), isNull);
     });
 
+    test('entrar agora, amanhã, nunca a pé ou só de barco (p.20)', () {
+      final d = DiaDeViagem()..pontosDoDia = 3;
+      EntradaNoHex entrada(HexTerrain de, HexTerrain para, double? custo) =>
+          JornadaErmos.entrada(atual: de, destino: para, custo: custo, dia: d);
+      final f = HexTerrain.forest;
+      expect(entrada(f, HexTerrain.plain, 1), EntradaNoHex.entra);
+      expect(entrada(f, HexTerrain.mountain, 4), EntradaNoHex.alemDoDia);
+      expect(entrada(f, HexTerrain.ocean, null), EntradaNoHex.costa);
+      expect(
+        entrada(HexTerrain.ocean, HexTerrain.ocean, null),
+        EntradaNoHex.entra,
+      );
+      d.gastar(2, emMarcha: false);
+      expect(entrada(f, HexTerrain.forest, 2), EntradaNoHex.amanha);
+    });
+
+    test('o Hex pendente volta do JSON sem a navegação', () {
+      const passo = PassoDaJornada(
+        dadoDoHex: 6,
+        terreno: HexTerrain.mountain,
+        perigo: DangerLevel.dangerous,
+        perigoAnterior: DangerLevel.normal,
+        navegacao: Navegacao(7, 4),
+        custo: 4,
+      );
+      final volta = PassoDaJornada.fromJson(passo.toJson());
+      expect(volta.toJson(), passo.toJson());
+      expect(volta.navegacao, isNull, reason: 'rolada de novo ao entrar');
+      expect(volta.comNavegacao(const Navegacao(9, 4)).navegacao?.total, 5);
+    });
+
     test('o dia volta igual do JSON', () {
       final d = DiaDeViagem()
         ..clima = ClimaHex.polar

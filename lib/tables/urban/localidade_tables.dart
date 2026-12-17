@@ -20,8 +20,8 @@ const Map<int, String> statusDistrito = {
 const Map<int, String> descricaoStatusDistrito = {
   1:
       'Lama, lixo e esgoto a céu aberto. Casebres caindo aos pedaços, gente '
-      'faminta de olho em quem parece fraco. A guarda não entra; quem manda '
-      'são as gangues.',
+      'faminta de olho em quem parece fraco. A cidade desistiu do lugar; '
+      'quem manda são as gangues.',
   2:
       'Vielas apertadas e escuras, prédios velhos escorados uns nos outros, '
       'pedras soltas e poças. O povo é pobre e calejado, e no meio dele '

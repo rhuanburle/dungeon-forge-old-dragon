@@ -573,8 +573,8 @@ final eventosCrime = TabelaUrbana<EventoUrbanoInfo>.sequencial(
     EventoUrbanoInfo(
       'Emboscada',
       'seis bandidos saem das sombras e cercam o grupo, de espada curta '
-          'e corrente na mão. Um bandido campeão vai junto e berra ameaças '
-          'para inflamar os comparsas.',
+          'e corrente na mão. Um deles é um bandido campeão, que berra '
+          'ameaças para inflamar os comparsas.',
     ),
     // 3
     EventoUrbanoInfo(

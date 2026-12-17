@@ -206,8 +206,8 @@ void main() {
         '“Dizem que o conselheiro mais antigo do Conselho Real (ou dos '
         'ministros do rei) planeja roubar documentos de um diplomata '
         'estrangeiro da Igreja de…, por conta de uma corrupção revelada, mas '
-        'houve um incêndio inesperado, e, se ninguém agir, o povo vai se '
-        'rebelar. Segundo um sargento de folga, tudo começou por causa de '
+        'houve um incêndio inesperado, o que pode levar a uma revolta do '
+        'povo. Segundo um sargento de folga, tudo começou por causa de '
         'um julgamento injusto.”',
       );
       expect(s.lacunas, ['Pista 5, facção: igreja de qual divindade?']);

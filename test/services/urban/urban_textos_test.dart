@@ -1,4 +1,6 @@
 import 'package:dungeon_forge/services/urban/urban_service.dart';
+import 'package:dungeon_forge/tables/urban/evento_tables.dart';
+import 'package:dungeon_forge/tables/urban/localidade_tables.dart';
 import 'package:dungeon_forge/tables/urban/rumor_tables.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
 import 'package:test/test.dart';
@@ -65,10 +67,18 @@ void main() {
         '“Dizem que o mestre de uma guilda da Guilda dos Mercadores planeja '
         'infiltrar espiões junto aos cobradores de impostos dos estivadores '
         'das docas, por conta de dívidas impagáveis, mas um informante '
-        'traiu, e, se ninguém agir, um bairro inteiro pode queimar. Segundo '
+        'traiu, o que pode levar ao incêndio de um bairro inteiro. Segundo '
         'um taverneiro que ouviu demais, tudo começou por causa de um navio '
         'afundado.”',
       );
+    });
+
+    test('a reviravolta é o que pode levar à consequência (p. 20)', () {
+      for (var c = 1; c <= 12; c++) {
+        final f = fraseSussurro([1, 1, 1, 1, 1, 1, 1, c, 1, 1]);
+        expect(f, matches(RegExp(r', o que pode levar (a|à|ao) ')), reason: f);
+        expect(f, isNot(contains('se ninguém agir')), reason: f);
+      }
     });
 
     test('as formas da frase têm 12 entradas por pista', () {
@@ -198,6 +208,27 @@ void main() {
       final campos = Map.fromEntries(cidade.campos());
       expect(campos['Status 1 – Imundície e Perigo'], contains('gangues'));
       expect(campos['Status 5 – Distrito Nobre'], contains('guarda'));
+    });
+  });
+
+  group('Textos próprios com o sentido do livro', () {
+    test('Status 1: a cidade desistiu, sem regra nova da guarda (p. 11)', () {
+      expect(descricaoStatusDistrito[1], isNot(contains('guarda')));
+      expect(descricaoStatusDistrito[1], contains('gangues'));
+    });
+
+    test('Crime 2, Emboscada: seis bandidos ao todo (p. 64)', () {
+      final e = eventosCrime.consultar(2);
+      expect(e.titulo, 'Emboscada');
+      expect(e.texto, contains('seis bandidos'));
+      expect(e.texto, contains('Um deles é um bandido campeão'));
+    });
+
+    test('Quadro 1.15: troca armas usadas por mantimentos (p. 32)', () {
+      expect(
+        tabelaQuadroAnuncios[1]!.consultar(15),
+        'Troco armas usadas por mantimentos',
+      );
     });
   });
 

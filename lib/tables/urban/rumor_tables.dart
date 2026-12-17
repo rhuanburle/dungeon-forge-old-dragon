@@ -36,7 +36,7 @@ const int chanceRumorFalsoEm1d6 = 2;
 /// pronta sai de [fraseSussurro].
 const String modeloSussurro =
     '“Dizem que [SUJEITO] [FACÇÃO] planeja [AÇÃO] [ALVO] [FACÇÃO], por '
-    'conta de [MOTIVO], mas [REVIRAVOLTA], e, se ninguém agir, '
+    'conta de [MOTIVO], mas [REVIRAVOLTA], o que pode levar a '
     '[CONSEQUÊNCIA]. Segundo [FONTE], tudo começou com [ORIGEM].”';
 
 TabelaUrbana<String> _pista(String coluna, List<String> valores) =>
@@ -300,21 +300,21 @@ const List<String> sussurroReviravoltaNaFrase = [
   'um aliado mudou de lado',
 ];
 
-/// Pista 8 – Consequência, como oração com verbo próprio, para seguir
-/// "e, se ninguém agir," sem repetir o "pode" do modelo.
+/// Pista 8 – Consequência como substantivo, para seguir "o que pode levar
+/// a": no livro a reviravolta é o que pode causar a consequência (p. 20).
 const List<String> sussurroConsequenciaNaFrase = [
-  'a cidade cairá no caos',
-  'o comércio será arruinado',
-  'uma guilda ganhará o monopólio',
-  'o templo principal será tomado',
-  'um bairro inteiro pode queimar',
-  'um tratado será rompido',
-  'um golpe de Estado será dado',
-  'o povo vai se rebelar',
-  'os cofres ficarão vazios',
-  'o exército (ou a guarda) pode se dividir',
-  'o trono ficará vazio',
-  'uma guerra civil pode irromper',
+  'o caos na cidade',
+  'a ruína do comércio',
+  'o monopólio de uma guilda',
+  'a tomada do templo principal',
+  'o incêndio de um bairro inteiro',
+  'o rompimento de um tratado',
+  'um golpe de Estado',
+  'uma revolta do povo',
+  'o fim do dinheiro nos cofres',
+  'uma divisão no exército (ou na guarda)',
+  'um trono sem ninguém',
+  'uma guerra civil',
 ];
 
 /// Pista 9 – Fonte ("Segundo ...").
@@ -387,8 +387,9 @@ String fraseSussurro(List<int> r) {
       '${pick(sussurroFaccaoComDe, r[1])} planeja $verbo $alvo '
       '${pick(sussurroFaccaoComDe, r[4])}, por conta '
       '${contrairPreposicao('de', pick(sussurroMotivoNaFrase, r[5]))}, mas '
-      '${pick(sussurroReviravoltaNaFrase, r[6])}, e, se ninguém agir, '
-      '${pick(sussurroConsequenciaNaFrase, r[7])}. Segundo '
+      '${pick(sussurroReviravoltaNaFrase, r[6])}, o que pode levar '
+      '${contrairPreposicao('a', pick(sussurroConsequenciaNaFrase, r[7]))}. '
+      'Segundo '
       '${pick(sussurroFonteNaFrase, r[8])}, tudo começou por causa '
       '${contrairPreposicao('de', pick(sussurroOrigemNaFrase, r[9]))}.”';
 }
@@ -435,7 +436,7 @@ final Map<int, TabelaUrbana<String>> tabelaQuadroAnuncios = {
     'Escrevo e traduzo cartas e papéis',
     'Curandeiro aceita favores em troca de ervas',
     'Adestro animais',
-    'Troco mantimentos por armas usadas',
+    'Troco armas usadas por mantimentos',
     'Guarda-costas à disposição',
     'Frete de carroça; também cuido de animais',
     'Avaliação de joias e obras de arte, de graça',

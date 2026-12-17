@@ -5,7 +5,9 @@
 /// e pontos duplicados de frases emendadas viram um só.
 String ajustarTexto(String texto) {
   var t = texto.replaceAllMapped(
-    RegExp(r'(^|[\s(:])1 ([A-Za-zÀ-ÿ]+s)\b'),
+    // Fim de palavra escrito à mão: o \b do Dart só conhece letras ASCII
+    // e cortava "missão" em "miss|ão".
+    RegExp(r'(^|[\s(:])1 ([A-Za-zÀ-ÿ]+s)(?![A-Za-zÀ-ÿ])'),
     (m) => '${m[1]}1 ${_singular(m[2]!)}',
   );
   t = t.replaceAll(RegExp(r'(?<!\.)\.\.(?!\.)'), '.');

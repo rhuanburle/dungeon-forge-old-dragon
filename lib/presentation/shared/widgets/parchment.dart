@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
-import '../../../utils/texto.dart';
 
 /// Ilustração em nanquim. Os arquivos já vêm com fundo transparente e
 /// tinta sépia, então assentam sobre qualquer tom de papel.
@@ -156,6 +155,9 @@ class _FioPainter extends CustomPainter {
 }
 
 /// Linha de ficha: rótulo em versalete pequeno e o valor logo abaixo.
+/// O valor vai como está: texto cru das tabelas passa por `ajustarTexto`
+/// antes, e o de um [Campo] já chega ajustado (o ajuste não pode rodar
+/// duas vezes).
 class LinhaFicha extends StatelessWidget {
   final String rotulo;
   final String valor;
@@ -174,7 +176,7 @@ class LinhaFicha extends StatelessWidget {
         children: [
           Text(rotulo, style: AppTheme.display(14, color: AppColors.primary)),
           const SizedBox(height: 2),
-          Text(ajustarTexto(valor), style: theme.textTheme.bodyMedium),
+          Text(valor, style: theme.textTheme.bodyMedium),
           if (nota != null) ...[
             const SizedBox(height: 4),
             Text(

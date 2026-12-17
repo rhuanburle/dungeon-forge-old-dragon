@@ -29,6 +29,15 @@ void main() {
     }
   });
 
+  test('palavra com acento depois do s não é cortada', () {
+    // O \b do Dart só conhece letras ASCII: "missão" era lido como
+    // "miss" + "ão" e saía "misão".
+    for (final t in ['1 missão', '1 utensílio', '1 cortesã', '1 passagem']) {
+      expect(ajustarTexto(t), t);
+    }
+    expect(ajustarTexto('1 missões'), '1 missão');
+  });
+
   test('ponto duplo vira um só', () {
     expect(ajustarTexto('Abandonado.. Encontro'), 'Abandonado. Encontro');
   });

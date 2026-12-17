@@ -11,7 +11,7 @@ import 'package:dungeon_forge/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Room _sala(int n, {String trap = ''}) => Room(
+Room _sala(int n, {String trap = '', String monster1 = ''}) => Room(
   index: n,
   type: trap.isEmpty ? 'Sala Comum (cripta)' : 'Armadilha ($trap)',
   air: 'sem corrente de ar',
@@ -19,7 +19,7 @@ Room _sala(int n, {String trap = ''}) => Room(
   sound: 'nenhum som especial',
   item: 'móveis velhos',
   specialItem: '',
-  monster1: '',
+  monster1: monster1,
   monster2: '',
   trap: trap,
   specialTrap: '',
@@ -116,6 +116,111 @@ void main() {
 
     // Sem edição, o documento é o das tabelas.
     expect(dungeonParaDocumento(d).titulo, 'Covil Desabitado');
+  });
+
+  test('trocar o ocupante na ficha muda as salas, o rumor e a linha Ficha', () {
+    final d = Dungeon(
+      type: 'Covil Desabitado',
+      builderOrInhabitant: 'Anões',
+      status: 'Extintos',
+      objective: 'Defender um livro',
+      location: 'Pântano Fétido',
+      entry: 'Fissura numa Rocha',
+      roomsCount: 2,
+      occupant1: 'Orcs',
+      occupant2: 'Kobolds',
+      leader: 'Ogro',
+      occupant1Quantity: '1d6 × 10: 40',
+      occupant2Quantity: '6d10: 33',
+      rumor1: 'Um dos Orcs foi visto na aldeia',
+      rooms: [
+        _sala(1, monster1: 'Orcs'),
+        _sala(2, monster1: 'Kobolds', trap: 'Bloco que Cai'),
+      ],
+    );
+    final e = EdicoesMasmorra();
+    final ficha = e.editaveisFicha(d);
+    expect(
+      ficha.firstWhere((c) => c.rotulo == 'Ocupantes').valor,
+      'Orcs, 1d6 × 10: 40 e Kobolds, 6d10: 33',
+    );
+    e.gravarFicha(d, null, ficha, [
+      for (final c in ficha)
+        switch (c.rotulo) {
+          'Ocupantes' => 'Harpias, 12 e Kobolds, 6d10: 33',
+          'Líder' => 'Troll',
+          _ => c.valor,
+        },
+    ]);
+
+    expect(_valor(e.sala(d.rooms[0]), 'Monstros'), 'Harpias');
+    expect(_valor(e.sala(d.rooms[1]), 'Monstros'), 'Kobolds');
+    // Harpia é feminino: o rumor concorda.
+    expect(_valor(e.ficha(d), 'Rumor'), 'Uma das Harpias foi vista na aldeia');
+    final linhaFicha = _valor(e.ficha(d), 'Ficha');
+    expect(linhaFicha, contains('Harpias'));
+    expect(linhaFicha, contains('Troll'));
+    expect(linhaFicha, isNot(contains('Orcs')));
+    expect(linhaFicha, isNot(contains('Ogro')));
+
+    // O documento leva a troca; restaurar a ficha desfaz.
+    final doc = dungeonParaDocumento(d, e);
+    expect(
+      doc.blocos[1].campos.firstWhere((c) => c.rotulo == 'Monstros').valor,
+      'Harpias',
+    );
+    e.limparFicha();
+    expect(_valor(e.sala(d.rooms[0]), 'Monstros'), 'Orcs');
+    expect(_valor(e.ficha(d), 'Rumor'), 'Um dos Orcs foi visto na aldeia');
+  });
+
+  test('inverter os ocupantes troca o sujeito do rumor uma vez só', () {
+    const trocas = {'Orcs': 'Kobolds', 'Kobolds': 'Orcs'};
+    expect(
+      rumorComTrocas('Um dos Orcs foi visto na aldeia', trocas),
+      'Um dos Kobolds foi visto na aldeia',
+    );
+    expect(
+      rumorComTrocas('Um dos Kobolds decapitado foi visto na aldeia', trocas),
+      'Um dos Orcs decapitado foi visto na aldeia',
+    );
+  });
+
+  test('nomeSemQuantidade desfaz o rótulo da ficha', () {
+    expect(nomeSemQuantidade('Orcs, 1d6 × 10: 40'), 'Orcs');
+    expect(nomeSemQuantidade('Lobo (solitário)'), 'Lobo');
+    expect(nomeSemQuantidade('Hidra (5 cabeças, solitária)'), 'Hidra (5 cabeças)');
+    expect(nomeSemQuantidade('Gnolls (12)'), 'Gnolls');
+    expect(nomeSemQuantidade('Gnolls, 12'), 'Gnolls');
+    expect(nomeSemQuantidade('Troll'), 'Troll');
+  });
+
+  test('pôr ou tirar Porta Secreta numa sala muda a planta', () {
+    final d = _masmorra();
+    final e = EdicoesMasmorra();
+    expect(e.salasComPortaSecreta(d.rooms), isEmpty);
+
+    final s = d.rooms[1];
+    var campos = e.editaveisSala(s);
+    e.gravarSala(s, null, campos, [
+      for (final c in campos) c.rotulo == 'Armadilha' ? 'Porta Secreta atrás da estante' : c.valor,
+    ]);
+    expect(e.salasComPortaSecreta(d.rooms), [2]);
+
+    // Falar da porta não é ter a porta.
+    campos = e.editaveisSala(s);
+    e.gravarSala(s, null, campos, [
+      for (final c in campos) c.rotulo == 'Armadilha' ? 'Não há porta secreta aqui' : c.valor,
+    ]);
+    expect(e.salasComPortaSecreta(d.rooms), isEmpty);
+
+    final secreta = _sala(1, trap: 'Porta Secreta');
+    expect(e.salasComPortaSecreta([secreta]), [1]);
+    campos = e.editaveisSala(secreta);
+    e.gravarSala(secreta, null, campos, [
+      for (final c in campos) c.rotulo == 'Armadilha' ? '' : c.valor,
+    ]);
+    expect(e.salasComPortaSecreta([secreta]), isEmpty);
   });
 
   testWidgets('Editar numa sala abre as caixas e grava o texto', (tester) async {

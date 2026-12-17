@@ -17,7 +17,11 @@ class MapaPintor extends CustomPainter {
   /// Pinta o fundo de papel; desligado, a rocha fica transparente.
   final bool fundo;
 
-  MapaPintor(this.mapa, {this.salaAtual, this.fundo = true});
+  /// Marca a porta secreta com um "S". Desligado na imagem dos jogadores,
+  /// onde ela fica só como parede até alguém encontrá-la (LB1 p. 148).
+  final bool revelarSecretas;
+
+  MapaPintor(this.mapa, {this.salaAtual, this.fundo = true, this.revelarSecretas = true});
 
   static const papel = Color(0xFFE9DFCC);
   static const chao = Color(0xFFF8F3E8);
@@ -147,6 +151,7 @@ class MapaPintor extends CustomPainter {
         case TipoPorta.porta:
           _porta(canvas, p, c, pParede, pTraco);
         case TipoPorta.secreta:
+          if (!revelarSecretas) break;
           final centro = p.vertical
               ? Offset(p.x * c, (p.y + 0.5) * c)
               : Offset((p.x + 0.5) * c, p.y * c);
@@ -217,7 +222,10 @@ class MapaPintor extends CustomPainter {
 
   @override
   bool shouldRepaint(MapaPintor old) =>
-      old.mapa != mapa || old.salaAtual != salaAtual || old.fundo != fundo;
+      old.mapa != mapa ||
+      old.salaAtual != salaAtual ||
+      old.fundo != fundo ||
+      old.revelarSecretas != revelarSecretas;
 }
 
 /// Pixels por quadrado na imagem exportada: 70, menos em mapas grandes
@@ -229,13 +237,14 @@ int pixelsPorQuadrado(MapaMasmorra m) {
   return p < 70 ? p : 70;
 }
 
-/// A planta em PNG, com fundo de papel.
-Future<Uint8List> mapaPng(MapaMasmorra m, {int? pixels}) async {
+/// A planta em PNG, com fundo de papel. [paraJogadores] esconde a porta
+/// secreta: é a imagem que vai para a mesa virtual.
+Future<Uint8List> mapaPng(MapaMasmorra m, {int? pixels, bool paraJogadores = false}) async {
   final ppq = pixels ?? pixelsPorQuadrado(m);
   final largura = m.largura * ppq, altura = m.altura * ppq;
   final gravador = ui.PictureRecorder();
   final canvas = Canvas(gravador);
-  MapaPintor(m).paint(canvas, Size(largura.toDouble(), altura.toDouble()));
+  MapaPintor(m, revelarSecretas: !paraJogadores).paint(canvas, Size(largura.toDouble(), altura.toDouble()));
   final imagem = await gravador.endRecording().toImage(largura, altura);
   final dados = await imagem.toByteData(format: ui.ImageByteFormat.png);
   imagem.dispose();

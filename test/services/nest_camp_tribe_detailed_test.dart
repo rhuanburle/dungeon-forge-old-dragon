@@ -361,8 +361,10 @@ void main() {
         expect(tribe.type, equals('Goblin'));
         expect(tribe.members, greaterThanOrEqualTo(40));
         expect(tribe.members, lessThanOrEqualTo(400));
-        expect(tribe.soldiers, greaterThanOrEqualTo(16));
-        expect(tribe.soldiers, lessThanOrEqualTo(160));
+        // Tabela 4.24 (Guia Ermos p. 61): 1 soldado a cada 5 goblins.
+        expect(tribe.soldiers, equals(tribe.members ~/ 5));
+        expect(tribe.soldiers, greaterThanOrEqualTo(8));
+        expect(tribe.soldiers, lessThanOrEqualTo(80));
         expect(tribe.leaders, equals(1));
         expect(tribe.religious, greaterThanOrEqualTo(0));
         expect(tribe.religious, lessThanOrEqualTo(4));

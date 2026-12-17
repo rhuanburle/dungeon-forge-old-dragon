@@ -12,6 +12,7 @@ import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import 'encounters_documento.dart';
+import '../../../utils/texto.dart';
 
 class EncountersPage extends StatefulWidget {
   const EncountersPage({super.key});
@@ -593,7 +594,7 @@ class _CartaoEncontro extends StatelessWidget {
               ],
             ),
           const Divider(height: 32),
-          LinhaFicha('Caminho das tabelas', caminhoComDados(e)),
+          LinhaFicha('Caminho das tabelas', ajustarTexto(caminhoComDados(e))),
           if (e.tableTerrain != e.terrainType)
             LinhaFicha('Tabela usada', e.tableTerrain.description),
           LinhaFicha(
@@ -604,7 +605,7 @@ class _CartaoEncontro extends StatelessWidget {
             e.usesDifficulty ? 'Dificuldade' : 'Dado da tabela',
             dadoDaTabela(e),
           ),
-          if (e.source != null) LinhaFicha('Fonte', e.source!),
+          if (e.source != null) LinhaFicha('Fonte', ajustarTexto(e.source!)),
           if (e.bookReference != null) LinhaFicha('Ficha', e.bookReference!),
         ],
       ),

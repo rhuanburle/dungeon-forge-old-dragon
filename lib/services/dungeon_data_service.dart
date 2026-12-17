@@ -59,25 +59,8 @@ class DungeonDataService {
     final sizeFormula = dungeonTable.getColumn9(col9Roll);
 
     // Obtém ocupantes - usa tabelas A13 se solicitado
-    final occupantI = _getOccupant(
-      10,
-      col10Roll,
-      terrainType,
-      difficultyLevel,
-      partyLevel,
-      useEncounterTables,
-    );
-    final occupantII = _getOccupant(
-      11,
-      col11Roll,
-      terrainType,
-      difficultyLevel,
-      partyLevel,
-      useEncounterTables,
-    );
-    final leader = _getOccupant(
-      12,
-      col12Roll,
+    final (occupantI, occupantII, leader) = _getOccupants(
+      [col10Roll, col11Roll, col12Roll],
       terrainType,
       difficultyLevel,
       partyLevel,
@@ -125,25 +108,8 @@ class DungeonDataService {
     final col12Roll = _dice.rollDice(2, 6);
 
     // Obtém ocupantes usando tabelas A13
-    final occupantI = _getOccupant(
-      10,
-      col10Roll,
-      terrainType,
-      difficultyLevel,
-      partyLevel,
-      true, // useEncounterTables = true
-    );
-    final occupantII = _getOccupant(
-      11,
-      col11Roll,
-      terrainType,
-      difficultyLevel,
-      partyLevel,
-      true, // useEncounterTables = true
-    );
-    final leader = _getOccupant(
-      12,
-      col12Roll,
+    final (occupantI, occupantII, leader) = _getOccupants(
+      [col10Roll, col11Roll, col12Roll],
       terrainType,
       difficultyLevel,
       partyLevel,
@@ -163,6 +129,56 @@ class DungeonDataService {
 
   /// Dados atuais da masmorra (para regeneração de ocupantes)
   DungeonGenerationDto? _currentDungeonData;
+
+  /// Ocupante I, Ocupante II e Líder (colunas 10, 11 e 12), com as
+  /// rolagens de [rolls] na mesma ordem.
+  ///
+  /// Pelas tabelas A13 as três posições sorteiam na mesma tabela, então
+  /// uma criatura que já saiu é sorteada de novo (até algumas vezes, para
+  /// tabelas com pouca variedade): a Tabela 9.1 nunca repete, porque cada
+  /// coluna tem suas criaturas.
+  (DungeonOccupantRoll, DungeonOccupantRoll, DungeonOccupantRoll)
+  _getOccupants(
+    List<int> rolls,
+    TerrainType? terrainType,
+    DifficultyLevel? difficultyLevel,
+    PartyLevel? partyLevel,
+    bool useEncounterTables,
+  ) {
+    // Só as tabelas A13 sorteiam de novo; na 9.1 a rolagem é a mesma.
+    final tentativas =
+        useEncounterTables &&
+            terrainType != null &&
+            difficultyLevel != null &&
+            partyLevel != null
+        ? 10
+        : 1;
+    final saidos = <String>{};
+    final escolhidos = <DungeonOccupantRoll>[];
+    for (var i = 0; i < 3; i++) {
+      var o = _getOccupant(
+        10 + i,
+        rolls[i],
+        terrainType,
+        difficultyLevel,
+        partyLevel,
+        useEncounterTables,
+      );
+      for (var t = 1; t < tentativas && saidos.contains(o.name); t++) {
+        o = _getOccupant(
+          10 + i,
+          rolls[i],
+          terrainType,
+          difficultyLevel,
+          partyLevel,
+          useEncounterTables,
+        );
+      }
+      saidos.add(o.name);
+      escolhidos.add(o);
+    }
+    return (escolhidos[0], escolhidos[1], escolhidos[2]);
+  }
 
   /// Obtém ocupante usando tabela A13 ou a [column] (10 = Ocupante I,
   /// 11 = Ocupante II, 12 = Líder) da Tabela 9.1.
@@ -195,11 +211,14 @@ class DungeonDataService {
       );
     }
 
-    return rollEncounterMonster(
+    final sorteado = rollEncounterMonster(
       terrainType: terrainType,
       difficultyLevel: difficultyLevel,
       partyLevel: partyLevel,
     );
+    // O Líder é um só também quando sai das tabelas A13: a quantidade da
+    // célula é de um grupo errante, não do chefe da masmorra.
+    return column == 12 ? DungeonOccupantRoll(sorteado.name) : sorteado;
   }
 
   /// Um monstro das tabelas A13 (Guia de Campanha: Ermos, Apêndice C),

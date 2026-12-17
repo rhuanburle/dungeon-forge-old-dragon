@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import '../../../utils/texto.dart';
 
 /// Geradores do Guia de Campanha Urbana, um cartão por tabela.
 class UrbanoPage extends StatefulWidget {
@@ -373,7 +374,8 @@ class _Gerador extends StatelessWidget {
                 style: AppTheme.display(19, color: AppColors.primary),
               ),
               const SizedBox(height: 8),
-              for (final c in r.campos()) LinhaFicha(c.key, c.value),
+              for (final c in r.campos())
+                LinhaFicha(c.key, ajustarTexto(c.value)),
               if (r != rs.last) const SizedBox(height: 8),
             ],
             AcoesDocumento(

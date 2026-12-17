@@ -163,7 +163,9 @@ void main() {
               );
           expect(d.occupant1Quantity, isNotEmpty);
           expect(d.occupant2Quantity, isNotEmpty);
-          expect(d.leaderQuantity, isNotEmpty);
+          // O Líder é um só, e as três posições não repetem a criatura.
+          expect(d.leaderQuantity, isEmpty);
+          expect({d.occupant1, d.occupant2, d.leader}.length, 3);
           for (final r in d.rooms) {
             expect(r.monster1, isNot('Um monstro novo à escolha do Mestre'));
             if (r.type == 'Monstro' && r.monster1.contains('(')) {

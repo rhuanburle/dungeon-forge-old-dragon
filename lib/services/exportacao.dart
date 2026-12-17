@@ -15,6 +15,13 @@ import 'download/baixar.dart';
 class Exportacao {
   Exportacao._();
 
+  /// 40 pixels por quadrado bastam no papel; mapas grandes descem para
+  /// a imagem não passar de 4096 pixels de lado (ver [pixelsPorQuadrado]).
+  static int pixelsNoPdf(MapaMasmorra m) {
+    final limite = pixelsPorQuadrado(m);
+    return limite < 40 ? limite : 40;
+  }
+
   static String nomeArquivo(String titulo, String extensao) {
     final base = titulo
         .toLowerCase()
@@ -57,9 +64,8 @@ class Exportacao {
     final italico = await fonte('Alegreya-Italic');
     final titulo = await fonte('AlegreyaSC-Medium');
 
-    final planta = doc.mapa == null
-        ? null
-        : await mapaPng(gerarMapaDe(doc.mapa!), pixels: 40);
+    final mapa = doc.mapa == null ? null : gerarMapaDe(doc.mapa!);
+    final planta = mapa == null ? null : await mapaPng(mapa, pixels: pixelsNoPdf(mapa));
 
     final pdf = pw.Document(title: doc.titulo, creator: 'Dungeon Forge');
     final estilo = pw.TextStyle(font: corpo, fontSize: 10.5, color: _tinta);

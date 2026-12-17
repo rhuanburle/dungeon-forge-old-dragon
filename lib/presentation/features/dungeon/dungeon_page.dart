@@ -139,6 +139,14 @@ class _DungeonPageState extends State<DungeonPage> {
     _visitadas.add(sala);
   });
 
+  /// Pôr ou tirar "Porta Secreta" numa sala muda a planta.
+  void _atualizarSecretas() {
+    final secretas = _edicoes.salasComPortaSecreta(_dungeon.rooms);
+    if (secretas.join(',') != _receita.secretas.join(',')) {
+      _receita = _receita.comSecretas(secretas);
+    }
+  }
+
   Documento _documento() {
     final d = dungeonParaDocumento(_dungeon, _edicoes);
     return Documento(
@@ -458,12 +466,14 @@ class _DungeonPageState extends State<DungeonPage> {
       aoConcluir: (titulo, valores) => setState(() {
         _edicoes.gravarSala(sala, titulo, editaveis, valores);
         _editandoSala = null;
+        _atualizarSecretas();
       }),
       aoCancelar: () => setState(() => _editandoSala = null),
       aoRestaurar: _edicoes.salaEditada(sala.index)
           ? () => setState(() {
               _edicoes.limparSala(sala.index);
               _editandoSala = null;
+              _atualizarSecretas();
             })
           : null,
     );

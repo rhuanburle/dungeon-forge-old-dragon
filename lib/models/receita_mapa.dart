@@ -17,6 +17,10 @@ class ReceitaMapa {
   ReceitaMapa comSemente(int nova) =>
       ReceitaMapa(salas: salas, porte: porte, secretas: secretas, semente: nova);
 
+  /// A mesma planta com outras portas secretas (o Mestre editou as salas).
+  ReceitaMapa comSecretas(List<int> novas) =>
+      ReceitaMapa(salas: salas, porte: porte, secretas: novas, semente: semente);
+
   Map<String, dynamic> toJson() => {
     'salas': salas,
     'porte': porte,

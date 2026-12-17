@@ -5,6 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/widgets/parchment.dart';
 import 'solo_sessao.dart';
+import '../../../utils/texto.dart';
 
 /// Quadro de rumores 3x3, como na Folha de Exploração (LB2 p.161).
 class QuadroRumores extends StatelessWidget {
@@ -122,7 +123,7 @@ class QuadroRumores extends StatelessWidget {
             for (final c in reveladas)
               LinhaFicha(
                 'Descoberta em ${c.label}',
-                semPonto(quadro.remaining(c) ?? ''),
+                ajustarTexto(semPonto(quadro.remaining(c) ?? '')),
               ),
           ],
         ],

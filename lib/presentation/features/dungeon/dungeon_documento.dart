@@ -1,6 +1,7 @@
 import '../../../constants/image_path.dart';
 import '../../../data/monstros_lb3.dart';
 import '../../../models/documento.dart';
+import '../../../models/dto/dungeon_generation_dto.dart';
 import '../../../models/dungeon.dart';
 import '../../../models/room.dart';
 import '../../shared/widgets/edicao.dart';
@@ -40,6 +41,10 @@ Bloco salaParaBloco(Room s, [EdicoesMasmorra? edicoes]) {
 /// tabelas. Texto vazio apaga a linha.
 class EdicoesMasmorra {
   final Map<String, String> _textos = {};
+
+  /// Nomes que o Mestre trocou em Ocupantes e Líder ("Orcs" → "Gnolls").
+  /// As salas, o rumor e a linha "Ficha" seguem a troca.
+  Map<String, String> _trocas = const {};
 
   static const _titulo = 'título';
 
@@ -84,39 +89,88 @@ class EdicoesMasmorra {
   bool salaEditada(int n) => _textos.keys.any((k) => k.startsWith('s$n|'));
   bool get fichaEditada => _textos.keys.any((k) => k.startsWith('m|'));
 
-  void limpar() => _textos.clear();
+  void limpar() {
+    _textos.clear();
+    _trocas = const {};
+  }
+
   void limparSala(int n) => _textos.removeWhere((k, _) => k.startsWith('s$n|'));
-  void limparFicha() => _textos.removeWhere((k, _) => k.startsWith('m|'));
+
+  void limparFicha() {
+    _textos.removeWhere((k, _) => k.startsWith('m|'));
+    _trocas = const {};
+  }
+
+  /// Salas que têm porta secreta, depois do que o Mestre reescreveu: o
+  /// mapa desenha a porta onde a linha Armadilha começa por ela ("não há
+  /// porta secreta" não conta).
+  List<int> salasComPortaSecreta(List<Room> salas) => [
+    for (final s in salas)
+      if (sala(s).any(
+        (c) =>
+            c.rotulo == 'Armadilha' &&
+            c.valor.trim().toLowerCase().startsWith('porta secreta'),
+      ))
+        s.index,
+  ];
 
   String tituloFicha(Dungeon d) => _textos[_chaveFicha(_titulo)] ?? d.type;
   String tipoSala(Room s) => _textos[_chaveSala(s.index, _titulo)] ?? s.type;
 
   List<CampoSala> ficha(Dungeon d) =>
-      _aplicar(camposDaMasmorra(d), _chaveFicha, extrasDaFicha);
+      _aplicar(camposDaMasmorra(d, _trocas), _chaveFicha, extrasDaFicha);
 
-  List<CampoSala> sala(Room s) =>
-      _aplicar(camposDaSala(s), (r) => _chaveSala(s.index, r), extrasDaSala);
+  List<CampoSala> sala(Room s) => _aplicar(
+    camposDaSala(s, _trocas),
+    (r) => _chaveSala(s.index, r),
+    extrasDaSala,
+  );
 
   /// Campos para o formulário: o que está na ficha agora e as linhas
   /// extras ainda vazias. "Salas" fica de fora porque o mapa depende dela.
   List<CampoEditavel> editaveisFicha(Dungeon d) =>
-      _editaveis(camposDaMasmorra(d), ficha(d), extrasDaFicha);
+      _editaveis(camposDaMasmorra(d, _trocas), ficha(d), extrasDaFicha);
 
   List<CampoEditavel> editaveisSala(Room s) =>
-      _editaveis(camposDaSala(s), sala(s), extrasDaSala);
+      _editaveis(camposDaSala(s, _trocas), sala(s), extrasDaSala);
 
   void gravarFicha(
     Dungeon d,
     String? titulo,
     List<CampoEditavel> campos,
     List<String> valores,
-  ) => _gravar(
-    _chaveFicha,
-    d.type,
-    titulo,
-    {for (final c in camposDaMasmorra(d)) c.rotulo: c.textoCompleto},
-    {for (var i = 0; i < campos.length; i++) campos[i].rotulo: valores[i]},
-  );
+  ) {
+    _gravar(
+      _chaveFicha,
+      d.type,
+      titulo,
+      {for (final c in camposDaMasmorra(d, _trocas)) c.rotulo: c.textoCompleto},
+      {for (var i = 0; i < campos.length; i++) campos[i].rotulo: valores[i]},
+    );
+    _trocas = _trocasDeNome(d);
+  }
+
+  /// Compara Ocupantes e Líder reescritos com os nomes sorteados, na mesma
+  /// ordem: "Orcs, 1d6 × 10: 40 e Kobolds" virou "Gnolls, 30 e Kobolds"
+  /// dá Orcs → Gnolls. Se o Mestre mudou o formato (mais ou menos nomes),
+  /// não dá para saber quem virou quem, e nada é trocado.
+  Map<String, String> _trocasDeNome(Dungeon d) {
+    final trocas = <String, String>{};
+    void comparar(List<String> sorteados, String? editado) {
+      final nomes = sorteados.where((n) => n.trim().isNotEmpty).toList();
+      if (editado == null || nomes.isEmpty) return;
+      final partes = nomes.length == 1 ? [editado] : editado.split(' e ');
+      if (partes.length != nomes.length) return;
+      for (var i = 0; i < nomes.length; i++) {
+        final novo = nomeSemQuantidade(partes[i]);
+        if (novo.isNotEmpty && novo != nomes[i]) trocas[nomes[i]] = novo;
+      }
+    }
+
+    comparar([d.occupant1, d.occupant2], _textos[_chaveFicha('Ocupantes')]);
+    comparar([d.leader], _textos[_chaveFicha('Líder')]);
+    return trocas;
+  }
 
   void gravarSala(
     Room s,
@@ -127,7 +181,7 @@ class EdicoesMasmorra {
     (r) => _chaveSala(s.index, r),
     s.type,
     titulo,
-    {for (final c in camposDaSala(s)) c.rotulo: c.textoCompleto},
+    {for (final c in camposDaSala(s, _trocas)) c.rotulo: c.textoCompleto},
     {for (var i = 0; i < campos.length; i++) campos[i].rotulo: valores[i]},
   );
 
@@ -212,8 +266,68 @@ class CampoSala {
   String get textoCompleto => nota ?? valor;
 }
 
-/// Linhas da ficha da masmorra, na ordem da tela e do documento.
-List<CampoSala> camposDaMasmorra(Dungeon d) {
+/// O nome de um rótulo como [Dungeon.withQuantity] escreve: "Orcs, 1d6 ×
+/// 10: 40" dá "Orcs", "Lobo (solitário)" dá "Lobo" e "Hidra (5 cabeças,
+/// solitária)" dá "Hidra (5 cabeças)". Aceita também "Gnolls, 12", como o
+/// Mestre costuma escrever.
+String nomeSemQuantidade(String rotulo) {
+  final t = rotulo.trim();
+  final dentro = RegExp(
+    r'^(.*\(.*?), (?:\d+|solitári[oa])\)$',
+  ).firstMatch(t);
+  if (dentro != null) return '${dentro[1]})';
+  return t
+      .replaceFirst(
+        RegExp(r'(?:, [^,]*: \d+|, \d+| \((?:\d+|solitári[oa]|grupo[^)]*)\))$'),
+        '',
+      )
+      .trim();
+}
+
+/// O rumor com os nomes trocados pelo Mestre. O sujeito é montado como na
+/// geração ("Um dos Orcs" vira "Um dos Gnolls"), e as palavras que
+/// concordam com ele mudam junto quando muda o gênero. O rumor tem um
+/// sujeito só, então a primeira troca encerra (e uma inversão, Orcs ↔
+/// Kobolds, não se desfaz).
+String rumorComTrocas(String rumor, Map<String, String> trocas) {
+  var r = rumor;
+  for (final e in trocas.entries) {
+    final (velho, femininoVelho) = DungeonGenerationDto.alguem(e.key);
+    final (novo, femininoNovo) = DungeonGenerationDto.alguem(e.value);
+    var achou = false;
+    for (final (a, b) in [
+      (velho, novo),
+      (_minuscula(velho), _minuscula(novo)),
+    ]) {
+      if (r.contains(a)) {
+        r = r.replaceFirst(a, b);
+        achou = true;
+        break;
+      }
+    }
+    if (!achou) continue;
+    if (femininoVelho == femininoNovo) break;
+    for (final (m, f) in const [
+      ('O líder', 'A líder'),
+      ('decapitado', 'decapitada'),
+      ('visto', 'vista'),
+      ('capturado', 'capturada'),
+      ('morto por', 'morta por'),
+    ]) {
+      r = femininoNovo ? r.replaceFirst(m, f) : r.replaceFirst(f, m);
+    }
+    break;
+  }
+  return r;
+}
+
+/// Linhas da ficha da masmorra, na ordem da tela e do documento. Com
+/// [trocas], o rumor e a linha "Ficha" seguem os nomes que o Mestre deu.
+List<CampoSala> camposDaMasmorra(
+  Dungeon d, [
+  Map<String, String> trocas = const {},
+]) {
+  String nome(String n) => trocas[n] ?? n;
   final construtores = d.builderOrInhabitant.trim();
   return _semVazios([
     CampoSala('Porte', d.size),
@@ -233,20 +347,27 @@ List<CampoSala> camposDaMasmorra(Dungeon d) {
     ),
     CampoSala('Líder', d.leaderLabel),
     // Onde estão as fichas dos ocupantes e do líder no Livro III.
-    CampoSala('Ficha', fichaLb3([d.occupant1, d.occupant2, d.leader]) ?? ''),
-    CampoSala('Rumor', d.rumor1),
+    CampoSala(
+      'Ficha',
+      fichaLb3([nome(d.occupant1), nome(d.occupant2), nome(d.leader)]) ?? '',
+    ),
+    CampoSala('Rumor', rumorComTrocas(d.rumor1, trocas)),
   ]);
 }
 
 /// Linhas da ficha de uma sala, sem repetir o que o título já diz.
 ///
-/// A mesma lista serve para a tela e para o documento exportado.
-List<CampoSala> camposDaSala(Room s) {
+/// A mesma lista serve para a tela e para o documento exportado. [trocas]
+/// põe nos Monstros os nomes que o Mestre deu aos ocupantes.
+List<CampoSala> camposDaSala(
+  Room s, [
+  Map<String, String> trocas = const {},
+]) {
   final armadilha = s.trap.trim().isNotEmpty ? s.trap : s.specialTrap;
   final descricao = descricaoArmadilha(armadilha);
   final monstros = [
-    s.monster1,
-    s.monster2,
+    trocas[s.monster1] ?? s.monster1,
+    trocas[s.monster2] ?? s.monster2,
   ].where((m) => m.trim().isNotEmpty).join(' e ');
 
   // O tesouro da coluna 13 só repete o nome quando o valor vem nas

@@ -59,7 +59,7 @@ class _PainelMapaState extends State<PainelMapa> {
     setState(() => _baixando = true);
     try {
       final ppq = pixelsPorQuadrado(_mapa);
-      final png = await mapaPng(_mapa, pixels: ppq);
+      final png = await mapaPng(_mapa, pixels: ppq, paraJogadores: vtt);
       if (vtt) {
         final texto = mapaUniversalVttTexto(_mapa, png: png, pixelsPorQuadrado: ppq);
         baixarArquivo(

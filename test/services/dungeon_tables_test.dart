@@ -109,69 +109,55 @@ void main() {
         print(dungeon.roomDetails);
       });
 
-      test('should have correct room types', () {
-        final dungeon = service.generateDungeon();
-        final roomDetails = dungeon.roomDetails!;
+      // Cada sala é conferida coluna por coluna. Exigir que "alguma sala"
+      // tenha um resultado falhava ao acaso em masmorras pequenas.
+      const tipos = {
+        'Sala quadrada normal',
+        'Corredor reto',
+        'Corredor em curva para a esquerda',
+        'Corredor em curva para a direita',
+        'Sala retangular',
+        'Grande salão',
+      };
+      const conteudos = {
+        'Sala vazia',
+        'Estátuas ou colunas antigas',
+        'Móveis domésticos',
+        'Altar religioso',
+      };
+      const ocorrencias = {
+        'Alarme dispara',
+        'Fonte de água',
+        'Porta secreta',
+        'Desmoronamento',
+        'Corpos em decomposição',
+        'Porta dimensional',
+      };
+      final linha = RegExp(
+        r'^Nível \d+, Sala \d+: (.+); conteúdo: (.+); ocorrência: (.+)$',
+      );
 
-        expect(
-          roomDetails,
-          anyOf(
-            contains('Sala quadrada normal'),
-            contains('Corredor reto'),
-            contains('Corredor em curva para a esquerda'),
-            contains('Corredor em curva para a direita'),
-            contains('Sala retangular'),
-            contains('Grande salão'),
-          ),
-        );
-      });
-
-      test('should have correct room contents', () {
-        final dungeon = service.generateDungeon();
-        final roomDetails = dungeon.roomDetails!;
-
-        expect(
-          roomDetails,
-          anyOf(
-            contains('Sala vazia'),
-            contains('Estátuas ou colunas antigas'),
-            contains('Móveis domésticos'),
-            contains('Altar religioso'),
-            contains('Jogue na coluna Especial'),
-          ),
-        );
-      });
-
-      test('should have correct room specials', () {
-        final dungeon = service.generateDungeon();
-        final roomDetails = dungeon.roomDetails!;
-
-        expect(
-          roomDetails,
-          anyOf(
-            contains('Sala vazia'),
-            contains('Encontro'),
-            contains('Armadilha'),
-            contains('Jogue na coluna Ocorrência'),
-          ),
-        );
-      });
-
-      test('should have correct room occurrences', () {
-        final dungeon = service.generateDungeon();
-        final roomDetails = dungeon.roomDetails!;
-
-        expect(
-          roomDetails,
-          anyOf(
-            contains('Alarme dispara'),
-            contains('Fonte de água'),
-            contains('Porta secreta'),
-            contains('Desmoronamento'),
-            contains('Corpos em decomposição'),
-            contains('Porta dimensional'),
-          ),
-        );
+      test('every room follows the columns of table 4.15', () {
+        for (var n = 0; n < 20; n++) {
+          final dungeon = service.generateDungeon();
+          for (final l in dungeon.roomDetails!.split('\n')) {
+            final m = linha.firstMatch(l);
+            expect(m, isNotNull, reason: l);
+            expect(tipos, contains(m!.group(1)), reason: l);
+            // Conteúdo 6 segue para a coluna Especial, e Especial 6 para a
+            // coluna Ocorrência.
+            final conteudo = m.group(2)!;
+            expect(
+              conteudos.contains(conteudo) ||
+                  conteudo == 'Encontro' ||
+                  conteudo.startsWith('Armadilha, ') ||
+                  ocorrencias.contains(conteudo),
+              isTrue,
+              reason: l,
+            );
+            expect(ocorrencias, contains(m.group(3)), reason: l);
+          }
+        }
       });
 
       test('should generate different room details for each room', () {

@@ -102,6 +102,9 @@ class DungeonGenerationDto {
     }
   }
 
+  /// Sujeito do rumor para [nome] e se ele é feminino; ver [_alguem].
+  static (String, bool) alguem(String nome) => _alguem(nome);
+
   /// "Orcs" vira "Um dos Orcs", "Patrulhas" vira "Uma das Patrulhas",
   /// "Sombra" vira "Uma Sombra" e "Fantasma" vira "Um Fantasma".
   static (String, bool) _alguem(String nome) {
@@ -139,7 +142,10 @@ class DungeonGenerationDto {
   /// Fantasma, Cultista, Troglodita e Puma).
   static bool ehFeminino(String nome) {
     final primeira = nomeNaFrase(nome).split(' ').first.toLowerCase();
-    return _femininos.contains(primeira);
+    if (_femininos.contains(primeira)) return true;
+    // Plural das tabelas A13: "Harpias", "Aranhas Gigantes".
+    return primeira.endsWith('s') &&
+        _femininos.contains(primeira.substring(0, primeira.length - 1));
   }
 
   static const Set<String> _femininos = {

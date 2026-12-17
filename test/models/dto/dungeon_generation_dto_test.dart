@@ -158,6 +158,16 @@ void main() {
         ).fullRumor,
         'Uma Sombra foi capturada no festival religioso do outono',
       );
+      // Plural feminino das tabelas A13.
+      expect(
+        rumor(
+          RumorSubject.primaryOccupant,
+          RumorAction.capturedIn,
+          RumorLocation.autumnReligiousFestival,
+          ocupante: 'Aranhas Gigantes',
+        ).fullRumor,
+        'Uma das Aranhas Gigantes foi capturada no festival religioso do outono',
+      );
       expect(
         rumor(
           RumorSubject.leader,

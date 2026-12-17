@@ -108,7 +108,8 @@ void main() {
       expect(cena['grid'], {'type': 1, 'size': 70, 'distance': 1.5, 'units': 'm'});
       expect(cena['width'], m.largura * 70);
       expect(cena['background'], {'src': 'dungeon-forge/cripta.png'});
-      expect(cena['environment']['darknessLevel'], 1);
+      // O Mestre vê o mapa; os jogadores, só o que a luz mostra.
+      expect(cena['environment']['darknessLevel'], 0);
       expect(cena['environment']['globalLight'], {'enabled': false});
       final paredes = cena['walls'] as List;
       int portas(int tipo) => paredes.where((w) => w['door'] == tipo).length;
@@ -182,6 +183,8 @@ void main() {
       );
       // A macro lê a mesma marca que o arquivo leva.
       expect(macroImportarFoundry, contains('"$formatoFoundry"'));
+      // No v14 a imagem vai no nível da cena.
+      expect(macroImportarFoundry, contains('cena.levels = [{'));
     });
 
     test('a receita guarda a iluminação e lê a de antes dela', () {

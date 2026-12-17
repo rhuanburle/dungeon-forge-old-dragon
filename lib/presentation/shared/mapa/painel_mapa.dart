@@ -281,7 +281,7 @@ class _PainelMapaState extends State<PainelMapa> {
             '.dd2vtt leva a imagem, as paredes, as portas, as colunas e as '
             'luzes; no Foundry, importe com o módulo Universal Battlemap '
             'Importer, e a porta secreta vem como parede até o grupo '
-            'encontrá-la. Para o Foundry (v12 e v13) sem módulo: na primeira '
+            'encontrá-la. Para o Foundry (v12 a v14) sem módulo: na primeira '
             'vez, copie a macro e cole numa macro nova do tipo Script. A cada '
             'mapa, execute a macro e escolha o arquivo baixado em "Baixar '
             'para o Foundry": ela cria a cena, com a porta secreta já como '

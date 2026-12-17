@@ -178,8 +178,11 @@ Map<String, dynamic> cenaFoundry(
     'grid': {'type': 1, 'size': pixelsPorQuadrado, 'distance': metrosPorQuadrado, 'units': 'm'},
     'tokenVision': true,
     'fog': {'exploration': true},
+    // Escura só para os jogadores: sem luz global, o token só vê o que uma
+    // luz ilumina ou o alcance da própria visão. A escuridão fica em 0
+    // porque ela também escurece a tela do Mestre.
     'environment': {
-      'darknessLevel': iluminacao.escura ? 1 : 0,
+      'darknessLevel': 0,
       'globalLight': {'enabled': !iluminacao.escura},
     },
     'walls': [
@@ -273,7 +276,7 @@ const pastaNoFoundry = 'dungeon-forge';
 /// Marca do arquivo que a [macroImportarFoundry] lê.
 const formatoFoundry = 'dungeon-forge-foundry';
 
-/// Arquivo único para o Foundry (v12 e v13): a imagem para os jogadores,
+/// Arquivo único para o Foundry (v12 a v14): a imagem para os jogadores,
 /// a cena (paredes, portas comuns e secretas, colunas, grade de 1,5 m e
 /// luzes) e o texto das [salas], que vira um diário com uma página por
 /// sala e um alfinete em cada uma, como no One Page Dungeon.
@@ -339,7 +342,7 @@ String mapaFoundryTexto(
   ),
 );
 
-/// Macro do Foundry (v12 e v13) que importa o arquivo de [mapaFoundry]:
+/// Macro do Foundry (v12 a v14) que importa o arquivo de [mapaFoundry]:
 /// o Mestre a cria uma vez e, a cada mapa, executa e escolhe o arquivo.
 const macroImportarFoundry = r'''
 // Dungeon Forge: importa um mapa baixado em "Baixar para o Foundry".
@@ -368,7 +371,15 @@ if (arquivo) {
     await FP.createDirectory("data", dados.pasta).catch(() => {});
     const envio = await FP.upload("data", dados.pasta, imagem, {}, { notify: false });
     if (!envio?.path) throw new Error("não deu para enviar a imagem do mapa.");
-    const cena = { ...dados.cena, background: { ...dados.cena.background, src: envio.path } };
+    // Até o v13 a imagem fica na cena; no v14, no nível dela (o primeiro é
+    // o inicial).
+    const cena = { ...dados.cena };
+    delete cena.background;
+    if ((game.release?.generation ?? 0) >= 14) {
+      cena.levels = [{ name: dados.cena.name, background: { src: envio.path } }];
+    } else {
+      cena.background = { ...dados.cena.background, src: envio.path };
+    }
     if (dados.salas.length) {
       const diario = await JournalEntry.create({
         name: dados.diario,

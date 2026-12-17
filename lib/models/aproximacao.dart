@@ -54,18 +54,35 @@ class AproximacaoDoEncontro {
   static bool surpreso(int d6, {bool outroEscondido = false}) =>
       d6 <= (outroEscondido ? 3 : 2);
 
+  /// O veredito para 1-2; um 3 depende de o outro lado estar escondido,
+  /// e isso só o Mestre sabe, então vira uma nota condicional.
   String get surpresa {
     final grupo = surpreso(surpresaDoGrupo);
     final monstros = surpreso(surpresaDosMonstros);
+    final talvezGrupo =
+        !grupo && surpreso(surpresaDoGrupo, outroEscondido: true);
+    final talvezMonstros =
+        !monstros && surpreso(surpresaDosMonstros, outroEscondido: true);
     final quem = switch ((grupo, monstros)) {
       (true, true) => 'Os dois lados se surpreendem.',
       (true, false) => 'O grupo é pego de surpresa e perde a 1ª rodada.',
       (false, true) =>
         'Os monstros são pegos de surpresa e perdem a 1ª rodada.',
+      (false, false) when talvezGrupo || talvezMonstros => null,
       (false, false) => 'Ninguém é surpreendido.',
     };
-    return 'Grupo $surpresaDoGrupo, monstros $surpresaDosMonstros em 1d6, '
-        'surpreso com 1-2 (1-3 se o outro lado estava escondido). $quem';
+    final partes = [
+      'Grupo $surpresaDoGrupo, monstros $surpresaDosMonstros em 1d6, '
+          'surpreso com 1-2 (1-3 se o outro lado estava escondido).',
+      ?quem,
+      if (talvezGrupo)
+        'Com 3, o grupo é surpreendido se os monstros estavam escondidos, '
+            'camuflados ou no escuro.',
+      if (talvezMonstros)
+        'Com 3, os monstros são surpreendidos se o grupo estava escondido, '
+            'camuflado ou no escuro.',
+    ];
+    return partes.join(' ');
   }
 
   /// Faixa da Tabela 6.15 (LB2 p.84) para um total de 2d6 + Carisma.

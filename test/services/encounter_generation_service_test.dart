@@ -724,6 +724,21 @@ void main() {
       expect(a.surpresa, contains('Os monstros são pegos de surpresa'));
     });
 
+    test('um 3 na surpresa depende do outro lado escondido (LB1 p.80)', () {
+      // Distância 1d6, surpresa do grupo 3, dos monstros 5, reação 2d6.
+      final a = rolar(TerrainType.subterranean, [1, 3, 5, 8]);
+      expect(a.surpresa, isNot(contains('Ninguém é surpreendido')));
+      expect(
+        a.surpresa,
+        contains('Com 3, o grupo é surpreendido se os monstros'),
+      );
+      final b = rolar(TerrainType.subterranean, [1, 1, 3, 8]);
+      expect(b.surpresa, contains('O grupo é pego de surpresa'));
+      expect(b.surpresa, contains('Com 3, os monstros são surpreendidos'));
+      final c = rolar(TerrainType.subterranean, [1, 4, 6, 8]);
+      expect(c.surpresa, endsWith('Ninguém é surpreendido.'));
+    });
+
     test('faixas da Tabela 6.15 de reação (LB2 p.84)', () {
       String faixa(int n) =>
           AproximacaoDoEncontro.faixaDaReacao(n).split(':').first;

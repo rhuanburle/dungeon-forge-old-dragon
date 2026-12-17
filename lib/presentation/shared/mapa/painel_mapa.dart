@@ -160,6 +160,8 @@ class _PainelMapaState extends State<PainelMapa> {
           ),
           const SizedBox(height: 8),
           Text(
+            '${_mapa.salaPrincipal == null ? '' : 'O anel marca a sala '
+                'principal, onde o grupo pode achar o Líder. '}'
             'O arquivo .dd2vtt leva a imagem, as paredes e as portas. No '
             'Foundry, importe com o módulo Universal Battlemap Importer. '
             'A porta secreta vem como parede, até o grupo encontrá-la.',

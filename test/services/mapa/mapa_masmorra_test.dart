@@ -146,4 +146,34 @@ void main() {
       expect(m.temPiso(x, y), isTrue);
     }
   });
+
+  test('a sala principal fica longe da entrada (LB1 p.144)', () {
+    expect(gerarMapa(salas: 1, semente: 3).salaPrincipal, isNull);
+    expect(gerarMapa(salas: 2, semente: 3).salaPrincipal, 2);
+    for (var semente = 1; semente <= 40; semente++) {
+      final m = gerarMapa(salas: 12, semente: semente * 31);
+      final principal = m.salaPrincipal!;
+      expect(principal, inInclusiveRange(2, 12));
+      // Passos pelo chão desde o centro da sala 1.
+      int centro(SalaMapa s) =>
+          s.centroY.floor() * m.largura + s.centroX.floor();
+      final passos = {centro(m.salas.first): 0};
+      final fila = [centro(m.salas.first)];
+      for (var i = 0; i < fila.length; i++) {
+        final c = fila[i];
+        final x = c % m.largura, y = c ~/ m.largura;
+        for (final (vx, vy) in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]) {
+          final v = vy * m.largura + vx;
+          if (m.temPiso(vx, vy) && !passos.containsKey(v)) {
+            passos[v] = passos[c]! + 1;
+            fila.add(v);
+          }
+        }
+      }
+      final distancias = [for (final s in m.salas.skip(1)) passos[centro(s)]!]..sort();
+      final daPrincipal = passos[centro(m.salas[principal - 1])]!;
+      expect(daPrincipal, greaterThanOrEqualTo(distancias[distancias.length ~/ 2]),
+          reason: 'semente $semente');
+    }
+  });
 }

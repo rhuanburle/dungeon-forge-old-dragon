@@ -104,6 +104,11 @@ class MapaMasmorra {
   /// Traços de hachura: x1, y1, x2, y2 em sequência.
   final List<double> hachura;
 
+  /// Sala principal, onde o grupo pode achar o Líder (LB1 p.144): a mais
+  /// longe da entrada pelos corredores, já que o livro pede um caminho
+  /// longo entre as duas. Nula com uma sala só.
+  final int? salaPrincipal;
+
   const MapaMasmorra({
     required this.semente,
     required this.largura,
@@ -114,6 +119,7 @@ class MapaMasmorra {
     required this.paredes,
     required this.escada,
     required this.hachura,
+    this.salaPrincipal,
   });
 
   bool temPiso(int x, int y) =>
@@ -579,6 +585,7 @@ MapaMasmorra gerarMapa({
   final hachura = _hachura(r, piso, largura, altura);
 
   return MapaMasmorra(
+    salaPrincipal: _maisLonge(total, ligacoes),
     semente: semente,
     largura: largura,
     altura: altura,
@@ -589,6 +596,33 @@ MapaMasmorra gerarMapa({
     escada: esc,
     hachura: hachura,
   );
+}
+
+/// Número da sala com mais corredores até a entrada (sala 1); no empate, a
+/// de número maior.
+int? _maisLonge(int total, List<_Ligacao> ligacoes) {
+  if (total < 2) return null;
+  final vizinhos = <int, List<int>>{};
+  for (final l in ligacoes) {
+    vizinhos.putIfAbsent(l.a, () => []).add(l.b);
+    vizinhos.putIfAbsent(l.b, () => []).add(l.a);
+  }
+  final passos = <int, int>{0: 0};
+  final fila = [0];
+  for (var i = 0; i < fila.length; i++) {
+    final a = fila[i];
+    for (final b in vizinhos[a] ?? const <int>[]) {
+      if (passos.containsKey(b)) continue;
+      passos[b] = passos[a]! + 1;
+      fila.add(b);
+    }
+  }
+  var melhor = 0;
+  passos.forEach((sala, n) {
+    final m = passos[melhor]!;
+    if (n > m || (n == m && sala > melhor)) melhor = sala;
+  });
+  return melhor == 0 ? null : melhor + 1;
 }
 
 /// Paredes nas bordas do chão, juntando arestas em linha. Porta secreta

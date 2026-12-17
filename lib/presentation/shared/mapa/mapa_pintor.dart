@@ -159,10 +159,20 @@ class MapaPintor extends CustomPainter {
       }
     }
 
-    // Números das salas.
+    // Números das salas; a sala principal (LB1 p.144) ganha um anel.
     for (final s in m.salas) {
       final lado = s.largura < s.altura ? s.largura : s.altura;
       final tam = c * (lado >= 3 ? 1.0 : 0.85);
+      if (s.numero == m.salaPrincipal) {
+        canvas.drawCircle(
+          Offset(s.centroX * c, s.centroY * c),
+          tam * 0.92,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = c * 0.09
+            ..color = s.numero == salaAtual ? rubrica : tinta,
+        );
+      }
       _texto(
         canvas,
         '${s.numero}',

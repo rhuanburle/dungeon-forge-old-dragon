@@ -11,6 +11,7 @@ import '../../../models/dungeon.dart';
 import '../../../models/receita_mapa.dart';
 import '../../../models/room.dart';
 import '../../../services/dungeon_generator_refactored.dart';
+import '../../../services/mapa/mapa_masmorra.dart';
 import '../../../services/relogio_turnos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
@@ -311,8 +312,19 @@ class _DungeonPageState extends State<DungeonPage> {
     }
   }
 
+  /// Sala principal do traçado atual (LB1 p.144), guardada por receita.
+  ReceitaMapa? _receitaDaPrincipal;
+  int? _principal;
+  int? get _salaPrincipal {
+    if (!identical(_receitaDaPrincipal, _receita)) {
+      _receitaDaPrincipal = _receita;
+      _principal = gerarMapaDe(_receita).salaPrincipal;
+    }
+    return _principal;
+  }
+
   Documento _documento() {
-    final d = dungeonParaDocumento(_dungeon, _edicoes);
+    final d = dungeonParaDocumento(_dungeon, _edicoes, _salaPrincipal);
     return Documento(
       titulo: d.titulo,
       subtitulo: d.subtitulo,
@@ -684,7 +696,9 @@ class _DungeonPageState extends State<DungeonPage> {
                     ? null
                     : _formularioSala(sala),
                 entrada: sala.index == 1,
-                ultima: sala.index == _dungeon.roomsCount,
+                lider: sala.index == _salaPrincipal
+                    ? _edicoes.liderDaFicha(_dungeon)
+                    : null,
                 atual: sala.index == _salaAtual,
                 visitada: _visitadas.contains(sala.index),
                 aoMarcar: () => _irPara(sala.index),
@@ -725,7 +739,9 @@ class _CartaoSala extends StatelessWidget {
   /// Formulário de edição aberto no lugar das linhas.
   final Widget? formulario;
   final bool entrada;
-  final bool ultima;
+
+  /// Na sala principal, o Líder que o grupo pode achar ali (LB1 p.144).
+  final String? lider;
   final bool atual;
   final bool visitada;
   final VoidCallback aoMarcar;
@@ -738,7 +754,7 @@ class _CartaoSala extends StatelessWidget {
     required this.aoEditar,
     this.formulario,
     required this.entrada,
-    required this.ultima,
+    this.lider,
     required this.atual,
     required this.visitada,
     required this.aoMarcar,
@@ -749,8 +765,8 @@ class _CartaoSala extends StatelessWidget {
     final tema = Theme.of(context);
     final papel = entrada
         ? 'Entrada'
-        : ultima
-        ? 'Última sala'
+        : lider != null
+        ? 'sala principal'
         : null;
 
     return Painel(
@@ -776,6 +792,11 @@ class _CartaoSala extends StatelessWidget {
                       ),
                     ),
                     Text(tipo, style: tema.textTheme.titleSmall),
+                    if (lider case final l? when l.isNotEmpty)
+                      Text(
+                        'O grupo pode achar aqui o Líder: $l.',
+                        style: tema.textTheme.bodySmall,
+                      ),
                   ],
                 ),
               ),

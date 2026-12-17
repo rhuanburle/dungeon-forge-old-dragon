@@ -118,6 +118,22 @@ void main() {
     expect(dungeonParaDocumento(d).titulo, 'Covil Desabitado');
   });
 
+  test('a sala principal leva o Líder, com a troca do Mestre (LB1 p.144)', () {
+    final d = _masmorra();
+    final e = EdicoesMasmorra();
+    final ficha = e.editaveisFicha(d);
+    e.gravarFicha(d, null, ficha, [
+      for (final c in ficha) c.rotulo == 'Líder' ? 'Troll' : c.valor,
+    ]);
+    final doc = dungeonParaDocumento(d, e, 2);
+    final campos = {for (final c in doc.blocos[0].campos) c.rotulo: c.valor};
+    expect(campos['Sala principal'], 'Sala 2');
+    expect(doc.blocos[2].titulo, 'Sala 2, sala principal: Armadilha (Bloco que Cai)');
+    expect(doc.blocos[2].campos.last.rotulo, 'Líder');
+    expect(doc.blocos[2].campos.last.valor, startsWith('Troll'));
+    expect(doc.blocos[1].campos.any((c) => c.rotulo == 'Líder'), isFalse);
+  });
+
   test('trocar o ocupante na ficha muda as salas, o rumor e a linha Ficha', () {
     final d = Dungeon(
       type: 'Covil Desabitado',

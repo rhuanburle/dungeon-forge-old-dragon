@@ -8,7 +8,12 @@ import '../../shared/widgets/edicao.dart';
 
 /// Masmorra em forma de documento, para salvar e exportar, já com o que
 /// o Mestre reescreveu.
-Documento dungeonParaDocumento(Dungeon d, [EdicoesMasmorra? edicoes]) {
+/// [salaPrincipal] é a sala que o mapa destacou (LB1 p.144).
+Documento dungeonParaDocumento(
+  Dungeon d, [
+  EdicoesMasmorra? edicoes,
+  int? salaPrincipal,
+]) {
   final e = edicoes ?? EdicoesMasmorra();
   final ficha = e.ficha(d);
   String valor(String rotulo) =>
@@ -22,18 +27,33 @@ Documento dungeonParaDocumento(Dungeon d, [EdicoesMasmorra? edicoes]) {
     blocos: [
       Bloco(
         'A masmorra',
-        campos: [for (final c in ficha) Campo(c.rotulo, c.textoCompleto)],
+        campos: [
+          for (final c in ficha) Campo(c.rotulo, c.textoCompleto),
+          if (salaPrincipal != null)
+            Campo('Sala principal', 'Sala $salaPrincipal'),
+        ],
       ),
-      for (final s in d.rooms) salaParaBloco(s, e),
+      for (final s in d.rooms)
+        salaParaBloco(
+          s,
+          e,
+          s.index == salaPrincipal ? e.liderDaFicha(d) : null,
+        ),
     ],
   );
 }
 
-Bloco salaParaBloco(Room s, [EdicoesMasmorra? edicoes]) {
+/// Com [lider], a sala é a principal e leva o Líder (LB1 p.144).
+Bloco salaParaBloco(Room s, [EdicoesMasmorra? edicoes, String? lider]) {
   final e = edicoes ?? EdicoesMasmorra();
   return Bloco(
-    'Sala ${s.index}: ${e.tipoSala(s)}',
-    campos: [for (final c in e.sala(s)) Campo(c.rotulo, c.textoCompleto)],
+    lider == null
+        ? 'Sala ${s.index}: ${e.tipoSala(s)}'
+        : 'Sala ${s.index}, sala principal: ${e.tipoSala(s)}',
+    campos: [
+      for (final c in e.sala(s)) Campo(c.rotulo, c.textoCompleto),
+      if (lider != null && lider.isNotEmpty) Campo('Líder', lider),
+    ],
   );
 }
 
@@ -94,6 +114,11 @@ class EdicoesMasmorra {
       ..addAll(Map<String, String>.from(j['textos'] as Map));
     _trocas = Map<String, String>.from(j['trocas'] as Map);
   }
+
+  /// Linha Líder da ficha, com as trocas e reescritas do Mestre.
+  String liderDaFicha(Dungeon d) => ficha(
+    d,
+  ).where((c) => c.rotulo == 'Líder').map((c) => c.textoCompleto).join();
 
   bool get vazia => _textos.isEmpty;
   bool salaEditada(int n) => _textos.keys.any((k) => k.startsWith('s$n|'));

@@ -366,3 +366,24 @@ Resultado: 389 testes da área passando. `flutter analyze` não acusa nada nos a
 - `flutter analyze`: nenhum aviso.
 - `flutter test`: 1128 testes passando, sem `print` na saída.
 - `flutter build web --release`: compila.
+
+## Segunda revisão de 17/12/2026
+- **Exaustão e descanso** (ca394d9):
+  - O descanso que conta é o feito a partir da metade dos pontos do dia (p.22). Um descanso antes disso não livra da exaustão.
+  - Gastar ao menos metade dos pontos em marcha cansa até um descanso dobrado (p.21).
+  - O descanso custa 2 se o grupo marchou desde o último, não pela chave Marcha.
+- **Desvio e Reorientar** (5767b70):
+  - A direção errada do diagrama continua nos Hex seguintes até outra falha (p.24).
+  - Reorientar custa 1 ponto, testa a navegação no Hex atual, conta como descanso e, com sucesso, tira o desvio.
+  - O painel mostra ao Mestre para onde o grupo perdido segue.
+- **Hex pendente e oceano** (bb7ecd0):
+  - O Hex em que o grupo parou vai para a sessão e testa a navegação quando o grupo entra.
+  - Trocar o terreno de partida descarta esse Hex.
+  - Um Hex que custa mais que o dia inteiro não trava a viagem.
+  - A pé o grupo para na costa; de barco, no oceano, segue sem pontos.
+- **Fora do escopo**: Explorar (dobro do custo e encontro extra, p.22), Forragear, Caçar, Pescar e Procurar Água; o desconto opcional de ritmo de viagem (p.23); o clima do dia. O botão "Explorar o hexágono" continua sendo o gerador avulso, sem custo.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1139 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

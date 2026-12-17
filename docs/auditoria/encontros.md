@@ -205,3 +205,13 @@ Arquivos de trabalho: `(arquivo de trabalho local)` (script de comparação, liv
 - `flutter analyze`: nenhum aviso.
 - `flutter test`: 1128 testes passando, sem `print` na saída.
 - `flutter build web --release`: compila.
+
+## Segunda revisão de 17/12/2026
+- **Surpresa** (927ab85): com 3 no 1d6 o cartão dizia "Ninguém é surpreendido". Agora diz que o lado é surpreendido se o outro estava escondido, camuflado ou no escuro (LB1 p.80), e o Mestre decide.
+- Conferidos de novo e certos: distâncias da LB2 p.84, faixas da Tabela 6.15 e o teste de encontro da Tabela 3.1 na viagem dos Ermos.
+- **Fica com o Mestre**: a caixa "Tochas acesas ou barulho" do relógio não marca sozinha com a tocha acesa, porque o livro diz que a luz *pode* aumentar a chance (LB1 p.72).
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1139 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

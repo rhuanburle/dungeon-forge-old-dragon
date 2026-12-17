@@ -234,3 +234,12 @@ Nesta rodada só entraram correções de coerência e recursos da mesa:
 - `flutter analyze`: nenhum aviso.
 - `flutter test`: 1128 testes passando, sem `print` na saída.
 - `flutter build web --release`: compila.
+
+## Segunda revisão de 17/12/2026
+- **Sessão antiga** (56551ae): uma aventura gravada antes do relógio volta com os turnos que ela contava.
+- O monstro errante do relógio continua saindo da coluna Encontros; a cadência e as chances são as do LB1 p.72. Divergência de propósito.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1139 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

@@ -294,3 +294,16 @@ Decisões aplicadas: fonte = Livro I (9.1/9.2/9.3/A1.1); bônus +1 armadilha / +
 - `flutter analyze`: nenhum aviso.
 - `flutter test`: 1128 testes passando, sem `print` na saída.
 - `flutter build web --release`: compila.
+
+## Segunda revisão de 17/12/2026
+- **Inimigos**: conferidos de novo contra o LB1.
+  - Toda masmorra sorteia Ocupante I, Ocupante II e Líder na Tabela 9.1, colunas 10 a 12 (p.142).
+  - As salas de Monstro da Tabela 9.2, coluna 10 (p.145), põem esses ocupantes e o Novo Monstro nas salas. Sem as tabelas de encontro, o Novo Monstro fica à escolha do Mestre (p.147).
+  - A chave "Ocupantes pelas tabelas de encontro" tira os três, e o Novo Monstro, das tabelas A13.
+  - A sala principal é onde o grupo pode encontrar o Líder (p.144).
+- **Sessão antiga** (56551ae): uma sessão gravada antes do relógio abre a mesma masmorra, em vez de gerar outra e perder as edições do Mestre.
+
+### Verificação
+- `flutter analyze`: nenhum aviso.
+- `flutter test`: 1139 testes passando, sem `print` na saída.
+- `flutter build web --release`: compila.

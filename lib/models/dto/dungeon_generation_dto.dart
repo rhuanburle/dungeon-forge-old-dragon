@@ -368,7 +368,7 @@ class RoomGenerationDto {
     }
   }
 
-  /// Cria uma cópia com novos valores
+  /// Cópia com os campos passados trocados; os outros ficam como estão.
   RoomGenerationDto copyWith({
     RoomType? type,
     AirCurrent? airCurrent,
@@ -396,9 +396,9 @@ class RoomGenerationDto {
       commonRoom: commonRoom ?? this.commonRoom,
       specialRoom: specialRoom ?? this.specialRoom,
       specialRoom2: specialRoom2 ?? this.specialRoom2,
-      monster: monster,
-      trap: trap,
-      specialTrap: specialTrap,
+      monster: monster ?? this.monster,
+      trap: trap ?? this.trap,
+      specialTrap: specialTrap ?? this.specialTrap,
       treasure: treasure ?? this.treasure,
       specialTreasures: specialTreasures ?? this.specialTreasures,
       magicItems: magicItems ?? this.magicItems,
@@ -459,34 +459,4 @@ class RoomGenerationDto {
     }
     return true;
   }
-}
-
-/// DTO para representar os dados de tesouro
-class TreasureDto {
-  final String description;
-  final int? copperPieces;
-  final int? silverPieces;
-  final int? goldPieces;
-  final int? gems;
-  final int? valuableObjects;
-  final String? magicItem;
-
-  const TreasureDto({
-    required this.description,
-    this.copperPieces,
-    this.silverPieces,
-    this.goldPieces,
-    this.gems,
-    this.valuableObjects,
-    this.magicItem,
-  });
-
-  /// Verifica se o tesouro tem algum valor
-  bool get hasValue =>
-      copperPieces != null ||
-      silverPieces != null ||
-      goldPieces != null ||
-      gems != null ||
-      valuableObjects != null ||
-      magicItem != null;
 }

@@ -25,10 +25,25 @@ class DungeonMapper {
       occupant1Quantity: dto.occupantIQuantity,
       occupant2Quantity: dto.occupantIIQuantity,
       leaderQuantity: dto.leaderQuantity,
-      size: dto.sizeLabel,
+      size: porteDasSalas(dto.sizeLabel, rooms.length),
       rumor1: dto.fullRumor,
       rooms: rooms,
     );
+  }
+
+  /// Porte que combina com o número de [salas]. Na Coluna 9 (LB1 p. 143)
+  /// a Pequena tem de 5 a 12 salas (1d6+4 ou 1d6+6), a Média de 6 a 18 e a
+  /// Grande de 7 a 24. Se o Mestre forçou um número fora da faixa do porte
+  /// [rolado], vale o porte de média mais próxima: até 10 salas Pequena,
+  /// de 11 a 13 Média e daí para cima Grande.
+  static String porteDasSalas(String rolado, int salas) {
+    const faixas = {'Pequena': (5, 12), 'Média': (6, 18), 'Grande': (7, 24)};
+    final faixa = faixas[rolado];
+    if (faixa == null) return rolado;
+    if (salas >= faixa.$1 && salas <= faixa.$2) return rolado;
+    if (salas <= 10) return 'Pequena';
+    if (salas <= 13) return 'Média';
+    return 'Grande';
   }
 
   /// Converte RoomGenerationDto em Room.
@@ -94,45 +109,6 @@ class DungeonMapper {
       treasure: treasure,
       specialTreasure: specialTreasure,
       magicItem: magicItem,
-    );
-  }
-
-  /// Converte Dungeon em DungeonGenerationDto
-  static DungeonGenerationDto toDto(Dungeon dungeon) {
-    // Encontra os enums correspondentes
-    final type = _findDungeonType(dungeon.type);
-    final builderOrInhabitant = _findDungeonBuilder(
-      dungeon.builderOrInhabitant,
-    );
-    final status = _findDungeonStatus(dungeon.status);
-    final objective = _findDungeonObjective(dungeon.objective);
-    final target = _findDungeonTarget('tesouro'); // Default value
-    final targetStatus = _findDungeonTargetStatus('intacto'); // Default value
-    final location = _findDungeonLocation(dungeon.location);
-    final entry = _findDungeonEntry(dungeon.entry);
-    final rumorSubject = _findRumorSubject(dungeon.rumor1);
-    final rumorAction = _findRumorAction(dungeon.rumor1);
-    final rumorLocation = _findRumorLocation(dungeon.rumor1);
-
-    return DungeonGenerationDto(
-      type: type,
-      builderOrInhabitant: builderOrInhabitant,
-      status: status,
-      objective: objective,
-      target: target,
-      targetStatus: targetStatus,
-      location: location,
-      entry: entry,
-      sizeFormula: '1d6 + 4 salas', // Default value
-      occupantI: dungeon.occupant1,
-      occupantII: dungeon.occupant2,
-      leader: dungeon.leader,
-      occupantIQuantity: dungeon.occupant1Quantity,
-      occupantIIQuantity: dungeon.occupant2Quantity,
-      leaderQuantity: dungeon.leaderQuantity,
-      rumorSubject: rumorSubject,
-      rumorAction: rumorAction,
-      rumorLocation: rumorLocation,
     );
   }
 
@@ -243,93 +219,5 @@ class DungeonMapper {
       for (final item in dto.magicItems)
         TreasureResolver.resolveMagicItem(item, dice: dice),
     ].join(', ');
-  }
-
-  /// Encontra o enum DungeonType baseado na descrição
-  static DungeonType _findDungeonType(String description) {
-    return DungeonType.values.firstWhere(
-      (type) => type.description == description,
-      orElse: () => DungeonType.lostConstruction,
-    );
-  }
-
-  /// Encontra o enum DungeonBuilder baseado na descrição
-  static DungeonBuilder _findDungeonBuilder(String description) {
-    return DungeonBuilder.values.firstWhere(
-      (builder) => builder.description == description,
-      orElse: () => DungeonBuilder.unknown,
-    );
-  }
-
-  /// Encontra o enum DungeonStatus baseado na descrição
-  static DungeonStatus _findDungeonStatus(String description) {
-    return DungeonStatus.values.firstWhere(
-      (status) => status.description == description,
-      orElse: () => DungeonStatus.lost,
-    );
-  }
-
-  /// Encontra o enum DungeonObjective baseado na descrição
-  static DungeonObjective _findDungeonObjective(String description) {
-    return DungeonObjective.values.firstWhere(
-      (objective) => objective.description == description,
-      orElse: () => DungeonObjective.defend,
-    );
-  }
-
-  /// Encontra o enum DungeonTarget baseado na descrição
-  static DungeonTarget _findDungeonTarget(String description) {
-    return DungeonTarget.values.firstWhere(
-      (target) => target.description == description,
-      orElse: () => DungeonTarget.treasure,
-    );
-  }
-
-  /// Encontra o enum DungeonTargetStatus baseado na descrição
-  static DungeonTargetStatus _findDungeonTargetStatus(String description) {
-    return DungeonTargetStatus.values.firstWhere(
-      (status) => status.description == description,
-      orElse: () => DungeonTargetStatus.intact,
-    );
-  }
-
-  /// Encontra o enum DungeonLocation baseado na descrição
-  static DungeonLocation _findDungeonLocation(String description) {
-    return DungeonLocation.values.firstWhere(
-      (location) => location.description == description,
-      orElse: () => DungeonLocation.wildForest,
-    );
-  }
-
-  /// Encontra o enum DungeonEntry baseado na descrição
-  static DungeonEntry _findDungeonEntry(String description) {
-    return DungeonEntry.values.firstWhere(
-      (entry) => entry.description == description,
-      orElse: () => DungeonEntry.secretTunnel,
-    );
-  }
-
-  /// Encontra o enum RumorSubject baseado na descrição
-  static RumorSubject _findRumorSubject(String description) {
-    return RumorSubject.values.firstWhere(
-      (subject) => subject.description == description,
-      orElse: () => RumorSubject.drunkPeasant,
-    );
-  }
-
-  /// Encontra o enum RumorAction baseado na descrição
-  static RumorAction _findRumorAction(String description) {
-    return RumorAction.values.firstWhere(
-      (action) => action.description == description,
-      orElse: () => RumorAction.seenNear,
-    );
-  }
-
-  /// Encontra o enum RumorLocation baseado na descrição
-  static RumorLocation _findRumorLocation(String description) {
-    return RumorLocation.values.firstWhere(
-      (location) => location.description == description,
-      orElse: () => RumorLocation.nearbyVillage,
-    );
   }
 }

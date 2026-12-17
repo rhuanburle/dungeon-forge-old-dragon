@@ -37,6 +37,24 @@ void main() {
       expect(dungeon.roomsCount, equals(5));
     });
 
+    test('o porte acompanha o número de salas forçado (LB1 p. 143)', () {
+      final generator = DungeonGeneratorRefactored();
+      for (var i = 0; i < 30; i++) {
+        final grande = generator.generate(
+          level: 3,
+          theme: 'Test Theme',
+          customRoomCount: 40,
+        );
+        expect(grande.size, 'Grande');
+        final pequena = generator.generate(
+          level: 3,
+          theme: 'Test Theme',
+          customRoomCount: 3,
+        );
+        expect(pequena.size, 'Pequena');
+      }
+    });
+
     test('should handle min/max room constraints', () {
       final generator = DungeonGeneratorRefactored();
       final dungeon = generator.generate(

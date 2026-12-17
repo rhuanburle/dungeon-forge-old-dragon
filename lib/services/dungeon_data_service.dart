@@ -71,8 +71,7 @@ class DungeonDataService {
     final rumorAction = dungeonTable.getColumn14(col14Roll);
     final rumorLocation = dungeonTable.getColumn15(col15Roll);
 
-    // Armazena os dados atuais para regeneração
-    _currentDungeonData = DungeonGenerationDto(
+    return DungeonGenerationDto(
       type: type,
       builderOrInhabitant: builderOrInhabitant,
       status: status,
@@ -92,43 +91,7 @@ class DungeonDataService {
       rumorAction: rumorAction,
       rumorLocation: rumorLocation,
     );
-
-    return _currentDungeonData!;
   }
-
-  /// Regenera apenas os ocupantes da masmorra usando tabelas A13
-  void regenerateOccupants({
-    required TerrainType terrainType,
-    required DifficultyLevel difficultyLevel,
-    required PartyLevel partyLevel,
-  }) {
-    // Gera novos dados de ocupantes
-    final col10Roll = _dice.rollDice(2, 6);
-    final col11Roll = _dice.rollDice(2, 6);
-    final col12Roll = _dice.rollDice(2, 6);
-
-    // Obtém ocupantes usando tabelas A13
-    final (occupantI, occupantII, leader) = _getOccupants(
-      [col10Roll, col11Roll, col12Roll],
-      terrainType,
-      difficultyLevel,
-      partyLevel,
-      true, // useEncounterTables = true
-    );
-
-    // Atualiza os dados da masmorra
-    _currentDungeonData = _currentDungeonData?.copyWith(
-      occupantI: occupantI.name,
-      occupantII: occupantII.name,
-      leader: leader.name,
-      occupantIQuantity: occupantI.quantity,
-      occupantIIQuantity: occupantII.quantity,
-      leaderQuantity: leader.quantity,
-    );
-  }
-
-  /// Dados atuais da masmorra (para regeneração de ocupantes)
-  DungeonGenerationDto? _currentDungeonData;
 
   /// Ocupante I, Ocupante II e Líder (colunas 10, 11 e 12), com as
   /// rolagens de [rolls] na mesma ordem.
@@ -137,8 +100,7 @@ class DungeonDataService {
   /// uma criatura que já saiu é sorteada de novo (até algumas vezes, para
   /// tabelas com pouca variedade): a Tabela 9.1 nunca repete, porque cada
   /// coluna tem suas criaturas.
-  (DungeonOccupantRoll, DungeonOccupantRoll, DungeonOccupantRoll)
-  _getOccupants(
+  (DungeonOccupantRoll, DungeonOccupantRoll, DungeonOccupantRoll) _getOccupants(
     List<int> rolls,
     TerrainType? terrainType,
     DifficultyLevel? difficultyLevel,
@@ -272,19 +234,6 @@ class DungeonDataService {
       int.tryParse(expression) != null
       ? '$value'
       : '${EncounterGenerationService.expressaoLegivel(expression)}: $value';
-
-  /// Resolve referências de ocupantes nos rumores
-  String resolveOccupantReferences(
-    String text,
-    String occupantI,
-    String occupantII,
-    String leader,
-  ) {
-    return text
-        .replaceAll('[coluna 10]', occupantI)
-        .replaceAll('[coluna 11]', occupantII)
-        .replaceAll('[coluna 12]', leader);
-  }
 
   /// Obtém informações sobre a tabela de masmorras
   String getDungeonTableInfo() {

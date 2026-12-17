@@ -270,22 +270,31 @@ void main() {
       expect(dto.magicItems, equals([MagicItem.any1]));
     });
 
+    RoomGenerationDto sala(
+      RoomType type, {
+      Monster? monster,
+      Trap? trap,
+      SpecialTrap? specialTrap,
+      Treasure treasure = Treasure.magicItem,
+    }) => RoomGenerationDto(
+      type: type,
+      airCurrent: dto.airCurrent,
+      smell: dto.smell,
+      sound: dto.sound,
+      foundItem: dto.foundItem,
+      monster: monster,
+      trap: trap,
+      specialTrap: specialTrap,
+      treasure: treasure,
+    );
+
     test('hasTrap should return true for trap and specialTrap types', () {
-      final trapDto = dto.copyWith(
-        type: RoomType.trap,
-        trap: Trap.hiddenGuillotine,
-        monster: null,
-      );
-      final specialTrapDto = dto.copyWith(
-        type: RoomType.specialTrap,
+      final trapDto = sala(RoomType.trap, trap: Trap.hiddenGuillotine);
+      final specialTrapDto = sala(
+        RoomType.specialTrap,
         specialTrap: SpecialTrap.waterWell,
-        monster: null,
       );
-      final monsterDto = dto.copyWith(
-        type: RoomType.monster,
-        trap: null,
-        specialTrap: null,
-      );
+      final monsterDto = sala(RoomType.monster, monster: Monster.newMonster);
 
       expect(trapDto.hasTraps, isTrue);
       expect(specialTrapDto.hasTraps, isTrue);
@@ -293,77 +302,30 @@ void main() {
     });
 
     test('hasMonster should return true for monster type', () {
-      final monsterDto = dto.copyWith(
-        type: RoomType.monster,
-        monster: Monster.newMonster,
-        trap: null,
-        specialTrap: null,
-      );
-      final trapDto = dto.copyWith(type: RoomType.trap, monster: null);
+      final monsterDto = sala(RoomType.monster, monster: Monster.newMonster);
+      final trapDto = sala(RoomType.trap, trap: Trap.hiddenGuillotine);
 
       expect(monsterDto.hasMonsters, isTrue);
       expect(trapDto.hasMonsters, isFalse);
     });
 
+    test('copyWith mantém monstro e armadilhas que não foram passados', () {
+      final copia = dto.copyWith(treasure: Treasure.noTreasure);
+      expect(copia.monster, Monster.newMonster);
+      expect(copia.trap, Trap.hiddenGuillotine);
+      expect(copia.specialTrap, SpecialTrap.waterWell);
+      expect(copia.treasure, Treasure.noTreasure);
+    });
+
     test('should have correct treasure status', () {
-      final treasureDto = dto.copyWith(treasure: Treasure.magicItem);
-      final noTreasureDto = dto.copyWith(treasure: Treasure.noTreasure);
+      final treasureDto = sala(RoomType.monster);
+      final noTreasureDto = sala(
+        RoomType.monster,
+        treasure: Treasure.noTreasure,
+      );
 
       expect(treasureDto.hasTreasure, isTrue);
       expect(noTreasureDto.hasTreasure, isFalse);
-    });
-  });
-
-  group('TreasureDto', () {
-    test('should create instance with description', () {
-      const dto = TreasureDto(description: 'Test treasure');
-      expect(dto.description, equals('Test treasure'));
-      expect(dto.hasValue, isFalse);
-    });
-
-    test('hasValue should return true when any value is present', () {
-      const dtoWithCopper = TreasureDto(description: 'Test', copperPieces: 100);
-      const dtoWithSilver = TreasureDto(description: 'Test', silverPieces: 50);
-      const dtoWithGold = TreasureDto(description: 'Test', goldPieces: 25);
-      const dtoWithGems = TreasureDto(description: 'Test', gems: 3);
-      const dtoWithValuable = TreasureDto(
-        description: 'Test',
-        valuableObjects: 2,
-      );
-      const dtoWithMagic = TreasureDto(
-        description: 'Test',
-        magicItem: 'Sword +1',
-      );
-      const dtoEmpty = TreasureDto(description: 'Test');
-
-      expect(dtoWithCopper.hasValue, isTrue);
-      expect(dtoWithSilver.hasValue, isTrue);
-      expect(dtoWithGold.hasValue, isTrue);
-      expect(dtoWithGems.hasValue, isTrue);
-      expect(dtoWithValuable.hasValue, isTrue);
-      expect(dtoWithMagic.hasValue, isTrue);
-      expect(dtoEmpty.hasValue, isFalse);
-    });
-
-    test('should handle all treasure types', () {
-      const dto = TreasureDto(
-        description: 'Full treasure',
-        copperPieces: 100,
-        silverPieces: 50,
-        goldPieces: 25,
-        gems: 3,
-        valuableObjects: 2,
-        magicItem: 'Ring of Power',
-      );
-
-      expect(dto.description, equals('Full treasure'));
-      expect(dto.copperPieces, equals(100));
-      expect(dto.silverPieces, equals(50));
-      expect(dto.goldPieces, equals(25));
-      expect(dto.gems, equals(3));
-      expect(dto.valuableObjects, equals(2));
-      expect(dto.magicItem, equals('Ring of Power'));
-      expect(dto.hasValue, isTrue);
     });
   });
 

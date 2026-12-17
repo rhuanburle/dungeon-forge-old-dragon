@@ -128,19 +128,6 @@ class DungeonGeneratorRefactored {
     return rooms;
   }
 
-  /// Regenera apenas os ocupantes da masmorra usando tabelas A13
-  void regenerateOccupants({
-    required TerrainType terrainType,
-    required DifficultyLevel difficultyLevel,
-    required PartyLevel partyLevel,
-  }) {
-    _dungeonDataService.regenerateOccupants(
-      terrainType: terrainType,
-      difficultyLevel: difficultyLevel,
-      partyLevel: partyLevel,
-    );
-  }
-
   /// Faixa da Tabela 9.3 mais próxima do nível do grupo das tabelas de
   /// encontro (só quando o nível do tesouro não foi escolhido): 1º-2º → 1º,
   /// 3º-5º → 4º-5º, 6º ou mais → 6º-7º.

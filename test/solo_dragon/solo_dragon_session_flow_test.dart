@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_documento.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_sessao.dart';
+import 'package:dungeon_forge/services/relogio_turnos.dart';
 import 'package:dungeon_forge/services/solo_dragon/solo_dragon_service.dart';
 
 /// Joga até desvendar o mistério (LB2 p.167).
@@ -82,7 +83,7 @@ void main() {
         final comLuz =
             SessaoSolo(SoloDragonService.scripted(_entrada([2, 1, 1])))
               ..avancar()
-              ..luzOuBarulho = true;
+              ..mudarBarulho(true);
         comLuz.passarTurno();
         final errante = comLuz.passarTurno();
         expect(errante, contains('Monstro errante'));
@@ -101,7 +102,7 @@ void main() {
       () {
         final s = SessaoSolo(SoloDragonService.withSeed(3))
           ..avancar()
-          ..acender();
+          ..acender(FonteDeLuz.tocha);
         expect(s.diario.first.texto, contains('6 turnos'));
         final textos = [for (var i = 0; i < 6; i++) s.passarTurno()!];
         expect(textos[4], contains('5 turnos sem descanso'));
@@ -113,6 +114,25 @@ void main() {
         expect(s.relogio.exausto, isFalse);
       },
     );
+
+    test('undo brings back the clock and the journal', () {
+      final s = SessaoSolo(SoloDragonService.withSeed(3))..avancar();
+      expect(s.podeDesfazer, isFalse);
+      final diario = s.diario.length;
+      s
+        ..acender(FonteDeLuz.lamparina)
+        ..passarTurno();
+      expect(s.relogio.turno, 1);
+      expect(s.diario.length, diario + 2);
+      s.desfazer();
+      expect(s.relogio.turno, 0);
+      expect(s.relogio.luzes.single.restam, 24);
+      expect(s.diario.length, diario + 1);
+      s.desfazer();
+      expect(s.relogio.luzes, isEmpty);
+      expect(s.diario.length, diario);
+      expect(s.podeDesfazer, isFalse);
+    });
 
     test('mystery sentence uses contractions and articles', () {
       final q = RumorBoard.fromRumors(const [

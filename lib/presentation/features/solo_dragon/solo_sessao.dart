@@ -26,13 +26,13 @@ class SessaoSolo {
   final List<EntradaDiario> diario = [];
   FinalChamberResult? camaraFinal;
 
-  /// Turnos, luz e descanso (LB1 p.72-73).
+  /// Turnos, luz, barulho e descanso (LB1 p.70-73).
   RelogioTurnos relogio = RelogioTurnos();
   int get turnos => relogio.turno;
 
-  /// Tochas acesas ou barulho: o encontro aleatório sobe para 1-2 em 1d6
-  /// (LB1 p.72).
-  bool luzOuBarulho = false;
+  /// O relógio e o tamanho do diário antes de cada mudança do relógio.
+  final _desfazer = PilhaDesfazer<(RelogioTurnos, int)>();
+  bool get podeDesfazer => !_desfazer.vazia && !terminada;
 
   SoloPartyComposition composicao = SoloPartyComposition.helperGroup;
   final List<SoloHelper> ajudantes = [];
@@ -70,6 +70,7 @@ class SessaoSolo {
     diario.clear();
     camaraFinal = null;
     relogio = RelogioTurnos();
+    _desfazer.limpar();
     danoNoAventureiro = 0;
     // O grupo segue para a próxima masmorra: quem caiu fica para trás e
     // os demais voltam inteiros.
@@ -103,7 +104,6 @@ class SessaoSolo {
         ? null
         : camaraFinalParaJson(camaraFinal!),
     'relogio': relogio.toJson(),
-    'luzOuBarulho': luzOuBarulho,
     'composicao': composicao.name,
     'ajudantes': [for (final a in ajudantes) ajudanteParaJson(a)],
     'danoNoAventureiro': danoNoAventureiro,
@@ -137,10 +137,13 @@ class SessaoSolo {
       ];
       final novaComposicao = composicaoDeJson(json['composicao']);
       // Sessões gravadas antes do relógio só tinham a contagem de turnos.
-      final novoRelogio = json['relogio'] == null
-          ? (RelogioTurnos()..turno = json['turnos'] as int? ?? 0)
-          : RelogioTurnos.fromJson(mapa(json['relogio']));
-      final luz = json['luzOuBarulho'] as bool? ?? false;
+      final novoRelogio = RelogioTurnos.daSessao(
+        json['relogio'],
+        luzOuBarulho: json['luzOuBarulho'],
+      );
+      if (json['relogio'] == null) {
+        novoRelogio.turno = json['turnos'] as int? ?? 0;
+      }
       final dano = json['danoNoAventureiro'] as int;
 
       aventura++;
@@ -154,7 +157,7 @@ class SessaoSolo {
         ..addAll(novoDiario);
       camaraFinal = novaCamara;
       relogio = novoRelogio;
-      luzOuBarulho = luz;
+      _desfazer.limpar();
       composicao = novaComposicao;
       ajudantes
         ..clear()
@@ -236,22 +239,35 @@ class SessaoSolo {
     return r;
   }
 
+  void _guardarParaDesfazer() =>
+      _desfazer.guardar((relogio.copia(), diario.length));
+
+  /// Volta o relógio e o diário ao que eram antes da última mudança do
+  /// relógio (turno, descanso, luz ou barulho).
+  void desfazer() {
+    if (!podeDesfazer) return;
+    final (antes, tamanho) = _desfazer.voltar()!;
+    relogio = antes;
+    while (diario.length > tamanho) {
+      diario.removeAt(0);
+    }
+  }
+
   /// Um turno de exploração, ou de descanso com [descanso]. A cada 2
-  /// turnos, 1 em 1d6 de encontro aleatório, ou 1-2 com luz ou barulho
-  /// (LB1 p.72). O LB1 deixa o monstro a cargo do Mestre; aqui ele sai da
-  /// coluna Encontros da A5.5. No fim do turno entram a luz que apaga e o
-  /// descanso devido (p.72-73).
+  /// turnos, 1 em 1d6 de encontro aleatório, ou 1-2 com luz acesa ou
+  /// barulho alto (LB1 p.72). O LB1 deixa o monstro a cargo do Mestre;
+  /// aqui ele sai da coluna Encontros da A5.5. No fim do turno entram a luz
+  /// que apaga e o descanso devido (p.70-73).
   String? passarTurno({bool descanso = false}) {
     if (!podePassarTurno) return null;
-    final avisos = relogio.passar(descanso: descanso);
+    _guardarParaDesfazer();
+    final t = relogio.passar(descanso: descanso);
     String texto;
-    if (!relogio.testeDeEncontro) {
+    if (!t.teste) {
       texto = 'Nada se move.';
     } else {
-      final chance = luzOuBarulho ? '1-2 em 1d6' : '1 em 1d6';
       final antes = _dados.rollD6();
-      final veio = luzOuBarulho ? antes <= 2 : antes == 1;
-      if (veio) {
+      if (t.errante(antes)) {
         final rolagem = _dados.rollD6D6();
         final monstro = _dados.getEventTextForRoll(
           rolagem,
@@ -259,28 +275,41 @@ class SessaoSolo {
         );
         final ficha = fichaLb3([monstro]);
         texto =
-            '$chance, saiu $antes. Monstro errante da coluna Encontros, '
+            '${t.chance}, saiu $antes. Monstro errante da coluna Encontros, '
             'd6+d6: $rolagem. $monstro.'
             '${ficha == null ? '' : ' Ficha: $ficha.'}';
       } else {
-        texto = '$chance, saiu $antes. Nada se move.';
+        texto = '${t.chance}, saiu $antes. Nada se move.';
       }
     }
-    if (avisos.isNotEmpty) texto = '$texto ${avisos.join(' ')}';
-    _anotar(descanso ? 'Turno $turnos, descanso' : 'Turno $turnos', texto);
+    if (t.avisos.isNotEmpty) texto = '$texto ${t.avisos.join(' ')}';
+    _anotar(t.rotulo, texto);
     return texto;
   }
 
-  /// Acende uma tocha (6 turnos) ou uma lanterna (24), LB1 p.72.
-  void acender({bool lanterna = false}) {
+  /// Acende uma luz do LB1 (p.70).
+  void acender(FonteDeLuz fonte) {
     if (!podePassarTurno) return;
-    if (lanterna) {
-      relogio.acenderLanterna();
-      _anotar('Luz', 'O grupo acende uma lanterna: 24 turnos de luz.');
-    } else {
-      relogio.acenderTocha();
-      _anotar('Luz', 'O grupo acende uma tocha: 6 turnos de luz.');
-    }
+    _guardarParaDesfazer();
+    relogio.acender(fonte);
+    _anotar(
+      'Luz',
+      'O grupo acende uma ${fonte.minusculo}: ${fonte.turnos} turnos de luz.',
+    );
+  }
+
+  /// Apaga antes da hora a luz [i].
+  void apagar(int i) {
+    if (!podePassarTurno || i >= relogio.luzes.length) return;
+    _guardarParaDesfazer();
+    final luz = relogio.luzes[i];
+    relogio.apagar(i);
+    _anotar('Luz', '${luz.fonte.comArtigo} é apagada antes da hora.');
+  }
+
+  void mudarBarulho(bool v) {
+    _guardarParaDesfazer();
+    relogio.barulho = v;
   }
 
   // Grupo

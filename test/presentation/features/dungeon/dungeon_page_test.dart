@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
@@ -228,28 +229,46 @@ void main() {
       expect(find.text('Perigo'), findsNothing);
     });
 
-    testWidgets('relógio de turnos: tocha, descanso e errante (LB1 p.72)', (
+    testWidgets('relógio de turnos: tocha, descanso e errante (LB1 p.70-72)', (
       tester,
     ) async {
       await abrir(tester);
       Future<void> tocar(String rotulo) async {
-        final botao = find.widgetWithText(TextButton, rotulo);
+        final botao = find.text(rotulo);
         await tester.ensureVisible(botao);
         await tester.tap(botao);
-        await tester.pump();
+        await tester.pumpAndSettle();
       }
 
-      await tocar('Acender tocha');
-      expect(find.textContaining('tocha: 6 turnos'), findsOneWidget);
       await tocar('Passar um turno');
       expect(find.text('Turno 1: nada se move.'), findsOneWidget);
+      final acender = find.byTooltip('Acender uma luz');
+      await tester.ensureVisible(acender);
+      await tester.tap(acender);
+      await tester.pumpAndSettle();
+      await tocar('Tocha (6 turnos)');
+      expect(find.textContaining('tocha: 6 turnos'), findsOneWidget);
+      expect(find.textContaining('turno 2: 1-2 em 1d6 (luz acesa)'), findsOne);
       await tocar('Passar um turno');
-      // O 2º turno rola o errante: 1 em 1d6.
-      expect(find.textContaining('Turno 2: 1 em 1d6, saiu'), findsOneWidget);
+      // O 2º turno rola o errante, e a tocha acesa sobe a chance.
+      expect(find.textContaining('Turno 2: 1-2 em 1d6, saiu'), findsOneWidget);
       expect(find.text('20 min'), findsOneWidget);
       await tocar('Descansar um turno');
       expect(find.textContaining('Turno 3, descanso'), findsOneWidget);
-      expect(find.textContaining('tocha: 3 turnos'), findsOneWidget);
+      expect(find.textContaining('tocha: 4 turnos'), findsOneWidget);
+
+      // Desfazer volta o descanso; a tecla T passa o turno de novo.
+      await tocar('Desfazer');
+      expect(find.textContaining('Turno 3, descanso'), findsNothing);
+      expect(find.textContaining('tocha: 5 turnos'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+      await tester.pump();
+      expect(find.textContaining('Turno 3: '), findsOneWidget);
+
+      // A barra do pé da página passa o turno sem rolar até o painel.
+      await tester.tap(find.text('Passar turno'));
+      await tester.pump();
+      expect(find.textContaining('Turno 4'), findsWidgets);
 
       // Outra masmorra zera o relógio.
       final nova = find.text('Nova masmorra');

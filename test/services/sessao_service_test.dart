@@ -7,6 +7,7 @@ import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.da
 import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_sessao.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/edicao.dart';
+import 'package:dungeon_forge/services/relogio_turnos.dart';
 import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
 import 'package:dungeon_forge/services/sessao_service.dart';
 import 'package:dungeon_forge/services/solo_dragon/solo_dragon_service.dart';
@@ -55,7 +56,8 @@ void main() {
     }
     s.novoAjudante();
     s.ferir(3);
-    s.luzOuBarulho = true;
+    s.mudarBarulho(true);
+    s.acender(FonteDeLuz.lamparina);
     s.passarTurno();
     s.passarTurno();
     s.perguntar('Há alguém aqui?');
@@ -77,12 +79,11 @@ void main() {
       ..passarTurno();
     final antiga = s.toJson()
       ..remove('relogio')
-      ..remove('luzOuBarulho')
       ..['turnos'] = 3;
     final volta = SessaoSolo(SoloDragonService.withSeed(99));
     expect(volta.restaurar(antiga), isTrue);
     expect(volta.turnos, 3);
-    expect(volta.luzOuBarulho, isFalse);
+    expect(volta.relogio.barulho, isFalse);
     expect(volta.comodos.length, s.comodos.length);
   });
 

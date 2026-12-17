@@ -85,7 +85,30 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
 
   @override
   Widget build(BuildContext context) {
+    final s = _sessao;
+    final passar = s.podePassarTurno
+        ? () => setState(() => s.passarTurno())
+        : null;
+    final desfazer = s.podeDesfazer ? () => setState(s.desfazer) : null;
+    return AtalhosDoRelogio(
+      aoPassar: passar,
+      aoDescansar: s.podePassarTurno
+          ? () => setState(() => s.passarTurno(descanso: true))
+          : null,
+      aoDesfazer: desfazer,
+      child: _pagina(passar, desfazer),
+    );
+  }
+
+  Widget _pagina(VoidCallback? passar, VoidCallback? desfazer) {
     return Pagina(
+      rodape: _sessao.podePassarTurno
+          ? BarraDoRelogio(
+              relogio: _sessao.relogio,
+              aoPassar: passar,
+              aoDesfazer: desfazer,
+            )
+          : null,
       capa: CapaPagina(
         imagem: Ilustracoes.capaSolo,
         titulo: 'Solo Dragon',
@@ -217,9 +240,8 @@ class _Masmorra extends StatelessWidget {
           ControlesRelogio(
             relogio: sessao.relogio,
             marcadores: [Marcador('${sessao.comodos.length}', 'cômodos')],
-            luzOuBarulho: sessao.luzOuBarulho,
-            aoMudarLuz: (v) {
-              sessao.luzOuBarulho = v;
+            aoMudarBarulho: (v) {
+              sessao.mudarBarulho(v);
               aoMudar();
             },
             aoPassar: sessao.podePassarTurno
@@ -234,15 +256,21 @@ class _Masmorra extends StatelessWidget {
                     aoMudar();
                   }
                 : null,
-            aoAcenderTocha: sessao.podePassarTurno
-                ? () {
-                    sessao.acender();
+            aoAcender: sessao.podePassarTurno
+                ? (f) {
+                    sessao.acender(f);
                     aoMudar();
                   }
                 : null,
-            aoAcenderLanterna: sessao.podePassarTurno
+            aoApagar: sessao.podePassarTurno
+                ? (i) {
+                    sessao.apagar(i);
+                    aoMudar();
+                  }
+                : null,
+            aoDesfazer: sessao.podeDesfazer
                 ? () {
-                    sessao.acender(lanterna: true);
+                    sessao.desfazer();
                     aoMudar();
                   }
                 : null,

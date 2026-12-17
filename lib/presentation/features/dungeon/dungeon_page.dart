@@ -61,8 +61,8 @@ class _DungeonPageState extends State<DungeonPage> {
   /// Relógio de turnos da exploração (LB1 p.72-73) e o que saiu nos
   /// últimos turnos, do mais novo ao mais velho.
   RelogioTurnos _relogio = RelogioTurnos();
-  bool _luzOuBarulho = false;
   final List<String> _registroTurnos = [];
+  final _desfazer = PilhaDesfazer<(RelogioTurnos, List<String>)>();
   static const _limiteRegistro = 6;
 
   static const _chaveSessao = 'masmorra';
@@ -101,7 +101,6 @@ class _DungeonPageState extends State<DungeonPage> {
     'usarTesouroPorNivel': _usarTesouroPorNivel,
     'nivelTesouro': _nivelTesouro.name,
     'relogio': _relogio.toJson(),
-    'luzOuBarulho': _luzOuBarulho,
     'registroTurnos': _registroTurnos,
   };
 
@@ -122,9 +121,10 @@ class _DungeonPageState extends State<DungeonPage> {
         j['nivelTesouro'] as String,
       );
       // Sessões gravadas antes do relógio não têm relógio nem registro.
-      final relogio = j['relogio'] == null
-          ? RelogioTurnos()
-          : RelogioTurnos.fromJson(mapa(j['relogio']));
+      final relogio = RelogioTurnos.daSessao(
+        j['relogio'],
+        luzOuBarulho: j['luzOuBarulho'],
+      );
       _edicoes.restaurar(mapa(j['edicoes']));
       _dungeon = masmorra;
       _receita = receita;
@@ -142,7 +142,7 @@ class _DungeonPageState extends State<DungeonPage> {
       _usarTesouroPorNivel = j['usarTesouroPorNivel'] as bool;
       _nivelTesouro = nivelTesouro;
       _relogio = relogio;
-      _luzOuBarulho = j['luzOuBarulho'] as bool? ?? false;
+      _desfazer.limpar();
       _registroTurnos
         ..clear()
         ..addAll([
@@ -229,6 +229,7 @@ class _DungeonPageState extends State<DungeonPage> {
     _editandoSala = null;
     _relogio = RelogioTurnos();
     _registroTurnos.clear();
+    _desfazer.limpar();
     if (notificar) setState(() {});
   }
 
@@ -237,42 +238,67 @@ class _DungeonPageState extends State<DungeonPage> {
     if (_registroTurnos.length > _limiteRegistro) _registroTurnos.removeLast();
   }
 
-  /// Passa um turno; a cada 2, 1 em 1d6 de monstro errante, ou 1-2 com luz
-  /// ou barulho (LB1 p.72). Quem é o monstro fica com o Mestre.
-  void _passarTurno({bool descanso = false}) => setState(() {
-    final avisos = _relogio.passar(descanso: descanso);
-    final partes = <String>[];
-    if (_relogio.testeDeEncontro) {
-      final d = _sorteio.nextInt(6) + 1;
-      final veio = _luzOuBarulho ? d <= 2 : d == 1;
-      final chance = _luzOuBarulho ? '1-2 em 1d6' : '1 em 1d6';
-      partes.add(
-        veio
-            ? '$chance, saiu $d: monstro errante! Um dos ocupantes ou um '
-                  'da seção Encontros.'
-            : '$chance, saiu $d: nada se move.',
-      );
-    }
-    partes.addAll(avisos);
-    final rotulo = descanso
-        ? 'Turno ${_relogio.turno}, descanso'
-        : 'Turno ${_relogio.turno}';
-    _anotarTurno(
-      partes.isEmpty
-          ? '$rotulo: nada se move.'
-          : '$rotulo: ${partes.join(' ')}',
-    );
-  });
+  /// Guarda o relógio e o registro antes de uma mudança, para desfazer.
+  void _guardarParaDesfazer() =>
+      _desfazer.guardar((_relogio.copia(), List.of(_registroTurnos)));
 
-  void _acender({bool lanterna = false}) => setState(() {
-    if (lanterna) {
-      _relogio.acenderLanterna();
-      _anotarTurno('Lanterna acesa: 24 turnos de luz.');
-    } else {
-      _relogio.acenderTocha();
-      _anotarTurno('Tocha acesa: 6 turnos de luz.');
-    }
-  });
+  void _desfazerTurno() {
+    final antes = _desfazer.voltar();
+    if (antes == null) return;
+    setState(() {
+      _relogio = antes.$1;
+      _registroTurnos
+        ..clear()
+        ..addAll(antes.$2);
+    });
+  }
+
+  /// Passa um turno; a cada 2, 1 em 1d6 de monstro errante, ou 1-2 com luz
+  /// acesa ou barulho alto (LB1 p.72). Quem é o monstro fica com o Mestre.
+  void _passarTurno({bool descanso = false}) {
+    _guardarParaDesfazer();
+    setState(() {
+      final t = _relogio.passar(descanso: descanso);
+      final partes = <String>[];
+      if (t.teste) {
+        final d = _sorteio.nextInt(6) + 1;
+        partes.add(
+          t.errante(d)
+              ? '${t.chance}, saiu $d: monstro errante! Um dos ocupantes ou '
+                    'um da seção Encontros.'
+              : '${t.chance}, saiu $d: nada se move.',
+        );
+      }
+      partes.addAll(t.avisos);
+      _anotarTurno(
+        partes.isEmpty
+            ? '${t.rotulo}: nada se move.'
+            : '${t.rotulo}: ${partes.join(' ')}',
+      );
+    });
+  }
+
+  void _acender(FonteDeLuz fonte) {
+    _guardarParaDesfazer();
+    setState(() {
+      _relogio.acender(fonte);
+      _anotarTurno('${fonte.nome} acesa: ${fonte.turnos} turnos de luz.');
+    });
+  }
+
+  void _apagar(int i) {
+    _guardarParaDesfazer();
+    setState(() {
+      final luz = _relogio.luzes[i];
+      _relogio.apagar(i);
+      _anotarTurno('${luz.fonte.comArtigo} foi apagada antes da hora.');
+    });
+  }
+
+  void _mudarBarulho(bool v) {
+    _guardarParaDesfazer();
+    setState(() => _relogio.barulho = v);
+  }
 
   Widget _painelRelogio() {
     final tema = Theme.of(context);
@@ -283,12 +309,12 @@ class _DungeonPageState extends State<DungeonPage> {
           const TituloSecao('Relógio de turnos'),
           ControlesRelogio(
             relogio: _relogio,
-            luzOuBarulho: _luzOuBarulho,
-            aoMudarLuz: (v) => setState(() => _luzOuBarulho = v),
+            aoMudarBarulho: _mudarBarulho,
             aoPassar: _passarTurno,
             aoDescansar: () => _passarTurno(descanso: true),
-            aoAcenderTocha: _acender,
-            aoAcenderLanterna: () => _acender(lanterna: true),
+            aoAcender: _acender,
+            aoApagar: _apagar,
+            aoDesfazer: _desfazer.vazia ? null : _desfazerTurno,
             origemDoErrante: 'à escolha do Mestre',
           ),
           if (_registroTurnos.isNotEmpty) ...[
@@ -382,7 +408,22 @@ class _DungeonPageState extends State<DungeonPage> {
 
   @override
   Widget build(BuildContext context) {
+    final desfazer = _desfazer.vazia ? null : _desfazerTurno;
+    return AtalhosDoRelogio(
+      aoPassar: _passarTurno,
+      aoDescansar: () => _passarTurno(descanso: true),
+      aoDesfazer: desfazer,
+      child: _pagina(desfazer),
+    );
+  }
+
+  Widget _pagina(VoidCallback? desfazer) {
     return Pagina(
+      rodape: BarraDoRelogio(
+        relogio: _relogio,
+        aoPassar: _passarTurno,
+        aoDesfazer: desfazer,
+      ),
       capa: CapaPagina(
         imagem: Ilustracoes.capaMasmorras,
         titulo: 'Masmorras',

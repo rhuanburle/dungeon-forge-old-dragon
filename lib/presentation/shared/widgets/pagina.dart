@@ -6,17 +6,21 @@ class Pagina extends StatelessWidget {
   final Widget corpo;
   final double larguraMaxima;
 
+  /// Barra presa ao pé da tela, fora da rolagem (ex.: o relógio de turnos).
+  final Widget? rodape;
+
   const Pagina({
     super.key,
     required this.capa,
     required this.corpo,
     this.larguraMaxima = 1240,
+    this.rodape,
   });
 
   @override
   Widget build(BuildContext context) {
     final estreito = MediaQuery.sizeOf(context).width < 760;
-    return SelectionArea(
+    final pagina = SelectionArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           estreito ? 16 : 40,
@@ -35,5 +39,7 @@ class Pagina extends StatelessWidget {
         ),
       ),
     );
+    if (rodape == null) return pagina;
+    return Column(children: [Expanded(child: pagina), rodape!]);
   }
 }

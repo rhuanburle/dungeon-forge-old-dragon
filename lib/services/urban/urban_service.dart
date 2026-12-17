@@ -353,8 +353,13 @@ class UrbanService {
 
   /// Rumor Tradicional (exemplos da p. 19) com o teste de veracidade
   /// (1–2 em 1d6: falso).
-  RumorGerado gerarRumor() {
-    final rumor = _dados.consultar(exemplosRumorTradicional);
+  ///
+  /// Um rumor que já esteja em [evitar] é rolado de novo.
+  RumorGerado gerarRumor({Set<String> evitar = const {}}) {
+    var rumor = _dados.consultar(exemplosRumorTradicional);
+    while (evitar.contains(rumor.valor)) {
+      rumor = _dados.consultar(exemplosRumorTradicional);
+    }
     final veracidade = _dados.rolar(6);
     return RumorGerado(
       rumor: rumor,
@@ -363,10 +368,15 @@ class UrbanService {
     );
   }
 
-  /// Uma noite de bebedeira rende 1d4 Rumores (p. 31).
+  /// Uma noite de bebedeira rende 1d4 Rumores (p. 31), sem repetir: a p. 31
+  /// pede rumores variados.
   List<RumorGerado> gerarRumoresDaNoite() {
     final quantidade = _dados.rolar(4);
-    return [for (var i = 0; i < quantidade; i++) gerarRumor()];
+    final rumores = <RumorGerado>[];
+    for (var i = 0; i < quantidade; i++) {
+      rumores.add(gerarRumor(evitar: {for (final r in rumores) r.rumor.valor}));
+    }
+    return rumores;
   }
 
   /// Sussurro com as 10 Pistas da Tabela 2.1 (1d12 cada, p. 21).
@@ -441,11 +451,12 @@ class UrbanService {
     final especiais = coisas.valor == jogueCoisasEspeciais
         ? _dados.consultar(construcaoCoisasEspeciais)
         : null;
-    final quantidades = [
-      if (ocupantes != null) ..._dados.rolarQuantidades(ocupantes.valor),
-      if (especiais == null) ..._dados.rolarQuantidades(coisas.valor),
-      if (especiais != null) ..._dados.rolarQuantidades(especiais.valor),
-    ];
+    final quantidadesOcupantes = ocupantes == null
+        ? const <RolagemQuantidade>[]
+        : _dados.rolarQuantidades(ocupantes.valor);
+    final quantidadesCoisas = _dados.rolarQuantidades(
+      (especiais ?? coisas).valor,
+    );
     return ConstrucaoAbandonada(
       status: status,
       dadoProcura: dadoProcura,
@@ -458,7 +469,8 @@ class UrbanService {
       estadoGeral: estado,
       coisasEncontradas: coisas,
       coisasEspeciais: especiais,
-      quantidades: quantidades,
+      quantidadesOcupantes: quantidadesOcupantes,
+      quantidadesCoisas: quantidadesCoisas,
     );
   }
 
@@ -646,13 +658,32 @@ class UrbanService {
   /// novo nível. Uma Enxurrada dura 1d2 turnos, termina num Marco
   /// aleatório com a água no nível Seco e deixa os personagens perdidos
   /// (p. 50).
+  ///
+  /// [perdidos] diz se o grupo já está perdido (p. 52): um "Perdido!" ou
+  /// uma Enxurrada o deixam assim, e só um Acesso novo encerra o estado,
+  /// sem virar Atalho. O resultado traz o estado seguinte.
   ReconhecimentoGaleria gerarGaleria({
     NivelDoGrupo nivel = NivelDoGrupo.iniciante,
     DificuldadeEncontro dificuldade = DificuldadeEncontro.mediano,
     NivelDaAgua nivelDaAgua = NivelDaAgua.tibia,
+    bool perdidos = false,
   }) {
     final reconhecimento = _dados.consultar(tabelaReconhecimentoGalerias);
     switch (reconhecimento.valor.resultado) {
+      case 'Perdido!':
+        return ReconhecimentoGaleria(
+          reconhecimento: reconhecimento,
+          nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
+          perdidosDepois: true,
+        );
+      case 'Acesso':
+        return ReconhecimentoGaleria(
+          reconhecimento: reconhecimento,
+          nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
+          perdidosDepois: false,
+        );
       case 'Evento':
         final evento = _dados.consultar(galeriaEventos);
         final numero = evento.resultado;
@@ -671,9 +702,11 @@ class UrbanService {
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
           nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
           nivelDaAguaDepois: depois,
           evento: evento,
           enxurrada: enxurrada,
+          perdidosDepois: enxurrada != null || perdidos,
         );
       case 'Achado':
         final cadeia = [_dados.consultar(galeriaAchadosSemValor)];
@@ -686,6 +719,7 @@ class UrbanService {
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
           nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
           cadeia: cadeia,
           quantidades: _dados.rolarQuantidades(cadeia.last.valor),
         );
@@ -694,6 +728,7 @@ class UrbanService {
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
           nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
           cadeia: marco.cadeia,
           caracteristica: marco.caracteristica,
         );
@@ -701,12 +736,14 @@ class UrbanService {
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
           nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
           encontro: gerarEncontroEsgoto(nivel: nivel, dificuldade: dificuldade),
         );
       default:
         return ReconhecimentoGaleria(
           reconhecimento: reconhecimento,
           nivelDaAgua: nivelDaAgua,
+          perdidos: perdidos,
         );
     }
   }

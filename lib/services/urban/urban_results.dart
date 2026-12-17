@@ -27,6 +27,25 @@ MapEntry<String, String> _sorteio(
   String? valor,
 ]) => MapEntry('$rotulo, ${s.rolagem}', valor ?? '${s.valor}');
 
+/// Texto com o valor tirado ao lado de cada expressão de dados, na ordem
+/// em que foram roladas, por exemplo "1d4 (3) famílias de sem-teto com 3d8
+/// (14) pessoas".
+String _comValores(String texto, List<RolagemQuantidade> quantidades) {
+  final saida = StringBuffer();
+  var cursor = 0;
+  for (final q in quantidades) {
+    final i = texto.indexOf(q.expressao, cursor);
+    if (i < 0) continue;
+    final fim = i + q.expressao.length;
+    saida
+      ..write(texto.substring(cursor, fim))
+      ..write(' (${q.total})');
+    cursor = fim;
+  }
+  saida.write(texto.substring(cursor));
+  return saida.toString();
+}
+
 String _formatarNumero(int n) {
   final s = n.abs().toString();
   final buffer = StringBuffer(n < 0 ? '-' : '');
@@ -446,8 +465,12 @@ class ConstrucaoAbandonada implements ResultadoUrbano {
   final Sorteio<String>? coisasEncontradas;
   final Sorteio<String>? coisasEspeciais;
 
-  /// Quantidades jogadas a partir dos textos (ex.: "2d4" = 5).
-  final List<RolagemQuantidade> quantidades;
+  /// Quantidades jogadas no texto dos Ocupantes (ex.: "2d4" = 5).
+  final List<RolagemQuantidade> quantidadesOcupantes;
+
+  /// Quantidades jogadas no texto das Coisas encontradas, ou das especiais
+  /// quando houver.
+  final List<RolagemQuantidade> quantidadesCoisas;
 
   const ConstrucaoAbandonada({
     required this.status,
@@ -461,8 +484,15 @@ class ConstrucaoAbandonada implements ResultadoUrbano {
     this.estadoGeral,
     this.coisasEncontradas,
     this.coisasEspeciais,
-    this.quantidades = const [],
+    this.quantidadesOcupantes = const [],
+    this.quantidadesCoisas = const [],
   });
+
+  /// Todas as quantidades jogadas, na ordem.
+  List<RolagemQuantidade> get quantidades => [
+    ...quantidadesOcupantes,
+    ...quantidadesCoisas,
+  ];
 
   @override
   String get titulo => encontrada
@@ -482,14 +512,29 @@ class ConstrucaoAbandonada implements ResultadoUrbano {
         'Ocupação, 1d6: $dadoOcupacao',
         ocupada ? 'Ocupada' : 'Desocupada',
       ),
-      if (ocupantes != null) _sorteio('Ocupantes', ocupantes!),
+      if (ocupantes != null)
+        _sorteio(
+          'Ocupantes',
+          ocupantes!,
+          _comValores(ocupantes!.valor, quantidadesOcupantes),
+        ),
       _sorteio('Andares', andares!),
       _sorteio('Antes do abandono', antesDoAbandono!),
       _sorteio('Estado geral', estadoGeral!),
-      _sorteio('Coisas encontradas', coisasEncontradas!),
-      if (coisasEspeciais != null)
-        _sorteio('Coisas especiais encontradas', coisasEspeciais!),
-      if (quantidades.isNotEmpty) _campo('Quantidades', quantidades.join('; ')),
+      if (coisasEspeciais == null)
+        _sorteio(
+          'Coisas encontradas',
+          coisasEncontradas!,
+          _comValores(coisasEncontradas!.valor, quantidadesCoisas),
+        )
+      else ...[
+        _sorteio('Coisas encontradas', coisasEncontradas!),
+        _sorteio(
+          'Coisas especiais encontradas',
+          coisasEspeciais!,
+          _comValores(coisasEspeciais!.valor, quantidadesCoisas),
+        ),
+      ],
     ],
   ];
 }
@@ -690,6 +735,13 @@ class ReconhecimentoGaleria implements ResultadoUrbano {
   final EncontroEsgoto? encontro;
   final List<RolagemQuantidade> quantidades;
 
+  /// O grupo estava perdido no começo do reconhecimento (p. 52).
+  final bool perdidos;
+
+  /// O grupo segue perdido depois: um "Perdido!" ou uma Enxurrada o
+  /// perdem, e só um Acesso novo o tira dessa situação.
+  final bool perdidosDepois;
+
   const ReconhecimentoGaleria({
     required this.reconhecimento,
     this.nivelDaAgua = NivelDaAgua.tibia,
@@ -700,7 +752,10 @@ class ReconhecimentoGaleria implements ResultadoUrbano {
     this.caracteristica,
     this.encontro,
     this.quantidades = const [],
-  }) : nivelDaAguaDepois = nivelDaAguaDepois ?? nivelDaAgua;
+    this.perdidos = false,
+    bool? perdidosDepois,
+  }) : nivelDaAguaDepois = nivelDaAguaDepois ?? nivelDaAgua,
+       perdidosDepois = perdidosDepois ?? perdidos;
 
   String get resultado => reconhecimento.valor.resultado;
 
@@ -755,7 +810,7 @@ class ReconhecimentoGaleria implements ResultadoUrbano {
       if (evento != null) ...[
         _sorteio('Evento', evento!, evento!.valor.evento),
         if (evento!.valor.regrasEspeciais != _sequenciaNivel)
-          _campo('Regras especiais', evento!.valor.regrasEspeciais),
+          _campo('Regras especiais', _regrasDoEvento),
       ],
       if (enxurrada != null) ...[
         _campo(
@@ -792,13 +847,46 @@ class ReconhecimentoGaleria implements ResultadoUrbano {
             : '${nivelDaAgua.rotulo} para ${nivelDaAguaDepois.rotulo}',
       ),
       _campo('Efeito da água', efeitoNivelDeAgua[nivelDaAguaDepois.rotulo]!),
+      if (perdidosDepois)
+        _campo(
+          'Perdidos',
+          'Não sabem voltar ao acesso de entrada. O reconhecimento só acaba '
+              'quando acharem um acesso novo, e ele não vira Atalho (p. 52).',
+        )
+      else if (perdidos)
+        _campo('Perdidos', 'Não mais: acharam um acesso novo.'),
     ];
+  }
+
+  /// Regras do evento. Perdidos, o grupo não tem como voltar ao acesso de
+  /// entrada (p. 52) e segue reconhecendo.
+  String get _regrasDoEvento {
+    final regras = evento!.valor.regrasEspeciais;
+    if (!perdidos) return regras;
+    return regras
+        .replaceFirst(
+          'Voltem ao acesso de entrada ou rolem outro turno de '
+              'Reconhecimento.',
+          'Perdidos, rolem outro turno de Reconhecimento.',
+        )
+        .replaceFirst(
+          'Voltem ao acesso de entrada.',
+          'Perdidos, não há como voltar: rolem outro turno de '
+              'Reconhecimento.',
+        );
   }
 
   static const _sequenciaNivel = 'Seco > Tíbia > Cintura > Pescoço > Enxurrada';
 
   String _comDescricao() {
     var d = reconhecimento.valor.descricao;
+    // Quem estava perdido não descobre atalho no acesso novo (p. 52).
+    if (resultado == 'Acesso' && perdidos) {
+      d = d.replaceFirst(
+        'o grupo ganhou um Atalho.',
+        'sem Atalho, porque o grupo estava perdido.',
+      );
+    }
     if (!d.endsWith('.')) d = '$d.';
     return resultado.endsWith('!') ? '$resultado $d' : '$resultado. $d';
   }

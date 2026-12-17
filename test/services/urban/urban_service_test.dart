@@ -180,6 +180,13 @@ void main() {
       expect(servico(d).gerarRumoresDaNoite(), hasLength(2));
       expect(d.esgotado, isTrue);
     });
+    test('p. 31: os rumores da noite não se repetem', () {
+      // 1d4 = 2; rumor 1, verdade 1; rumor 1 de novo → rola 2, verdade 6.
+      final d = DadosFixos([2, 1, 1, 1, 2, 6]);
+      final rumores = servico(d).gerarRumoresDaNoite();
+      expect(rumores.map((r) => r.rumor.resultado), [1, 2]);
+      expect(d.esgotado, isTrue);
+    });
     test('pp. 20–21: Sussurro com 10 pistas (1d12)', () {
       final d = DadosFixos([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
       final s = servico(d).gerarSussurro();
@@ -264,6 +271,24 @@ void main() {
       );
       expect(c.quantidades.single.toString(), '2d4 = 5');
       expect(d.esgotado, isTrue);
+    });
+    test('p. 57: cada quantidade aparece dentro da própria linha', () {
+      final d = DadosFixos([3, 2, 2, 3, 6, 2, 6, 3, 3, 14, 9, 4, 2]);
+      final c = servico(
+        d,
+      ).gerarConstrucao(status: StatusDistrito.status3, procurar: true);
+      expect(d.esgotado, isTrue);
+      String valor(String rotulo) =>
+          c.campos().firstWhere((e) => e.key.startsWith(rotulo)).value;
+      expect(
+        valor('Ocupantes'),
+        '1d4 (3) famílias de sem-teto com 3d8 (14) pessoas',
+      );
+      expect(
+        valor('Coisas especiais'),
+        endsWith('2d8 (9) PC, 1d6 (4) PP e 1d4 (2) PO'),
+      );
+      expect(c.campos().map((e) => e.key), isNot(contains('Quantidades')));
     });
     test('p. 56: Status 5, ocupação 2 → desocupada; ninho 2d10', () {
       final d = DadosFixos([2, 1, 2, 4, 1, 13]);
@@ -461,6 +486,45 @@ void main() {
       final g = servico(DadosFixos([7])).gerarGaleria();
       expect(g.resultado, 'Perdido!');
       expect(g.cadeia, isEmpty);
+    });
+    test('p. 52: Perdido! deixa o grupo perdido até um Acesso novo', () {
+      final perdido = servico(DadosFixos([7])).gerarGaleria();
+      expect(perdido.perdidosDepois, isTrue);
+      final marco = servico(DadosFixos([8, 1])).gerarGaleria(perdidos: true);
+      expect(marco.perdidosDepois, isTrue);
+      expect(Map.fromEntries(marco.campos())['Perdidos'], contains('p. 52'));
+      final acesso = servico(DadosFixos([4])).gerarGaleria(perdidos: true);
+      expect(acesso.perdidosDepois, isFalse);
+      String reconhecimento(ReconhecimentoGaleria g) => g
+          .campos()
+          .firstWhere((c) => c.key.startsWith('Reconhecimento'))
+          .value;
+      expect(reconhecimento(acesso), contains('sem Atalho'));
+      expect(
+        Map.fromEntries(acesso.campos())['Perdidos'],
+        'Não mais: acharam um acesso novo.',
+      );
+      final normal = servico(DadosFixos([4])).gerarGaleria();
+      expect(reconhecimento(normal), contains('ganhou um Atalho'));
+    });
+    test('p. 52: perdido, Fim do Túnel não manda voltar à entrada', () {
+      final g = servico(DadosFixos([3, 3])).gerarGaleria(perdidos: true);
+      final regras = Map.fromEntries(g.campos())['Regras especiais']!;
+      expect(regras, isNot(contains('Voltem')));
+      expect(regras, contains('rolem outro turno de Reconhecimento'));
+      final porta = servico(DadosFixos([3, 5])).gerarGaleria(perdidos: true);
+      expect(
+        Map.fromEntries(porta.campos())['Regras especiais'],
+        isNot(contains('Voltem')),
+      );
+    });
+    test('p. 50: Enxurrada perde o grupo e afoga 1-2 em 1d6 (LB1 p. 69)', () {
+      final g = servico(DadosFixos([3, 7, 1, 1])).gerarGaleria();
+      expect(g.perdidosDepois, isTrue);
+      expect(
+        Map.fromEntries(g.campos())['Enxurrada'],
+        contains('1-2 chances em 1d6 de se afogar'),
+      );
     });
     test('p. 53/55: desafiador usa 1d12; 2d20+10 bandidos', () {
       final d = DadosFixos([5, 15]);

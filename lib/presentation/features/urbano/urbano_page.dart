@@ -35,6 +35,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
   NivelDoGrupo _nivel = NivelDoGrupo.iniciante;
   DificuldadeEncontro _dificuldade = DificuldadeEncontro.mediano;
   NivelDaAgua _nivelDaAgua = NivelDaAgua.tibia;
+  bool _perdidos = false;
   StatusDistrito _statusTelhado = StatusDistrito.status3;
 
   final Map<String, List<ResultadoUrbano>> _resultados = {};
@@ -55,8 +56,10 @@ class _UrbanoPageState extends State<UrbanoPage> {
       nivel: _nivel,
       dificuldade: _dificuldade,
       nivelDaAgua: _nivelDaAgua,
+      perdidos: _perdidos,
     );
     _nivelDaAgua = r.nivelDaAguaDepois;
+    _perdidos = r.perdidosDepois;
     return [r];
   }
 
@@ -266,6 +269,11 @@ class _UrbanoPageState extends State<UrbanoPage> {
                 opcoes: NivelDaAgua.values,
                 nome: (n) => n.rotulo,
                 aoMudar: (v) => setState(() => _nivelDaAgua = v),
+              ),
+              _Chave(
+                'Grupo perdido',
+                _perdidos,
+                (v) => setState(() => _perdidos = v),
               ),
             ],
             botoes: {'Reconhecer galeria': () => _rolar('galeria', _galeria)},

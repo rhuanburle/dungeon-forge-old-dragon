@@ -498,8 +498,9 @@ const Map<String, String> efeitoNivelDeAgua = {
       'turnos. Combate na água sofre os efeitos.',
   'Enxurrada':
       'A correnteza arrasta todos; só resta nadar. Cada um leva 1d4 de dano '
-      'das pancadas, as tochas se vão e o equipamento frágil estraga. Quem '
-      'não souber nadar em água agitada se afoga (LB1 p. 69).',
+      'das pancadas, as tochas se vão e o equipamento frágil estraga. É '
+      'água turbulenta: cada um tem 1-2 chances em 1d6 de se afogar, mais 1 '
+      'se estiver sobrecarregado e mais 1 de armadura pesada (LB1 p. 69).',
 };
 
 /// Turnos gastos por reconhecimento em cada nível (p. 51: 1 turno;

@@ -1,4 +1,5 @@
 import '../../../data/monstros_lb3.dart';
+import '../../../services/solo_dragon/solo_dragon_json.dart';
 import '../../../services/solo_dragon/solo_dragon_service.dart';
 import '../../../utils/texto.dart';
 
@@ -83,6 +84,78 @@ class SessaoSolo {
         '1d6: ${masmorra.entranceEliminationRoll}. A linha ${linha + 1} '
             'do quadro é falsa.',
       );
+    }
+  }
+
+  /// A aventura inteira em JSON, para continuar depois de recarregar.
+  Map<String, dynamic> toJson() => {
+    'masmorra': dungeonSetupParaJson(masmorra),
+    'comodos': [for (final c in comodos) soloRoomParaJson(c)],
+    'atual': atual,
+    'diario': [
+      for (final e in diario) {'titulo': e.titulo, 'texto': e.texto},
+    ],
+    'camaraFinal': camaraFinal == null
+        ? null
+        : camaraFinalParaJson(camaraFinal!),
+    'turnos': turnos,
+    'luzOuBarulho': luzOuBarulho,
+    'composicao': composicao.name,
+    'ajudantes': [for (final a in ajudantes) ajudanteParaJson(a)],
+    'danoNoAventureiro': danoNoAventureiro,
+  };
+
+  /// Volta à aventura guardada em [json]. Se algo não der para ler, nada
+  /// muda e devolve falso.
+  bool restaurar(Map<String, dynamic> json) {
+    try {
+      Map<String, dynamic> mapa(Object? o) =>
+          Map<String, dynamic>.from(o as Map);
+      final novaMasmorra = dungeonSetupDeJson(mapa(json['masmorra']));
+      final novosComodos = [
+        for (final c in json['comodos'] as List) soloRoomDeJson(mapa(c)),
+      ];
+      final novoAtual = json['atual'] as int;
+      if (novoAtual >= novosComodos.length) return false;
+      final novoDiario = [
+        for (final o in json['diario'] as List)
+          EntradaDiario(
+            mapa(o)['titulo'] as String,
+            mapa(o)['texto'] as String,
+          ),
+      ];
+      final final_ = json['camaraFinal'];
+      final novaCamara = final_ == null
+          ? null
+          : camaraFinalDeJson(mapa(final_));
+      final novosAjudantes = [
+        for (final a in json['ajudantes'] as List) ajudanteDeJson(mapa(a)),
+      ];
+      final novaComposicao = composicaoDeJson(json['composicao']);
+      final novosTurnos = json['turnos'] as int;
+      final luz = json['luzOuBarulho'] as bool;
+      final dano = json['danoNoAventureiro'] as int;
+
+      aventura++;
+      masmorra = novaMasmorra;
+      comodos
+        ..clear()
+        ..addAll(novosComodos);
+      atual = novoAtual;
+      diario
+        ..clear()
+        ..addAll(novoDiario);
+      camaraFinal = novaCamara;
+      turnos = novosTurnos;
+      luzOuBarulho = luz;
+      composicao = novaComposicao;
+      ajudantes
+        ..clear()
+        ..addAll(novosAjudantes);
+      danoNoAventureiro = dano;
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

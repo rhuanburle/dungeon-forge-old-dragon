@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
+import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/texto.dart';
@@ -24,14 +25,30 @@ class SoloDragonPage extends StatefulWidget {
 }
 
 class _SoloDragonPageState extends State<SoloDragonPage> {
+  static const _chaveSessao = 'solo';
+
   final SessaoSolo _sessao = SessaoSolo();
+
+  @override
+  void initState() {
+    super.initState();
+    final guardada = SessaoService.instance.ler(_chaveSessao);
+    if (guardada != null) _sessao.restaurar(guardada);
+  }
+
+  /// Toda mudança na tela passa por aqui; a aventura é guardada junto, para
+  /// voltar se a página recarregar.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    SessaoService.instance.gravar(_chaveSessao, _sessao.toJson());
+  }
 
   void _mudou() => setState(() {});
 
   void _novaAventura() => setState(_sessao.novaAventura);
 
-  /// Com uma exploração em andamento, pergunta antes de jogá-la fora: a
-  /// sessão só vive nesta aba.
+  /// Com uma exploração em andamento, pergunta antes de jogá-la fora.
   Future<void> _confirmarNovaAventura() async {
     if (_sessao.comodos.isEmpty || _sessao.terminada) {
       _novaAventura();

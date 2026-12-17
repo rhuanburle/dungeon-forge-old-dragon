@@ -100,7 +100,7 @@ class SalvosService {
 
   /// Para testes: usa uma caixa já aberta.
   @visibleForTesting
-  void usarCaixa(Box<String> caixa) => _caixa = caixa;
+  void usarCaixa(Box<String>? caixa) => _caixa = caixa;
 
   Box<String> get _box {
     final c = _caixa;
@@ -146,6 +146,54 @@ class SalvosService {
   Future<void> apagar(ItemSalvo item) async {
     await _box.delete(item.id);
     versao.value++;
+  }
+
+  /// Todos os salvos num JSON só, para levar a outro navegador ou guardar
+  /// uma cópia.
+  String exportarTudo() => const JsonEncoder.withIndent('  ').convert({
+    'formato': formatoArquivo,
+    'v': ItemSalvo.versaoFormato,
+    'salvos': [for (final i in todos()) i.toJson()],
+  });
+
+  static const formatoArquivo = 'dungeon-forge-salvos';
+
+  /// Lê um arquivo de [exportarTudo] e grava os itens. Um item com o mesmo
+  /// id de um já guardado fica com a versão do arquivo. Devolve quantos
+  /// entraram e quantos não deu para ler; lança [FormatException] se o
+  /// arquivo não é deste app.
+  Future<({int importados, int ilegiveis})> importar(String texto) async {
+    final Object? json;
+    try {
+      json = jsonDecode(texto);
+    } on FormatException {
+      throw const FormatException('O arquivo não é um JSON.');
+    }
+    if (json is! Map || json['formato'] != formatoArquivo) {
+      throw const FormatException('O arquivo não veio do Dungeon Forge.');
+    }
+    final versaoArquivo = json['v'];
+    if (versaoArquivo is! int || versaoArquivo > ItemSalvo.versaoFormato) {
+      throw const FormatException(
+        'O arquivo é de uma versão mais nova do app.',
+      );
+    }
+    var importados = 0;
+    var ilegiveis = 0;
+    final lista = json['salvos'];
+    for (final bruto in lista is List ? lista : const []) {
+      try {
+        final item = ItemSalvo.fromJson(
+          Map<String, dynamic>.from(bruto as Map),
+        );
+        await _box.put(item.id, jsonEncode(item.toJson()));
+        importados++;
+      } catch (_) {
+        ilegiveis++;
+      }
+    }
+    versao.value++;
+    return (importados: importados, ilegiveis: ilegiveis);
   }
 
   Future<void> _gravar(ItemSalvo item) async {

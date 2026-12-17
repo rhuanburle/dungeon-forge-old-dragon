@@ -43,6 +43,15 @@ class Rolagem {
   const Rolagem(this.tabela, this.lados, this.valor);
 
   String get texto => '1d$lados: $valor';
+
+  Map<String, dynamic> toJson() => {
+    'tabela': tabela,
+    'lados': lados,
+    'valor': valor,
+  };
+
+  factory Rolagem.fromJson(Map<String, dynamic> j) =>
+      Rolagem(j['tabela'] as String, j['lados'] as int, j['valor'] as int);
 }
 
 /// O que o grupo encontrou, pronto para mostrar e exportar.
@@ -74,6 +83,44 @@ class Achado {
     this.blocos = const [],
     this.curso,
   });
+
+  Map<String, dynamic> toJson() => {
+    'tipo': tipo.name,
+    'titulo': titulo,
+    'resumo': resumo,
+    'imagem': imagem,
+    'terreno': terreno.name,
+    'marcadores': [
+      for (final (valor, legenda) in marcadores) [valor, legenda],
+    ],
+    'blocos': [for (final b in blocos) b.toJson()],
+    'curso': curso?.name,
+    'trechos': trechos,
+    'encerrado': encerrado,
+  };
+
+  factory Achado.fromJson(Map<String, dynamic> j) {
+    final a = Achado(
+      tipo: DiscoveryType.values.byName(j['tipo'] as String),
+      titulo: j['titulo'] as String,
+      resumo: j['resumo'] as String,
+      imagem: j['imagem'] as String,
+      terreno: HexTerrain.values.byName(j['terreno'] as String),
+      marcadores: [
+        for (final m in j['marcadores'] as List)
+          ((m as List)[0] as String, m[1] as String),
+      ],
+      blocos: [
+        for (final b in j['blocos'] as List) Bloco.fromJson(_mapaJson(b)),
+      ],
+      curso: j['curso'] == null
+          ? null
+          : RiversRoadsIslandsType.values.byName(j['curso'] as String),
+    );
+    a.trechos.addAll([for (final t in j['trechos'] as List) t as String]);
+    a.encerrado = j['encerrado'] as bool;
+    return a;
+  }
 }
 
 /// "o rio" ou "a estrada".
@@ -101,7 +148,30 @@ class HexExplorado {
   String get resumo => achado == null
       ? 'Nada encontrado'
       : '${achado!.tipo.description}: ${achado!.titulo}';
+
+  Map<String, dynamic> toJson() => {
+    'numero': numero,
+    'terreno': terreno.name,
+    'selvagem': selvagem,
+    'teste': teste.toJson(),
+    'tipo': tipo?.toJson(),
+    'achado': achado?.toJson(),
+  };
+
+  factory HexExplorado.fromJson(Map<String, dynamic> j) => HexExplorado(
+    numero: j['numero'] as int,
+    terreno: HexTerrain.values.byName(j['terreno'] as String),
+    selvagem: j['selvagem'] as bool,
+    teste: Rolagem.fromJson(_mapaJson(j['teste'])),
+    tipo: j['tipo'] == null ? null : Rolagem.fromJson(_mapaJson(j['tipo'])),
+    achado: j['achado'] == null
+        ? null
+        : Achado.fromJson(_mapaJson(j['achado'])),
+  );
 }
+
+Map<String, dynamic> _mapaJson(dynamic o) =>
+    Map<String, dynamic>.from(o as Map);
 
 /// Lê as linhas "• Rótulo: valor" que o serviço escreve nos detalhes.
 /// Linhas de tabela ("• Tabela 4.30: ...") ficam de fora.

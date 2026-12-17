@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../services/sessao_service.dart';
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../enums/exploration_enums.dart';
@@ -39,6 +40,72 @@ class _ErmosPageState extends State<ErmosPage> {
 
   final List<HexExplorado> _diario = [];
   int _contador = 0;
+
+  static const _chaveSessao = 'ermos';
+
+  @override
+  void initState() {
+    super.initState();
+    final guardada = SessaoService.instance.ler(_chaveSessao);
+    if (guardada != null) _restaurar(guardada);
+  }
+
+  /// Toda mudança passa por aqui; o diário é guardado junto, para voltar se
+  /// a página recarregar.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    SessaoService.instance.gravar(_chaveSessao, _toJson());
+  }
+
+  /// O Hex e o achado abertos vão como posição no diário quando estão lá,
+  /// para continuarem sendo o mesmo objeto ao voltar.
+  Map<String, dynamic> _toJson() {
+    final hexNoDiario = _diario.indexWhere((h) => identical(h, _hexAtual));
+    final achadoNoDiario = _diario.indexWhere(
+      (h) => h.achado != null && identical(h.achado, _achado),
+    );
+    return {
+      'terreno': _terreno.name,
+      'selvagem': _selvagem,
+      'comRio': _comRio,
+      'contador': _contador,
+      'diario': [for (final h in _diario) h.toJson()],
+      'hexNoDiario': hexNoDiario,
+      'hex': hexNoDiario < 0 ? _hexAtual?.toJson() : null,
+      'achadoNoDiario': achadoNoDiario,
+      'achado': achadoNoDiario < 0 ? _achado?.toJson() : null,
+    };
+  }
+
+  void _restaurar(Map<String, dynamic> j) {
+    try {
+      Map<String, dynamic> mapa(dynamic o) =>
+          Map<String, dynamic>.from(o as Map);
+      final diario = [
+        for (final h in j['diario'] as List) HexExplorado.fromJson(mapa(h)),
+      ];
+      final hexNoDiario = j['hexNoDiario'] as int;
+      final achadoNoDiario = j['achadoNoDiario'] as int;
+      final hex = hexNoDiario >= 0
+          ? diario[hexNoDiario]
+          : (j['hex'] == null ? null : HexExplorado.fromJson(mapa(j['hex'])));
+      final achado = achadoNoDiario >= 0
+          ? diario[achadoNoDiario].achado
+          : (j['achado'] == null ? null : Achado.fromJson(mapa(j['achado'])));
+      _terreno = HexTerrain.values.byName(j['terreno'] as String);
+      _selvagem = j['selvagem'] as bool;
+      _comRio = j['comRio'] as bool;
+      _contador = j['contador'] as int;
+      _diario
+        ..clear()
+        ..addAll(diario);
+      _hexAtual = hex;
+      _achado = achado;
+    } catch (erro) {
+      debugPrint('Sessão dos Ermos ilegível: $erro');
+    }
+  }
 
   void _explorar() {
     final hex = _gerador.explorar(

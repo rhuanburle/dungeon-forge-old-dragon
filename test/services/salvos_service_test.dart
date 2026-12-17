@@ -1,9 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dungeon_forge/app/secoes.dart';
 import 'package:dungeon_forge/models/documento.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/acoes_documento.dart';
 import 'package:dungeon_forge/services/salvos_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 
 ItemSalvo _item() => ItemSalvo(
   id: '1',
@@ -42,6 +46,71 @@ void main() {
   test('sem armazenamento, a lista vem vazia em vez de quebrar', () {
     expect(SalvosService.instance.disponivel, isFalse);
     expect(SalvosService.instance.todos(), isEmpty);
+  });
+
+  group('baixar tudo e importar', () {
+    late Directory pasta;
+    final servico = SalvosService.instance;
+
+    setUp(() async {
+      pasta = await Directory.systemTemp.createTemp('salvos_test');
+      Hive.init(pasta.path);
+      servico.usarCaixa(await Hive.openBox<String>('salvos'));
+    });
+
+    tearDown(() async {
+      servico.usarCaixa(null);
+      await Hive.deleteFromDisk();
+      await pasta.delete(recursive: true);
+    });
+
+    test('o arquivo baixado volta inteiro em outro navegador', () async {
+      await servico.salvar(Secao.masmorras, _item().documento);
+      await servico.salvar(
+        Secao.urbano,
+        const Documento(titulo: 'Porto Cinza', blocos: [Bloco('Rumores')]),
+      );
+      final arquivo = servico.exportarTudo();
+      final antes = [for (final i in servico.todos()) i.toJson()];
+
+      await Hive.box<String>('salvos').clear();
+      expect(servico.todos(), isEmpty);
+
+      final r = await servico.importar(arquivo);
+      expect(r.importados, 2);
+      expect(r.ilegiveis, 0);
+      expect([for (final i in servico.todos()) i.toJson()], antes);
+
+      // Importar de novo não duplica: o id é o mesmo.
+      await servico.importar(arquivo);
+      expect(servico.todos(), hasLength(2));
+    });
+
+    test('item que não dá para ler é contado e os outros entram', () async {
+      final arquivo = jsonEncode({
+        'formato': SalvosService.formatoArquivo,
+        'v': 1,
+        'salvos': [
+          _item().toJson(),
+          {'id': 'x'},
+        ],
+      });
+      final r = await servico.importar(arquivo);
+      expect(r.importados, 1);
+      expect(r.ilegiveis, 1);
+      expect(servico.todos().single.titulo, 'Cripta');
+    });
+
+    test('arquivo de outro app ou de versão mais nova é recusado', () {
+      expect(servico.importar('não é json'), throwsFormatException);
+      expect(servico.importar('{"salvos": []}'), throwsFormatException);
+      expect(
+        servico.importar(
+          jsonEncode({'formato': SalvosService.formatoArquivo, 'v': 99}),
+        ),
+        throwsFormatException,
+      );
+    });
   });
 
   testWidgets('erro ao salvar ou baixar vira aviso na tela', (tester) async {

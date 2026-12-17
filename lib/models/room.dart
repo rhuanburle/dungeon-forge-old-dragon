@@ -39,6 +39,46 @@ class Room {
     required this.magicItem,
   });
 
+  Map<String, dynamic> toJson() => {
+    'index': index,
+    'type': type,
+    'air': air,
+    'smell': smell,
+    'sound': sound,
+    'item': item,
+    'specialItem': specialItem,
+    'monster1': monster1,
+    'monster2': monster2,
+    'trap': trap,
+    'specialTrap': specialTrap,
+    'roomCommon': roomCommon,
+    'roomSpecial': roomSpecial,
+    'roomSpecial2': roomSpecial2,
+    'treasure': treasure,
+    'specialTreasure': specialTreasure,
+    'magicItem': magicItem,
+  };
+
+  factory Room.fromJson(Map<String, dynamic> j) => Room(
+    index: j['index'] as int,
+    type: j['type'] as String,
+    air: j['air'] as String,
+    smell: j['smell'] as String,
+    sound: j['sound'] as String,
+    item: j['item'] as String,
+    specialItem: j['specialItem'] as String,
+    monster1: j['monster1'] as String,
+    monster2: j['monster2'] as String,
+    trap: j['trap'] as String,
+    specialTrap: j['specialTrap'] as String,
+    roomCommon: j['roomCommon'] as String,
+    roomSpecial: j['roomSpecial'] as String,
+    roomSpecial2: j['roomSpecial2'] as String,
+    treasure: j['treasure'] as String,
+    specialTreasure: j['specialTreasure'] as String,
+    magicItem: j['magicItem'] as String,
+  );
+
   @override
   String toString() {
     final monsters = [monster1, monster2].where((m) => m.isNotEmpty).join(', ');

@@ -85,6 +85,16 @@ class EdicoesMasmorra {
   static String _chaveFicha(String rotulo) => 'm|$rotulo';
   static String _chaveSala(int n, String rotulo) => 's$n|$rotulo';
 
+  Map<String, dynamic> toJson() => {'textos': _textos, 'trocas': _trocas};
+
+  /// Volta às edições guardadas em [j], no lugar das atuais.
+  void restaurar(Map<String, dynamic> j) {
+    _textos
+      ..clear()
+      ..addAll(Map<String, String>.from(j['textos'] as Map));
+    _trocas = Map<String, String>.from(j['trocas'] as Map);
+  }
+
   bool get vazia => _textos.isEmpty;
   bool salaEditada(int n) => _textos.keys.any((k) => k.startsWith('s$n|'));
   bool get fichaEditada => _textos.keys.any((k) => k.startsWith('m|'));

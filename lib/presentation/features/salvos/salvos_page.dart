@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../models/documento.dart';
+import '../../../services/download/abrir.dart';
+import '../../../services/download/baixar.dart';
 import '../../../services/exportacao.dart';
 import '../../../services/salvos_service.dart';
 import '../../../theme/app_colors.dart';
@@ -90,6 +94,46 @@ class _SalvosPageState extends State<SalvosPage> {
     }
   }
 
+  void _aviso(String texto) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  Future<void> _exportar() => comAviso(context, () {
+    final hoje = DateTime.now().toIso8601String().substring(0, 10);
+    baixarArquivo(
+      'salvos-dungeon-forge-$hoje.json',
+      utf8.encode(_servico.exportarTudo()),
+      'application/json',
+    );
+  }, 'Não deu para baixar os Salvos.');
+
+  Future<void> _importar() async {
+    final String? texto;
+    try {
+      texto = await abrirArquivoTexto('.json,application/json');
+    } catch (erro) {
+      debugPrint('Importar: $erro');
+      _aviso('Não deu para ler o arquivo.');
+      return;
+    }
+    if (texto == null) return;
+    try {
+      final r = await _servico.importar(texto);
+      final itens = r.importados == 1 ? '1 item' : '${r.importados} itens';
+      _aviso(
+        r.ilegiveis == 0
+            ? '$itens entraram nos Salvos.'
+            : '$itens entraram nos Salvos; ${r.ilegiveis} não deu para ler.',
+      );
+    } on FormatException catch (erro) {
+      _aviso(erro.message);
+    } catch (erro) {
+      debugPrint('Importar: $erro');
+      _aviso('Não deu para guardar o que veio no arquivo.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
@@ -102,12 +146,25 @@ class _SalvosPageState extends State<SalvosPage> {
         final presentes = {for (final i in todos) i.secao};
 
         return Pagina(
-          capa: const CapaPagina(
+          capa: CapaPagina(
             imagem: Ilustracoes.capaSalvos,
             titulo: 'Salvos',
             abertura:
                 'Masmorras, encontros e cidades que você guardou. Ficam neste '
-                'navegador; exporte em Markdown ou imprima para levar à mesa.',
+                'navegador; exporte em Markdown ou imprima para levar à mesa, '
+                'ou baixe tudo num arquivo para abrir em outro navegador.',
+            acoes: [
+              if (todos.isNotEmpty)
+                OutlinedButton(
+                  onPressed: _exportar,
+                  child: const Text('Baixar tudo'),
+                ),
+              if (_servico.disponivel)
+                OutlinedButton(
+                  onPressed: _importar,
+                  child: const Text('Importar arquivo'),
+                ),
+            ],
           ),
           corpo: todos.isEmpty
               ? Vazio(

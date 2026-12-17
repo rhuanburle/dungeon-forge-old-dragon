@@ -47,6 +47,47 @@ class Dungeon {
   /// Grupo com a quantidade, ex.: "Orcs, 1d6 × 10: 40" quando a
   /// quantidade traz a rolagem, "Hidra (5 cabeças, solitário)" ou só
   /// "Trolls".
+  Map<String, dynamic> toJson() => {
+    'type': type,
+    'builderOrInhabitant': builderOrInhabitant,
+    'status': status,
+    'objective': objective,
+    'location': location,
+    'entry': entry,
+    'roomsCount': roomsCount,
+    'occupant1': occupant1,
+    'occupant2': occupant2,
+    'leader': leader,
+    'occupant1Quantity': occupant1Quantity,
+    'occupant2Quantity': occupant2Quantity,
+    'leaderQuantity': leaderQuantity,
+    'size': size,
+    'rumor1': rumor1,
+    'rooms': [for (final r in rooms) r.toJson()],
+  };
+
+  factory Dungeon.fromJson(Map<String, dynamic> j) => Dungeon(
+    type: j['type'] as String,
+    builderOrInhabitant: j['builderOrInhabitant'] as String,
+    status: j['status'] as String,
+    objective: j['objective'] as String,
+    location: j['location'] as String,
+    entry: j['entry'] as String,
+    roomsCount: j['roomsCount'] as int,
+    occupant1: j['occupant1'] as String,
+    occupant2: j['occupant2'] as String,
+    leader: j['leader'] as String,
+    occupant1Quantity: j['occupant1Quantity'] as String,
+    occupant2Quantity: j['occupant2Quantity'] as String,
+    leaderQuantity: j['leaderQuantity'] as String,
+    size: j['size'] as String,
+    rumor1: j['rumor1'] as String,
+    rooms: [
+      for (final r in j['rooms'] as List)
+        Room.fromJson(Map<String, dynamic>.from(r as Map)),
+    ],
+  );
+
   static String withQuantity(String name, String quantity) {
     final q = quantity.trim();
     if (q.isEmpty || name.trim().isEmpty) return name;

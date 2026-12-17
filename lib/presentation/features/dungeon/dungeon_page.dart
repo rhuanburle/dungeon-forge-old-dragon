@@ -11,6 +11,7 @@ import '../../../models/dungeon.dart';
 import '../../../models/receita_mapa.dart';
 import '../../../models/room.dart';
 import '../../../services/dungeon_generator_refactored.dart';
+import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/treasure_resolver.dart';
@@ -54,10 +55,81 @@ class _DungeonPageState extends State<DungeonPage> {
   bool _editandoFicha = false;
   int? _editandoSala;
 
+  static const _chaveSessao = 'masmorra';
+
   @override
   void initState() {
     super.initState();
-    _gerar(notificar: false);
+    final guardada = SessaoService.instance.ler(_chaveSessao);
+    if (guardada == null || !_restaurar(guardada)) {
+      _gerar(notificar: false);
+      SessaoService.instance.gravar(_chaveSessao, _toJson());
+    }
+  }
+
+  /// Toda mudança passa por aqui; a masmorra e as edições do Mestre são
+  /// guardadas junto, para voltar se a página recarregar.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    SessaoService.instance.gravar(_chaveSessao, _toJson());
+  }
+
+  Map<String, dynamic> _toJson() => {
+    'masmorra': _dungeon.toJson(),
+    'receita': _receita.toJson(),
+    'edicoes': _edicoes.toJson(),
+    'salaAtual': _salaAtual,
+    'visitadas': _visitadas.toList(),
+    'salasFixas': _salasFixas.text,
+    'salasMin': _salasMin.text,
+    'salasMax': _salasMax.text,
+    'usarEncontros': _usarEncontros,
+    'terreno': _terreno.name,
+    'dificuldade': _dificuldade.name,
+    'nivelGrupo': _nivelGrupo.name,
+    'usarTesouroPorNivel': _usarTesouroPorNivel,
+    'nivelTesouro': _nivelTesouro.name,
+  };
+
+  bool _restaurar(Map<String, dynamic> j) {
+    try {
+      Map<String, dynamic> mapa(Object? o) =>
+          Map<String, dynamic>.from(o as Map);
+      final masmorra = Dungeon.fromJson(mapa(j['masmorra']));
+      final receita = ReceitaMapa.fromJson(mapa(j['receita']));
+      final sala = j['salaAtual'] as int;
+      if (sala < 1 || sala > masmorra.rooms.length) return false;
+      final terreno = TerrainType.values.byName(j['terreno'] as String);
+      final dificuldade = DifficultyLevel.values.byName(
+        j['dificuldade'] as String,
+      );
+      final nivelGrupo = PartyLevel.values.byName(j['nivelGrupo'] as String);
+      final nivelTesouro = TreasureLevel.values.byName(
+        j['nivelTesouro'] as String,
+      );
+      _edicoes.restaurar(mapa(j['edicoes']));
+      _dungeon = masmorra;
+      _receita = receita;
+      _salaAtual = sala;
+      _visitadas
+        ..clear()
+        ..addAll([for (final v in j['visitadas'] as List) v as int]);
+      _salasFixas.text = j['salasFixas'] as String;
+      _salasMin.text = j['salasMin'] as String;
+      _salasMax.text = j['salasMax'] as String;
+      _usarEncontros = j['usarEncontros'] as bool;
+      _terreno = terreno;
+      _dificuldade = dificuldade;
+      _nivelGrupo = nivelGrupo;
+      _usarTesouroPorNivel = j['usarTesouroPorNivel'] as bool;
+      _nivelTesouro = nivelTesouro;
+      return true;
+    } catch (erro) {
+      debugPrint('Sessão da masmorra ilegível: $erro');
+      _edicoes.limpar();
+      return false;
+    }
   }
 
   @override

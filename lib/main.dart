@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'app/rotas.dart';
 import 'services/salvos_service.dart';
+import 'services/sessao_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -12,6 +13,7 @@ Future<void> main() async {
   try {
     await Hive.initFlutter();
     await SalvosService.instance.abrir();
+    await SessaoService.instance.abrir();
   } catch (erro) {
     // Sem armazenamento (modo privado, cota cheia) o app abre do mesmo
     // jeito; os Salvos avisam que não dá para guardar.

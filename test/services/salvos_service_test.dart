@@ -82,6 +82,31 @@ void main() {
       expect([for (final i in servico.todos()) i.toJson()], antes);
 
       // Importar de novo não duplica: o id é o mesmo.
+      final denovo = await servico.importar(arquivo);
+      expect(servico.todos(), hasLength(2));
+      expect(denovo.iguais, 2);
+      expect(
+        denovo.resumo,
+        '0 itens entraram nos Salvos; 2 já estavam iguais.',
+      );
+    });
+
+    test('importar não desfaz uma edição feita depois de baixar', () async {
+      final item = await servico.salvar(
+        Secao.masmorras,
+        const Documento(titulo: 'Cripta', blocos: [Bloco('Sala 1')]),
+      );
+      final arquivo = servico.exportarTudo();
+      await servico.renomear(item, 'Cripta do Rei');
+
+      final r = await servico.importar(arquivo);
+      expect(r.copias, 1);
+      expect(r.importados, 0);
+      expect(r.resumo, contains('como cópia "(do arquivo)"'));
+      final titulos = {for (final i in servico.todos()) i.titulo};
+      expect(titulos, {'Cripta do Rei', 'Cripta (do arquivo)'});
+
+      // A cópia já está aqui: importar outra vez não cria uma terceira.
       await servico.importar(arquivo);
       expect(servico.todos(), hasLength(2));
     });

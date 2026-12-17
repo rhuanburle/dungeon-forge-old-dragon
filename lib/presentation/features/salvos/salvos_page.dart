@@ -119,13 +119,7 @@ class _SalvosPageState extends State<SalvosPage> {
     }
     if (texto == null) return;
     try {
-      final r = await _servico.importar(texto);
-      final itens = r.importados == 1 ? '1 item' : '${r.importados} itens';
-      _aviso(
-        r.ilegiveis == 0
-            ? '$itens entraram nos Salvos.'
-            : '$itens entraram nos Salvos; ${r.ilegiveis} não deu para ler.',
-      );
+      _aviso((await _servico.importar(texto)).resumo);
     } on FormatException catch (erro) {
       _aviso(erro.message);
     } catch (erro) {

@@ -24,12 +24,6 @@ void main() {
         expect(discovery.description, isNotEmpty);
         expect(discovery.details, isNotEmpty);
 
-        print('Ancestral Discovery: ${discovery.description}');
-        print('Type: ${discovery.type.description}');
-        print('Condition: ${discovery.condition.description}');
-        print('Material: ${discovery.material.description}');
-        print('State: ${discovery.state.description}');
-        print('Guardian: ${discovery.guardian.description}');
       });
     });
 
@@ -44,10 +38,6 @@ void main() {
         expect(ruin.size, isNotEmpty);
         expect(ruin.defenses, isNotEmpty);
 
-        print('Ruin: ${ruin.description}');
-        print('Type: ${ruin.type.description}');
-        print('Size: ${ruin.size}');
-        print('Defenses: ${ruin.defenses}');
       });
     });
 
@@ -61,9 +51,6 @@ void main() {
         expect(relic.details, isNotEmpty);
         expect(relic.condition, isNotEmpty);
 
-        print('Relic: ${relic.description}');
-        print('Type: ${relic.type.description}');
-        print('Condition: ${relic.condition}');
       });
     });
 
@@ -77,9 +64,6 @@ void main() {
         expect(object.details, isNotEmpty);
         expect(object.subtype, isNotEmpty);
 
-        print('Object: ${object.description}');
-        print('Type: ${object.type.description}');
-        print('Subtype: ${object.subtype}');
       });
     });
 
@@ -93,9 +77,6 @@ void main() {
         expect(vestige.details, isNotEmpty);
         expect(vestige.detail, isNotEmpty);
 
-        print('Vestige: ${vestige.description}');
-        print('Type: ${vestige.type.description}');
-        print('Detail: ${vestige.detail}');
       });
     });
 
@@ -109,9 +90,6 @@ void main() {
         expect(ossuary.details, isNotEmpty);
         expect(ossuary.size, isNotEmpty);
 
-        print('Ossuary: ${ossuary.description}');
-        print('Type: ${ossuary.type.description}');
-        print('Size: ${ossuary.size}');
       });
     });
 
@@ -125,9 +103,6 @@ void main() {
         expect(magicalItem.details, isNotEmpty);
         expect(magicalItem.power, isNotEmpty);
 
-        print('Magical Item: ${magicalItem.description}');
-        print('Type: ${magicalItem.type.description}');
-        print('Power: ${magicalItem.power}');
       });
     });
 
@@ -152,7 +127,6 @@ void main() {
           expect(magicalItem, isA<MagicalItem>());
         }
 
-        print('✅ All ancestral discovery types generated successfully!');
       });
     });
   });

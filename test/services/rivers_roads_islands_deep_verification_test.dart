@@ -14,15 +14,11 @@ void main() {
 
     group('Table 4.25 - Rios, Estradas ou Ilhas Deep Verification', () {
       test('Ocean Hex - All Rolls (1-6) - Dice Resolution', () {
-        print('\n=== TABELA 4.25 OCEAN HEX ALL ROLLS DEEP VERIFICATION ===');
 
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: true,
             hasRiver: false,
-          );
-          print(
-            'Roll $roll: Type: ${result.type}, Description: ${result.description}',
           );
 
           // Note: Since this uses random dice, we can't predict exact results
@@ -33,20 +29,15 @@ void main() {
           expect(result.direction, isA<String>());
         }
 
-        print('✅ Ocean hex all rolls deep verification passed!');
       });
 
       test('River Hex - All Rolls (1-6) - Dice Resolution', () {
-        print('\n=== TABELA 4.25 RIVER HEX ALL ROLLS DEEP VERIFICATION ===');
 
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: false,
             hasRiver: true,
           );
-          print(
-            'Roll $roll: Type: ${result.type}, Description: ${result.description}',
-          );
 
           expect(result.type, isA<RiversRoadsIslandsType>());
           expect(result.description, isA<String>());
@@ -54,20 +45,15 @@ void main() {
           expect(result.direction, isA<String>());
         }
 
-        print('✅ River hex all rolls deep verification passed!');
       });
 
       test('Other Hex - All Rolls (1-6) - Dice Resolution', () {
-        print('\n=== TABELA 4.25 OTHER HEX ALL ROLLS DEEP VERIFICATION ===');
 
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: false,
             hasRiver: false,
           );
-          print(
-            'Roll $roll: Type: ${result.type}, Description: ${result.description}',
-          );
 
           expect(result.type, isA<RiversRoadsIslandsType>());
           expect(result.description, isA<String>());
@@ -75,13 +61,9 @@ void main() {
           expect(result.direction, isA<String>());
         }
 
-        print('✅ Other hex all rolls deep verification passed!');
       });
 
       test('Type Determination Logic - Dice Resolution', () {
-        print(
-          '\n=== TABELA 4.25 TYPE DETERMINATION LOGIC DEEP VERIFICATION ===',
-        );
 
         // Test Ocean hex logic
         for (int i = 0; i < 10; i++) {
@@ -89,7 +71,6 @@ void main() {
             isOcean: true,
             hasRiver: false,
           );
-          print('Ocean iteration ${i + 1}: Type: ${result.type}');
 
           // Ocean hex can have road (1), river (2), or island (3-6)
           expect(
@@ -108,7 +89,6 @@ void main() {
             isOcean: false,
             hasRiver: true,
           );
-          print('River iteration ${i + 1}: Type: ${result.type}');
 
           // River hex can have road (1-2), river (3-5), or island (6)
           expect(
@@ -127,7 +107,6 @@ void main() {
             isOcean: false,
             hasRiver: false,
           );
-          print('Other iteration ${i + 1}: Type: ${result.type}');
 
           // Other hex can have road (1-3) or river (4-6)
           expect(
@@ -136,7 +115,6 @@ void main() {
           );
         }
 
-        print('✅ Type determination logic deep verification passed!');
       });
     });
 
@@ -302,15 +280,11 @@ void main() {
 
     group('Table 4.28 - Ilhas Deep Verification', () {
       test('Island Type Logic - All Rolls (1-6) - Dice Resolution', () {
-        print('\n=== TABELA 4.28 ISLAND TYPE LOGIC DEEP VERIFICATION ===');
 
         for (int roll = 1; roll <= 6; roll++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: true,
             hasRiver: false,
-          );
-          print(
-            'Roll $roll: Type: ${result.type}, Description: ${result.description}',
           );
 
           // Verify island type when result is island
@@ -321,13 +295,9 @@ void main() {
           }
         }
 
-        print('✅ Island type logic deep verification passed!');
       });
 
       test('Island Size Calculations - Dice Resolution', () {
-        print(
-          '\n=== TABELA 4.28 ISLAND SIZE CALCULATIONS DEEP VERIFICATION ===',
-        );
 
         // Test island size calculations
 
@@ -336,9 +306,6 @@ void main() {
             isOcean: true,
             hasRiver: false,
           );
-          print(
-            'Island iteration ${i + 1}: Type: ${result.type}, Details: ${result.details}',
-          );
 
           // Verify island details when result is island
           if (result.type == RiversRoadsIslandsType.island) {
@@ -347,22 +314,17 @@ void main() {
           }
         }
 
-        print('✅ Island size calculations deep verification passed!');
       });
     });
 
     group('Table 4.29 - Detalhando Ilhas Deep Verification', () {
       test('Island Detail Logic - All Categories - Dice Resolution', () {
-        print('\n=== TABELA 4.29 ISLAND DETAIL LOGIC DEEP VERIFICATION ===');
 
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: true,
             hasRiver: false,
           );
-          print(
-            'Island detail iteration ${i + 1}: Type: ${result.type}, Details: ${result.details}',
-          );
 
           // Verify island details when result is island
           if (result.type == RiversRoadsIslandsType.island) {
@@ -371,13 +333,9 @@ void main() {
           }
         }
 
-        print('✅ Island detail logic deep verification passed!');
       });
 
       test('Island Detail Categories - Dice Resolution', () {
-        print(
-          '\n=== TABELA 4.29 ISLAND DETAIL CATEGORIES DEEP VERIFICATION ===',
-        );
 
         // Test island detail categories
 
@@ -386,9 +344,6 @@ void main() {
             isOcean: true,
             hasRiver: false,
           );
-          print(
-            'Island detail category iteration ${i + 1}: Type: ${result.type}, Details: ${result.details}',
-          );
 
           // Verify island details when result is island
           if (result.type == RiversRoadsIslandsType.island) {
@@ -397,13 +352,11 @@ void main() {
           }
         }
 
-        print('✅ Island detail categories deep verification passed!');
       });
     });
 
     group('Complex River and Road Logic Deep Verification', () {
       test('River Continuation Logic - Dice Resolution', () {
-        print('\n=== COMPLEX RIVER CONTINUATION LOGIC DEEP VERIFICATION ===');
 
         // Test river continuation scenarios
 
@@ -411,9 +364,6 @@ void main() {
           final result = service.generateRiversRoadsIslands(
             isOcean: false,
             hasRiver: false,
-          );
-          print(
-            'River continuation iteration ${i + 1}: Type: ${result.type}, Direction: ${result.direction}',
           );
 
           // Verify river direction logic
@@ -423,11 +373,9 @@ void main() {
           }
         }
 
-        print('✅ River continuation logic deep verification passed!');
       });
 
       test('Road Continuation Logic - Dice Resolution', () {
-        print('\n=== COMPLEX ROAD CONTINUATION LOGIC DEEP VERIFICATION ===');
 
         // Test road continuation scenarios
 
@@ -435,9 +383,6 @@ void main() {
           final result = service.generateRiversRoadsIslands(
             isOcean: false,
             hasRiver: false,
-          );
-          print(
-            'Road continuation iteration ${i + 1}: Type: ${result.type}, Direction: ${result.direction}',
           );
 
           // Verify road direction logic
@@ -447,11 +392,9 @@ void main() {
           }
         }
 
-        print('✅ Road continuation logic deep verification passed!');
       });
 
       test('Island Detail Count Logic - Dice Resolution', () {
-        print('\n=== COMPLEX ISLAND DETAIL COUNT LOGIC DEEP VERIFICATION ===');
 
         // Test island detail count scenarios
 
@@ -459,9 +402,6 @@ void main() {
           final result = service.generateRiversRoadsIslands(
             isOcean: true,
             hasRiver: false,
-          );
-          print(
-            'Island detail count iteration ${i + 1}: Type: ${result.type}, Details: ${result.details}',
           );
 
           // Verify island details when result is island
@@ -471,21 +411,16 @@ void main() {
           }
         }
 
-        print('✅ Island detail count logic deep verification passed!');
       });
     });
 
     group('Edge Cases and Special Scenarios Deep Verification', () {
       test('Ocean Hex with River - Dice Resolution', () {
-        print('\n=== EDGE CASE: OCEAN HEX WITH RIVER DEEP VERIFICATION ===');
 
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: true,
             hasRiver: true,
-          );
-          print(
-            'Ocean with river iteration ${i + 1}: Type: ${result.type}, Description: ${result.description}',
           );
 
           // Ocean hex can have any type
@@ -495,21 +430,14 @@ void main() {
           expect(result.direction, isA<String>());
         }
 
-        print('✅ Ocean hex with river deep verification passed!');
       });
 
       test('Non-Ocean Hex without River - Dice Resolution', () {
-        print(
-          '\n=== EDGE CASE: NON-OCEAN HEX WITHOUT RIVER DEEP VERIFICATION ===',
-        );
 
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: false,
             hasRiver: false,
-          );
-          print(
-            'Non-ocean without river iteration ${i + 1}: Type: ${result.type}, Description: ${result.description}',
           );
 
           // Non-ocean hex without river can only have road or river
@@ -522,19 +450,14 @@ void main() {
           expect(result.direction, isA<String>());
         }
 
-        print('✅ Non-ocean hex without river deep verification passed!');
       });
 
       test('River Hex without Ocean - Dice Resolution', () {
-        print('\n=== EDGE CASE: RIVER HEX WITHOUT OCEAN DEEP VERIFICATION ===');
 
         for (int i = 0; i < 10; i++) {
           final result = service.generateRiversRoadsIslands(
             isOcean: false,
             hasRiver: true,
-          );
-          print(
-            'River without ocean iteration ${i + 1}: Type: ${result.type}, Description: ${result.description}',
           );
 
           // River hex can have road, river, or island
@@ -551,7 +474,6 @@ void main() {
           expect(result.direction, isA<String>());
         }
 
-        print('✅ River hex without ocean deep verification passed!');
       });
     });
   });

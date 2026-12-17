@@ -26,7 +26,6 @@ void main() {
           ),
         );
 
-        print('Dungeon Entry: ${dungeon.entry}');
       });
 
       test('should generate dungeon with correct floor counts', () {
@@ -35,7 +34,6 @@ void main() {
         expect(dungeon.floors, greaterThan(0));
         expect(dungeon.floors, lessThanOrEqualTo(7)); // 1d6+1 max
 
-        print('Dungeon Floors: ${dungeon.floors}');
       });
 
       test('should generate dungeon with correct room counts', () {
@@ -51,7 +49,6 @@ void main() {
           equals(dungeon.roomsPerFloor.fold<int>(0, (a, b) => a + b)),
         );
 
-        print('Dungeon Rooms: ${dungeon.rooms}');
       });
 
       test('should generate dungeon with correct guardian types', () {
@@ -69,7 +66,6 @@ void main() {
           ),
         );
 
-        print('Dungeon Guardian: ${dungeon.guardian}');
       });
 
       test('should follow table 4.14 structure correctly', () {
@@ -90,7 +86,6 @@ void main() {
           );
         }
 
-        print('✅ All dungeon structures follow table 4.14 correctly!');
       });
     });
 
@@ -105,8 +100,6 @@ void main() {
         final roomLines = dungeon.roomDetails!.split('\n');
         expect(roomLines.length, equals(dungeon.rooms));
 
-        print('Room Details:');
-        print(dungeon.roomDetails);
       });
 
       // Cada sala é conferida coluna por coluna. Exigir que "alguma sala"
@@ -171,9 +164,6 @@ void main() {
         final uniqueDetails = roomLines.toSet();
         expect(uniqueDetails.length, roomLines.length);
 
-        print(
-          'Unique room details: ${uniqueDetails.length} out of ${roomLines.length}',
-        );
       });
     });
 
@@ -190,14 +180,6 @@ void main() {
         expect(dungeon.roomDetails, isNotNull);
         expect(dungeon.roomDetails!, isNotEmpty);
 
-        print('Complete Dungeon:');
-        print('Entry: ${dungeon.entry}');
-        print('Floors: ${dungeon.floors}');
-        print('Rooms: ${dungeon.rooms}');
-        print('Guardian: ${dungeon.guardian}');
-        print('Description: ${dungeon.description}');
-        print('Room Details:');
-        print(dungeon.roomDetails);
       });
     });
   });

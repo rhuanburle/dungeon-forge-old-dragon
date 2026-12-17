@@ -19,11 +19,6 @@ void main() {
           // - Especial: Fosso para baixo (3d6+10 metros e 1d4+2 metros de largura)
 
           final cave = service.generateCaveWithDetailedRolls(1, 1, 1, 1);
-          print('=== TABELA 4.17 ROLL 1 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se o tipo é câmara larga
           expect(cave.chamberDetails!, contains('Câmara larga'));
@@ -56,7 +51,6 @@ void main() {
             ),
           );
 
-          print('✅ Roll 1 column alignment verified!');
         },
       );
 
@@ -73,11 +67,6 @@ void main() {
           // coluna Especial", Guia Ermos p. 58).
           final special = service.generateCaveWithDetailedRolls(1, 2, 1, 2);
           expect(cave.chamberDetails!, isNot(contains('Túnel para cima')));
-          print('=== TABELA 4.17 ROLL 2 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se o tipo é câmara pequena
           expect(cave.chamberDetails!, contains('Câmara pequena'));
@@ -100,7 +89,6 @@ void main() {
             ),
           );
 
-          print('✅ Roll 2 column alignment verified!');
         },
       );
 
@@ -117,11 +105,6 @@ void main() {
           // coluna Especial", Guia Ermos p. 58).
           final special = service.generateCaveWithDetailedRolls(1, 3, 1, 3);
           expect(cave.chamberDetails!, isNot(contains('Relíquias')));
-          print('=== TABELA 4.17 ROLL 3 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se o tipo é corredor em curva para a esquerda
           expect(
@@ -138,7 +121,6 @@ void main() {
           expect(special.chamberDetails!, contains('Relíquias: '));
           expect(special.chamberDetails!, isNot(contains('tabela')));
 
-          print('✅ Roll 3 column alignment verified!');
         },
       );
 
@@ -155,11 +137,6 @@ void main() {
           // coluna Especial", Guia Ermos p. 58).
           final special = service.generateCaveWithDetailedRolls(1, 4, 1, 4);
           expect(cave.chamberDetails!, isNot(contains('Riacho subterrâneo')));
-          print('=== TABELA 4.17 ROLL 4 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se o tipo é corredor em curva para a direita
           expect(
@@ -178,7 +155,6 @@ void main() {
             matches(RegExp(r'Riacho subterrâneo \(\d+ metros de largura\)')),
           );
 
-          print('✅ Roll 4 column alignment verified!');
         },
       );
 
@@ -195,11 +171,6 @@ void main() {
           // coluna Especial", Guia Ermos p. 58).
           final special = service.generateCaveWithDetailedRolls(1, 5, 1, 5);
           expect(cave.chamberDetails!, isNot(contains('Lago subterrâneo')));
-          print('=== TABELA 4.17 ROLL 5 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se o tipo é túnel estreito
           expect(cave.chamberDetails!, contains('Túnel estreito'));
@@ -219,7 +190,6 @@ void main() {
             matches(RegExp(r'Lago subterrâneo \(\d+ metros de profundidade\)')),
           );
 
-          print('✅ Roll 5 column alignment verified!');
         },
       );
 
@@ -236,11 +206,6 @@ void main() {
           // coluna Especial", Guia Ermos p. 58).
           final special = service.generateCaveWithDetailedRolls(1, 6, 1, 6);
           expect(cave.chamberDetails!, isNot(contains('Encruzilhada')));
-          print('=== TABELA 4.17 ROLL 6 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se o tipo é túnel baixo
           expect(cave.chamberDetails!, contains('Túnel baixo'));
@@ -262,7 +227,6 @@ void main() {
             ),
           );
 
-          print('✅ Roll 6 column alignment verified!');
         },
       );
     });

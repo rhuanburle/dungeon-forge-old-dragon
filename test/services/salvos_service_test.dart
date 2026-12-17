@@ -114,6 +114,9 @@ void main() {
   });
 
   testWidgets('erro ao salvar ou baixar vira aviso na tela', (tester) async {
+    // O erro esperado iria para o console; aqui só interessa o aviso.
+    final antes = debugPrint;
+    debugPrint = (String? mensagem, {int? wrapWidth}) {};
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -132,6 +135,7 @@ void main() {
     );
     await tester.tap(find.text('Salvar'));
     await tester.pump();
+    debugPrint = antes;
     expect(find.text('Não deu para salvar neste navegador.'), findsOneWidget);
   });
 }

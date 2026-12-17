@@ -22,7 +22,6 @@ void main() {
             // Se contém "e", significa que foi uma rolagem dupla
             if (magicalItem.power.contains(' e ')) {
               expect(magicalItem.power, contains('Anel'));
-              print('Double roll result: ${magicalItem.power}');
             }
           }
         }
@@ -48,7 +47,6 @@ void main() {
                   contains('Manoplas'),
                 ),
               );
-              print('Double roll result: ${magicalItem.power}');
             }
           }
         }
@@ -68,7 +66,6 @@ void main() {
             // Se contém "e", significa que foi uma rolagem dupla
             if (relic.details.contains(' e ')) {
               expect(relic.details, contains('LB2'));
-              print('Double roll result: ${relic.details}');
             }
           }
         }
@@ -86,7 +83,6 @@ void main() {
             // Se contém "e", significa que foi uma rolagem dupla
             if (relic.details.contains(' e ')) {
               expect(relic.details, contains('LB2'));
-              print('Double roll result: ${relic.details}');
             }
           }
         }

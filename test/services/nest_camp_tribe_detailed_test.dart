@@ -13,9 +13,6 @@ void main() {
     group('Table 4.21 - Ninhos Detailed Tests', () {
       test('Roll 1: Águia Gigante (1d6) + Plataforma rochosa', () {
         final nest = service.generateNestWithRoll(1);
-        print('=== TABELA 4.21 ROLL 1 DETAILED ===');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
 
         expect(nest.owner, matches(RegExp(r'\d+ Águias? Gigantes?')));
         expect(nest.characteristic, equals('Plataforma rochosa'));
@@ -24,14 +21,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
 
-        print('✅ Roll 1 detailed verification passed!');
       });
 
       test('Roll 2: Pégaso (1d6) + Oco no topo de árvores', () {
         final nest = service.generateNestWithRoll(2);
-        print('=== TABELA 4.21 ROLL 2 DETAILED ===');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
 
         expect(nest.owner, matches(RegExp(r'\d+ Pégasos?')));
         expect(nest.characteristic, equals('Oco no topo de árvores'));
@@ -40,14 +33,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
 
-        print('✅ Roll 2 detailed verification passed!');
       });
 
       test('Roll 3: Wyvern (1d4) + Grutas de pedra', () {
         final nest = service.generateNestWithRoll(3);
-        print('=== TABELA 4.21 ROLL 3 DETAILED ===');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
 
         expect(nest.owner, matches(RegExp(r'\d+ Wyverns?')));
         expect(nest.characteristic, equals('Grutas de pedra'));
@@ -56,14 +45,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
 
-        print('✅ Roll 3 detailed verification passed!');
       });
 
       test('Roll 4: Grifo (1d4) + Ninho de gravetos', () {
         final nest = service.generateNestWithRoll(4);
-        print('=== TABELA 4.21 ROLL 4 DETAILED ===');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
 
         expect(nest.owner, matches(RegExp(r'\d+ Grifos?')));
         expect(nest.characteristic, equals('Ninho de gravetos'));
@@ -72,14 +57,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
 
-        print('✅ Roll 4 detailed verification passed!');
       });
 
       test('Roll 5: Harpia (1d4) + Contém 1d3 ovos', () {
         final nest = service.generateNestWithRoll(5);
-        print('=== TABELA 4.21 ROLL 5 DETAILED ===');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
 
         expect(nest.owner, matches(RegExp(r'\d+ Harpias?')));
         expect(nest.characteristic, matches(RegExp(r'Contém \d+ ovos?')));
@@ -92,14 +73,10 @@ void main() {
         expect(eggNumber, greaterThanOrEqualTo(1));
         expect(eggNumber, lessThanOrEqualTo(3));
 
-        print('✅ Roll 5 detailed verification passed!');
       });
 
       test('Roll 6: Mantícora (1d4) + Contém 1d2 filhotes', () {
         final nest = service.generateNestWithRoll(6);
-        print('=== TABELA 4.21 ROLL 6 DETAILED ===');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
 
         expect(nest.owner, matches(RegExp(r'\d+ Mantícoras?')));
         expect(nest.characteristic, matches(RegExp(r'Contém \d+ filhotes?')));
@@ -112,7 +89,6 @@ void main() {
         expect(babyNumber, greaterThanOrEqualTo(1));
         expect(babyNumber, lessThanOrEqualTo(2));
 
-        print('✅ Roll 6 detailed verification passed!');
       });
     });
 
@@ -122,12 +98,6 @@ void main() {
         // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
         final special = service.generateCampWithRolls(6, 1, 1, 1, 1).special;
         expect(camp.special, startsWith('Não se aplica'));
-        print('=== TABELA 4.22 ROLL 1 DETAILED ===');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
 
         expect(camp.type, matches(RegExp(r'\d+ bandidos')));
         expect(special, matches(RegExp(r'\d+ elfos')));
@@ -143,7 +113,6 @@ void main() {
         expect(elfNumber, greaterThanOrEqualTo(20));
         expect(elfNumber, lessThanOrEqualTo(200));
 
-        print('✅ Roll 1 detailed verification passed!');
       });
 
       test('Roll 2: Bárbaros (3d10 x 10) + Anões + Muro de terra', () {
@@ -151,12 +120,6 @@ void main() {
         // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
         final special = service.generateCampWithRolls(6, 2, 2, 2, 2).special;
         expect(camp.special, startsWith('Não se aplica'));
-        print('=== TABELA 4.22 ROLL 2 DETAILED ===');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
 
         expect(camp.type, matches(RegExp(r'\d+ bárbaros')));
         expect(special, matches(RegExp(r'\d+ anões')));
@@ -172,7 +135,6 @@ void main() {
         expect(dwarfNumber, greaterThanOrEqualTo(40));
         expect(dwarfNumber, lessThanOrEqualTo(400));
 
-        print('✅ Roll 2 detailed verification passed!');
       });
 
       test(
@@ -182,12 +144,6 @@ void main() {
           // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
           final special = service.generateCampWithRolls(6, 3, 3, 3, 3).special;
           expect(camp.special, startsWith('Não se aplica'));
-          print('=== TABELA 4.22 ROLL 3 DETAILED ===');
-          print('Type: ${camp.type}');
-          print('Special: ${camp.special}');
-          print('Tents: ${camp.tents}');
-          print('Watch: ${camp.watch}');
-          print('Defenses: ${camp.defenses}');
 
           expect(camp.type, matches(RegExp(r'\d+ cultistas')));
           expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
@@ -199,7 +155,6 @@ void main() {
           expect(cultistNumber, greaterThanOrEqualTo(2));
           expect(cultistNumber, lessThanOrEqualTo(8));
 
-          print('✅ Roll 3 detailed verification passed!');
         },
       );
 
@@ -210,12 +165,6 @@ void main() {
           // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
           final special = service.generateCampWithRolls(6, 4, 4, 4, 4).special;
           expect(camp.special, startsWith('Não se aplica'));
-          print('=== TABELA 4.22 ROLL 4 DETAILED ===');
-          print('Type: ${camp.type}');
-          print('Special: ${camp.special}');
-          print('Tents: ${camp.tents}');
-          print('Watch: ${camp.watch}');
-          print('Defenses: ${camp.defenses}');
 
           expect(camp.type, matches(RegExp(r'\d+ mercenários')));
           expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
@@ -227,7 +176,6 @@ void main() {
           expect(mercenaryNumber, greaterThanOrEqualTo(7));
           expect(mercenaryNumber, lessThanOrEqualTo(42));
 
-          print('✅ Roll 4 detailed verification passed!');
         },
       );
 
@@ -236,12 +184,6 @@ void main() {
         // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
         final special = service.generateCampWithRolls(6, 5, 5, 5, 5).special;
         expect(camp.special, startsWith('Não se aplica'));
-        print('=== TABELA 4.22 ROLL 5 DETAILED ===');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
 
         expect(camp.type, matches(RegExp(r'^uma patrulha de \d+ membros?$')));
         expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
@@ -253,19 +195,12 @@ void main() {
         expect(patrolNumber, greaterThanOrEqualTo(2));
         expect(patrolNumber, lessThanOrEqualTo(12));
 
-        print('✅ Roll 5 detailed verification passed!');
       });
 
       test('Roll 6: Especial + Jogue na tabela 4.23 + Sem defesas', () {
         final camp = service.generateCampWithRolls(6, 6, 6, 6, 6);
         // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
         final special = service.generateCampWithRolls(6, 6, 6, 6, 6).special;
-        print('=== TABELA 4.22 ROLL 6 DETAILED ===');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
 
         expect(camp.type, equals(camp.special));
         expect(special, isNot(contains('tabela'))); // povo da 4.23, p. 56
@@ -273,20 +208,12 @@ void main() {
         expect(camp.watch, equals('Sem vigília'));
         expect(camp.defenses, equals('Sem defesas'));
 
-        print('✅ Roll 6 detailed verification passed!');
       });
     });
 
     group('Table 4.23 - Tribos Detailed Tests', () {
       test('Subterranean - Roll 1: Orc', () {
         final tribe = service.generateTribeWithRoll(HexTerrain.ocean, 1);
-        print('=== TABELA 4.23 SUBTERRANEAN ROLL 1 DETAILED ===');
-        print('Type: ${tribe.type}');
-        print('Members: ${tribe.members}');
-        print('Soldiers: ${tribe.soldiers}');
-        print('Leaders: ${tribe.leaders}');
-        print('Religious: ${tribe.religious}');
-        print('Special: ${tribe.special}');
 
         expect(tribe.type, equals('Orc'));
         expect(tribe.members, greaterThanOrEqualTo(30));
@@ -299,18 +226,10 @@ void main() {
         expect(tribe.special, greaterThanOrEqualTo(0));
         expect(tribe.special, lessThanOrEqualTo(6));
 
-        print('✅ Subterranean Roll 1 detailed verification passed!');
       });
 
       test('Forests - Roll 1: Orc', () {
         final tribe = service.generateTribeWithRoll(HexTerrain.forest, 1);
-        print('=== TABELA 4.23 FORESTS ROLL 1 DETAILED ===');
-        print('Type: ${tribe.type}');
-        print('Members: ${tribe.members}');
-        print('Soldiers: ${tribe.soldiers}');
-        print('Leaders: ${tribe.leaders}');
-        print('Religious: ${tribe.religious}');
-        print('Special: ${tribe.special}');
 
         expect(tribe.type, equals('Orc'));
         expect(tribe.members, greaterThanOrEqualTo(30));
@@ -323,18 +242,10 @@ void main() {
         expect(tribe.special, greaterThanOrEqualTo(0));
         expect(tribe.special, lessThanOrEqualTo(6));
 
-        print('✅ Forests Roll 1 detailed verification passed!');
       });
 
       test('Deserts - Roll 1: Ogro', () {
         final tribe = service.generateTribeWithRoll(HexTerrain.desert, 1);
-        print('=== TABELA 4.23 DESERTS ROLL 1 DETAILED ===');
-        print('Type: ${tribe.type}');
-        print('Members: ${tribe.members}');
-        print('Soldiers: ${tribe.soldiers}');
-        print('Leaders: ${tribe.leaders}');
-        print('Religious: ${tribe.religious}');
-        print('Special: ${tribe.special}');
 
         expect(tribe.type, equals('Ogro'));
         expect(tribe.members, greaterThanOrEqualTo(2));
@@ -345,18 +256,10 @@ void main() {
         expect(tribe.religious, equals(0));
         expect(tribe.special, equals(0));
 
-        print('✅ Deserts Roll 1 detailed verification passed!');
       });
 
       test('Hills - Roll 1: Goblin', () {
         final tribe = service.generateTribeWithRoll(HexTerrain.hill, 1);
-        print('=== TABELA 4.23 HILLS ROLL 1 DETAILED ===');
-        print('Type: ${tribe.type}');
-        print('Members: ${tribe.members}');
-        print('Soldiers: ${tribe.soldiers}');
-        print('Leaders: ${tribe.leaders}');
-        print('Religious: ${tribe.religious}');
-        print('Special: ${tribe.special}');
 
         expect(tribe.type, equals('Goblin'));
         expect(tribe.members, greaterThanOrEqualTo(40));
@@ -371,18 +274,10 @@ void main() {
         expect(tribe.special, greaterThanOrEqualTo(0));
         expect(tribe.special, lessThanOrEqualTo(8));
 
-        print('✅ Hills Roll 1 detailed verification passed!');
       });
 
       test('Mountains - Roll 1: Ogro', () {
         final tribe = service.generateTribeWithRoll(HexTerrain.mountain, 1);
-        print('=== TABELA 4.23 MOUNTAINS ROLL 1 DETAILED ===');
-        print('Type: ${tribe.type}');
-        print('Members: ${tribe.members}');
-        print('Soldiers: ${tribe.soldiers}');
-        print('Leaders: ${tribe.leaders}');
-        print('Religious: ${tribe.religious}');
-        print('Special: ${tribe.special}');
 
         expect(tribe.type, equals('Ogro'));
         expect(tribe.members, greaterThanOrEqualTo(2));
@@ -393,7 +288,6 @@ void main() {
         expect(tribe.religious, equals(0));
         expect(tribe.special, equals(0));
 
-        print('✅ Mountains Roll 1 detailed verification passed!');
       });
     });
   });

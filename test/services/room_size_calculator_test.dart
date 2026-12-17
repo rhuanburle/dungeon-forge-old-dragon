@@ -32,7 +32,6 @@ void main() {
         expect(roomCount, greaterThan(0));
         expect(roomCount, lessThanOrEqualTo(50));
 
-        print('Fórmula: $formula -> $roomCount salas');
       }
     });
 
@@ -66,7 +65,6 @@ void main() {
 
       // Deve haver pelo menos algumas variações diferentes
       expect(results.length, greaterThan(1));
-      print('Números de salas gerados: $results');
     });
 
     test('should generate random values within min/max range', () {
@@ -96,7 +94,6 @@ void main() {
       expect(results.contains(3), isTrue); // Deve ter valores intermediários
       expect(results.contains(4), isTrue); // Deve ter valores intermediários
 
-      print('Valores gerados com min=2, max=5: $results');
     });
   });
 

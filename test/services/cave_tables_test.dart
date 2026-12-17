@@ -26,7 +26,6 @@ void main() {
           ),
         );
 
-        print('Cave Entry: ${cave.entry}');
       });
 
       test('should generate cave with correct inhabitant types', () {
@@ -44,7 +43,6 @@ void main() {
           ),
         );
 
-        print('Cave Inhabitant: ${cave.inhabitant}');
       });
 
       test('should follow table 4.16 structure correctly', () {
@@ -60,7 +58,6 @@ void main() {
           expect(cave.description, matches(RegExp(r'\d+ ')));
         }
 
-        print('✅ All cave structures follow table 4.16 correctly!');
       });
     });
 
@@ -71,8 +68,6 @@ void main() {
         expect(cave.chamberDetails, isNotNull);
         expect(cave.chamberDetails!, isNotEmpty);
 
-        print('Chamber Details:');
-        print(cave.chamberDetails);
       });
 
       test('should have correct chamber types', () {
@@ -160,7 +155,6 @@ void main() {
         // Verificar se não há strings de rolagem não resolvidas
         expect(chamberDetails, isNot(matches(RegExp(r'\d+d\d+'))));
 
-        print('✅ All dice rolls resolved in chamber details!');
       });
     });
 
@@ -175,12 +169,6 @@ void main() {
         expect(cave.chamberDetails, isNotNull);
         expect(cave.chamberDetails!, isNotEmpty);
 
-        print('Complete Cave:');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
-        print('Description: ${cave.description}');
-        print('Chamber Details:');
-        print(cave.chamberDetails!);
       });
     });
   });

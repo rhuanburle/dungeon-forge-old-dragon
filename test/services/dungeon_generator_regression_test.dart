@@ -266,20 +266,15 @@ void main() {
           customRoomCount: 50, // More rooms = higher chance
         );
 
-        print('Generated ${dungeon.rooms.length} rooms');
 
         int roomsWithSpecialItems = 0;
         for (int i = 0; i < dungeon.rooms.length; i++) {
           final room = dungeon.rooms[i];
           if (room.item == 'itens encontrados especial…') {
             roomsWithSpecialItems++;
-            print(
-              'Room $i: item="${room.item}", specialItem="${room.specialItem}"',
-            );
           }
         }
 
-        print('Found $roomsWithSpecialItems rooms with special items');
 
         // This test should help us understand what's happening
         expect(roomsWithSpecialItems, greaterThanOrEqualTo(0));

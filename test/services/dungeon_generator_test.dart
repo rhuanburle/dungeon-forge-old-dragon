@@ -20,12 +20,10 @@ void main() {
       for (int i = 0; i < 10; i++) {
         final dungeon = generator.generate(level: 3, theme: 'Test Theme');
         results.add(dungeon.roomsCount);
-        print('Masmorra ${i + 1}: ${dungeon.roomsCount} salas');
       }
 
       // Deve haver pelo menos algumas variações diferentes
       expect(results.length, greaterThan(1));
-      print('Números de salas gerados: $results');
     });
 
     test('should handle custom room count', () {
@@ -95,7 +93,6 @@ void main() {
       expect(results.contains(4), isTrue); // Deve ter valores intermediários
       expect(results.contains(5), isTrue); // Deve ter o máximo
 
-      print('Valores gerados com min=2, max=5: $results');
     });
 
     // Tabela 9.3 – Tesouros Aleatórios de Masmorras (LB1 p. 149). Com ela

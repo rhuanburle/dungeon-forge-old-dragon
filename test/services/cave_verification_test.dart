@@ -14,11 +14,6 @@ void main() {
         'Roll 1: Câmara larga + Jogue na coluna Especial + Fosso para baixo',
         () {
           final cave = service.generateCaveWithDetailedRolls(1, 1, 1, 1);
-          print('=== ROLL 1 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se é câmara larga
           expect(cave.chamberDetails!, contains('Câmara larga'));
@@ -38,7 +33,6 @@ void main() {
             ),
           );
 
-          print('✅ Roll 1 verification passed!');
         },
       );
 
@@ -48,11 +42,6 @@ void main() {
         // coluna Especial", Guia Ermos p. 58).
         final special = service.generateCaveWithDetailedRolls(1, 2, 1, 2);
         expect(cave.chamberDetails!, isNot(contains('Túnel para cima')));
-        print('=== ROLL 2 VERIFICATION ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
-        print('Chamber Details:');
-        print(cave.chamberDetails);
 
         // Verificar se é câmara pequena
         expect(cave.chamberDetails!, contains('Câmara pequena'));
@@ -73,7 +62,6 @@ void main() {
           ),
         );
 
-        print('✅ Roll 2 verification passed!');
       });
 
       test('Roll 3: Corredor esquerda + Câmara vazia + Relíquias', () {
@@ -82,11 +70,6 @@ void main() {
         // coluna Especial", Guia Ermos p. 58).
         final special = service.generateCaveWithDetailedRolls(1, 3, 1, 3);
         expect(cave.chamberDetails!, isNot(contains('Relíquias')));
-        print('=== ROLL 3 VERIFICATION ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
-        print('Chamber Details:');
-        print(cave.chamberDetails);
 
         // Verificar se é corredor em curva para a esquerda
         expect(
@@ -102,7 +85,6 @@ void main() {
         expect(special.chamberDetails!, contains('Relíquias'));
         expect(special.chamberDetails!, contains('Relíquias: '));
 
-        print('✅ Roll 3 verification passed!');
       });
 
       test(
@@ -113,11 +95,6 @@ void main() {
           // coluna Especial", Guia Ermos p. 58).
           final special = service.generateCaveWithDetailedRolls(1, 4, 1, 4);
           expect(cave.chamberDetails!, isNot(contains('Riacho subterrâneo')));
-          print('=== ROLL 4 VERIFICATION ===');
-          print('Entry: ${cave.entry}');
-          print('Inhabitant: ${cave.inhabitant}');
-          print('Chamber Details:');
-          print(cave.chamberDetails);
 
           // Verificar se é corredor em curva para a direita
           expect(
@@ -136,7 +113,6 @@ void main() {
             matches(RegExp(r'Riacho subterrâneo \(\d+ metros de largura\)')),
           );
 
-          print('✅ Roll 4 verification passed!');
         },
       );
 
@@ -146,11 +122,6 @@ void main() {
         // coluna Especial", Guia Ermos p. 58).
         final special = service.generateCaveWithDetailedRolls(1, 5, 1, 5);
         expect(cave.chamberDetails!, isNot(contains('Lago subterrâneo')));
-        print('=== ROLL 5 VERIFICATION ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
-        print('Chamber Details:');
-        print(cave.chamberDetails);
 
         // Verificar se é túnel estreito
         expect(cave.chamberDetails!, contains('Túnel estreito'));
@@ -170,7 +141,6 @@ void main() {
           matches(RegExp(r'Lago subterrâneo \(\d+ metros de profundidade\)')),
         );
 
-        print('✅ Roll 5 verification passed!');
       });
 
       test('Roll 6: Túnel baixo + Sem saída + Encruzilhada', () {
@@ -179,11 +149,6 @@ void main() {
         // coluna Especial", Guia Ermos p. 58).
         final special = service.generateCaveWithDetailedRolls(1, 6, 1, 6);
         expect(cave.chamberDetails!, isNot(contains('Encruzilhada')));
-        print('=== ROLL 6 VERIFICATION ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
-        print('Chamber Details:');
-        print(cave.chamberDetails);
 
         // Verificar se é túnel baixo
         expect(cave.chamberDetails!, contains('Túnel baixo'));
@@ -205,16 +170,12 @@ void main() {
           ),
         );
 
-        print('✅ Roll 6 verification passed!');
       });
     });
 
     group('Table 4.16 - Verification Tests', () {
       test('Roll 1: Buraco no chão + 1d10 Fungo Pigmeu', () {
         final cave = service.generateCaveWithRoll(1);
-        print('=== TABLE 4.16 ROLL 1 ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Buraco no chão'));
         expect(cave.inhabitant, matches(RegExp(r'\d+ Fungos? Pigmeus?')));
@@ -223,14 +184,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(10));
 
-        print('✅ Table 4.16 Roll 1 verification passed!');
       });
 
       test('Roll 2: Fissura numa grande rocha + 1d6 Aranha Negra Gigante', () {
         final cave = service.generateCaveWithRoll(2);
-        print('=== TABLE 4.16 ROLL 2 ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Fissura numa grande rocha'));
         expect(
@@ -242,14 +199,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
 
-        print('✅ Table 4.16 Roll 2 verification passed!');
       });
 
       test('Roll 3: Abertura em arco + 1d2 Urso Pardo', () {
         final cave = service.generateCaveWithRoll(3);
-        print('=== TABLE 4.16 ROLL 3 ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Abertura em arco'));
         expect(cave.inhabitant, matches(RegExp(r'\d+ Ursos? Pardos?')));
@@ -258,14 +211,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(2));
 
-        print('✅ Table 4.16 Roll 3 verification passed!');
       });
 
       test('Roll 4: Abertura estreita sob rocha + 1d6 Urso-Coruja', () {
         final cave = service.generateCaveWithRoll(4);
-        print('=== TABLE 4.16 ROLL 4 ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Abertura estreita sob rocha'));
         expect(cave.inhabitant, matches(RegExp(r'\d+ Ursos?-Corujas?')));
@@ -274,14 +223,10 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(6));
 
-        print('✅ Table 4.16 Roll 4 verification passed!');
       });
 
       test('Roll 5: Por cima de um grupo de pedras + 1d4 Ettin', () {
         final cave = service.generateCaveWithRoll(5);
-        print('=== TABLE 4.16 ROLL 5 ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('Por cima de um grupo de pedras'));
         expect(cave.inhabitant, matches(RegExp(r'\d+ Ettin')));
@@ -290,19 +235,14 @@ void main() {
         expect(number, greaterThanOrEqualTo(1));
         expect(number, lessThanOrEqualTo(4));
 
-        print('✅ Table 4.16 Roll 5 verification passed!');
       });
 
       test('Roll 6: No fundo de um vau + 1 Dragão', () {
         final cave = service.generateCaveWithRoll(6);
-        print('=== TABLE 4.16 ROLL 6 ===');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
 
         expect(cave.entry, equals('No fundo de um vau'));
         expect(cave.inhabitant, equals('1 Dragão'));
 
-        print('✅ Table 4.16 Roll 6 verification passed!');
       });
     });
   });

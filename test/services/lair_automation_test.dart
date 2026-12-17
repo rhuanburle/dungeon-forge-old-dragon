@@ -22,10 +22,6 @@ void main() {
         expect(lair.details, isNotEmpty);
         expect(lair.occupant, isNotEmpty);
 
-        print('Lair: ${lair.description}');
-        print('Type: ${lair.type.description}');
-        print('Occupation: ${lair.occupation.description}');
-        print('Occupant: ${lair.occupant}');
       });
     });
 
@@ -46,11 +42,6 @@ void main() {
           expect(dungeon.floors, greaterThan(0));
           expect(dungeon.rooms, greaterThan(0));
 
-          print('Dungeon: ${dungeon.description}');
-          print('Entry: ${dungeon.entry}');
-          print('Floors: ${dungeon.floors}');
-          print('Rooms: ${dungeon.rooms}');
-          print('Guardian: ${dungeon.guardian}');
         },
       );
     });
@@ -67,9 +58,6 @@ void main() {
         // Verificar se as rolagens foram resolvidas (números no início)
         expect(cave.inhabitant, matches(RegExp(r'^\d+ ')));
 
-        print('Cave: ${cave.description}');
-        print('Entry: ${cave.entry}');
-        print('Inhabitant: ${cave.inhabitant}');
       });
     });
 
@@ -87,10 +75,6 @@ void main() {
         expect(burrow.occupant, matches(RegExp(r'^\d+ \S')));
         expect(burrow.occupant, isNot(matches(RegExp(r'\dd\d'))));
 
-        print('Burrow: ${burrow.description}');
-        print('Entry: ${burrow.entry}');
-        print('Occupant: ${burrow.occupant}');
-        print('Treasure: ${burrow.treasure}');
       });
     });
 
@@ -103,9 +87,6 @@ void main() {
         expect(nest.characteristic, isNotEmpty);
         expect(nest.description, isNotEmpty);
 
-        print('Nest: ${nest.description}');
-        print('Owner: ${nest.owner}');
-        print('Characteristic: ${nest.characteristic}');
       });
     });
 
@@ -121,12 +102,6 @@ void main() {
         expect(camp.defenses, isNotEmpty);
         expect(camp.description, isNotEmpty);
 
-        print('Camp: ${camp.description}');
-        print('Type: ${camp.type}');
-        print('Special: ${camp.special}');
-        print('Tents: ${camp.tents}');
-        print('Watch: ${camp.watch}');
-        print('Defenses: ${camp.defenses}');
       });
     });
 
@@ -150,13 +125,6 @@ void main() {
         expect(tribe.religious, greaterThanOrEqualTo(0));
         expect(tribe.special, greaterThanOrEqualTo(0));
 
-        print('Tribe: ${tribe.description}');
-        print('Type: ${tribe.type}');
-        print('Members: ${tribe.members}');
-        print('Soldiers: ${tribe.soldiers}');
-        print('Leaders: ${tribe.leaders}');
-        print('Religious: ${tribe.religious}');
-        print('Special: ${tribe.special}');
       });
     });
 
@@ -181,7 +149,6 @@ void main() {
           expect(tribe, isA<Tribe>());
         }
 
-        print('✅ All lair types generated successfully!');
       });
     });
 
@@ -200,7 +167,6 @@ void main() {
           expect(dungeon.description, isNot(matches(unresolved)));
         }
 
-        print('✅ All dice rolls resolved in lair descriptions!');
       });
     });
   });

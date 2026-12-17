@@ -47,6 +47,72 @@ void main() {
     expect(md, contains('Desafiador, 1d12'));
   });
 
+  test('documento traz os testes da Tabela 3.1 com quem apareceu', () {
+    final orc = _orc();
+    const testes = [
+      EncounterCheck(
+        terrain: TerrainType.plains,
+        danger: DangerLevel.normal,
+        reason: EncounterCheckReason.enteredHex,
+        dieSides: 6,
+        chances: 1,
+        roll: 1,
+      ),
+      EncounterCheck(
+        terrain: TerrainType.plains,
+        danger: DangerLevel.normal,
+        reason: EncounterCheckReason.explore,
+        dieSides: 6,
+        chances: 1,
+        roll: 4,
+      ),
+    ];
+    final md = encontrosParaDocumento(
+      orc,
+      [orc],
+      testes: testes,
+      encontrosDosTestes: {0: orc},
+    ).toMarkdown();
+    expect(md, contains('Testes de encontro'));
+    expect(
+      md,
+      contains('${testes[0].reasonLabel}: 1 chance em 1d6, deu 1, encontro.'),
+    );
+    expect(md, contains('Aparece: Orc, 2d4 = 6.'));
+    expect(
+      md,
+      contains('${testes[1].reasonLabel}: 1 chance em 1d6, deu 4, nada.'),
+    );
+  });
+
+  test('anteriores sem repetir o terreno e solitário em minúscula', () {
+    const lobo = EncounterGeneration(
+      terrainType: TerrainType.plains,
+      difficultyLevel: DifficultyLevel.challenging,
+      partyLevel: PartyLevel.beginners,
+      roll: 3,
+      monsterType: MonsterType.wolf,
+      quantity: 1,
+      isSolitary: true,
+      chain: [
+        EncounterStep(
+          tableName: 'Tabela A13.1 - Planícies',
+          shortName: 'Planícies',
+          dice: '1d12',
+          roll: 3,
+          result: 'Lobo',
+          source: 'Guia de Campanha: Ermos, p. 88',
+        ),
+      ],
+    );
+    final orc = _orc();
+    final md = encontrosParaDocumento(orc, [orc, lobo]).toMarkdown();
+    expect(md, contains('Planícies 1d12: 3 → Lobo, solitário.'));
+    expect(md, isNot(contains('Planícies: Planícies')));
+    expect(quantidadeNaFrase(lobo), 'solitário');
+    expect(lobo.quantityLabel, 'Solitário');
+  });
+
   test('frases de lugar e rótulos de nível como no livro', () {
     expect(TerrainType.subterranean.lugar, 'no Subterrâneo');
     expect(TerrainType.any.lugar, 'em qualquer habitat');

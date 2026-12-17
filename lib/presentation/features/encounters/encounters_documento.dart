@@ -21,6 +21,17 @@ String quantidadeComAjuste(EncounterGeneration e) {
   return '${e.adjustedQuantity}: $rolado, ${ajusteEmPalavras(e.quantityAdjustment)}';
 }
 
+/// Quantidade no meio de uma frase: "solitário" em minúscula, por exemplo
+/// "Aparece: Lobo, solitário.".
+String quantidadeNaFrase(EncounterGeneration e) =>
+    e.isSolitary ? 'solitário' : quantidadeComAjuste(e);
+
+/// Linha de um teste da Tabela 3.1 ou da masmorra, por exemplo
+/// "Hex adentrado: 1-2 chances em 1d8, deu 2, encontro.".
+String linhaDoTeste(EncounterCheck t) =>
+    '${t.reasonLabel}: ${t.chanceLabel}, deu ${t.roll}, '
+    '${t.hasEncounter ? 'encontro' : 'nada'}.';
+
 /// Tamanho do acampamento para exibir, por exemplo "3d10 × 10".
 String acampamentoLegivel(EncounterGeneration e) =>
     EncounterGenerationService.expressaoLegivel(e.groupCamp!);
@@ -76,11 +87,15 @@ Bloco _encontroParaBloco(String titulo, EncounterGeneration e) => Bloco(
   ],
 );
 
-/// Encontro atual e os anteriores da sessão em forma de documento.
+/// Encontro atual e os anteriores da sessão em forma de documento. Os
+/// [testes] de encontro que estão na tela entram também, com o encontro
+/// rolado para cada teste positivo, pela posição do teste.
 Documento encontrosParaDocumento(
   EncounterGeneration atual,
-  List<EncounterGeneration> historico,
-) {
+  List<EncounterGeneration> historico, {
+  List<EncounterCheck>? testes,
+  Map<int, EncounterGeneration> encontrosDosTestes = const {},
+}) {
   final anteriores = historico.where((e) => !identical(e, atual)).toList();
   return Documento(
     titulo: atual.monsterName,
@@ -89,13 +104,25 @@ Documento encontrosParaDocumento(
         '${atual.partyLevel.description.toLowerCase()}',
     blocos: [
       _encontroParaBloco('O encontro', atual),
+      if (testes != null && testes.isNotEmpty)
+        Bloco(
+          'Testes de encontro',
+          paragrafos: [
+            for (var i = 0; i < testes.length; i++) ...[
+              linhaDoTeste(testes[i]),
+              if (encontrosDosTestes[i] case final e?)
+                'Aparece: ${e.monsterName}, ${quantidadeNaFrase(e)}.',
+            ],
+            if (!testes.any((t) => t.hasEncounter)) 'Nenhum encontro.',
+          ],
+        ),
       if (anteriores.isNotEmpty)
         Bloco(
           'Encontros anteriores',
           paragrafos: [
             for (final e in anteriores)
-              '${e.terrainType.description}: ${caminhoComDados(e)}, '
-                  '${quantidadeComAjuste(e)}.',
+              '${e.tableTerrain != e.terrainType ? '${e.terrainType.description}: ' : ''}'
+                  '${caminhoComDados(e)}, ${quantidadeNaFrase(e)}.',
           ],
         ),
     ],

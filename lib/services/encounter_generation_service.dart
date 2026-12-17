@@ -181,20 +181,36 @@ class EncounterGenerationService {
     var total = membros.fold(0, (soma, m) => soma + m.quantity);
     for (final v in grupo.variacoes) {
       final base = v.adicional ? total : primeira;
-      final k = base ~/ v.aCada;
+      final conta = base ~/ v.aCada;
+      var k = v.lider && conta == 0 ? 1 : conta;
       if (k == 0) continue;
+      var detalhe = conta == 0
+          ? 'entre os $primeira, sempre 1 no comando'
+          : 'entre os $primeira, 1 a cada ${v.aCada}';
+      if (v.aventureiro != null) {
+        // Liderança: 1-2 em 1d6 de o aventureiro liderar no lugar do Líder.
+        final dado = _rollDie(6);
+        if (dado <= 2) {
+          membros.add(
+            GroupMember(
+              v.aventureiro!,
+              1,
+              'lidera no lugar do ${v.nome}, $dado em 1d6 e a chance era 1-2',
+              included: true,
+            ),
+          );
+          k -= 1;
+          if (k == 0) continue;
+        } else {
+          detalhe += '; o aventureiro não lidera, $dado em 1d6';
+        }
+      }
+      final nome = k == 1 ? v.nome : v.plural;
       if (v.adicional) {
-        membros.add(GroupMember(v.nome, k, 'a mais, 1 a cada ${v.aCada}'));
+        membros.add(GroupMember(nome, k, 'a mais, 1 a cada ${v.aCada}'));
         total += k;
       } else {
-        membros.add(
-          GroupMember(
-            v.nome,
-            k,
-            'entre os $primeira, 1 a cada ${v.aCada}',
-            included: true,
-          ),
-        );
+        membros.add(GroupMember(nome, k, detalhe, included: true));
       }
     }
     return membros;

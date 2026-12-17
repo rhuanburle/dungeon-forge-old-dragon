@@ -120,7 +120,7 @@ void main() {
         expect(e.group.map((m) => m.label), [
           'Cultistas: 8, 2d4 = 8',
           'Cultista Sacerdote: 1',
-          'Cultista Adepto: 2, entre os 8, 1 a cada 4',
+          'Cultistas Adeptos: 2, entre os 8, 1 a cada 4',
         ]);
         expect(e.quantity, 9);
         expect(e.quantityLabel, '9 no grupo');
@@ -157,8 +157,47 @@ void main() {
       // piqueiros 6, cavaleiros leves 6 = 42 → 2 Cavaleiros de Guerra.
       final e = _humanos([5, 5, 12, 12, 6, 6, 6]);
       expect(e.monsterType, MonsterType.mercenaries);
-      expect(e.group.map((m) => m.name), contains('Cavaleiro de Guerra'));
+      expect(e.group.map((m) => m.name), contains('Cavaleiros de Guerra'));
       expect(e.quantity, 44);
+    });
+
+    test('variação no singular quando vem só uma (p. 184)', () {
+      // Cultistas: 2d4 = 4 → 1 Adepto.
+      final e = _humanos([5, 3, 4]);
+      expect(e.group.last.label, 'Cultista Adepto: 1, entre os 4, 1 a cada 4');
+    });
+
+    test('Elfos: sempre 1 no comando, e a Liderança na p. 185', () {
+      // Especial 2d6 = 4 (Elfos) → 2d4 = 5, Liderança 1d6 = 5: fica o Líder.
+      final lider = _humanos([5, 12, 4, 5, 5]);
+      expect(lider.monsterType, MonsterType.elves);
+      expect(
+        lider.group.last.label,
+        'Elfo Líder: 1, entre os 5, sempre 1 no comando; '
+        'o aventureiro não lidera, 5 em 1d6',
+      );
+      expect(lider.quantity, 5);
+      // Liderança 1d6 = 2: um aventureiro de 3º nível lidera no lugar.
+      final aventureiro = _humanos([5, 12, 4, 5, 2]);
+      expect(
+        aventureiro.group.last.label,
+        'Elfo Aventureiro de 3º nível: 1, lidera no lugar do Elfo Líder, '
+        '2 em 1d6 e a chance era 1-2',
+      );
+      expect(
+        aventureiro.group.map((m) => m.name),
+        isNot(contains('Elfo Líder')),
+      );
+    });
+
+    test('Gnomos: sempre 1 Líder, sem rolagem de Liderança (p. 186)', () {
+      // Especial 2d6 = 12 (Gnomos) → 1d6 = 3.
+      final e = _humanos([5, 12, 12, 3]);
+      expect(e.monsterType, MonsterType.gnomes);
+      expect(
+        e.group.last.label,
+        'Gnomo Líder: 1, entre os 3, sempre 1 no comando',
+      );
     });
 
     test('Aventureiros Iniciantes: Tabela A6.1, 1d6 = 6 dá 5 (p. 181)', () {

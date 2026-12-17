@@ -452,13 +452,29 @@ class ParteDoGrupo {
 
 /// "A cada N, um deles será ...". Se [adicional] for falso, a variação sai
 /// de dentro da primeira parte do grupo; se for verdadeiro, vem a mais e é
-/// contada sobre o grupo inteiro.
+/// contada sobre o grupo inteiro. [plural] é o nome quando vem mais de um.
+///
+/// Um [lider] vem sempre, ao menos 1, mesmo quando o grupo pequeno não
+/// chega a N: decisão do app, porque pela conta literal o Líder de Elfos,
+/// Anões e outros nunca apareceria no grupo da estrada. Com [aventureiro],
+/// há 1-2 chances em 1d6 de esse aventureiro liderar no lugar do Líder
+/// (Liderança, LB3 pp. 182, 185 e 186).
 class VariacaoDoGrupo {
   final int aCada;
   final String nome;
+  final String plural;
   final bool adicional;
+  final bool lider;
+  final String? aventureiro;
 
-  const VariacaoDoGrupo(this.aCada, this.nome, {this.adicional = false});
+  const VariacaoDoGrupo(
+    this.aCada,
+    this.nome,
+    this.plural, {
+    this.adicional = false,
+    this.lider = false,
+    this.aventureiro,
+  });
 }
 
 /// Composição de um grupo da Tabela A13.11 pelo LB3, Apêndice VI. Usa o
@@ -490,7 +506,7 @@ const Map<MonsterType, GrupoLb3> gruposLb3 = {
   MonsterType.cultists: GrupoLb3(
     184,
     [ParteDoGrupo('Cultistas', '2d4'), ParteDoGrupo('Cultista Sacerdote', '1')],
-    variacoes: [VariacaoDoGrupo(4, 'Cultista Adepto')],
+    variacoes: [VariacaoDoGrupo(4, 'Cultista Adepto', 'Cultistas Adeptos')],
   ),
   // p. 181, Tabela A6.1: 2, 3, 3, 4, 4, 5 membros de 1º a 3º nível.
   MonsterType.noviceAdventurers: GrupoLb3(
@@ -517,8 +533,17 @@ const Map<MonsterType, GrupoLb3> gruposLb3 = {
       ParteDoGrupo('Cavaleiros Leves', '1d6'),
     ],
     variacoes: [
-      VariacaoDoGrupo(5, 'Soldado Pesado, Sargento'),
-      VariacaoDoGrupo(20, 'Cavaleiro de Guerra', adicional: true),
+      VariacaoDoGrupo(
+        5,
+        'Soldado Pesado, Sargento',
+        'Soldados Pesados, Sargentos',
+      ),
+      VariacaoDoGrupo(
+        20,
+        'Cavaleiro de Guerra',
+        'Cavaleiros de Guerra',
+        adicional: true,
+      ),
     ],
   ),
   // p. 190: 2d6 guardas, sempre um Chefe da Guarda, 1-2 em 1d6 de o
@@ -532,7 +557,10 @@ const Map<MonsterType, GrupoLb3> gruposLb3 = {
   MonsterType.commonMen: GrupoLb3(
     187,
     [ParteDoGrupo('Homens Comuns', '2d4')],
-    variacoes: [VariacaoDoGrupo(15, 'Criança'), VariacaoDoGrupo(25, 'Idoso')],
+    variacoes: [
+      VariacaoDoGrupo(15, 'Criança', 'Crianças'),
+      VariacaoDoGrupo(25, 'Idoso', 'Idosos'),
+    ],
   ),
   // p. 184: caravana de 4d6+10; a cada 4 mercadores, um Guarda-Costas;
   // sempre um Chefe da Guarda.
@@ -542,14 +570,14 @@ const Map<MonsterType, GrupoLb3> gruposLb3 = {
       ParteDoGrupo('Mercadores', '4d6+10'),
       ParteDoGrupo('Chefe da Guarda', '1'),
     ],
-    variacoes: [VariacaoDoGrupo(4, 'Guarda-Costas')],
+    variacoes: [VariacaoDoGrupo(4, 'Guarda-Costas', 'Guarda-Costas')],
   ),
   // p. 183: bando de 2d4, um Bandido Campeão a cada 5; comunidade de
   // 2d10+10.
   MonsterType.bandits: GrupoLb3(
     183,
     [ParteDoGrupo('Bandidos', '2d4')],
-    variacoes: [VariacaoDoGrupo(5, 'Bandido Campeão')],
+    variacoes: [VariacaoDoGrupo(5, 'Bandido Campeão', 'Bandidos Campeões')],
     acampamento: '2d10+10',
   ),
   // p. 189: 1d3 nobres, 2d4 soldados leves, 1d4 cavaleiros leves e um
@@ -573,14 +601,30 @@ const Map<MonsterType, GrupoLb3> gruposLb3 = {
   MonsterType.halflings: GrupoLb3(
     186,
     [ParteDoGrupo('Halflings', '2d4')],
-    variacoes: [VariacaoDoGrupo(15, 'Halfling Líder')],
+    variacoes: [
+      VariacaoDoGrupo(
+        15,
+        'Halfling Líder',
+        'Halflings Líderes',
+        lider: true,
+        aventureiro: 'Halfling Aventureiro',
+      ),
+    ],
     acampamento: '2d12',
   ),
   // p. 185: 2d4, a cada 15 um Líder; acampamento de 2d12.
   MonsterType.elves: GrupoLb3(
     185,
     [ParteDoGrupo('Elfos', '2d4')],
-    variacoes: [VariacaoDoGrupo(15, 'Elfo Líder')],
+    variacoes: [
+      VariacaoDoGrupo(
+        15,
+        'Elfo Líder',
+        'Elfos Líderes',
+        lider: true,
+        aventureiro: 'Elfo Aventureiro de 3º nível',
+      ),
+    ],
     acampamento: '2d12',
   ),
   // p. 185: comunidade de (1d6+1) × 10, sempre com um Fanático Líder.
@@ -592,20 +636,32 @@ const Map<MonsterType, GrupoLb3> gruposLb3 = {
   MonsterType.berserkers: GrupoLb3(
     183,
     [ParteDoGrupo('Berserkers', '3d6')],
-    variacoes: [VariacaoDoGrupo(20, 'Berserker Líder')],
+    variacoes: [
+      VariacaoDoGrupo(20, 'Berserker Líder', 'Berserkers Líderes', lider: true),
+    ],
   ),
   // p. 182: 1d6, a cada 20 um Líder; acampamento de 5d8.
   MonsterType.dwarves: GrupoLb3(
     182,
     [ParteDoGrupo('Anões', '1d6')],
-    variacoes: [VariacaoDoGrupo(20, 'Anão Líder')],
+    variacoes: [
+      VariacaoDoGrupo(
+        20,
+        'Anão Líder',
+        'Anões Líderes',
+        lider: true,
+        aventureiro: 'Anão Aventureiro de 3º nível',
+      ),
+    ],
     acampamento: '5d8',
   ),
   // p. 186: 1d6, a cada 20 um Líder; acampamento de 5d8.
   MonsterType.gnomes: GrupoLb3(
     186,
     [ParteDoGrupo('Gnomos', '1d6')],
-    variacoes: [VariacaoDoGrupo(20, 'Gnomo Líder')],
+    variacoes: [
+      VariacaoDoGrupo(20, 'Gnomo Líder', 'Gnomos Líderes', lider: true),
+    ],
     acampamento: '5d8',
   ),
 };

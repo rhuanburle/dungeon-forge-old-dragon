@@ -138,7 +138,12 @@ class _EncountersPageState extends State<EncountersPage> {
     _limparTestes();
   });
 
-  Documento _documento() => encontrosParaDocumento(_atual!, _historico);
+  Documento _documento() => encontrosParaDocumento(
+    _atual!,
+    _historico,
+    testes: _testes,
+    encontrosDosTestes: _encontrosDosTestes,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -422,7 +427,7 @@ class _EncountersPageState extends State<EncountersPage> {
                   child: Padding(
                     padding: const EdgeInsets.only(left: 12, top: 2),
                     child: Text(
-                      'Aparece: ${e.monsterName}, ${quantidadeComAjuste(e)}.',
+                      'Aparece: ${e.monsterName}, ${quantidadeNaFrase(e)}.',
                       style: tema.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

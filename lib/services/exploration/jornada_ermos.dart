@@ -272,28 +272,68 @@ class DiaDeViagem {
   /// Pontos do dia: o menor movimento do grupo (p.19).
   int pontosDoDia = 9;
   double gastos = 0;
-  bool descansou = false;
+
+  /// Parte dos [gastos] feita em marcha (p.21).
+  double gastosEmMarcha = 0;
+
+  /// Quanto já estava gasto quando o grupo fez o último descanso do dia;
+  /// nulo se ainda não descansou.
+  double? gastosNoDescanso;
+
+  /// [gastosEmMarcha] no último descanso: a marcha até ali já descansou.
+  double marchaNoDescanso = 0;
 
   double get restante => pontosDoDia - gastos;
+  double get metade => pontosDoDia / 2;
 
-  /// Sem descanso depois de gastar metade dos pontos, o grupo fica exausto
-  /// até descansar (p.22).
-  bool get exausto => !descansou && gastos > pontosDoDia / 2;
+  /// Entra num Hex: [custo] já vem com a marcha aplicada.
+  void gastar(double custo, {required bool emMarcha}) {
+    gastos += custo;
+    if (emMarcha) gastosEmMarcha += custo;
+  }
 
-  /// Descanso de 1 ponto, ou 2 depois de marchar (p.22).
-  double get custoDoDescanso => marcha ? 2 : 1;
+  /// O descanso que conta é o feito a partir da metade dos pontos (p.22).
+  bool get descansouNaSegundaMetade =>
+      gastosNoDescanso != null && gastosNoDescanso! >= metade;
+
+  /// Gastou mais da metade sem o descanso da segunda metade (p.22).
+  bool get exaustoSemDescanso => gastos > metade && !descansouNaSegundaMetade;
+
+  bool get marchouDesdeODescanso => gastosEmMarcha > marchaNoDescanso;
+
+  /// Ao menos metade dos pontos em marcha cansa, até um descanso dobrado
+  /// feito depois da marcha (p.21-22).
+  bool get exaustoDaMarcha => gastosEmMarcha >= metade && marchouDesdeODescanso;
+
+  bool get exausto => exaustoSemDescanso || exaustoDaMarcha;
+
+  /// Por que o grupo está exausto, ou nulo.
+  String? get motivoDaExaustao => exaustoDaMarcha
+      ? 'Metade dos pontos do dia em marcha: grupo exausto até um descanso '
+            'dobrado.'
+      : exaustoSemDescanso
+      ? 'Passou da metade dos pontos sem descanso: grupo exausto até '
+            'descansar.'
+      : null;
+
+  /// Descanso de 1 ponto, ou 2 se o grupo marchou desde o último (p.22).
+  double get custoDoDescanso => marchouDesdeODescanso ? 2 : 1;
 
   bool descansar() {
-    if (custoDoDescanso > restante) return false;
-    gastos += custoDoDescanso;
-    descansou = true;
+    final custo = custoDoDescanso;
+    if (custo > restante) return false;
+    gastosNoDescanso = gastos;
+    marchaNoDescanso = gastosEmMarcha;
+    gastos += custo;
     return true;
   }
 
   /// Depois de acampar, a contagem recomeça (p.23).
   void novoDia() {
     gastos = 0;
-    descansou = false;
+    gastosEmMarcha = 0;
+    gastosNoDescanso = null;
+    marchaNoDescanso = 0;
   }
 
   Map<String, dynamic> toJson() => {
@@ -307,7 +347,9 @@ class DiaDeViagem {
     'noite': noite,
     'pontosDoDia': pontosDoDia,
     'gastos': gastos,
-    'descansou': descansou,
+    'gastosEmMarcha': gastosEmMarcha,
+    'gastosNoDescanso': gastosNoDescanso,
+    'marchaNoDescanso': marchaNoDescanso,
   };
 
   factory DiaDeViagem.fromJson(Map<String, dynamic> j) => DiaDeViagem()
@@ -321,5 +363,7 @@ class DiaDeViagem {
     ..noite = j['noite'] as bool
     ..pontosDoDia = j['pontosDoDia'] as int
     ..gastos = (j['gastos'] as num).toDouble()
-    ..descansou = j['descansou'] as bool;
+    ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()
+    ..gastosNoDescanso = (j['gastosNoDescanso'] as num?)?.toDouble()
+    ..marchaNoDescanso = (j['marchaNoDescanso'] as num? ?? 0).toDouble();
 }

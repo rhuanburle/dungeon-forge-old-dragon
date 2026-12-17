@@ -178,7 +178,7 @@ class _ErmosPageState extends State<ErmosPage> {
     if (custo == null) {
       linhas.add('O oceano não tem custo na Tabela 2.2: só de barco.');
     } else {
-      d.gastos += custo;
+      d.gastar(custo, emMarcha: d.marcha);
       linhas.add(
         'Custo: ${pontosLegiveis(custo)} '
         '${custo == 1 ? 'ponto' : 'pontos'} de jornada; '
@@ -200,9 +200,7 @@ class _ErmosPageState extends State<ErmosPage> {
                   '${terrenoDoEncontro.lugar}.' : ''}',
       );
     }
-    if (d.exausto) {
-      linhas.add('Passou da metade dos pontos sem descanso: grupo exausto.');
-    }
+    if (d.motivoDaExaustao case final motivo?) linhas.add(motivo);
     final hex = _gerador.explorar(
       numero: ++_contador,
       terreno: passo.terreno,
@@ -223,9 +221,12 @@ class _ErmosPageState extends State<ErmosPage> {
   }
 
   void _descansar() => setState(() {
-    _avisoJornada = _dia.descansar()
+    _avisoJornada = !_dia.descansar()
+        ? 'Não há pontos para descansar hoje.'
+        : _dia.descansouNaSegundaMetade
         ? 'O grupo descansou e a exaustão passa.'
-        : 'Não há pontos para descansar hoje.';
+        : 'O grupo descansou antes da metade dos pontos: o descanso do dia '
+              'ainda falta.';
   });
 
   void _novoDia() => setState(() {

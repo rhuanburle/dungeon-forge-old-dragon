@@ -102,8 +102,7 @@ class PainelJornada extends StatelessWidget {
           ),
           Text(
             'Pontos do dia = menor movimento do grupo.'
-            '${dia.exausto ? ' O grupo passou da metade sem descansar: '
-                      'está exausto até descansar.' : ''}',
+            '${dia.motivoDaExaustao == null ? '' : ' ${dia.motivoDaExaustao}'}',
             style: tema.textTheme.bodySmall,
           ),
           _chave(

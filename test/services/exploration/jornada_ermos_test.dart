@@ -188,18 +188,49 @@ void main() {
   group('Dia de viagem (p.19-23)', () {
     test('sem descanso depois da metade dos pontos, exaustão', () {
       final d = DiaDeViagem()..pontosDoDia = 9;
-      d.gastos = 4;
+      d.gastar(4, emMarcha: false);
       expect(d.exausto, isFalse);
-      d.gastos = 5;
+      d.gastar(1, emMarcha: false);
       expect(d.exausto, isTrue);
       expect(d.descansar(), isTrue);
       expect(d.exausto, isFalse);
       expect(d.restante, 3);
-      d.marcha = true;
-      expect(d.custoDoDescanso, 2);
       d.novoDia();
       expect(d.restante, 9);
-      expect(d.descansou, isFalse);
+      expect(d.gastosNoDescanso, isNull);
+    });
+
+    test('o descanso que conta é o da segunda metade (p.22)', () {
+      final d = DiaDeViagem()..pontosDoDia = 9;
+      expect(d.descansar(), isTrue);
+      expect(d.descansouNaSegundaMetade, isFalse);
+      d.gastar(4, emMarcha: false);
+      expect(d.exausto, isTrue, reason: '5 de 9 gastos, descanso cedo');
+      expect(d.descansar(), isTrue);
+      expect(d.exausto, isFalse);
+    });
+
+    test('metade dos pontos em marcha cansa até descanso dobrado (p.21)', () {
+      final d = DiaDeViagem()..pontosDoDia = 9;
+      d.gastar(2, emMarcha: true);
+      expect(d.exausto, isFalse);
+      expect(d.custoDoDescanso, 2, reason: 'marchou, descanso dobrado');
+      d.gastar(2.5, emMarcha: true);
+      expect(d.exaustoDaMarcha, isTrue);
+      expect(d.motivoDaExaustao, contains('marcha'));
+      expect(d.descansar(), isTrue);
+      expect(d.restante, 2.5);
+      expect(d.exausto, isFalse);
+      expect(d.custoDoDescanso, 1, reason: 'sem marcha desde o descanso');
+    });
+
+    test('o custo do descanso segue a marcha feita, não a chave', () {
+      final d = DiaDeViagem()..pontosDoDia = 9;
+      d.marcha = true;
+      expect(d.custoDoDescanso, 1, reason: 'chave ligada, nada andado');
+      d.gastar(1, emMarcha: true);
+      d.marcha = false;
+      expect(d.custoDoDescanso, 2, reason: 'marchou e desligou a chave');
     });
 
     test('o dia volta igual do JSON', () {
@@ -208,6 +239,9 @@ void main() {
         ..perigo = DangerLevel.extreme
         ..caminho = CaminhoHex.trilha
         ..gastos = 2.5
+        ..gastosEmMarcha = 1.5
+        ..gastosNoDescanso = 1
+        ..marchaNoDescanso = 0.5
         ..noite = true;
       expect(DiaDeViagem.fromJson(d.toJson()).toJson(), d.toJson());
     });

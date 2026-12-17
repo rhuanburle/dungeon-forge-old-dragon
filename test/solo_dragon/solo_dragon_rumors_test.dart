@@ -16,6 +16,14 @@ RumorBoard _freshBoard() => RumorBoard.fromRumors(const [
   ),
 ]);
 
+/// Dados de 3 rumores sem trecho repetido: linha 1 toda 11, linha 2 toda
+/// 22 e linha 3 toda 33.
+const _rumoresDistintos = [
+  ...[1, 1, 1, 1, 1, 1],
+  ...[2, 2, 2, 2, 2, 2],
+  ...[3, 3, 3, 3, 3, 3],
+];
+
 void main() {
   group('@test solo dragon rumors', () {
     test('generate three rumors formatted as A5.2 rows', () {
@@ -43,16 +51,41 @@ void main() {
     });
 
     test('generateRumors consumes 9 rolls of d6+d6 (18 dados)', () {
-      final dice = List<int>.generate(18, (i) => (i % 6) + 1);
-      final service = SoloDragonService.scripted(dice);
+      final service = SoloDragonService.scripted(_rumoresDistintos);
       service.generateRumors();
       expect(() => service.rollD6(), throwsStateError);
+    });
+
+    test('trecho repetido na mesma coluna é rolado de novo', () {
+      // Linha 1: 11, 11, 11. Linha 2: A sai 11 de novo e é rolada outra
+      // vez (22); B e C saem 22. Linha 3: 33.
+      final service = SoloDragonService.scripted([
+        ...[1, 1, 1, 1, 1, 1],
+        ...[1, 1, 2, 2, 2, 2, 2, 2],
+        ...[3, 3, 3, 3, 3, 3],
+      ]);
+      final rumores = service.generateRumors();
+      expect(() => service.rollD6(), throwsStateError);
+      expect(rumores.map((r) => r.rollA), [11, 22, 33]);
+      for (final coluna in ColumnId.values) {
+        expect(rumores.map((r) => r.textFor(coluna)).toSet(), hasLength(3));
+      }
+    });
+
+    test('nenhum quadro sorteado repete trecho numa coluna', () {
+      final service = SoloDragonService.withSeed(7);
+      for (var i = 0; i < 300; i++) {
+        final rumores = service.generateRumors();
+        for (final coluna in ColumnId.values) {
+          expect(rumores.map((r) => r.textFor(coluna)).toSet(), hasLength(3));
+        }
+      }
     });
 
     // LB2 p.161, A5.3: resultado 2 ou 12 → 1d6 elimina uma linha.
     test('A5.3 result 2 eliminates the row chosen by 1d6 (LB2 p.161)', () {
       final dice = [
-        ...List<int>.filled(18, 1), // rumores
+        ..._rumoresDistintos, // rumores
         1, 1, // 2d6 = 2
         3, // 1d6 → 2ª linha
       ];
@@ -71,7 +104,7 @@ void main() {
     });
 
     test('A5.3 result 7 eliminates nothing', () {
-      final dice = [...List<int>.filled(18, 1), 3, 4];
+      final dice = [..._rumoresDistintos, 3, 4];
       final setup = SoloDragonService.scripted(
         dice,
       ).generateDungeonSetupWithRumors();

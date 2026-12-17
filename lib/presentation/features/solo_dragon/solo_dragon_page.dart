@@ -30,6 +30,37 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
 
   void _novaAventura() => setState(_sessao.novaAventura);
 
+  /// Com uma exploração em andamento, pergunta antes de jogá-la fora: a
+  /// sessão só vive nesta aba.
+  Future<void> _confirmarNovaAventura() async {
+    if (_sessao.comodos.isEmpty || _sessao.terminada) {
+      _novaAventura();
+      return;
+    }
+    final sim = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Começar outra masmorra?'),
+        content: Text(
+          'A exploração atual, com ${_sessao.comodos.length} '
+          '${_sessao.comodos.length == 1 ? 'cômodo' : 'cômodos'}, some. '
+          'Use Salvar antes se quiser guardar o diário.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Continuar nesta'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Nova masmorra'),
+          ),
+        ],
+      ),
+    );
+    if (sim == true && mounted) _novaAventura();
+  }
+
   void _avancar() => setState(() => _sessao.avancar());
 
   void _abrirCamaraFinal() => setState(() => _sessao.abrirCamaraFinal());
@@ -45,7 +76,7 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
             'desça e descubra quais deles eram verdade.',
         acoes: [
           FilledButton(
-            onPressed: _novaAventura,
+            onPressed: _confirmarNovaAventura,
             child: const Text('Nova masmorra'),
           ),
           AcoesDocumento(

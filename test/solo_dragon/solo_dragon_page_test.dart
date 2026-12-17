@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_documento.dart';
+import 'package:dungeon_forge/presentation/features/solo_dragon/solo_dragon_page.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_comodo.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_grupo.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_quadro_rumores.dart';
@@ -157,5 +158,45 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  testWidgets('Nova masmorra pergunta antes de jogar fora a exploração', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _BundleFalso(),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: SoloDragonPage()),
+        ),
+      ),
+    );
+    final entrar = find.text('Entrar na masmorra');
+    await tester.ensureVisible(entrar);
+    await tester.tap(entrar);
+    await tester.pump();
+    expect(find.text('Sala 1'), findsOneWidget);
+
+    final nova = find.text('Nova masmorra').first;
+    await tester.ensureVisible(nova);
+    await tester.tap(nova);
+    await tester.pumpAndSettle();
+    expect(find.text('Começar outra masmorra?'), findsOneWidget);
+    await tester.tap(find.text('Continuar nesta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sala 1'), findsOneWidget);
+
+    await tester.ensureVisible(nova);
+    await tester.tap(nova);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Nova masmorra').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sala 1'), findsNothing);
+    expect(find.text('Entrar na masmorra'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

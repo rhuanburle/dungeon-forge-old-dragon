@@ -84,7 +84,10 @@ void main() {
               ..avancar()
               ..luzOuBarulho = true;
         comLuz.passarTurno();
-        expect(comLuz.passarTurno(), contains('Monstro errante'));
+        final errante = comLuz.passarTurno();
+        expect(errante, contains('Monstro errante'));
+        // O errante traz a página do Livro III, como o encontro do cômodo.
+        expect(errante, contains('Ficha: Livro III'));
 
         final semLuz = SessaoSolo(SoloDragonService.scripted(_entrada([2])))
           ..avancar();
@@ -181,7 +184,8 @@ void main() {
 /// Rolagens para montar a masmorra (9×2 dos rumores + 2d6 = 7) e entrar
 /// num cômodo de porta branca (tipo 2d6 + portas 13), seguidas de [resto].
 List<int> _entrada(List<int> resto) => [
-  for (int i = 0; i < 18; i++) 1,
+  // Rumores sem trecho repetido: linhas 11, 22 e 33.
+  for (final d in [1, 2, 3]) ...List.filled(6, d),
   3, 4, // A5.3: 7
   1, 1, // A5.4: 2, escada que sobe
   1, 3, // portas 13 (branca)

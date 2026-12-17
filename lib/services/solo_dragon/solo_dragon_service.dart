@@ -106,14 +106,36 @@ class SoloDragonService {
   // ==========================
   // A5.2 Rumores (p.159-160)
   // ==========================
-  List<RumorEntry> generateRumors() => List.generate(3, (_) => rollRumor());
+  ///
+  /// Decisão do app: um trecho que já saiu na mesma coluna é rolado de
+  /// novo. Com dois "um Rei" na coluna A, eliminar um deles deixaria o
+  /// outro como resposta e o quadro se contradiria.
+  List<RumorEntry> generateRumors() {
+    final rumores = <RumorEntry>[];
+    int semRepetir(String Function(RumorEntry) coluna) {
+      var rolagem = rollD6D6();
+      while (rumores.any(
+        (r) => coluna(r) == coluna(SoloDragonTables.rumors[rolagem]!),
+      )) {
+        rolagem = rollD6D6();
+      }
+      return rolagem;
+    }
+
+    for (var i = 0; i < 3; i++) {
+      final a = semRepetir((r) => r.createdBy);
+      final b = semRepetir((r) => r.purpose);
+      final c = semRepetir((r) => r.target);
+      rumores.add(_rumor(a, b, c));
+    }
+    return rumores;
+  }
 
   /// Um rumor = 3 rolagens d6+d6 independentes, uma para cada coluna
   /// (exemplo do livro: "46, 12 e 64", p.159).
-  RumorEntry rollRumor() {
-    final a = rollD6D6();
-    final b = rollD6D6();
-    final c = rollD6D6();
+  RumorEntry rollRumor() => _rumor(rollD6D6(), rollD6D6(), rollD6D6());
+
+  RumorEntry _rumor(int a, int b, int c) {
     return RumorEntry(
       createdBy: SoloDragonTables.rumors[a]!.createdBy,
       purpose: SoloDragonTables.rumors[b]!.purpose,

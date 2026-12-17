@@ -1,3 +1,4 @@
+import '../../../data/monstros_lb3.dart';
 import '../../../services/solo_dragon/solo_dragon_service.dart';
 import '../../../utils/texto.dart';
 
@@ -174,9 +175,11 @@ class SessaoSolo {
           rolagem,
           EventColumn.encounter,
         );
+        final ficha = fichaLb3([monstro]);
         texto =
             '$chance, saiu $antes. Monstro errante da coluna Encontros, '
-            'd6+d6: $rolagem. $monstro.';
+            'd6+d6: $rolagem. $monstro.'
+            '${ficha == null ? '' : ' Ficha: $ficha.'}';
       } else {
         texto = '$chance, saiu $antes. Nada se move.';
       }

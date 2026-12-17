@@ -18,7 +18,8 @@ class AppColors {
   // Tinta
   static const Color textPrimary = Color(0xFF2B2420);
   static const Color textSecondary = Color(0xFF5C5047);
-  static const Color textTertiary = Color(0xFF857766);
+  // 4,8:1 ou mais sobre os fundos em uso (WCAG AA pede 4,5:1).
+  static const Color textTertiary = Color(0xFF6B5E4F);
 
   // Filetes
   static const Color border = Color(0xFFCDBEA3);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -22,6 +23,9 @@ Future<void> main() async {
   runApp(const DungeonForgeApp());
 }
 
+/// Datas, dicas e rótulos dos widgets do Material em português.
+const idiomaDoApp = Locale('pt', 'BR');
+
 class DungeonForgeApp extends StatefulWidget {
   const DungeonForgeApp({super.key});
 
@@ -44,6 +48,9 @@ class _DungeonForgeAppState extends State<DungeonForgeApp> {
       debugShowCheckedModeBanner: false,
       title: 'Dungeon Forge',
       theme: AppTheme.light,
+      locale: idiomaDoApp,
+      supportedLocales: const [idiomaDoApp],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerDelegate: _rotas,
       routeInformationParser: const LeitorDeSecao(),
     );

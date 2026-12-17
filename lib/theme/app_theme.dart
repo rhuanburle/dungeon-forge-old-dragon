@@ -157,12 +157,25 @@ class AppTheme {
         selectedShadowColor: Colors.transparent,
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.surfaceLight,
-        side: const BorderSide(color: AppColors.border),
+        // Sem marca de seleção, o chip escolhido se distingue pela borda
+        // vermelha e pelo rótulo em negrito, não só pelo fundo.
+        side: WidgetStateBorderSide.resolveWith(
+          (estados) => estados.contains(WidgetState.selected)
+              ? const BorderSide(color: AppColors.primary, width: 1.5)
+              : const BorderSide(color: AppColors.border),
+        ),
         shape: const RoundedRectangleBorder(borderRadius: radius),
-        labelStyle: const TextStyle(
-          fontFamily: AppFonts.body,
-          color: ink,
-          fontSize: 14.5,
+        labelStyle: WidgetStateTextStyle.resolveWith(
+          (estados) => TextStyle(
+            fontFamily: AppFonts.body,
+            color: estados.contains(WidgetState.selected)
+                ? AppColors.primary
+                : ink,
+            fontWeight: estados.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w400,
+            fontSize: 14.5,
+          ),
         ),
       ),
       dropdownMenuTheme: const DropdownMenuThemeData(

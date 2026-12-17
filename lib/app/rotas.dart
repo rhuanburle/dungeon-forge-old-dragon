@@ -33,8 +33,20 @@ class RotasSecao extends RouterDelegate<Secao> with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Navegador do app: as telas abertas por cima da seção (item salvo no
+  /// celular, covil dos Ermos, diálogos) ficam nele.
+  final navegador = GlobalKey<NavigatorState>();
+
+  /// O voltar do navegador fecha primeiro a tela aberta por cima, sem
+  /// trocar de seção; o endereço volta a mostrar a seção em que se está.
   @override
   Future<void> setNewRoutePath(Secao configuration) {
+    final nav = navegador.currentState;
+    if (nav != null && nav.canPop()) {
+      nav.pop();
+      if (configuration != _atual) notifyListeners();
+      return SynchronousFuture(null);
+    }
     ir(configuration);
     return SynchronousFuture(null);
   }
@@ -45,6 +57,7 @@ class RotasSecao extends RouterDelegate<Secao> with ChangeNotifier {
   @override
   Widget build(BuildContext context) {
     return Navigator(
+      key: navegador,
       pages: [
         MaterialPage(
           key: const ValueKey('dungeon-forge'),

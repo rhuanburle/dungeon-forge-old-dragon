@@ -1,6 +1,7 @@
 import 'package:dungeon_forge/app/rotas.dart';
 import 'package:dungeon_forge/app/secoes.dart';
-import 'package:flutter/widgets.dart';
+import 'package:dungeon_forge/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -38,5 +39,51 @@ void main() {
     expect(rotas.currentConfiguration, Secao.ermos);
     rotas.ir(Secao.ermos);
     expect(avisos, 1, reason: 'ir para a mesma seção não muda o histórico');
+  });
+
+  testWidgets('o voltar do navegador fecha a tela de cima e fica na seção', (
+    tester,
+  ) async {
+    final rotas = RotasSecao();
+    // A fonte dos testes é mais larga: o nome do app transborda na barra.
+    final erroDeAntes = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) erroDeAntes?.call(d);
+    };
+    tester.view.physicalSize = const Size(2600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light,
+        routerDelegate: rotas,
+        routeInformationParser: const LeitorDeSecao(),
+      ),
+    );
+    await tester.pump();
+    rotas.ir(Secao.ermos);
+    await tester.pump();
+    rotas.navegador.currentState!.push(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) =>
+            const Text('covil', textDirection: TextDirection.ltr),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('covil'), findsOneWidget);
+
+    var avisos = 0;
+    rotas.addListener(() => avisos++);
+    await rotas.setNewRoutePath(Secao.masmorras);
+    await tester.pumpAndSettle();
+    expect(find.text('covil'), findsNothing);
+    expect(rotas.currentConfiguration, Secao.ermos);
+    expect(avisos, 1, reason: 'o endereço volta a mostrar os Ermos');
+
+    // Sem tela por cima, o voltar troca de seção.
+    await rotas.setNewRoutePath(Secao.masmorras);
+    expect(rotas.currentConfiguration, Secao.masmorras);
+    await tester.pumpAndSettle();
+    FlutterError.onError = erroDeAntes;
   });
 }

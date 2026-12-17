@@ -1,6 +1,10 @@
 name: Deploy to Firebase Hosting on PR
 on:
   pull_request:
+# Um novo push no PR cancela a prévia que ainda estava rodando.
+concurrency:
+  group: firebase-hosting-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   checks: write
   contents: read

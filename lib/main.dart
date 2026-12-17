@@ -9,8 +9,14 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  await Hive.initFlutter();
-  await SalvosService.instance.abrir();
+  try {
+    await Hive.initFlutter();
+    await SalvosService.instance.abrir();
+  } catch (erro) {
+    // Sem armazenamento (modo privado, cota cheia) o app abre do mesmo
+    // jeito; os Salvos avisam que não dá para guardar.
+    debugPrint('Salvos indisponíveis: $erro');
+  }
   runApp(const DungeonForgeApp());
 }
 

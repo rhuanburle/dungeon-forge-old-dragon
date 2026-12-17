@@ -1,9 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/secoes.dart';
 import '../../../models/documento.dart';
 import '../../../services/exportacao.dart';
 import '../../../services/salvos_service.dart';
+
+/// Roda [acao] e, se ela falhar, avisa na tela com [falha] em vez de
+/// deixar o clique sem resposta (navegador sem espaço, modo privado,
+/// download bloqueado).
+Future<void> comAviso(
+  BuildContext context,
+  FutureOr<void> Function() acao,
+  String falha,
+) async {
+  try {
+    await acao();
+  } catch (erro, pilha) {
+    debugPrint('$falha: $erro\n$pilha');
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(falha)));
+  }
+}
 
 /// Botões Salvar, Markdown e Imprimir para qualquer resultado.
 class AcoesDocumento extends StatelessWidget {
@@ -18,13 +37,13 @@ class AcoesDocumento extends StatelessWidget {
     this.compacto = false,
   });
 
-  Future<void> _salvar(BuildContext context) async {
+  Future<void> _salvar(BuildContext context) => comAviso(context, () async {
     final item = await SalvosService.instance.salvar(secao, documento());
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${item.titulo} foi para os Salvos.')),
     );
-  }
+  }, 'Não deu para salvar neste navegador.');
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +57,19 @@ class AcoesDocumento extends StatelessWidget {
         ),
         if (!compacto) ...[
           OutlinedButton(
-            onPressed: () => Exportacao.baixarMarkdown(documento()),
+            onPressed: () => comAviso(
+              context,
+              () => Exportacao.baixarMarkdown(documento()),
+              'Não deu para baixar o Markdown.',
+            ),
             child: const Text('Markdown'),
           ),
           OutlinedButton(
-            onPressed: () => Exportacao.imprimir(documento()),
+            onPressed: () => comAviso(
+              context,
+              () => Exportacao.imprimir(documento()),
+              'Não deu para abrir a impressão.',
+            ),
             child: const Text('Imprimir'),
           ),
         ],

@@ -21,13 +21,26 @@ class ItemSalvo {
     required this.documento,
   });
 
+  /// Versão do formato gravado em `v`. Registros sem `v` são da versão 1.
+  static const versaoFormato = 1;
+
+  /// O nome novo vale também para o documento, que é o que se exporta.
   ItemSalvo renomeado(String novo) => ItemSalvo(
     id: id,
     secao: secao,
     titulo: novo,
     criadoEm: criadoEm,
-    documento: documento,
+    documento: _comTitulo(documento, novo),
   );
+
+  static Documento _comTitulo(Documento d, String titulo) => d.titulo == titulo
+      ? d
+      : Documento(
+          titulo: titulo,
+          subtitulo: d.subtitulo,
+          blocos: d.blocos,
+          mapa: d.mapa,
+        );
 
   ItemSalvo comDocumento(Documento novo) => ItemSalvo(
     id: id,
@@ -38,6 +51,7 @@ class ItemSalvo {
   );
 
   Map<String, dynamic> toJson() => {
+    'v': versaoFormato,
     'id': id,
     'secao': secao.name,
     'titulo': titulo,
@@ -45,18 +59,24 @@ class ItemSalvo {
     'documento': documento.toJson(),
   };
 
-  factory ItemSalvo.fromJson(Map<String, dynamic> json) => ItemSalvo(
-    id: json['id'] as String,
-    secao: Secao.values.firstWhere(
-      (s) => s.name == json['secao'],
-      orElse: () => Secao.masmorras,
-    ),
-    titulo: json['titulo'] as String,
-    criadoEm: DateTime.parse(json['criadoEm'] as String),
-    documento: Documento.fromJson(
-      Map<String, dynamic>.from(json['documento'] as Map),
-    ),
-  );
+  /// Lê o formato da versão 1. Itens renomeados antes de o nome ir para o
+  /// documento ganham aqui o título certo.
+  factory ItemSalvo.fromJson(Map<String, dynamic> json) {
+    final titulo = json['titulo'] as String;
+    return ItemSalvo(
+      id: json['id'] as String,
+      secao: Secao.values.firstWhere(
+        (s) => s.name == json['secao'],
+        orElse: () => Secao.masmorras,
+      ),
+      titulo: titulo,
+      criadoEm: DateTime.parse(json['criadoEm'] as String),
+      documento: _comTitulo(
+        Documento.fromJson(Map<String, dynamic>.from(json['documento'] as Map)),
+        titulo,
+      ),
+    );
+  }
 }
 
 /// Guarda os resultados no navegador (Hive sobre IndexedDB).
@@ -74,6 +94,10 @@ class SalvosService {
     _caixa = await Hive.openBox<String>(_nomeCaixa);
   }
 
+  /// Falso quando o navegador não deixou abrir o armazenamento (modo
+  /// privado, cota cheia): o app segue, só não guarda nada.
+  bool get disponivel => _caixa != null;
+
   /// Para testes: usa uma caixa já aberta.
   @visibleForTesting
   void usarCaixa(Box<String> caixa) => _caixa = caixa;
@@ -85,6 +109,7 @@ class SalvosService {
   }
 
   List<ItemSalvo> todos() {
+    if (!disponivel) return const [];
     final itens = <ItemSalvo>[];
     for (final bruto in _box.values) {
       try {

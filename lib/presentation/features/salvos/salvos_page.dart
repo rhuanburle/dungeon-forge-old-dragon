@@ -8,6 +8,7 @@ import '../../../services/salvos_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/mapa/painel_mapa.dart';
+import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
@@ -53,8 +54,12 @@ class _SalvosPageState extends State<SalvosPage> {
       ),
     );
     controle.dispose();
-    if (novo != null && novo.trim().isNotEmpty) {
-      await _servico.renomear(item, novo.trim());
+    if (novo != null && novo.trim().isNotEmpty && mounted) {
+      await comAviso(
+        context,
+        () => _servico.renomear(item, novo.trim()),
+        'Não deu para renomear.',
+      );
     }
   }
 
@@ -76,7 +81,13 @@ class _SalvosPageState extends State<SalvosPage> {
         ],
       ),
     );
-    if (sim == true) await _servico.apagar(item);
+    if (sim == true && mounted) {
+      await comAviso(
+        context,
+        () => _servico.apagar(item),
+        'Não deu para apagar.',
+      );
+    }
   }
 
   @override
@@ -99,11 +110,14 @@ class _SalvosPageState extends State<SalvosPage> {
                 'navegador; exporte em Markdown ou imprima para levar à mesa.',
           ),
           corpo: todos.isEmpty
-              ? const Vazio(
+              ? Vazio(
                   imagem: Ilustracoes.dados,
-                  texto:
-                      'Nada guardado ainda. Gere algo em qualquer seção e '
-                      'toque em Salvar.',
+                  texto: _servico.disponivel
+                      ? 'Nada guardado ainda. Gere algo em qualquer seção e '
+                            'toque em Salvar.'
+                      : 'Este navegador não deixou o app guardar nada, '
+                            'talvez por estar em modo privado. Use Markdown '
+                            'ou Imprimir para levar os resultados.',
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +217,11 @@ class _Linha extends StatelessWidget {
             const Divider(),
             DocumentoView(
               item.documento,
-              aoMudar: (novo) => SalvosService.instance.atualizar(item, novo),
+              aoMudar: (novo) => comAviso(
+                context,
+                () => SalvosService.instance.atualizar(item, novo),
+                'Não deu para guardar a edição.',
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -211,11 +229,19 @@ class _Linha extends StatelessWidget {
               runSpacing: 8,
               children: [
                 OutlinedButton(
-                  onPressed: () => Exportacao.baixarMarkdown(item.documento),
+                  onPressed: () => comAviso(
+                    context,
+                    () => Exportacao.baixarMarkdown(item.documento),
+                    'Não deu para baixar o Markdown.',
+                  ),
                   child: const Text('Markdown'),
                 ),
                 OutlinedButton(
-                  onPressed: () => Exportacao.imprimir(item.documento),
+                  onPressed: () => comAviso(
+                    context,
+                    () => Exportacao.imprimir(item.documento),
+                    'Não deu para abrir a impressão.',
+                  ),
                   child: const Text('Imprimir'),
                 ),
                 TextButton(

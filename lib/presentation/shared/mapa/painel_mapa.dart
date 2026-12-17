@@ -70,6 +70,13 @@ class _PainelMapaState extends State<PainelMapa> {
       } else {
         baixarArquivo(Exportacao.nomeArquivo(widget.titulo, 'png'), png, 'image/png');
       }
+    } catch (erro) {
+      debugPrint('Mapa: $erro');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não deu para baixar o mapa.')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _baixando = false);
     }

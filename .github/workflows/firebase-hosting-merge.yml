@@ -3,6 +3,11 @@ on:
   push:
     branches:
       - main
+# Um deploy por vez no canal live: o seguinte espera o anterior terminar,
+# para um build mais velho não sobrescrever um mais novo.
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
 permissions:
   checks: write
   contents: read

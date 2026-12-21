@@ -237,6 +237,17 @@ void main() {
       expect(DiaDeViagem.fromJson(manual.toJson()).luzManual, isTrue);
     });
 
+    test('com período salvo e sem a marca, as chaves vêm da tabela', () {
+      final pelaTabela =
+          (DiaDeViagem()
+                ..periodo = PeriodoDaViagem.values.byName('noite')
+                ..aplicarLuzNatural())
+              .toJson()
+            ..remove('luzManual');
+      expect(pelaTabela['noite'], isTrue);
+      expect(DiaDeViagem.fromJson(pelaTabela).luzManual, isFalse);
+    });
+
     test('o período volta do JSON; sessão antiga abre de manhã', () {
       final d = DiaDeViagem()..periodo = md;
       expect(DiaDeViagem.fromJson(d.toJson()).periodo, md);

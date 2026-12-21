@@ -783,8 +783,11 @@ class DiaDeViagem {
       j['periodo'] as String? ?? 'manha',
     )
     // Sessão de antes do período: as chaves salvas foram postas à mão.
+    // Com período salvo, vieram da tabela.
     ..luzManual =
-        j['luzManual'] as bool? ?? (j['semLuz'] as bool) || (j['noite'] as bool)
+        j['luzManual'] as bool? ??
+        (j['periodo'] == null &&
+            ((j['semLuz'] as bool) || (j['noite'] as bool)))
     ..pontosDoDia = j['pontosDoDia'] as int
     ..gastos = (j['gastos'] as num).toDouble()
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()

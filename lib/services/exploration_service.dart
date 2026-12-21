@@ -1,22 +1,27 @@
 import '../enums/exploration_enums.dart';
 import '../models/exploration.dart';
-import '../models/receita_mapa.dart';
 import '../utils/dice_roller.dart';
-import '../utils/formula.dart';
+import 'exploration/guardioes.dart';
+import '../models/receita_mapa.dart';
+import 'exploration/comum.dart';
 part 'exploration/natural_danger_rules.dart';
-
-/// Troca cada fórmula de dados do texto ("1d4+1", "2d6") pelo total.
-String _calculateDiceFormulas(String text, DiceRoller dados) =>
-    Formula.trocarNoTexto(text, (f) => '${f.rolar(dados)}');
 
 /// Serviço responsável pela geração de descobertas de exploração dos Ermos
 class ExplorationService {
   /// Dados de todas as rolagens. Com [DiceRoller.withSeed] a mesma semente
   /// repete os resultados; nos testes, um DiceRoller falso fixa cada dado.
-  ExplorationService({DiceRoller? dados}) : _dados = dados ?? DiceRoller();
+  /// Todas as seções usam os mesmos dados, na ordem em que são chamadas.
+  factory ExplorationService({DiceRoller? dados}) {
+    final d = dados ?? DiceRoller();
+    final guardioes = GeradorDeGuardioes(d);
+    return ExplorationService._(d, guardioes);
+  }
+
+  ExplorationService._(this._dados, this.guardioes);
 
   final DiceRoller _dados;
   DiceRoller get dados => _dados;
+  final GeradorDeGuardioes guardioes;
 
   /// Teste de Explorar (Guia Ermos p. 46 e 49): sempre 1 chance em 1d6 de
   /// descobrir algo no Hex. O tipo da descoberta sai da tabela 4.3, com 1d6
@@ -274,9 +279,13 @@ ${tables.map((t) => '• $t').join('\n')}
     final guardian = _getDungeonGuardian(_dados.rollDice(1, 6));
     final guardianDetails = guardian == 'Nenhum'
         ? ''
-        : generateGuardian(
-            GuardianType.values.firstWhere((g) => g.description == guardian),
-          ).description;
+        : guardioes
+              .generateGuardian(
+                GuardianType.values.firstWhere(
+                  (g) => g.description == guardian,
+                ),
+              )
+              .description;
 
     // "Salas: … por andar": o dado da linha sorteada vale para cada nível.
     final roomsPerFloor = [
@@ -291,7 +300,7 @@ ${tables.map((t) => '• $t').join('\n')}
       guardian: guardian,
       guardianDetails: guardianDetails,
       description:
-          'Masmorra de $floorsText, com ${_qtd(totalRooms, 'sala', 'salas')}',
+          'Masmorra de $floorsText, com ${quantidade(totalRooms, 'sala', 'salas')}',
       roomDetails: _generateRoomDetails(roomsPerFloor),
       floorsDescription: floorsText,
       roomsPerFloor: roomsPerFloor,
@@ -678,9 +687,9 @@ Tabelas Utilizadas:
     int otherOccupantsRoll = 1,
   }) {
     final type = _getCastleFortType(typeRoll);
-    final cell = _castleColumns[type]![_row(columnRoll)];
-    final size = _calculateDiceFormulas(cell.$1, _dados);
-    final defenses = _pluralBalestra(_calculateDiceFormulas(cell.$2, _dados));
+    final cell = _castleColumns[type]![linhaDoD6(columnRoll)];
+    final size = trocarFormulas(cell.$1, _dados);
+    final defenses = _pluralBalestra(trocarFormulas(cell.$2, _dados));
     // Paliçada e Torre são femininas: "Construída", "Bem conservada".
     final feminine =
         type == CastleFortType.palisade || type == CastleFortType.tower;
@@ -867,7 +876,7 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
   };
 
   String _getOtherOccupantsByTerrain(HexTerrain terrain, int roll) =>
-      _otherOccupantsTable[terrain]![_row(roll)];
+      _otherOccupantsTable[terrain]![linhaDoD6(roll)];
 
   /// Gera templo ou santuário (Tabelas 4.33 a 4.37, Guia Ermos p. 70-72).
   /// Um 1d6 por coluna, como manda o livro.
@@ -907,7 +916,7 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
       conditionRoll,
       feminine: feminine,
     );
-    final material = _templeMaterials[_row(materialRoll)];
+    final material = _templeMaterials[linhaDoD6(materialRoll)];
     final deity = _getTempleDeity(deityRoll);
     final worship = _getTempleWorshipObject(objectRoll);
     final occupation = _getTempleOccupation(
@@ -945,8 +954,8 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
 
   /// 4.33, coluna Tamanho (Guia Ermos p. 70), com os dados rolados.
   String _templeSize(int roll) {
-    String floors(int n) => _qtd(n, 'andar', 'andares');
-    String under(int n) => _qtd(n, 'subterrâneo', 'subterrâneos');
+    String floors(int n) => quantidade(n, 'andar', 'andares');
+    String under(int n) => quantidade(n, 'subterrâneo', 'subterrâneos');
     return switch (roll) {
       1 => floors(1),
       2 => floors(2),
@@ -1004,7 +1013,7 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
           'Demogorgon',
           'Demogorgon',
         ];
-        return '${chaos[_row(_dados.rollDice(1, 6))]}, do Caos';
+        return '${chaos[linhaDoD6(_dados.rollDice(1, 6))]}, do Caos';
       default:
         final ancient = _generateAncientDeity();
         final name = RegExp(
@@ -1036,13 +1045,13 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
     switch (roll) {
       case 1:
       case 2:
-        return 'Itens sagrados: ${items[_row(_dados.rollDice(1, 6))]}';
+        return 'Itens sagrados: ${items[linhaDoD6(_dados.rollDice(1, 6))]}';
       case 3:
         return 'Mártir ou santos sepultados';
       case 4:
         return 'Criatura mística aprisionada';
       case 5:
-        return 'Local sagrado: ${places[_row(_dados.rollDice(1, 6))]}';
+        return 'Local sagrado: ${places[linhaDoD6(_dados.rollDice(1, 6))]}';
       default:
         return 'Centro de sacrifícios';
     }
@@ -1058,7 +1067,7 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
     if (occupantsRoll <= 3) {
       final withGuardian = occupantsRoll >= 2;
       final guardian = withGuardian
-          ? '\n• Guardião: ${_generateGuardian()}'
+          ? '\n• Guardião: ${guardioes.guaranteedGuardianText()}'
           : '';
       return '• Ocupantes: ${withGuardian ? 'Abandonado com guardião' : 'Abandonado'}\n'
           '• Seguidores: Nenhum\n'
@@ -1066,14 +1075,15 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
     }
     const followersDice = [1, 2, 3, 5, 7, 10];
     final followers =
-        _dados.rollDice(followersDice[_row(followersRoll)], 6) * 10;
+        _dados.rollDice(followersDice[linhaDoD6(followersRoll)], 6) * 10;
     final leadership = switch (leadershipRoll) {
       1 => 'Não há',
       2 => 'Clérigo de nível ${2 + _dados.rollDice(1, 4)}',
       3 => 'Clérigo de nível ${4 + _dados.rollDice(1, 6)}',
       4 => 'Clérigo de nível ${5 + _dados.rollDice(1, 6)}',
       5 => 'Clérigo de nível ${10 + _dados.rollDice(2, 6)}',
-      _ => 'O guardião do templo\n• Guardião: ${_generateGuardian()}',
+      _ =>
+        'O guardião do templo\n• Guardião: ${guardioes.guaranteedGuardianText()}',
     };
     return '• Ocupantes: Religiosos\n'
         '• Seguidores: $followers\n'
@@ -1089,7 +1099,7 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
   /// continuam aleatórios.
   NaturalDanger generateNaturalDangerWithRoll(HexTerrain terrain, int roll) =>
       describeNaturalDanger(
-        _naturalDangerTable[terrain]![_row(roll)],
+        _naturalDangerTable[terrain]![linhaDoD6(roll)],
         terrain: terrain,
       );
 
@@ -1478,7 +1488,9 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
   /// Guardião da tabela 4.4 detalhado pela tabela A1.1 (Guia Ermos p. 76).
   String _resolveAncestralGuardian(AncestralGuardian guardian) {
     if (guardian == AncestralGuardian.none) return 'Nenhum';
-    final resolved = generateGuardian(GuardianType.values[guardian.index]);
+    final resolved = guardioes.generateGuardian(
+      GuardianType.values[guardian.index],
+    );
     return resolved.description;
   }
 
@@ -1582,7 +1594,7 @@ Tabelas Utilizadas:
         'Sacos de couro',
       ],
     };
-    return table[type]![_row(roll)];
+    return table[type]![linhaDoD6(roll)];
   }
 
   /// Só os resultados com "…" (armaduras, armas e recipientes) seguem para a
@@ -1622,7 +1634,7 @@ Tabelas Utilizadas:
         'com bebida alcoólica',
         'com tesouro do tipo B',
         'com um item mágico',
-      ][_row(roll)];
+      ][linhaDoD6(roll)];
     }
     return [
       '${flex('danificado', 'danificada')} e '
@@ -1632,7 +1644,7 @@ Tabelas Utilizadas:
       'de prata',
       'de mitral',
       flex('mágico', 'mágica'),
-    ][_row(roll)];
+    ][linhaDoD6(roll)];
   }
 
   String _relicItemText(String item, String complement) =>
@@ -1668,24 +1680,6 @@ Detalhes da Relíquia:
 Tabelas Utilizadas:
 • Tabela 4.6: Relíquias
 ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Recipientes\n' : ''}${RegExp(r'mágic[oa]s?$').hasMatch(complement) ? '• LB2: para desdobramentos mágicos\n' : ''}""";
-  }
-
-  /// Converte uma rolagem de 1d6 no índice da linha (0-5).
-  int _row(int roll) => (roll.clamp(1, 6)) - 1;
-
-  /// "1 sala", "3 salas".
-  String _qtd(int n, String singular, String plural) =>
-      '${_milhar(n)} ${n == 1 ? singular : plural}';
-
-  /// Número com separador de milhar, como no livro ("2.000 habitantes").
-  String _milhar(int n) {
-    final digitos = n.abs().toString();
-    final buf = StringBuffer(n < 0 ? '-' : '');
-    for (var i = 0; i < digitos.length; i++) {
-      if (i > 0 && (digitos.length - i) % 3 == 0) buf.write('.');
-      buf.write(digitos[i]);
-    }
-    return buf.toString();
   }
 
   LairType _getLairType(int roll) {
@@ -1888,7 +1882,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
       case 4:
       case 5:
         // "Para Armadilha, veja a tabela A1.1" (Guia Ermos p. 57).
-        final trap = generateGuardian(GuardianType.traps).description;
+        final trap = guardioes.generateGuardian(GuardianType.traps).description;
         return 'Armadilha, ${trap[0].toLowerCase()}${trap.substring(1)}';
       case 6:
         // Jogue na coluna Ocorrência - resolver automaticamente
@@ -1989,7 +1983,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
 
   /// "1 Urso Pardo", "2 Ursos Pardos".
   String _monstros(int n, String singular) =>
-      _qtd(n, singular, _pluralDeMonstro[singular] ?? singular);
+      quantidade(n, singular, _pluralDeMonstro[singular] ?? singular);
 
   /// Coluna Tipo de Câmara da 4.17: o texto e a forma com as medidas em
   /// metros, para a planta.
@@ -2084,7 +2078,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
         final height = _dados.rollDice(3, 6) + 10;
         final diameter = _dados.rollDice(1, 3);
         return 'Túnel para cima ($height metros e '
-            '${_qtd(diameter, 'metro', 'metros')} de diâmetro)';
+            '${quantidade(diameter, 'metro', 'metros')} de diâmetro)';
       case 3:
         // "Relíquias (tabela 4.6)": resolvida na hora.
         return 'Relíquias: ${_relicText(generateRelic())}';
@@ -2184,7 +2178,8 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
   String _getBurrowOccupant(int entryRoll, int occupantRoll) {
     // As duas colmeias (entradas 3 e 4) usam a mesma coluna.
     final column = entryRoll == 4 ? 3 : entryRoll.clamp(1, 6);
-    final (name, dice, sides) = _burrowOccupants[column]![_row(occupantRoll)];
+    final (name, dice, sides) =
+        _burrowOccupants[column]![linhaDoD6(occupantRoll)];
     return _monstros(_dados.rollDice(dice, sides), name);
   }
 
@@ -2229,7 +2224,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
       ('Harpia', 4),
       ('Mantícora', 4),
     ];
-    final (name, sides) = owners[_row(roll)];
+    final (name, sides) = owners[linhaDoD6(roll)];
     return _monstros(_dados.rollDice(1, sides), name);
   }
 
@@ -2244,9 +2239,9 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
       case 4:
         return 'Ninho de gravetos';
       case 5:
-        return 'Contém ${_qtd(_dados.rollDice(1, 3), 'ovo', 'ovos')}';
+        return 'Contém ${quantidade(_dados.rollDice(1, 3), 'ovo', 'ovos')}';
       case 6:
-        return 'Contém ${_qtd(_dados.rollDice(1, 2), 'filhote', 'filhotes')}';
+        return 'Contém ${quantidade(_dados.rollDice(1, 2), 'filhote', 'filhotes')}';
       default:
         return 'Plataforma rochosa';
     }
@@ -2256,7 +2251,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
   String _getCampType(int roll) {
     switch (roll) {
       case 2:
-        return '${_milhar(_dados.rollDice(3, 10) * 10)} bárbaros';
+        return '${milhar(_dados.rollDice(3, 10) * 10)} bárbaros';
       case 3:
         return '${_dados.rollDice(2, 4)} cultistas';
       case 4:
@@ -2430,7 +2425,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
   };
 
   String _getTribeType(HexTerrain terrain, int roll) =>
-      _tribeTable[terrain]![_row(roll)];
+      _tribeTable[terrain]![linhaDoD6(roll)];
 
   /// Tabela 4.24 (Guia Ermos p. 61): membros.
   int _getTribeMembers(String type) {
@@ -2741,13 +2736,13 @@ Tabelas Utilizadas:
       case CivilizationType.village:
         return '${150 + 50 * r} habitantes';
       case CivilizationType.town:
-        return '${_milhar(400 + 100 * r)} habitantes';
+        return '${milhar(400 + 100 * r)} habitantes';
       case CivilizationType.city:
         final thousands = r == 6 ? 6 + _dados.rollDice(1, 4) : r + 1;
-        return '${_milhar(thousands * 1000)} habitantes';
+        return '${milhar(thousands * 1000)} habitantes';
       case CivilizationType.metropolis:
         final tenThousands = r == 6 ? 6 + _dados.rollDice(1, 4) : r;
-        return '${_milhar(tenThousands * 10000)} habitantes';
+        return '${milhar(tenThousands * 10000)} habitantes';
       case CivilizationType.settlement:
         return '${_dados.rollDice(1, 10) * 10} habitantes';
     }
@@ -2798,7 +2793,7 @@ Tabelas Utilizadas:
       ],
     };
     if (type == SettlementType.settlement) return 'Povoado';
-    return columns[type]![_row(roll)];
+    return columns[type]![linhaDoD6(roll)];
   }
 
   /// Coluna Governante da 4.41, com o nível já rolado.
@@ -2843,7 +2838,7 @@ Tabelas Utilizadas:
         }
         return 'Multirracial ($first e $second)';
       default:
-        return _specialRaces[_row(roll)];
+        return _specialRaces[linhaDoD6(roll)];
     }
   }
 
@@ -3715,14 +3710,14 @@ Tabelas Utilizadas:
     switch (roll) {
       case 1:
         return 'Obra terminará em '
-            '${_qtd(_dados.rollDice(1, 6), 'ano', 'anos')}';
+            '${quantidade(_dados.rollDice(1, 6), 'ano', 'anos')}';
       case 2:
         return '$built há ${_dados.rollDice(1, 10) + 5} anos';
       case 3:
         return '$built há ${_dados.rollDice(1, 4) + 1} décadas';
       case 4:
         return '$built há '
-            '${_qtd(_dados.rollDice(1, 4), 'século', 'séculos')}';
+            '${quantidade(_dados.rollDice(1, 4), 'século', 'séculos')}';
       case 5:
         return '$built há ${_dados.rollDice(1, 6) + 4} séculos';
       default:
@@ -3810,7 +3805,7 @@ Tabelas Utilizadas:
         final floors = _dados.rollDice(1, 4) - 1;
         if (floors == 0) return 'Sem masmorra por baixo';
         return '${feminine ? 'Construída' : 'Construído'} sobre uma masmorra '
-            'de ${_qtd(floors, 'andar', 'andares')}';
+            'de ${quantidade(floors, 'andar', 'andares')}';
       default:
         return 'Nenhum';
     }
@@ -3825,18 +3820,7 @@ Tabelas Utilizadas:
       6 => _dados.rollDice(1, 4) + 1,
       _ => 0,
     };
-    return n == 0 ? 'Nenhum' : _qtd(n, 'rumor', 'rumores');
-  }
-
-  /// Guardião já garantido pela tabela de origem ("Abandonado com Guardião",
-  /// Liderança "Guardião" da 4.35). A A1.1 só escolhe o tipo, então a linha
-  /// "Nenhum" não vale aqui: o 1 é rolado de novo (Guia Ermos p. 71 e 76).
-  String _generateGuardian() {
-    var roll = _dados.rollDice(1, 6);
-    while (roll == 1) {
-      roll = _dados.rollDice(1, 6);
-    }
-    return generateGuardian(_getGuardianType(roll)).description;
+    return n == 0 ? 'Nenhum' : quantidade(n, 'rumor', 'rumores');
   }
 
   /// Tabela 4.36 (Guia Ermos p. 71): alinhamento com 1 ou 2 aspectos,
@@ -3866,7 +3850,7 @@ Tabelas Utilizadas:
       'Caos (1 aspecto)',
       'Caos (2 aspectos)',
     ];
-    return alignments[_row(roll)];
+    return alignments[linhaDoD6(roll)];
   }
 
   static const _deityAspectColumns = {
@@ -4162,318 +4146,6 @@ Tabelas Utilizadas:
   /// MÉTODOS PARA GUARDIÕES (Tabela A1.1)
   /// ========================================
 
-  /// Gera um guardião baseado no tipo
-  Guardian generateGuardian(GuardianType type) {
-    switch (type) {
-      case GuardianType.none:
-        return Guardian(
-          type: type,
-          description: 'Nenhum guardião presente',
-          details: 'O local não possui proteção ativa.',
-        );
-      case GuardianType.traps:
-        return _generateTrapGuardian();
-      case GuardianType.giants:
-        return _generateGiantGuardian();
-      case GuardianType.undead:
-        return _generateUndeadGuardian();
-      case GuardianType.others:
-        return _generateOtherGuardian();
-      case GuardianType.dragons:
-        return _generateDragonGuardian();
-    }
-  }
-
-  /// Armadilha da A1.1 (Guia Ermos p. 76), com o dano da própria tabela. O
-  /// dano fica em notação de dados: é rolado quando a armadilha dispara.
-  Guardian _generateTrapGuardian() {
-    final trap = _getTrapType(_dados.rollDice(1, 6));
-    final damage = _getTrapDamage(trap);
-    return Guardian(
-      type: GuardianType.traps,
-      description: '${trap.description} ($damage)',
-      details: 'Dano: $damage\n${_getTrapDetails(trap)}',
-    );
-  }
-
-  /// Gigante da A1.1.
-  Guardian _generateGiantGuardian() {
-    final giant = _getGiantType(_dados.rollDice(1, 6));
-    return Guardian(
-      type: GuardianType.giants,
-      description: giant.description,
-      details: _getGiantDetails(giant),
-    );
-  }
-
-  /// Morto-vivo da A1.1.
-  Guardian _generateUndeadGuardian() {
-    final undead = _getUndeadType(_dados.rollDice(1, 6));
-    return Guardian(
-      type: GuardianType.undead,
-      description: undead.description,
-      details: _getUndeadDetails(undead),
-    );
-  }
-
-  /// Coluna Outros da A1.1.
-  Guardian _generateOtherGuardian() {
-    final other = _getOtherGuardianType(_dados.rollDice(1, 6));
-    return Guardian(
-      type: GuardianType.others,
-      description: other.description,
-      details: _getOtherGuardianDetails(other),
-    );
-  }
-
-  /// Dragão da A1.1.
-  Guardian _generateDragonGuardian() {
-    final dragon = _getDragonType(_dados.rollDice(1, 6));
-    return Guardian(
-      type: GuardianType.dragons,
-      description: dragon.description,
-      details: _getDragonDetails(dragon),
-    );
-  }
-
-  /// Obtém o tipo de armadilha baseado na rolagem
-  TrapType _getTrapType(int roll) {
-    switch (roll) {
-      case 1:
-        return TrapType.poisonedDarts;
-      case 2:
-        return TrapType.pitWithStakes;
-      case 3:
-        return TrapType.fallingBlock;
-      case 4:
-        return TrapType.hiddenGuillotine;
-      case 5:
-        return TrapType.acidSpray;
-      case 6:
-        return TrapType.retractableCeiling;
-      default:
-        return TrapType.poisonedDarts;
-    }
-  }
-
-  /// Dano da A1.1 (Guia Ermos p. 76), na notação do livro.
-  String _getTrapDamage(TrapType trap) {
-    switch (trap) {
-      case TrapType.poisonedDarts:
-        return '1d6 dardos de 1d4 de dano cada';
-      case TrapType.pitWithStakes:
-        return '2d6 de dano';
-      case TrapType.fallingBlock:
-        return '1d10 de dano';
-      case TrapType.hiddenGuillotine:
-        return '1d8 de dano';
-      case TrapType.acidSpray:
-        return '1d4 de dano ácido';
-      case TrapType.retractableCeiling:
-        return 'morte';
-    }
-  }
-
-  /// Descrição das armadilhas do LB1 (Cap. 9, p. 147).
-  String _getTrapDetails(TrapType trap) {
-    switch (trap) {
-      case TrapType.poisonedDarts:
-        return 'Dardos saem das paredes; o veneno faz o que o Mestre '
-            'decidir.';
-      case TrapType.pitWithStakes:
-        return 'O chão se abre sobre estacas afiadas. Com 1-2 em 1d6 não há '
-            'estacas: o buraco desce a um nível inferior.';
-      case TrapType.fallingBlock:
-        return 'Um bloco cai do teto sobre quem passa.';
-      case TrapType.hiddenGuillotine:
-        return 'Uma lâmina escondida desce de repente.';
-      case TrapType.acidSpray:
-        return 'Atinge todos até 6 metros da armadilha.';
-      case TrapType.retractableCeiling:
-        return 'O teto desce até esmagar todos na sala. Um Ladrão precisa '
-            'Desarmar Armadilhas, ou todos morrem em até 1d8 turnos.';
-    }
-  }
-
-  /// Obtém o tipo de gigante baseado na rolagem
-  GiantType _getGiantType(int roll) {
-    switch (roll) {
-      case 1:
-        return GiantType.ettin;
-      case 2:
-        return GiantType.hillGiant;
-      case 3:
-        return GiantType.mountainGiant;
-      case 4:
-        return GiantType.stormGiant;
-      case 5:
-        return GiantType.fireGiant;
-      case 6:
-        return GiantType.iceGiant;
-      default:
-        return GiantType.ettin;
-    }
-  }
-
-  /// Obtém os detalhes do gigante
-  String _getGiantDetails(GiantType giant) {
-    switch (giant) {
-      case GiantType.ettin:
-        return 'Criatura com duas cabeças, força bruta e resistência.';
-      case GiantType.hillGiant:
-        return 'Gigante das colinas, usa clavas e pedras como armas.';
-      case GiantType.mountainGiant:
-        return 'Gigante das montanhas, resistente ao frio e à altitude.';
-      case GiantType.stormGiant:
-        return 'Gigante das tempestades, controla raios e trovões.';
-      case GiantType.fireGiant:
-        return 'Gigante do fogo, imune ao calor e usa armas flamejantes.';
-      case GiantType.iceGiant:
-        return 'Gigante do gelo, imune ao frio e usa armas congelantes.';
-    }
-  }
-
-  /// Obtém o tipo de morto-vivo baseado na rolagem
-  UndeadType _getUndeadType(int roll) {
-    switch (roll) {
-      case 1:
-        return UndeadType.specter;
-      case 2:
-        return UndeadType.ghost;
-      case 3:
-        return UndeadType.banshee;
-      case 4:
-        return UndeadType.mummy;
-      case 5:
-        return UndeadType.vampire;
-      case 6:
-        return UndeadType.lich;
-      default:
-        return UndeadType.specter;
-    }
-  }
-
-  /// Obtém os detalhes do morto-vivo
-  String _getUndeadDetails(UndeadType undead) {
-    switch (undead) {
-      case UndeadType.specter:
-        return 'Espírito incorpóreo que pode atravessar paredes e drenar vida.';
-      case UndeadType.ghost:
-        return 'Alma atormentada que assombra o local de sua morte.';
-      case UndeadType.banshee:
-        return 'Espírito feminino que grita e causa terror.';
-      case UndeadType.mummy:
-        return 'Cadáver preservado com poderes mágicos.';
-      case UndeadType.vampire:
-        return 'Morto-vivo que se alimenta de sangue e tem poderes sobrenaturais.';
-      case UndeadType.lich:
-        return 'Mago morto-vivo que mantém seus poderes mágicos.';
-    }
-  }
-
-  /// Obtém o tipo de outro guardião baseado na rolagem
-  OtherGuardianType _getOtherGuardianType(int roll) {
-    switch (roll) {
-      case 1:
-        return OtherGuardianType.cerberus;
-      case 2:
-        return OtherGuardianType.sphinx;
-      case 3:
-        return OtherGuardianType.efreeti;
-      case 4:
-        return OtherGuardianType.ironGolem;
-      case 5:
-        return OtherGuardianType.blackPudding;
-      case 6:
-        return OtherGuardianType.shoggoth;
-      default:
-        return OtherGuardianType.cerberus;
-    }
-  }
-
-  /// Obtém os detalhes do outro guardião
-  String _getOtherGuardianDetails(OtherGuardianType other) {
-    switch (other) {
-      case OtherGuardianType.cerberus:
-        return 'Cão de três cabeças que guarda portais e entradas.';
-      case OtherGuardianType.sphinx:
-        return 'Criatura mística que propõe enigmas e desafios.';
-      case OtherGuardianType.efreeti:
-        return 'Gênio do fogo com poderes mágicos poderosos.';
-      case OtherGuardianType.ironGolem:
-        return 'Construto de ferro imune à magia e muito resistente.';
-      case OtherGuardianType.blackPudding:
-        return 'Massa viscosa que dissolve metal e carne.';
-      case OtherGuardianType.shoggoth:
-        return 'Criatura amorfa e alienígena de poder incomensurável.';
-    }
-  }
-
-  /// Obtém o tipo de dragão baseado na rolagem
-  DragonType _getDragonType(int roll) {
-    switch (roll) {
-      case 1:
-        return DragonType.blueDragon;
-      case 2:
-        return DragonType.whiteDragon;
-      case 3:
-        return DragonType.goldDragon;
-      case 4:
-        return DragonType.blackDragon;
-      case 5:
-        return DragonType.greenDragon;
-      case 6:
-        return DragonType.redDragon;
-      default:
-        return DragonType.blueDragon;
-    }
-  }
-
-  /// Obtém os detalhes do dragão
-  String _getDragonDetails(DragonType dragon) {
-    switch (dragon) {
-      case DragonType.blueDragon:
-        return 'Dragão azul que respira eletricidade e habita desertos.';
-      case DragonType.whiteDragon:
-        return 'Dragão branco que respira gelo e habita regiões frias.';
-      case DragonType.goldDragon:
-        return 'Dragão dourado, o mais sábio e poderoso dos dragões metálicos.';
-      case DragonType.blackDragon:
-        return 'Dragão negro que respira ácido e habita pântanos.';
-      case DragonType.greenDragon:
-        return 'Dragão verde que respira gás venenoso e habita florestas.';
-      case DragonType.redDragon:
-        return 'Dragão vermelho que respira fogo e é o mais agressivo.';
-    }
-  }
-
-  /// Gera um guardião aleatório
-  Guardian generateRandomGuardian() {
-    final roll = _dados.rollDice(1, 6);
-    final type = _getGuardianType(roll);
-    return generateGuardian(type);
-  }
-
-  /// Obtém o tipo de guardião baseado na rolagem
-  GuardianType _getGuardianType(int roll) {
-    switch (roll) {
-      case 1:
-        return GuardianType.none;
-      case 2:
-        return GuardianType.traps;
-      case 3:
-        return GuardianType.giants;
-      case 4:
-        return GuardianType.undead;
-      case 5:
-        return GuardianType.others;
-      case 6:
-        return GuardianType.dragons;
-      default:
-        return GuardianType.none;
-    }
-  }
-
   String _getOssuarySizeByType(OssuaryType type, int roll) {
     switch (type) {
       case OssuaryType.small:
@@ -4730,7 +4402,7 @@ Tabelas Utilizadas:
       _ => _dados.rollDice(1, 6) + 2,
     };
     if (meters == null) return '${_dados.rollDice(2, 6) + 5} km';
-    return '${_milhar(meters)} metros';
+    return '${milhar(meters)} metros';
   }
 
   /// Detalhamentos da 4.29 (Guia Ermos p. 66), uma linha por tipo
@@ -4750,9 +4422,9 @@ Tabelas Utilizadas:
       // 4.29: "Para Guardiões, ver tabela A1.1" e "Para Ruínas, ver tabela
       // 4.5".
       if (detailTypeRoll == 5 && detailSubRoll > 1) {
-        detailSub = generateGuardian(
-          GuardianType.values[detailSubRoll - 1],
-        ).description;
+        detailSub = guardioes
+            .generateGuardian(GuardianType.values[detailSubRoll - 1])
+            .description;
       } else if (detailTypeRoll == 6 && detailSubRoll == 5) {
         final ruin = generateRuin();
         detailSub = '${ruin.description} (${ruin.size.toLowerCase()})';
@@ -4916,4 +4588,9 @@ Tabelas Utilizadas:
         return 'Areia movediça';
     }
   }
+
+  // Repasse para [GeradorDeGuardioes].
+  Guardian generateGuardian(GuardianType type) =>
+      guardioes.generateGuardian(type);
+  Guardian generateRandomGuardian() => guardioes.generateRandomGuardian();
 }

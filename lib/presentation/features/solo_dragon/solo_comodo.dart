@@ -93,10 +93,7 @@ class PainelComodo extends StatelessWidget {
               'Encontro',
               s.encounter,
               dado: 'd6+d6: ${s.encounterRoll}',
-              nota: switch (fichaLb3([s.encounter])) {
-                final ficha? => 'Ficha: $ficha',
-                null => null,
-              },
+              nota: _notaDoEncontro(s.encounter),
             ),
           if (s.contentRoll == null)
             Text(
@@ -250,4 +247,13 @@ String vinhetaDoComodo(SoloRoom s) {
     return Ilustracoes.salaArmadilha;
   }
   return Ilustracoes.salaVazia;
+}
+
+/// Página do Livro III e XP do monstro do encontro, por exemplo
+/// "Ficha: Livro III, p. 141. XP: 15 cada".
+String? _notaDoEncontro(String encontro) {
+  final ficha = fichaLb3([encontro]);
+  if (ficha == null) return null;
+  final xp = xpLb3([encontro]);
+  return xp == null ? 'Ficha: $ficha' : 'Ficha: $ficha. XP: $xp';
 }

@@ -94,6 +94,7 @@ Bloco comodoParaBloco(int i, SoloRoom r) {
           ? null
           : '${r.encounter}, d6+d6: ${r.encounterRoll}',
       'Ficha': r.encounterRoll == null ? null : fichaLb3([r.encounter]),
+      'XP': r.encounterRoll == null ? null : xpLb3([r.encounter]),
       'Porta secreta': !r.secretDoorPossible
           ? null
           : r.secretDoorSearch == null

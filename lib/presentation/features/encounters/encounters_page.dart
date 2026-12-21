@@ -64,6 +64,9 @@ class _EncountersPageState extends State<EncountersPage> {
   final Map<EncounterGeneration, AproximacaoDoEncontro> _aproximacoes =
       Map.identity();
 
+  /// Tesouro carregado de cada encontro do histórico, rolado uma vez.
+  final Map<EncounterGeneration, String?> _tesouros = Map.identity();
+
   DangerLevel _periculosidade = DangerLevel.normal;
   bool _explorar = false;
   bool _cacar = false;
@@ -86,9 +89,12 @@ class _EncountersPageState extends State<EncountersPage> {
     for (final e in novos.reversed) {
       _historico.insert(0, e);
       _aproximacoes[e] = _servico.rollApproach(e.terrainType);
+      _tesouros[e] = _servico.rollCarriedTreasure(e);
     }
     while (_historico.length > _limiteHistorico) {
-      _aproximacoes.remove(_historico.removeLast());
+      final saiu = _historico.removeLast();
+      _aproximacoes.remove(saiu);
+      _tesouros.remove(saiu);
     }
     _atual = novos.first;
   }
@@ -151,6 +157,7 @@ class _EncountersPageState extends State<EncountersPage> {
     testes: _testes,
     encontrosDosTestes: _encontrosDosTestes,
     aproximacao: _aproximacoes[_atual],
+    tesouro: _tesouros[_atual],
   );
 
   @override
@@ -485,7 +492,11 @@ class _EncountersPageState extends State<EncountersPage> {
         ),
       );
     }
-    return _CartaoEncontro(encontro: e, aproximacao: _aproximacoes[e]);
+    return _CartaoEncontro(
+      encontro: e,
+      aproximacao: _aproximacoes[e],
+      tesouro: _tesouros[e],
+    );
   }
 
   Widget _listaHistorico() {
@@ -524,7 +535,14 @@ class _CartaoEncontro extends StatelessWidget {
   final EncounterGeneration encontro;
   final AproximacaoDoEncontro? aproximacao;
 
-  const _CartaoEncontro({required this.encontro, this.aproximacao});
+  /// Tesouro carregado, já rolado.
+  final String? tesouro;
+
+  const _CartaoEncontro({
+    required this.encontro,
+    this.aproximacao,
+    this.tesouro,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -599,6 +617,11 @@ class _CartaoEncontro extends StatelessWidget {
             LinhaFicha('Surpresa', a.surpresa),
             LinhaFicha('Reação', a.reacaoTexto),
           ],
+          if (e.xpLabel != null || tesouro != null || e.lairTreasure != null)
+            const Divider(height: 32),
+          if (e.xpLabel case final xp?) LinhaFicha('XP', xp),
+          if (tesouro case final t?) LinhaFicha('Tesouro carregado', t),
+          if (e.lairTreasure case final c?) LinhaFicha('Tesouro do covil', c),
           const Divider(height: 32),
           LinhaFicha('Caminho das tabelas', ajustarTexto(caminhoComDados(e))),
           if (e.tableTerrain != e.terrainType)

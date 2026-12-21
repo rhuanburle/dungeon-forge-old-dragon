@@ -307,9 +307,7 @@ class CampoSala {
 /// Mestre costuma escrever.
 String nomeSemQuantidade(String rotulo) {
   final t = rotulo.trim();
-  final dentro = RegExp(
-    r'^(.*\(.*?), (?:\d+|solitári[oa])\)$',
-  ).firstMatch(t);
+  final dentro = RegExp(r'^(.*\(.*?), (?:\d+|solitári[oa])\)$').firstMatch(t);
   if (dentro != null) return '${dentro[1]})';
   return t
       .replaceFirst(
@@ -386,6 +384,10 @@ List<CampoSala> camposDaMasmorra(
       'Ficha',
       fichaLb3([nome(d.occupant1), nome(d.occupant2), nome(d.leader)]) ?? '',
     ),
+    CampoSala(
+      'XP',
+      xpLb3([nome(d.occupant1), nome(d.occupant2), nome(d.leader)]) ?? '',
+    ),
     CampoSala('Rumor', rumorComTrocas(d.rumor1, trocas)),
   ]);
 }
@@ -394,10 +396,7 @@ List<CampoSala> camposDaMasmorra(
 ///
 /// A mesma lista serve para a tela e para o documento exportado. [trocas]
 /// põe nos Monstros os nomes que o Mestre deu aos ocupantes.
-List<CampoSala> camposDaSala(
-  Room s, [
-  Map<String, String> trocas = const {},
-]) {
+List<CampoSala> camposDaSala(Room s, [Map<String, String> trocas = const {}]) {
   final armadilha = s.trap.trim().isNotEmpty ? s.trap : s.specialTrap;
   final descricao = descricaoArmadilha(armadilha);
   final monstros = [

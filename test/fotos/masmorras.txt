@@ -16,6 +16,7 @@ _Guardar uma espada que está desaparecida, Pântano Fétido_
 - **Ocupantes:** Goblins, 6d10: 22 e Fungos Pigmeu, 3d10 × 10: 100
 - **Líder:** Cubo Gelatinoso
 - **Ficha:** Livro III, Goblins na p. 96, Fungos Pigmeu na p. 85 e Cubo Gelatinoso na p. 37
+- **XP:** Goblins 15, Fungos Pigmeu 25 e Cubo Gelatinoso 150 cada
 - **Rumor:** Um dos Goblins foi capturado na fazenda quando uma ovelha sumiu
 
 ## Sala 1: Armadilha (Poço de Água)
@@ -163,6 +164,7 @@ _Isolar uma gema que está roubada, Montanha Gelada_
 - **Ocupantes:** Esqueletos, 3d10: 17 e Zumbis, 4d6: 19
 - **Líder:** Sombra
 - **Ficha:** Livro III, Esqueletos na p. 76, Zumbis na p. 178 e Sombra na p. 160
+- **XP:** Esqueletos 15, Zumbis 35 e Sombra 50 cada
 - **Rumor:** Um estrangeiro muito rico procurou o sacerdote na fazenda quando uma ovelha sumiu
 
 ## Sala 1: Monstro
@@ -329,6 +331,7 @@ _Defender um artefato que está intacto, Pântano Fétido_
 - **Ocupantes:** Esqueletos, 3d10: 16 e Ratos Gigantes, 3d10: 10
 - **Líder:** Necromante
 - **Ficha:** Livro III, Esqueletos na p. 76 e Ratos Gigantes na p. 150
+- **XP:** Esqueletos 15 e Ratos Gigantes 10 cada
 - **Rumor:** Um dos Esqueletos procurou o sacerdote no festival religioso do outono
 
 ## Sala 1: Armadilha (Fosso)
@@ -393,56 +396,56 @@ _Defender um artefato que está intacto, Pântano Fétido_
 - **Item mágico:** Pergaminho Divino
 
 ## resumos
-semente 1 d40bc833
-semente 2 5d0a352f
-semente 3 23869b9f
-semente 4 775fc424
-semente 5 e56d829b
-semente 6 54d24ee4
-semente 7 ffa45be5
-semente 8 e9c62803
-semente 9 e1e22417
-semente 10 43781aa0
-semente 11 43377975
-semente 12 24d8a0f5
-semente 13 2eb0af70
-semente 14 f519862c
-semente 15 54b345af
-semente 16 eece172c
-semente 17 07991d7b
-semente 18 b6bfecf4
-semente 19 62331669
-semente 20 d8197766
-semente 21 ade53394
-semente 22 65b2eee0
-semente 23 bd31c4a4
-semente 24 323277db
-semente 25 cc1d3ae2
-semente 26 b3429ce5
-semente 27 a2cb23f1
-semente 28 ff4c60bf
-semente 29 6899c201
-semente 30 60a5b12e
-semente 31 79358179
-semente 32 1774ef1e
-semente 33 957ac66c
-semente 34 4104c96a
-semente 35 59ba2730
-semente 36 7d701c18
-semente 37 ceb8b686
-semente 38 ff48416d
-semente 39 178f6ee0
-semente 40 502a27af
-semente 41 3515dfab
-semente 42 2215e392
-semente 43 beec9b5a
-semente 44 91166766
-semente 45 14756529
-semente 46 4fa1da56
-semente 47 e0ef7bc3
-semente 48 ea7dce38
-semente 49 f8d81412
-semente 50 23e4d641
+semente 1 42d66510
+semente 2 4f81b465
+semente 3 7eaaee3c
+semente 4 9de15806
+semente 5 45e8228d
+semente 6 34a79a58
+semente 7 f4dddc52
+semente 8 340ec12e
+semente 9 af3e33eb
+semente 10 0c2fa227
+semente 11 5e92a482
+semente 12 a8b91dbb
+semente 13 6e6fb13f
+semente 14 c8f265b1
+semente 15 e67374a0
+semente 16 100d7e5d
+semente 17 f1c0bcf5
+semente 18 741924f7
+semente 19 70ce85a7
+semente 20 3174e99b
+semente 21 fb5bb202
+semente 22 d26b784f
+semente 23 0bcf075a
+semente 24 81da45e1
+semente 25 15c68119
+semente 26 212c875f
+semente 27 1d9eab05
+semente 28 94281bbb
+semente 29 12a44610
+semente 30 88c7ecb3
+semente 31 182cd153
+semente 32 cd368be9
+semente 33 27b22cbc
+semente 34 29101eac
+semente 35 8ec6d4d3
+semente 36 4b225a97
+semente 37 be52d7bc
+semente 38 512dbeb6
+semente 39 de44a972
+semente 40 b773f0b4
+semente 41 2727e8c5
+semente 42 0548e130
+semente 43 d81d0968
+semente 44 389c6730
+semente 45 9db2d4e7
+semente 46 fdfec785
+semente 47 fa12b836
+semente 48 4cbb115f
+semente 49 7840b91c
+semente 50 5abb8c2f
 
 # tabelas de encontro e tesouro por nível
 ### semente 1
@@ -462,6 +465,7 @@ _Guardar uma espada que está desaparecida, Pântano Fétido_
 - **Ocupantes:** Troglodita, 1d8: 6 e Elemental da Terra (solitário)
 - **Líder:** Dragão de Ossos
 - **Ficha:** Livro III, Troglodita na p. 167, Elemental da Terra na p. 67 e Dragão de Ossos na p. 52
+- **XP:** Troglodita 35, Elemental da Terra 460 e Dragão de Ossos 1.075 cada
 - **Rumor:** Um Troglodita foi capturado na fazenda quando uma ovelha sumiu
 
 ## Sala 1: Monstro
@@ -584,6 +588,7 @@ _Isolar uma gema que está roubada, Montanha Gelada_
 - **Ocupantes:** Thoul, 1d6: 3 e Centopeia Gigante (solitária)
 - **Líder:** Dragão de Ossos
 - **Ficha:** Livro III, Thoul na p. 164, Centopeia Gigante na p. 115 e Dragão de Ossos na p. 52
+- **XP:** Thoul 75, Centopeia Gigante 50 e Dragão de Ossos 1.075 cada
 - **Rumor:** Um estrangeiro muito rico procurou o sacerdote na fazenda quando uma ovelha sumiu
 
 ## Sala 1: Sala Comum (dormitório)
@@ -763,6 +768,7 @@ _Defender um artefato que está intacto, Pântano Fétido_
 - **Ocupantes:** Dragão de Ossos (solitário) e Gênio (solitário)
 - **Líder:** Thoul
 - **Ficha:** Livro III, Dragão de Ossos na p. 52, Gênio na p. 88 e Thoul na p. 164
+- **XP:** Dragão de Ossos 1.075, Gênio 460 e Thoul 75 cada
 - **Rumor:** Um Dragão de Ossos procurou o sacerdote no festival religioso do outono
 
 ## Sala 1: Armadilha (Porta Secreta)
@@ -824,56 +830,56 @@ _Defender um artefato que está intacto, Pântano Fétido_
 - **Tesouro:** Nenhum
 
 ## resumos
-semente 1 f62839be
-semente 2 a4b5c6ef
-semente 3 4136cf4c
-semente 4 5784e65b
-semente 5 41b3a8bc
-semente 6 c1fef6d7
-semente 7 5cf83adf
-semente 8 e1603ea9
-semente 9 4314aa5d
-semente 10 8f5fde10
-semente 11 6727b584
-semente 12 c04d05e4
-semente 13 76e3631c
-semente 14 fe612948
-semente 15 a2e315d8
-semente 16 e06b183c
-semente 17 b43120ef
-semente 18 7a2fcdf5
-semente 19 9a4021e4
-semente 20 06a3429b
-semente 21 4d5925be
-semente 22 42e3599c
-semente 23 68a64107
-semente 24 78748b2d
-semente 25 5c52eb4f
-semente 26 1baf715b
-semente 27 3f69ff9b
-semente 28 dffb7673
-semente 29 64ff4129
-semente 30 158404fe
-semente 31 f8376134
-semente 32 ef8045c3
-semente 33 887c5b0a
-semente 34 a7b58aad
-semente 35 8a25c831
-semente 36 58e5ff81
-semente 37 abbb4cad
-semente 38 b7090797
-semente 39 d4a8c33e
-semente 40 fb0482a8
-semente 41 b250cfdb
-semente 42 a0a1d692
-semente 43 9dc6492a
-semente 44 b6d15830
-semente 45 d1b7c0ab
-semente 46 052c1334
-semente 47 d2c9d468
-semente 48 f855c3bd
-semente 49 7cdb8a03
-semente 50 4e0e7510
+semente 1 90731d0f
+semente 2 95c3ec8f
+semente 3 f06d2647
+semente 4 e43c0d81
+semente 5 2a08f245
+semente 6 bea80394
+semente 7 5b661ddc
+semente 8 83b7f557
+semente 9 8646573f
+semente 10 3a70bf45
+semente 11 d48091aa
+semente 12 d9ab278a
+semente 13 4d0acff0
+semente 14 ff4f644a
+semente 15 d8c8c101
+semente 16 1ea7c983
+semente 17 c18aa217
+semente 18 c5bc0f86
+semente 19 c2f9539f
+semente 20 5a19a92d
+semente 21 92f6eed9
+semente 22 bb7a8a82
+semente 23 655c8efd
+semente 24 e0da3764
+semente 25 981da189
+semente 26 b732e1d5
+semente 27 3eeb34fa
+semente 28 adcdf096
+semente 29 af427ad2
+semente 30 112c695d
+semente 31 eebb972b
+semente 32 6f300de9
+semente 33 9f4eac45
+semente 34 e2466252
+semente 35 07c106f0
+semente 36 fb5f8d8c
+semente 37 e932873d
+semente 38 07e1ad3f
+semente 39 293ae4cc
+semente 40 cd3f78b6
+semente 41 8216e873
+semente 42 6997ff07
+semente 43 cac1a051
+semente 44 6ed92f97
+semente 45 8dd442ae
+semente 46 6c7fd6cc
+semente 47 bee4ec8a
+semente 48 43cd74f8
+semente 49 7e7e123d
+semente 50 abf77925
 
 # 12 salas
 ### semente 1
@@ -893,6 +899,7 @@ _Guardar uma espada que está desaparecida, Pântano Fétido_
 - **Ocupantes:** Goblins, 6d10: 22 e Fungos Pigmeu, 3d10 × 10: 100
 - **Líder:** Cubo Gelatinoso
 - **Ficha:** Livro III, Goblins na p. 96, Fungos Pigmeu na p. 85 e Cubo Gelatinoso na p. 37
+- **XP:** Goblins 15, Fungos Pigmeu 25 e Cubo Gelatinoso 150 cada
 - **Rumor:** Um dos Goblins foi capturado na fazenda quando uma ovelha sumiu
 
 ## Sala 1: Monstro
@@ -1015,6 +1022,7 @@ _Isolar uma gema que está roubada, Montanha Gelada_
 - **Ocupantes:** Esqueletos, 3d10: 17 e Zumbis, 4d6: 19
 - **Líder:** Sombra
 - **Ficha:** Livro III, Esqueletos na p. 76, Zumbis na p. 178 e Sombra na p. 160
+- **XP:** Esqueletos 15, Zumbis 35 e Sombra 50 cada
 - **Rumor:** Um estrangeiro muito rico procurou o sacerdote na fazenda quando uma ovelha sumiu
 
 ## Sala 1: Sala Comum (completamente vazia)
@@ -1139,6 +1147,7 @@ _Defender um artefato que está intacto, Pântano Fétido_
 - **Ocupantes:** Esqueletos, 3d10: 16 e Ratos Gigantes, 3d10: 10
 - **Líder:** Necromante
 - **Ficha:** Livro III, Esqueletos na p. 76 e Ratos Gigantes na p. 150
+- **XP:** Esqueletos 15 e Ratos Gigantes 10 cada
 - **Rumor:** Um dos Esqueletos procurou o sacerdote no festival religioso do outono
 
 ## Sala 1: Armadilha (Porta Secreta)
@@ -1247,54 +1256,54 @@ _Defender um artefato que está intacto, Pântano Fétido_
 - **Tesouro especial:** 600 PP + 60 PO + 2 Gemas: Decorativa bruta (7,5 PO), Ornamental (50 PO)
 
 ## resumos
-semente 1 5c62bca9
-semente 2 74b5a948
-semente 3 03c4a0c3
-semente 4 6d7475d7
-semente 5 255bcc1b
-semente 6 5995010c
-semente 7 d3f10dcc
-semente 8 d50b4072
-semente 9 c29eae8b
-semente 10 a05db1f4
-semente 11 55c7579c
-semente 12 b4870cca
-semente 13 cc3ffe8f
-semente 14 4f179004
-semente 15 4fe37142
-semente 16 5c6dd7f8
-semente 17 e56ab3ad
-semente 18 4c92ee68
-semente 19 4cf59da9
-semente 20 7e6cb3da
-semente 21 f8ff1e29
-semente 22 d48c5465
-semente 23 2fbde7e5
-semente 24 5e12edef
-semente 25 2f52aa93
-semente 26 d41d42da
-semente 27 84bb74e1
-semente 28 36c91041
-semente 29 c15bee1d
-semente 30 587428db
-semente 31 b6244619
-semente 32 68e8a48d
-semente 33 fab23fdf
-semente 34 f51b8159
-semente 35 b4a06339
-semente 36 bf66b2d9
-semente 37 0c35a6af
-semente 38 783d1b2e
-semente 39 a861a2f4
-semente 40 586d4148
-semente 41 eb90cbe3
-semente 42 7106557d
-semente 43 fdd89106
-semente 44 00053685
-semente 45 31462075
-semente 46 df29860b
-semente 47 24c9323e
-semente 48 0802308e
-semente 49 59c4ca87
-semente 50 7742c00c
+semente 1 2f5b1d3a
+semente 2 5bf82b52
+semente 3 c4ba3f5a
+semente 4 10f00a8d
+semente 5 92caf69d
+semente 6 d8bf6af8
+semente 7 0c68444f
+semente 8 f7179055
+semente 9 1d5cb673
+semente 10 d43b7f89
+semente 11 da19f219
+semente 12 1910b134
+semente 13 0248fd10
+semente 14 e56a2ff1
+semente 15 a7e5bc85
+semente 16 24e29e9d
+semente 17 50fc2317
+semente 18 0e2acadb
+semente 19 fb6a0d07
+semente 20 48310907
+semente 21 7774d50f
+semente 22 82f9a24e
+semente 23 dccd1f59
+semente 24 a9b5a66d
+semente 25 80e46f70
+semente 26 23153864
+semente 27 7596a265
+semente 28 46703dcd
+semente 29 c587b246
+semente 30 45556fa6
+semente 31 b6de895f
+semente 32 e2785094
+semente 33 5ed8476f
+semente 34 c80ecae9
+semente 35 747140b0
+semente 36 91dcffec
+semente 37 62e32d51
+semente 38 637ce2e3
+semente 39 d2fa7de2
+semente 40 b378a2a5
+semente 41 9d74f4a9
+semente 42 8fd6e665
+semente 43 c8e86b0c
+semente 44 1c976f77
+semente 45 1d88d9ef
+semente 46 bc6d0876
+semente 47 4a8ef355
+semente 48 62d63769
+semente 49 3e6eea99
+semente 50 095ed2dc
 

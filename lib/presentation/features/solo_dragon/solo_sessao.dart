@@ -274,10 +274,12 @@ class SessaoSolo {
           EventColumn.encounter,
         );
         final ficha = fichaLb3([monstro]);
+        final xp = xpLb3([monstro]);
         texto =
             '${t.chance}, saiu $antes. Monstro errante da coluna Encontros, '
             'd6+d6: $rolagem. $monstro.'
-            '${ficha == null ? '' : ' Ficha: $ficha.'}';
+            '${ficha == null ? '' : ' Ficha: $ficha.'}'
+            '${xp == null ? '' : ' XP: $xp.'}';
       } else {
         texto = '${t.chance}, saiu $antes. Nada se move.';
       }

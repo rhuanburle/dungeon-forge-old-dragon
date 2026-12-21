@@ -329,17 +329,23 @@ class GeradorDeAchados {
   };
 
   /// Põe em cada bloco uma linha "Ficha" com a página do Livro III das
-  /// criaturas que ele cita.
+  /// criaturas que ele cita, e outra com o XP de cada uma.
   static Achado comFichas(Achado a) {
     Bloco comFicha(Bloco b) {
-      final ficha = fichaLb3([
+      final textos = [
         for (final c in b.campos)
           if (_rotulosComCriaturas.contains(c.rotulo)) c.valor,
-      ]);
+      ];
+      final ficha = fichaLb3(textos);
       if (ficha == null) return b;
+      final xp = xpLb3(textos);
       return Bloco(
         b.titulo,
-        campos: [...b.campos, Campo('Ficha', ficha)],
+        campos: [
+          ...b.campos,
+          Campo('Ficha', ficha),
+          if (xp != null) Campo('XP', xp),
+        ],
         paragrafos: b.paragrafos,
       );
     }

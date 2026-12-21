@@ -69,6 +69,7 @@ Bloco _encontroParaBloco(
   String titulo,
   EncounterGeneration e, [
   AproximacaoDoEncontro? a,
+  String? tesouro,
 ]) => Bloco(
   titulo,
   campos: campos({
@@ -77,6 +78,9 @@ Bloco _encontroParaBloco(
     'Distância': a?.distancia,
     'Surpresa': a?.surpresa,
     'Reação': a?.reacaoTexto,
+    'XP': e.xpLabel,
+    'Tesouro carregado': tesouro,
+    'Tesouro do covil': e.lairTreasure,
     'Terreno': e.terrainType.description,
     'Tabela usada': e.tableTerrain != e.terrainType
         ? e.tableTerrain.description
@@ -104,6 +108,7 @@ Documento encontrosParaDocumento(
   List<EncounterCheck>? testes,
   Map<int, EncounterGeneration> encontrosDosTestes = const {},
   AproximacaoDoEncontro? aproximacao,
+  String? tesouro,
 }) {
   final anteriores = historico.where((e) => !identical(e, atual)).toList();
   return Documento(
@@ -112,7 +117,7 @@ Documento encontrosParaDocumento(
         'Encontro ${atual.terrainType.lugar}, '
         '${atual.partyLevel.description.toLowerCase()}',
     blocos: [
-      _encontroParaBloco('O encontro', atual, aproximacao),
+      _encontroParaBloco('O encontro', atual, aproximacao, tesouro),
       if (testes != null && testes.isNotEmpty)
         Bloco(
           'Testes de encontro',

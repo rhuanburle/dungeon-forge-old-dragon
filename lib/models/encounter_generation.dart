@@ -2,6 +2,8 @@
 
 import '../data/monstros_lb3.dart';
 import '../enums/table_enums.dart';
+import '../utils/money_format.dart';
+import '../utils/tipos_de_tesouro.dart';
 
 /// Um passo da rolagem: uma tabela consultada, o dado, o resultado do dado e
 /// o texto da célula (por exemplo "Jogue na Tabela de Animais" ou "Lobo").
@@ -51,11 +53,16 @@ class GroupMember {
   /// ("a cada 4 cultistas, um é Cultista Adepto").
   final bool included;
 
+  /// XP de cada um, pela ficha do LB3 (Apêndice VI). Nulo nos
+  /// aventureiros, que dão XP pelo nível.
+  final int? xp;
+
   const GroupMember(
     this.name,
     this.quantity,
     this.detail, {
     this.included = false,
+    this.xp,
   });
 
   /// Linha para exibir, por exemplo "Cultistas: 5, 2d4 = 5".
@@ -141,6 +148,55 @@ class EncounterGeneration {
 
   /// Onde a criatura está no Livro III, por exemplo "Livro III, p. 81".
   String? get bookReference => monstrosLb3[monsterType]?.referencia;
+
+  /// XP do encontro (LB3 p. 8): o da ficha vezes a quantidade final; num
+  /// grupo, a soma dos membros, e quem está contado na primeira parte troca
+  /// o XP dela pelo seu. Nulo quando a ficha diz "especial" ou o grupo dá
+  /// XP pelo nível.
+  int? get xpTotal {
+    if (isGroup) {
+      final base = group.first.xp;
+      var total = 0;
+      for (final m in group) {
+        if (m.quantity == 0) continue;
+        final xp = m.xp;
+        if (xp == null || (m.included && base == null)) return null;
+        total += m.quantity * (m.included ? xp - base! : xp);
+      }
+      return total;
+    }
+    final cada = monstrosLb3[monsterType]?.xp;
+    return cada == null ? null : cada * adjustedQuantity;
+  }
+
+  /// XP para exibir: "90 (6 × 15)", "1.475" para uma criatura só,
+  /// "especial, ver a ficha" ou, nos aventureiros, pelo nível.
+  String? get xpLabel {
+    final total = xpTotal;
+    if (total == null) {
+      if (isGroup) return 'pelo nível de cada um (Livro I, Tabela 9.4)';
+      return monstrosLb3.containsKey(monsterType)
+          ? 'especial, ver a ficha'
+          : null;
+    }
+    if (isGroup || adjustedQuantity == 1) return formatMilhar(total);
+    final cada = monstrosLb3[monsterType]!.xp!;
+    return '${formatMilhar(total)} ($adjustedQuantity × ${formatMilhar(cada)})';
+  }
+
+  /// Tesouro do covil, que só aparece se o grupo achar e vasculhar o covil
+  /// (LB3 p. 8): o tipo e o Tesouro Rápido, por exemplo "tipos B+C, cerca
+  /// de 2.050 PO". Nulo quando a ficha não tem covil com tesouro.
+  String? get lairTreasure {
+    final codigo = monstrosLb3[monsterType]?.tesouroDoCovil;
+    if (codigo == null) return null;
+    if (codigo.toLowerCase().contains('especial')) {
+      return 'especial, ver a ficha';
+    }
+    final rapido = TiposDeTesouro.rapidoDoCodigo(codigo);
+    final tipo = codigo.contains(RegExp('[+,]')) ? 'tipos' : 'tipo';
+    return rapido == null ? '$tipo $codigo' : '$tipo $codigo, cerca de $rapido';
+  }
 
   /// Nome do monstro, com as cabeças no caso da Hidra.
   String get monsterName => hydraHeads != null

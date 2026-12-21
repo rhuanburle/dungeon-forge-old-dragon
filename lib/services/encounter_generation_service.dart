@@ -9,6 +9,7 @@ import '../tables/base_table.dart';
 import '../tables/table_manager.dart';
 import '../utils/dice_roller.dart';
 import '../utils/formula.dart';
+import '../utils/tipos_de_tesouro.dart';
 
 /// Gera encontros com as tabelas A13 do OD2 Guia de Campanha: Ermos
 /// (Apêndice C, pp. 86-97) e faz o teste de encontro da Tabela 3.1 (p. 38).
@@ -141,6 +142,27 @@ class EncounterGenerationService {
     );
   }
 
+  /// Tesouro que as criaturas do encontro carregam (LB3 p. 8; Tabela 9.5
+  /// do Livro I), um por criatura e somado. Alguns grupos têm um tesouro
+  /// só, ou só uma parte o carrega ([GrupoLb3.tesouroUnico] e
+  /// [GrupoLb3.tesouroDe]). Nulo quando a ficha não traz tesouro carregado.
+  String? rollCarriedTreasure(EncounterGeneration e) {
+    final codigo = monstrosLb3[e.monsterType]?.tesouroCarregado;
+    if (codigo == null) return null;
+    if (codigo.toLowerCase().contains('especial')) {
+      return 'especial, ver a ficha';
+    }
+    final grupo = gruposLb3[e.monsterType];
+    final vezes = switch (grupo) {
+      GrupoLb3(tesouroUnico: true) => 1,
+      GrupoLb3(tesouroDe: final quem?) =>
+        e.group.where((m) => m.name == quem).fold(0, (n, m) => n + m.quantity),
+      _ => e.adjustedQuantity,
+    };
+    if (vezes == 0) return null;
+    return TiposDeTesouro.sortear(codigo, vezes: vezes, dice: _diceRoller);
+  }
+
   /// Rola a composição de um grupo de humanos pelo LB3: cada parte, as
   /// chances de presença e as variações "a cada N, um deles será ...".
   List<GroupMember> _rollGroup(GrupoLb3 grupo) {
@@ -159,6 +181,7 @@ class EncounterGenerationService {
               parte.nome,
               0,
               'não veio, $dado em 1d6 e a chance era $chances',
+              xp: parte.xp,
             ),
           );
           continue;
@@ -177,7 +200,7 @@ class EncounterGenerationService {
         detalhe = '';
       }
       if (i == 0) primeira = n;
-      membros.add(GroupMember(parte.nome, n, detalhe));
+      membros.add(GroupMember(parte.nome, n, detalhe, xp: parte.xp));
     }
     var total = membros.fold(0, (soma, m) => soma + m.quantity);
     for (final v in grupo.variacoes) {
@@ -198,6 +221,7 @@ class EncounterGenerationService {
               1,
               'lidera no lugar do ${v.nome}, $dado em 1d6 e a chance era 1-2',
               included: true,
+              xp: v.xpAventureiro,
             ),
           );
           k -= 1;
@@ -208,10 +232,12 @@ class EncounterGenerationService {
       }
       final nome = k == 1 ? v.nome : v.plural;
       if (v.adicional) {
-        membros.add(GroupMember(nome, k, 'a mais, 1 a cada ${v.aCada}'));
+        membros.add(
+          GroupMember(nome, k, 'a mais, 1 a cada ${v.aCada}', xp: v.xp),
+        );
         total += k;
       } else {
-        membros.add(GroupMember(nome, k, detalhe, included: true));
+        membros.add(GroupMember(nome, k, detalhe, included: true, xp: v.xp));
       }
     }
     return membros;

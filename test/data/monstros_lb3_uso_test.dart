@@ -173,6 +173,35 @@ void main() {
     });
   });
 
+  group('Linha XP (LB3 p. 8)', () {
+    test('uma criatura: o XP de cada', () {
+      expect(xpLb3(['Orcs']), '15 cada');
+      expect(xpLb3(['Dragão Vermelho']), '1.475 cada');
+    });
+
+    test('várias: o nome como está no texto', () {
+      expect(
+        xpLb3(['Orcs', 'Ogros e Troll']),
+        'Orcs 15, Ogros 125 e Troll 305 cada',
+      );
+    });
+
+    test('quem não tem XP fixo vai nomeado, para não parecer que vale o '
+        'mesmo', () {
+      expect(xpLb3(['Hidra', 'Orcs']), 'Orcs 15 cada; Hidra, ver a ficha');
+      expect(
+        xpLb3(['Hidra e Bandidos', 'Orcs e Ogros']),
+        'Orcs 15 e Ogros 125 cada; Hidra e Bandidos, ver a ficha',
+      );
+    });
+
+    test('nenhuma com XP fixo: nulo', () {
+      expect(xpLb3(['Hidra']), isNull);
+      expect(xpLb3(['Hidra e Bandidos']), isNull);
+      expect(xpLb3(['ninguém aqui']), isNull);
+    });
+  });
+
   group('Masmorras', () {
     test('ocupante da Tabela 9.1 rola o covil com a rolagem à mostra', () {
       final s = DungeonDataService(dice: _Dados([4]));
@@ -273,8 +302,10 @@ void main() {
         ),
       );
       expect(a.blocos.first.campos.map((c) => c.rotulo), ['Ocupação']);
-      expect(a.blocos.last.campos.last.rotulo, 'Ficha');
-      expect(a.blocos.last.campos.last.valor, 'Livro III, p. 12');
+      final campos = a.blocos.last.campos;
+      final (ficha, xp) = (campos[campos.length - 2], campos.last);
+      expect((ficha.rotulo, ficha.valor), ('Ficha', 'Livro III, p. 12'));
+      expect((xp.rotulo, xp.valor), ('XP', '75 cada'));
     });
 
     test('covis gerados citam páginas do livro', () {

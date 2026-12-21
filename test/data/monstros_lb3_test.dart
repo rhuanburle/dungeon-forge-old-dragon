@@ -9,6 +9,7 @@ import 'package:dungeon_forge/models/encounter_generation.dart';
 import 'package:dungeon_forge/services/encounter_generation_service.dart';
 import 'package:dungeon_forge/tables/table_manager.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
+import 'package:dungeon_forge/utils/tipos_de_tesouro.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Rolador com resultados predefinidos.
@@ -216,6 +217,92 @@ void main() {
         EncounterGenerationService.expressaoLegivel(e.groupCamp!),
         '3d10 × 10',
       );
+    });
+  });
+
+  group('XP e tesouro das fichas (LB3 p. 8)', () {
+    test('conferidos no livro', () {
+      final e = monstrosLb3;
+      expect(
+        (e[MonsterType.kobold]!.xp, e[MonsterType.kobold]!.tesouro),
+        (5, 'P (C)'),
+      );
+      expect(e[MonsterType.giantRat]!.tesouro, '(C)');
+      expect(e[MonsterType.bugbear]!.tesouro, 'Sx2 (F)');
+      expect(e[MonsterType.redDragon]!.xp, 1475);
+      expect(e[MonsterType.youngRedDragon]!.xp, 265);
+      expect(e[MonsterType.oldRedDragon]!.xp, 3225);
+      expect(e[MonsterType.fireElementalLesser]!.xp, 205);
+      expect(e[MonsterType.fireElementalGreater]!.xp, 1675);
+      expect(e[MonsterType.fireGiant]!.tesouro, 'V (Gx2)');
+      expect(e[MonsterType.iceGiant]!.tesouro, 'Ux2, Fx2');
+      expect(e[MonsterType.mammoth]!.xp, 1950);
+      expect(e[MonsterType.sabertooth]!.xp, 695);
+      expect(e[MonsterType.scorpionGiant]!.xp, 150);
+      expect(e[MonsterType.lich]!.tesouro, 'especial (H)');
+      expect(entradaLb3('Abelha Assassina')!.xp, 65);
+      expect(entradaLb3('Minotauro')!.xp, 270);
+    });
+
+    test('"especial" fica sem XP: Hidra e Esfera da Aniquilação', () {
+      expect(monstrosLb3[MonsterType.hydra]!.xp, isNull);
+      expect(monstrosLb3[MonsterType.annihilationSphere]!.xp, isNull);
+    });
+
+    test('toda criatura sorteável, fora os grupos, tem XP', () {
+      final semXp = [
+        for (final m in _sorteaveis())
+          if (!gruposLb3.containsKey(m) &&
+              monstrosLb3[m]!.xp == null &&
+              m != MonsterType.hydra &&
+              m != MonsterType.annihilationSphere)
+            m,
+      ];
+      expect(semXp, isEmpty);
+    });
+
+    test('carregado e covil', () {
+      const e = EntradaLb3(1, '1', '1', tesouro: 'S (B+C)');
+      expect(e.tesouroCarregado, 'S');
+      expect(e.tesouroDoCovil, 'B+C');
+      const so = EntradaLb3(1, '1', '1', tesouro: '(H)');
+      expect(so.tesouroCarregado, isNull);
+      expect(so.tesouroDoCovil, 'H');
+      const nada = EntradaLb3(1, '1', '1');
+      expect(nada.tesouroCarregado, isNull);
+      expect(nada.tesouroDoCovil, isNull);
+    });
+
+    test('todo código de tesouro do índice é lido pela Tabela 9.5', () {
+      final codigos = {
+        for (final e in monstrosLb3.values) ...[
+          ?e.tesouroCarregado,
+          ?e.tesouroDoCovil,
+        ],
+      }.where((c) => !c.toLowerCase().contains('especial'));
+      for (final c in codigos) {
+        expect(
+          () => TiposDeTesouro.sortear(c, dice: DiceRoller.withSeed(1)),
+          returnsNormally,
+          reason: c,
+        );
+      }
+    });
+
+    test('membros dos grupos têm XP, fora os aventureiros', () {
+      for (final MapEntry(:key, :value) in gruposLb3.entries) {
+        if (value.membrosPorD6 != null) continue;
+        for (final p in value.partes) {
+          expect(p.xp, isNotNull, reason: '$key ${p.nome}');
+        }
+        for (final v in value.variacoes) {
+          expect(v.xp, isNotNull, reason: '$key ${v.nome}');
+          if (v.aventureiro != null) expect(v.xpAventureiro, isNotNull);
+        }
+      }
+      expect(gruposLb3[MonsterType.cultists]!.partes.last.xp, 305);
+      // O Chefe da Guarda da caravana tem ficha própria (p. 184).
+      expect(gruposLb3[MonsterType.merchants]!.partes.last.xp, 35);
     });
   });
 

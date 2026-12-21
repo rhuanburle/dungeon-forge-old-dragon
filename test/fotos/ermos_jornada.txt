@@ -96,6 +96,7 @@ Rebolo.
 - **Estado:** Totalmente operacionais
 - **Guardião:** Esfinge
 - **Ficha:** Livro III, p. 73
+- **XP:** 1.325 cada
 
 ## Relíquias em detalhe
 
@@ -109,16 +110,16 @@ Hex 12, Planície: Teste de Explorar 1d6: 6. Nada encontrado.
 ## resumos
 semente 1 406fe563
 semente 2 30aa2378
-semente 3 c180e264
-semente 4 7b597bfd
+semente 3 7da7ff91
+semente 4 1237e71e
 semente 5 4306d458
-semente 6 19cdd9e9
+semente 6 e59c5fda
 semente 7 76c342bb
-semente 8 c3cd84c6
+semente 8 10678605
 semente 9 42ce749b
 semente 10 774776b6
-semente 11 f03cf078
-semente 12 499ff431
+semente 11 ef9f4c48
+semente 12 4318ade3
 semente 13 11412bab
 semente 14 bdcbce9d
 semente 15 c6524ee0
@@ -127,36 +128,36 @@ semente 17 b9a7a1b7
 semente 18 835a917d
 semente 19 735af610
 semente 20 039cc18f
-semente 21 a4779e48
-semente 22 d00762b3
+semente 21 2b8fd061
+semente 22 c45503c7
 semente 23 8ce7b092
-semente 24 e257d275
-semente 25 ca2c43b4
+semente 24 6447cc7e
+semente 25 2aaa5692
 semente 26 69960b54
 semente 27 7329634f
-semente 28 a04f301c
+semente 28 4a293264
 semente 29 fcb916eb
 semente 30 a293a951
-semente 31 05d76137
-semente 32 70812a0f
+semente 31 986a8f3d
+semente 32 621ddccc
 semente 33 0d663737
 semente 34 5bcf1cc3
 semente 35 a3e275c8
-semente 36 a34450f1
+semente 36 42966397
 semente 37 68e9c406
 semente 38 ed19122a
-semente 39 d6b0cea0
-semente 40 6be05ea0
+semente 39 7692876c
+semente 40 1a33801b
 semente 41 71f0ebcb
 semente 42 94fbb10f
-semente 43 1d0fe49b
-semente 44 ef006001
+semente 43 860560fe
+semente 44 615cfc4d
 semente 45 1cb1959d
 semente 46 8b3e002b
-semente 47 6f53e364
-semente 48 872a08c0
-semente 49 a36387f3
-semente 50 b19f9713
+semente 47 6af36eda
+semente 48 471d8646
+semente 49 395fc480
+semente 50 d6a91cf0
 
 # jornada
 ### semente 1

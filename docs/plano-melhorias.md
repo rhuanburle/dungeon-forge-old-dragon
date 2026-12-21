@@ -78,10 +78,10 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 ## Fase 5: conteúdo de alto valor (4 partes)
 
 **5a: tesouro e XP do monstro (M)**
-- [ ] Tipos de tesouro A a O (LB1 Tabela 9.5, p.154–155; repetida no LB3 p.228–229), resolvidos pelo `TreasureResolver`.
-- [ ] XP por DV e habilidades especiais (LB1 Tabela 9.4, p.150), inclusive acima de 10 DV e personagens do Mestre.
-- [ ] Índice `monstros_lb3.dart` ganha tipo de tesouro, DV e número de habilidades especiais de cada criatura (extração mecânica de ~200 fichas: candidata ao LLM local, conferida por amostragem e por teste).
-- [ ] Encontros, Masmorra (ocupantes e líder), Ermos (covis) e Solo mostram tesouro e XP do encontro.
+- [x] Tipos de tesouro A a V (LB1 Tabela 9.5, p.154–155; repetida no LB3 p.228–229), em `TiposDeTesouro`, com o Tesouro Rápido.
+- [x] XP por DV e habilidades especiais (LB1 Tabela 9.4, p.150), inclusive acima de 10 DV e personagens do Mestre.
+- [x] Índice `monstros_lb3.dart` ganha o XP e o tesouro de cada criatura e o XP de cada membro dos grupos. A ficha do LB3 já traz o XP pronto, então DV e habilidades não foram precisos. Extraído por script do texto do PDF; variações, animais e insetos conferidos nas páginas.
+- [x] Encontros mostram XP, tesouro carregado (rolado) e tesouro do covil; Masmorra, Ermos e Solo ganham a linha XP ao lado da Ficha (os tesouros deles já vêm das tabelas próprias).
 
 **5b: um dia nos Ermos (M)**
 - [ ] Clima do dia (Ermos Tabelas 1.1–1.3, p.12–14): 2d6 por clima, estação e tempo de ontem, com temperatura e a variação opcional de 2d10. O tempo de ontem fica na sessão.
@@ -96,7 +96,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [ ] Acertos críticos (LB2 Tabela 7.3, p.98).
 - [ ] Pano de fundo de viagem (LB2 Tabela 9.16, p.142).
 - [ ] Fuga e perseguição (LB2 Tabela 6.16, p.85).
-- [ ] Equipamento em tesouros (LB1 Tabela 9.6, p.156).
+- [x] Equipamento em tesouros (LB1 Tabela 9.6, p.156), feito junto da 5a.
 - [ ] Funil com ajudantes (LB2 Tabelas A3.1–A3.3, p.149–150).
 - [ ] Eventos de batalha (LB2 Tabela 7.2, p.95).
 

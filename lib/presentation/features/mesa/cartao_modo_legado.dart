@@ -49,9 +49,9 @@ class _CartaoAventuraDeLegadoState extends State<CartaoAventuraDeLegado> {
           aoMudar: (v) => setState(() => _cumpridos = v),
         ),
         NotaDaMesa(
-          '${vence ? 'Vitória' : 'Falha'}: precisa de '
-          '${pontosParaVencer(_objetivos)}. ${xpDeLegado(_cumpridos)} XP para '
-          'dividir.',
+          '${vence ? 'Vitória' : 'Falha'}: vence com '
+          '${pontosParaVencer(_objetivos)} cumpridos. '
+          '${xpDeLegado(_cumpridos)} XP para dividir.',
         ),
       ],
       botoes: {

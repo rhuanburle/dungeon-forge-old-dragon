@@ -54,13 +54,19 @@ void main() {
         ),
       );
       await tocar(tester, 'Rolar aventura');
-      expect(find.textContaining('Falha: precisa de 3'), findsOneWidget);
+      expect(
+        find.textContaining('Falha: vence com 3 cumpridos. 0 XP'),
+        findsOneWidget,
+      );
       for (var i = 0; i < 3; i++) {
         await tester.ensureVisible(find.byTooltip('Mais cumpridos'));
         await tester.tap(find.byTooltip('Mais cumpridos'));
         await tester.pump();
       }
-      expect(find.textContaining('Vitória: precisa de 3'), findsOneWidget);
+      expect(
+        find.textContaining('Vitória: vence com 3 cumpridos.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('75000 XP'), findsOneWidget);
       for (final t in TemaDoTurno.values) {
         await escolher<TemaDoTurno>(tester, '${t.rotulo} (Tabela ${t.tabela})');

@@ -30,3 +30,13 @@ Future<void> tocar(WidgetTester tester, String texto) async {
 
 /// As duas larguras que todo cartão tem de aguentar.
 const tamanhosDeTela = [Size(1400, 1000), Size(420, 900)];
+
+/// Escolhe [opcao] no primeiro seletor de tipo [T].
+Future<void> escolher<T>(WidgetTester tester, String opcao) async {
+  final campo = find.byType(DropdownButtonFormField<T>).first;
+  await tester.ensureVisible(campo);
+  await tester.tap(campo);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(opcao).last);
+  await tester.pumpAndSettle();
+}

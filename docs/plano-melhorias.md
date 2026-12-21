@@ -1,0 +1,152 @@
+# Plano de melhorias
+
+Saiu da revisão de dezembro de 2026 (código, telas, entrega web e o que falta dos livros). Cada fase é uma branch a partir da `origin/main` e um pull request; o canal de pré-visualização do PR é conferido no navegador antes do merge. Marque `[x]` ao terminar.
+
+## Regras para todas as fases
+
+- Teste antes da correção: primeiro um teste que reproduz o bug, depois o conserto. Tabela nova ganha teste que cita a página do livro.
+- Nada de texto literal dos livros: só nomes, números e páginas. Página impressa = PDF − 2 no LB2 e no LB3.
+- Solo Dragon diverge do LB2 de propósito: não "corrigir para o livro" sem perguntar.
+- Mudança no mapa ou na exportação: conferir no Foundry v14 (compatível v12 a v14, sem passo no servidor) e no .dd2vtt.
+- `flutter analyze` e `flutter test` limpos em todo commit.
+
+## Fase 0: rede de segurança (1 PR, P)
+
+Prepara o terreno para as refatorações não mudarem nada sem querer.
+
+- [x] CI: fixar `flutter-version: '3.38.9'` nos dois workflows e adicionar `workflow_dispatch` ao da main (só publica a partir da main).
+- [x] Teste de "foto" do mapa: uma semente fixa gera sempre o mesmo `MapaMasmorra` (salas, portas, corredores). Mudança no gerador passa a ser deliberada, porque os Salvos refazem o mapa pela semente.
+- [x] Teste de cobertura da A1.1: cada coluna do `MagicItemResolver` cobre 1 a 100 sem buraco nem sobreposição.
+- [x] Testes de "foto" de todos os geradores (Masmorras, Encontros, Ermos, Cidades e Solo), pelo Markdown exportado, em `test/fotos` (pré-requisito das Fases 3 e 4).
+- [x] Tirar `archive` do `pubspec.yaml`. O `image` fica, sem import, só para travar a versão abaixo de 4.11, que quebra com o `archive` que o `pdf` exige.
+- [x] Reescrever `test/README.md` com a estrutura atual.
+
+## Fase 1: dados do usuário (1 PR, M)
+
+Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
+
+- [ ] `salvos_service.dart` `importar`: normalizar o registro guardado (`fromJson` → `toJson`) antes de comparar. Hoje restaurar o próprio backup duplica itens antigos com "(do arquivo)".
+- [ ] `exportarTudo`: levar também os registros que não abrem (chave `brutos`) e mostrar "N itens não puderam ser lidos" na tela de Salvos.
+- [ ] `ItemSalvo.fromJson`: `secao` desconhecida não vira `masmorras`; registro com `v` maior que o atual não é reescrito como v1 (fica só leitura ou é recusado com aviso).
+- [ ] `salvar`: id sem colisão no mesmo milissegundo (contador).
+- [ ] `SessaoService`: versão de formato por chave, e o dado que não abre fica guardado em `"$chave.anterior"` em vez de ser sobrescrito.
+- [ ] `dungeon_page.dart:74`: sessão ilegível não gera masmorra nova por cima.
+- [ ] `gravar` com espera de 300 ms por chave (hoje grava a masmorra inteira a cada `setState`).
+- [ ] `main.dart:14`: abrir as caixas de Salvos e de Sessão em `try` separados.
+
+## Fase 2: estado das telas (2 PRs, M)
+
+**2a: layout e foco**
+- [ ] `main_page.dart:65`: estrutura fixa (ou `KeyedSubtree` com `GlobalKey`) para a troca em 1000 px não recriar as seções.
+- [ ] Mesmo conserto nas trocas em 900 px: `dungeon_page.dart:452`, `solo_dragon_page.dart:158`, `covil_page.dart:236`, `encounters_page.dart:186`, `ermos_page.dart:382`.
+- [ ] `pagina.dart:41`: sempre o mesmo `Column`, com o rodapé opcional.
+- [ ] `relogio.dart:390`: `FocusNode` por seção e `requestFocus()` ao trocar de seção (atalhos T, D e Ctrl+Z).
+- [ ] Teste de widget: girar de 1200 para 900 px mantém o `State` e o texto em edição.
+
+**2b: rotas, mapa e diálogos**
+- [ ] `painel_mapa.dart:89`: guardar mapa, título e texto das salas antes do `await`; desativar "Outro traçado" e "Nova masmorra" enquanto baixa; indicador de progresso.
+- [ ] `painel_mapa.dart:136`: `try/catch` no `Clipboard.setData` com aviso.
+- [ ] `salvos_page.dart:62`: descartar o controlador só depois de o diálogo fechar.
+- [ ] Rotas com endereço para as telas de cima (`/salvos/<id>`, `/ermos/covil`) nas `pages` do `Navigator`, para o voltar funcionar sem histórico (PWA, link direto).
+- [ ] Covil dos Ermos grava sessão como a Masmorra (relógio, sala atual, traçado).
+- [ ] `mapa_masmorra.dart:403`: o corredor de recurso passa por `corredorLivre`; teste com 100 salas e várias sementes, nenhum chão de sala encosta em corredor alheio fora das portas.
+
+## Fase 3: dados e fórmulas num lugar só (1 PR, M)
+
+Vem antes do conteúdo novo, que vai usar tudo isto.
+
+- [ ] `Formula.parse()` em `utils`, com uma tabela de testes, substituindo os sete leitores: `DiceRoll.fromNotation`, `EncounterGenerationService.rollExpression`, `RoladorUrbano._totalQuantidade`, `_calculateDiceFormulas`, `TreasureResolver._dicePattern`, `RoomSizeCalculator._parseSizeFormula`, `SoloDragonService.rollDice/resolveDiceInText`.
+- [ ] `EncounterGenerationService._roll` passa por `rollDice` (hoje o dado fixo não controla as A13 dentro da Masmorra).
+- [ ] Solo Dragon recebe um `DiceRoller` em vez do próprio `Random`; `withSeed` deixa de usar duas sequências iguais.
+- [ ] `GemResolver.sortear(roller)` usado também pelo Solo (hoje repete a lógica).
+- [ ] Apagar `rollStatic`, `rollFormula`, `rollMultiple`, os métodos sem uso do `TableManager`, `getRoomTableInfo` e `getDungeonTableInfo`.
+
+## Fase 4: Ermos em pedaços (um PR por seção do guia, M cada)
+
+`exploration_service.dart` tem 4955 linhas. Fatia por fatia, com os testes de "foto" da Fase 0 garantindo saída idêntica.
+
+- [ ] Uma classe por seção do Guia Ermos, cada uma recebendo `DiceRoller`: Ancestral (4.4–4.12), Covis (4.13–4.24), Rios/Estradas/Ilhas, Castelos e Fortes (4.30–4.32), Templos e Santuários, Perigos naturais, Civilização, Guardiões. `ExplorationService` fica como fachada até a tela migrar.
+- [ ] Tabelas viram listas `const` indexadas pela rolagem; rolagem fora da faixa dá erro (hoje 119 `default:` devolvem a linha 1 em silêncio).
+- [ ] Juntar `ancestral_basic.dart` e `ancestral_detailed.dart`; apagar os `generateDetailed*` só usados em teste, `generateAncestralDiscovery` e `continueRiverOrRoad`.
+- [ ] `_relicText` e `:3045` param de cortar a descrição com `substring`; `GuardianType` pelo índice e não pelo texto.
+- [ ] Renomear as classes `Object`, `Dungeon` e `Trap` de `models/exploration.dart`.
+- [ ] Juntar os testes que se sobrepõem (ninho/acampamento/tribo em 3 arquivos, caverna em 4, toca em 2).
+- [ ] Renomear `DungeonGeneratorRefactored`.
+
+## Fase 5: conteúdo de alto valor (4 PRs)
+
+**5a: tesouro e XP do monstro (M)**
+- [ ] Tipos de tesouro A a O (LB1 Tabela 9.5, p.154–155; repetida no LB3 p.228–229), resolvidos pelo `TreasureResolver`.
+- [ ] XP por DV e habilidades especiais (LB1 Tabela 9.4, p.150), inclusive acima de 10 DV e personagens do Mestre.
+- [ ] Índice `monstros_lb3.dart` ganha tipo de tesouro, DV e número de habilidades especiais de cada criatura (extração mecânica de ~200 fichas: candidata ao LLM local, conferida por amostragem e por teste).
+- [ ] Encontros, Masmorra (ocupantes e líder), Ermos (covis) e Solo mostram tesouro e XP do encontro.
+
+**5b: um dia nos Ermos (M)**
+- [ ] Clima do dia (Ermos Tabelas 1.1–1.3, p.12–14): 2d6 por clima, estação e tempo de ontem, com temperatura e a variação opcional de 2d10. O tempo de ontem fica na sessão.
+- [ ] Clima ligado ao redutor de navegação (hoje interruptor manual) e às notas de combate no clima (p.41).
+- [ ] Roupas, temperatura e hipo/hipertermia (Tabela 1.4, p.16–17).
+- [ ] Forragear, caçar, pescar e procurar água (Tabelas 2.7–2.10, p.33–36) gastando ponto de jornada; privação (p.37).
+- [ ] "Acampar" rola a ocorrência da noite pelo tipo de acampamento (Tabela 2.5, p.27).
+- [ ] Vegetação e solo do Hex (Tabela 4.2A, p.48).
+
+**5c: tabelas rápidas (M)**
+- [ ] NPC completo: nome, personalidade, aparência e histórico (LB2 Tabelas 4.1–4.3, p.38–41; LB1 p.52–54). Completa o NPC urbano e serve de NPC avulso.
+- [ ] Acertos críticos (LB2 Tabela 7.3, p.98).
+- [ ] Pano de fundo de viagem (LB2 Tabela 9.16, p.142).
+- [ ] Fuga e perseguição (LB2 Tabela 6.16, p.85).
+- [ ] Equipamento em tesouros (LB1 Tabela 9.6, p.156).
+- [ ] Funil com ajudantes (LB2 Tabelas A3.1–A3.3, p.149–150).
+- [ ] Eventos de batalha (LB2 Tabela 7.2, p.95).
+
+**5d: a cidade que funciona (L)**
+- [ ] Comércio: disponibilidade, preço pelo tamanho do grupo urbano, indisponibilidade e desabastecimento (Urbana Tabelas 2.2–2.4, p.23–26), ligados à cidade gerada.
+- [ ] Impostos e taxas (p.26–29).
+- [ ] Taverna completa: categoria, cardápio, hospedagem, informações e rinhas (Tabelas 2.5, 2.6, 2.8, 2.9, p.30–37), junto do quadro de avisos.
+- [ ] Lei e crime: reação da guarda, julgamento, pena e fugitivos (Tabelas 2.11–2.12, p.42–46; LB2 Tabela 6.14, p.83).
+
+## Fase 6: entrega web e uso na mesa (2 PRs)
+
+**6a: carregar rápido e funcionar sem rede (M)**
+- [ ] Subset latino das 7 fontes Alegreya (2,1 MB → ~30 KB cada).
+- [ ] `pdf` e `printing` com `deferred as`; separar `nomeArquivo` e o Markdown de `exportacao.dart`.
+- [ ] Build com `--no-web-resources-cdn` (CanvasKit no próprio site, guardado pelo service worker); medir `--wasm`.
+- [ ] `web/robots.txt`, `sitemap.xml` com as 6 seções, `<noscript>`, `og:locale`.
+- [ ] `manifest.json`: `id`, `lang`, `scope`, `shortcuts` para as seções, `screenshots`.
+- [ ] Cabeçalhos `nosniff` e `Referrer-Policy` no `firebase.json`.
+
+**6b: celular e acessibilidade (M)**
+- [ ] Navegação embaixo no celular, marca escondida abaixo de 600 px, capa recolhida depois da primeira geração.
+- [ ] Painel do mapa: instruções num bloco recolhível, os 5 botões num menu "Baixar", salas maiores para tocar.
+- [ ] "Baixar PDF" com `Printing.sharePdf` (Safari iOS e PWA); `navigator.share` quando houver.
+- [ ] `Semantics(selected:, button:)` na navegação; alvo de toque de 48 px.
+- [ ] Apagar `action_button.dart`, `responsive_layout.dart` e `custom_text_field.dart`.
+- [ ] Separar os cartões de `dungeon_page.dart` e `ermos_achados.dart` em widgets próprios.
+
+## Fase 7: subsistemas e nicho (um PR cada, quando der vontade)
+
+- [ ] Itens mágicos completos do LB2, com espadas inteligentes (Tabelas 8.2–8.11, p.104–123). L
+- [ ] Marcos urbanos e rejornada (Urbana p.80–87). L
+- [ ] Perigos urbanos (Urbana apêndice A, p.102–107). M
+- [ ] Telhados: regras de trajeto (Urbana p.47 e p.100). P
+- [ ] Urbancrawl sobre as galerias e telhados que já existem (Urbana p.96–101). L
+- [ ] Facções: reação e turno de facções (Urbana p.38–41). L
+- [ ] Brigas de taverna (Urbana p.73–76). M
+- [ ] Perseguições urbanas (Urbana Tabela 3.2, p.68–71). M
+- [ ] Testando Status (Urbana p.11). P
+- [ ] Especializações de monstros (LB3 apêndice X, p.202–205). M
+- [ ] Seletor de monstro por DV, habitat ou conceito (LB3 apêndice XIV, p.220–227). M
+- [ ] Seguidores por classe (LB2 Tabelas 6.4–6.11, p.62–69). M
+- [ ] Domínios e Modo/Turno de Legado (LB2 Tabelas 9.9–9.14, p.133–139). L
+- [ ] Reinos, assentamentos e distritos comerciais (LB2 Tabelas 9.17–9.19, p.143–145). P–M
+- [ ] Ventos e viagem por água (LB2 Tabelas 6.13 e 5.11). M
+- [ ] Animais em viagem (Ermos Tabela 2.6, p.29–31). P
+- [ ] Luz natural e horizonte (Ermos Tabela 2.4, p.25). P
+- [ ] Doenças e venenos (LB2 p.99). P
+- [ ] Contratar ajudantes e lealdade diária (LB1 p.77–78). P
+
+## Decisões em aberto
+
+- Onde ficam as tabelas rápidas da 5c: seção nova ("Mesa") ou espalhadas nas seções que já existem.
+- Navegação embaixo no celular (6b) muda o visual de todas as seções.
+- Língua dos arquivos novos e dos renomeados na Fase 4 (português, como `salvos_service` e `jornada_ermos`, ou inglês).
+- Mapas salvos antes de uma mudança no gerador: guardar a versão do gerador ou aceitar que o traçado mude.

@@ -136,7 +136,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [ ] Brigas de taverna (Urbana p.73–76). M
 - [ ] Perseguições urbanas (Urbana Tabela 3.2, p.68–71). M
 - [ ] Testando Status (Urbana p.11). P
-- [ ] Especializações de monstros (LB3 apêndice X, p.202–205). M
+- [x] Especializações de monstros (LB3 apêndice X, p.202–205). M *Feito: cartão "Especialização de monstro" na seção Encontros (`encounters/cartoes_de_monstros.dart`, gerador em `services/monstros/especializacoes.dart`). Entra só o DV; o resto da ficha aparece como modificadores. A contagem de habilidades usa os DV já especializados; o XP conta Veneno, Encantar, Abraçar o Caos e Magia como especiais. "Ataques 2" do Brutal vem só com o nome no livro; o cartão sugere ler como dois ataques. O apêndice acaba na p.204.*
 - [ ] Seletor de monstro por DV, habitat ou conceito (LB3 apêndice XIV, p.220–227). M
 - [ ] Seguidores por classe (LB2 Tabelas 6.4–6.11, p.62–69). M
 - [ ] Domínios e Modo/Turno de Legado (LB2 Tabelas 9.9–9.14, p.133–139). L

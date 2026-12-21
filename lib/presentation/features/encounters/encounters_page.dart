@@ -13,6 +13,7 @@ import '../../shared/widgets/acoes_documento.dart';
 import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import 'cartoes_de_monstros.dart';
 import 'encounters_documento.dart';
 import '../../../utils/texto.dart';
 
@@ -190,6 +191,12 @@ class _EncountersPageState extends State<EncountersPage> {
               const SizedBox(height: 24),
               _listaHistorico(),
             ],
+            const SizedBox(height: 24),
+            const TituloSecao(
+              'Monstros do Livro III',
+              subtitulo: 'Para mudar um monstro ou achar outro.',
+            ),
+            const Grade(children: [CartaoEspecializacao()]),
           ],
         ),
       ),

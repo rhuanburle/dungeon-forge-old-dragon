@@ -11,6 +11,7 @@ import '../../../utils/dice_roller.dart';
 import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import 'cartao_perseguicao.dart';
 import 'cartao_telhados.dart';
 import 'cidade_que_funciona.dart';
 
@@ -253,6 +254,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['rua'],
             documento: (rs) => _documento('Pelas ruas', rs),
           ),
+          const CartaoPerseguicaoUrbana(),
           const CartaoGuarda(),
           const CartaoJulgamento(),
           CartaoGerador(

@@ -42,6 +42,9 @@ void main() {
         'Quadro inteiro',
         'Testar Status',
         'Rolar evento',
+        'Correr uma rodada',
+        'Casa de obstáculo',
+        'Nova perseguição',
         'Rolar construção',
         'Reconhecer galeria',
         'Rolar telhado',
@@ -142,6 +145,21 @@ void main() {
     expect(find.byTooltip('Mais com sobrecarga'), findsOneWidget);
     await _tocar(tester, 'Atravessar');
     expect(find.textContaining('Não ladrão 1, 1 em 1d6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('perseguição: o obstáculo vale para a próxima rodada', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    await _tocar(tester, 'Correr uma rodada');
+    expect(find.text('Rodada 1'), findsOneWidget);
+    await _tocar(tester, 'Casa de obstáculo');
+    expect(find.textContaining('Obstáculo nas ruas'), findsOneWidget);
+    await _tocar(tester, 'Correr uma rodada');
+    expect(find.text('Rodada 2'), findsOneWidget);
+    await _tocar(tester, 'Nova perseguição');
+    expect(find.text('Rodada 2'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

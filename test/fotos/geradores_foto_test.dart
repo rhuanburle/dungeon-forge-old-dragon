@@ -12,6 +12,9 @@ import 'package:dungeon_forge/services/encounter_generation_service.dart';
 import 'package:dungeon_forge/services/exploration/jornada_ermos.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/services/solo_dragon/solo_dragon_service.dart';
+import 'package:dungeon_forge/models/ficha.dart';
+import 'package:dungeon_forge/services/urban/lei.dart';
+import 'package:dungeon_forge/services/urban/taverna.dart';
 import 'package:dungeon_forge/services/urban/urban_service.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -242,6 +245,38 @@ void main() {
       );
     });
     conferirFoto('cidades', b.toString());
+  });
+
+  test('A cidade que funciona', () {
+    String texto(Ficha f) => [
+      f.titulo,
+      for (final c in f.campos()) '${c.key}: ${c.value}',
+    ].join('\n');
+
+    final b = StringBuffer();
+    final casos = <String, String Function(DiceRoller)>{
+      for (final tipo in TipoDeTaverna.values)
+        for (final categoria in CategoriaDeTaverna.values)
+          '${tipo.name} ${categoria.name}': (d) => GeradorDeTaverna(
+            d,
+          ).abrir(tipo: tipo, categoria: categoria).map(texto).join('\n'),
+      'rinha': (d) => texto(GeradorDeTaverna(d).rinha()),
+      'guarda': (d) => texto(GeradorDaLei(d).chamar(status: 3)),
+      'suborno': (d) => texto(GeradorDaLei(d).subornar()),
+      'reforços': (d) => texto(GeradorDaLei(d).reforcos()),
+      for (final grau in GrauDoCrime.values) ...{
+        'julgamento ${grau.name}': (d) =>
+            texto(GeradorDaLei(d).julgar(grau: grau, modificador: -1)),
+        'fugitivo ${grau.name}': (d) => texto(GeradorDaLei(d).fugitivo(grau)),
+      },
+      for (final classe in ClasseDoLivroII.values)
+        'pena do Livro II ${classe.name}': (d) =>
+            texto(GeradorDaLei(d).penaDoLivroII(classe)),
+    };
+    casos.forEach((nome, gerar) {
+      b.write('# $nome\n${foto((s) => gerar(dados(s)))}\n');
+    });
+    conferirFoto('cidade_que_funciona', b.toString());
   });
 
   test('Solo Dragon', () {

@@ -350,8 +350,9 @@ class Seletor<T> extends StatelessWidget {
         for (final o in opcoes)
           DropdownMenuItem(value: o, child: Text(nome(o))),
       ],
+      // `is T` deixa passar o nulo quando ele é uma das opções.
       onChanged: (v) {
-        if (v != null) aoMudar(v);
+        if (v is T) aoMudar(v);
       },
     );
   }

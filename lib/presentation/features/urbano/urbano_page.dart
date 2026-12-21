@@ -4,10 +4,12 @@ import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../models/documento.dart';
 import '../../../models/ficha.dart';
+import '../../../services/urban/comercio.dart';
 import '../../../services/urban/urban_service.dart';
 import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import 'cidade_que_funciona.dart';
 
 /// Geradores do Guia de Campanha Urbana, um cartão por tabela.
 class UrbanoPage extends StatefulWidget {
@@ -36,20 +38,27 @@ class _UrbanoPageState extends State<UrbanoPage> {
   bool _perdidos = false;
   StatusDistrito _statusTelhado = StatusDistrito.status3;
 
-  final Map<String, List<ResultadoUrbano>> _resultados = {};
+  final Map<String, List<Ficha>> _resultados = {};
 
-  void _rolar(String chave, List<ResultadoUrbano> Function() gerar) {
+  /// Grupo da última localidade, que o Mercado adota.
+  GrupoUrbano? _grupoDaLocalidade;
+  int _localidades = 0;
+
+  void _rolar(String chave, List<Ficha> Function() gerar) {
     setState(() => _resultados[chave] = gerar());
   }
 
-  List<ResultadoUrbano> _localidade() => [
-    _servico.gerarLocalidade(
+  List<Ficha> _localidade() {
+    final l = _servico.gerarLocalidade(
       tipo: _tipo,
       dadoForaDaFolha: _dadoFora == 0 ? null : _dadoFora,
-    ),
-  ];
+    );
+    _grupoDaLocalidade = GrupoUrbano.doTipo(l.tipo) ?? _grupoDaLocalidade;
+    _localidades++;
+    return [l];
+  }
 
-  List<ResultadoUrbano> _galeria() {
+  List<Ficha> _galeria() {
     final r = _servico.gerarGaleria(
       nivel: _nivel,
       dificuldade: _dificuldade,
@@ -138,6 +147,12 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['npc'],
             documento: (rs) => _documento('Habitante', rs),
           ),
+          CartaoMercado(
+            grupoDaLocalidade: _grupoDaLocalidade,
+            localidades: _localidades,
+          ),
+          const CartaoImpostos(),
+          CartaoTaverna(quadroDeAvisos: _servico.gerarQuadroDeAnuncios),
           CartaoGerador(
             secao: Secao.urbano,
             titulo: 'Rumores e sussurros',
@@ -213,6 +228,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['rua'],
             documento: (rs) => _documento('Pelas ruas', rs),
           ),
+          const CartaoGuarda(),
+          const CartaoJulgamento(),
           CartaoGerador(
             secao: Secao.urbano,
             titulo: 'Construção abandonada',

@@ -1,0 +1,2191 @@
+# taverna rustica
+### semente 1
+Taverna rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Prato do dia, 1d6: 1: pão, queijo e frutas frescas 5 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+### semente 2
+Taverna rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Prato do dia, 1d6: 4: ensopado de vegetais 8 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+### semente 3
+Taverna rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Prato do dia, 1d6: 2: mingau de cereais 5 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+
+## resumos
+semente 1 78410761
+semente 2 0f12eec3
+semente 3 d0702922
+semente 4 78410761
+semente 5 8ad1e28f
+semente 6 d0702922
+semente 7 8ad1e28f
+semente 8 78410761
+semente 9 d0702922
+semente 10 d0702922
+semente 11 db299747
+semente 12 d0702922
+semente 13 d5a3d07c
+semente 14 0f12eec3
+semente 15 d0702922
+semente 16 d0702922
+semente 17 78410761
+semente 18 d5a3d07c
+semente 19 db299747
+semente 20 0f12eec3
+semente 21 0f12eec3
+semente 22 0f12eec3
+semente 23 8ad1e28f
+semente 24 78410761
+semente 25 8ad1e28f
+semente 26 0f12eec3
+semente 27 db299747
+semente 28 0f12eec3
+semente 29 d0702922
+semente 30 78410761
+semente 31 78410761
+semente 32 8ad1e28f
+semente 33 0f12eec3
+semente 34 8ad1e28f
+semente 35 db299747
+semente 36 78410761
+semente 37 d0702922
+semente 38 8ad1e28f
+semente 39 d5a3d07c
+semente 40 0f12eec3
+semente 41 78410761
+semente 42 d0702922
+semente 43 db299747
+semente 44 0f12eec3
+semente 45 78410761
+semente 46 8ad1e28f
+semente 47 db299747
+semente 48 78410761
+semente 49 d5a3d07c
+semente 50 db299747
+
+# taverna padrao
+### semente 1
+Taverna padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Prato do dia, 1d8: 5: torta de vegetais 1 PP
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+### semente 2
+Taverna padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Prato do dia, 1d8: 2: mingau de cereais 8 PC
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+### semente 3
+Taverna padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Prato do dia, 1d8: 8: carne ou ave assada 1 PO
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+
+## resumos
+semente 1 aa64693e
+semente 2 a0e3d702
+semente 3 4df6165d
+semente 4 bde641c3
+semente 5 6cbb1ebb
+semente 6 a0e3d702
+semente 7 aa64693e
+semente 8 aa64693e
+semente 9 c79315a4
+semente 10 4df6165d
+semente 11 bde641c3
+semente 12 a0e3d702
+semente 13 f651f151
+semente 14 4df6165d
+semente 15 f651f151
+semente 16 f651f151
+semente 17 c536928c
+semente 18 4df6165d
+semente 19 aa64693e
+semente 20 c79315a4
+semente 21 c79315a4
+semente 22 f651f151
+semente 23 6cbb1ebb
+semente 24 6cbb1ebb
+semente 25 bde641c3
+semente 26 a0e3d702
+semente 27 aa64693e
+semente 28 f651f151
+semente 29 4df6165d
+semente 30 c536928c
+semente 31 6cbb1ebb
+semente 32 bde641c3
+semente 33 4df6165d
+semente 34 aa64693e
+semente 35 c536928c
+semente 36 6cbb1ebb
+semente 37 a0e3d702
+semente 38 c536928c
+semente 39 f651f151
+semente 40 a0e3d702
+semente 41 c536928c
+semente 42 c79315a4
+semente 43 c536928c
+semente 44 4df6165d
+semente 45 c536928c
+semente 46 bde641c3
+semente 47 c536928c
+semente 48 bde641c3
+semente 49 f651f151
+semente 50 aa64693e
+
+# taverna luxo
+### semente 1
+Taverna de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Cardápio, 1d3+1: 2; 1d6: 4 e 6: torta de peixe ou aves 6 PO, carne ou ave assada 10 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+### semente 2
+Taverna de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Cardápio, 1d3+1: 2; 1d6: 4 e 5: torta de peixe ou aves 6 PO, ensopado de carne 10 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+### semente 3
+Taverna de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Só o salão, com comida, bebida e o quadro de avisos.
+Cardápio, 1d3+1: 3; 1d6: 6, 5 e 4: carne ou ave assada 10 PO, ensopado de carne 10 PO, torta de peixe ou aves 6 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+
+## resumos
+semente 1 a605617a
+semente 2 1f260718
+semente 3 90a59421
+semente 4 deee904f
+semente 5 a048a548
+semente 6 a4d2e0ff
+semente 7 4946726f
+semente 8 adf30e96
+semente 9 b3c62c0f
+semente 10 55e569e1
+semente 11 dfb3e5cb
+semente 12 acdd5ca3
+semente 13 300bf1c4
+semente 14 5d857513
+semente 15 aaaa907d
+semente 16 c28823d6
+semente 17 a605617a
+semente 18 ac047d8e
+semente 19 ef060a49
+semente 20 adf30e96
+semente 21 0e0dcb19
+semente 22 a0a39e94
+semente 23 24d5bf15
+semente 24 0e0dcb19
+semente 25 c27b6060
+semente 26 3c7cbd67
+semente 27 235dd9d7
+semente 28 3c7cbd67
+semente 29 aaaa907d
+semente 30 4a37a725
+semente 31 1ee0c86d
+semente 32 80d1eee4
+semente 33 28c1082a
+semente 34 3f618b9e
+semente 35 06a03e41
+semente 36 867d8183
+semente 37 7f8883ed
+semente 38 2b410aef
+semente 39 5fe1abb5
+semente 40 a605617a
+semente 41 4a37a725
+semente 42 8ee5dcc8
+semente 43 7a2bae0b
+semente 44 1ca5fbc0
+semente 45 adf30e96
+semente 46 e67b287f
+semente 47 c7945ad4
+semente 48 0e2ec182
+semente 49 3ac60d76
+semente 50 67785443
+
+# estalagem rustica
+### semente 1
+Estalagem rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Hospedagem para viajantes.
+Prato do dia, 1d6: 1: pão, queijo e frutas frescas 5 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Baia no estábulo, 5 PC: 2 em 1d6: 4, lotado
+Chão do salão principal, 1 PP: 2 em 1d6: 6, lotado
+Amenidades: Nenhuma
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+### semente 2
+Estalagem rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Hospedagem para viajantes.
+Prato do dia, 1d6: 4: ensopado de vegetais 8 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Baia no estábulo, 5 PC: 2 em 1d6: 4, lotado
+Chão do salão principal, 1 PP: 2 em 1d6: 5, lotado
+Amenidades: Nenhuma
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+### semente 3
+Estalagem rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Hospedagem para viajantes.
+Prato do dia, 1d6: 2: mingau de cereais 5 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Baia no estábulo, 5 PC: 2 em 1d6: 6, lotado
+Chão do salão principal, 1 PP: 2 em 1d6: 5, lotado
+Amenidades: Nenhuma
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+
+## resumos
+semente 1 b30234a5
+semente 2 0321291a
+semente 3 ed42771b
+semente 4 f87706db
+semente 5 0b86a390
+semente 6 cc1cd559
+semente 7 20d2f85a
+semente 8 48b1bb1c
+semente 9 ad0e74a5
+semente 10 08fd6669
+semente 11 e2d4037b
+semente 12 21c736e6
+semente 13 ef003f03
+semente 14 e172e101
+semente 15 00f1da26
+semente 16 0e9617e6
+semente 17 b30234a5
+semente 18 45eed92d
+semente 19 8603185d
+semente 20 82ea805e
+semente 21 e6c48c5a
+semente 22 0d324ac4
+semente 23 4475a0d7
+semente 24 1f02abcb
+semente 25 4b42157d
+semente 26 37e2197d
+semente 27 a63f45f5
+semente 28 b6c59e67
+semente 29 5780da59
+semente 30 07ccc3ce
+semente 31 cda43c37
+semente 32 03d9edb4
+semente 33 35c74287
+semente 34 f8456302
+semente 35 3f56f7ba
+semente 36 238a1f4d
+semente 37 751a7a76
+semente 38 e2662127
+semente 39 6182ee1a
+semente 40 2f78cd3f
+semente 41 7e07bddb
+semente 42 37d6348f
+semente 43 e573ce33
+semente 44 4eb7f0ba
+semente 45 48b1bb1c
+semente 46 d9841ae2
+semente 47 0c2c8b05
+semente 48 42824fff
+semente 49 7846eaae
+semente 50 a95b52c8
+
+# estalagem padrao
+### semente 1
+Estalagem padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Hospedagem para viajantes.
+Prato do dia, 1d8: 5: torta de vegetais 1 PP
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Baia no estábulo, 5 PC: 3 em 1d6: 4, lotado
+Chão do salão principal, 1 PP: 3 em 1d6: 6, lotado
+Quarto compartilhado, 1 PO: 3 em 1d6: 4, lotado
+Quarto privado, 5 PO: 2 em 1d6: 2, 4 vagas (1d6)
+Amenidades: banho coletivo 1 PO e banho privativo 2 PO
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+### semente 2
+Estalagem padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Hospedagem para viajantes.
+Prato do dia, 1d8: 2: mingau de cereais 8 PC
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Baia no estábulo, 5 PC: 3 em 1d6: 4, lotado
+Chão do salão principal, 1 PP: 3 em 1d6: 5, lotado
+Quarto compartilhado, 1 PO: 3 em 1d6: 3, 3 vagas (1d4)
+Quarto privado, 5 PO: 2 em 1d6: 3, lotado
+Amenidades: banho coletivo 1 PO e banho privativo 2 PO
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+### semente 3
+Estalagem padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Hospedagem para viajantes.
+Prato do dia, 1d8: 8: carne ou ave assada 1 PO
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Baia no estábulo, 5 PC: 3 em 1d6: 6, lotado
+Chão do salão principal, 1 PP: 3 em 1d6: 5, lotado
+Quarto compartilhado, 1 PO: 3 em 1d6: 4, lotado
+Quarto privado, 5 PO: 2 em 1d6: 6, lotado
+Amenidades: banho coletivo 1 PO e banho privativo 2 PO
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+
+## resumos
+semente 1 d81d85f5
+semente 2 4b56dce7
+semente 3 62581b0c
+semente 4 d9cdba93
+semente 5 f3a06597
+semente 6 0bc38363
+semente 7 ae9c8643
+semente 8 ea3ec1fd
+semente 9 ae062c07
+semente 10 b749a3fd
+semente 11 0e2a5e0f
+semente 12 ffdaa2f5
+semente 13 a5f336ac
+semente 14 b76ba334
+semente 15 7096ccfe
+semente 16 2170a720
+semente 17 1c44e1a1
+semente 18 b275dda1
+semente 19 fdbb4cb5
+semente 20 2e6c1d3e
+semente 21 92089915
+semente 22 c118a394
+semente 23 d4643954
+semente 24 99b8c496
+semente 25 cc31b175
+semente 26 4f0d50ae
+semente 27 c7d9ae2d
+semente 28 397d0176
+semente 29 6fd99ff2
+semente 30 b3058733
+semente 31 c5b050c3
+semente 32 8f8a8724
+semente 33 ade860c7
+semente 34 1d4fe6a0
+semente 35 4f223e54
+semente 36 ede80537
+semente 37 d4f0129b
+semente 38 b166933b
+semente 39 751f9dce
+semente 40 dcf27307
+semente 41 975f2558
+semente 42 060b27ff
+semente 43 7122b422
+semente 44 a443fc6c
+semente 45 1ac9248d
+semente 46 72566743
+semente 47 7ca2cbeb
+semente 48 65509199
+semente 49 0c25e338
+semente 50 c0c5989c
+
+# estalagem luxo
+### semente 1
+Estalagem de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Hospedagem para viajantes.
+Cardápio, 1d3+1: 2; 1d6: 4 e 6: torta de peixe ou aves 6 PO, carne ou ave assada 10 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Quarto privado, 15 PO: 4 em 1d6: 4, 6 vagas (2d6)
+Amenidades: banho coletivo 3 PO, banho privativo 10 PO e corte de cabelo e barba 5 PO
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+### semente 2
+Estalagem de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Hospedagem para viajantes.
+Cardápio, 1d3+1: 2; 1d6: 4 e 5: torta de peixe ou aves 6 PO, ensopado de carne 10 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Quarto privado, 15 PO: 4 em 1d6: 3, 4 vagas (2d6)
+Amenidades: banho coletivo 3 PO, banho privativo 10 PO e corte de cabelo e barba 5 PO
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+### semente 3
+Estalagem de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Hospedagem para viajantes.
+Cardápio, 1d3+1: 3; 1d6: 6, 5 e 4: carne ou ave assada 10 PO, ensopado de carne 10 PO, torta de peixe ou aves 6 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Hospedagem
+Quarto privado, 15 PO: 4 em 1d6: 6, lotado
+Amenidades: banho coletivo 3 PO, banho privativo 10 PO e corte de cabelo e barba 5 PO
+Como é: O chão do salão vale da hora de fechar até a família acordar. O quarto compartilhado é um cômodo de palha para vários; o privado tem tranca, baú e cama para dois.
+
+## resumos
+semente 1 6a6df29d
+semente 2 b142d206
+semente 3 3e858130
+semente 4 bab7c7d7
+semente 5 99f96264
+semente 6 927d4a1c
+semente 7 effe815f
+semente 8 85cb2583
+semente 9 a277fc3f
+semente 10 bb01e53f
+semente 11 9d5d4453
+semente 12 e9798cd3
+semente 13 4ec17f8e
+semente 14 c9d016e0
+semente 15 8ca2d3ef
+semente 16 5f19a9f1
+semente 17 5d80ea6f
+semente 18 9bf33c31
+semente 19 5da7cd55
+semente 20 27c585b4
+semente 21 55cb81ae
+semente 22 91f239d8
+semente 23 14ae4b24
+semente 24 6770fac3
+semente 25 971c8729
+semente 26 e29e842e
+semente 27 7f2086af
+semente 28 e29e842e
+semente 29 ad14838c
+semente 30 76e62852
+semente 31 e3fdec3c
+semente 32 58d388e6
+semente 33 10551450
+semente 34 63b78e88
+semente 35 7f9c175d
+semente 36 b540bdfa
+semente 37 e2875319
+semente 38 cc7d824e
+semente 39 c9e1b390
+semente 40 5d80ea6f
+semente 41 3cce885b
+semente 42 bfa51336
+semente 43 570fa075
+semente 44 8a2f82c3
+semente 45 286fc63d
+semente 46 f0632a2a
+semente 47 1cd6df4f
+semente 48 5fb3de27
+semente 49 47ad6c11
+semente 50 dcf92b9a
+
+# bordel rustica
+### semente 1
+Bordel rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Prato do dia, 1d6: 1: pão, queijo e frutas frescas 1 PP
+Bebida: aguardente 2 PC e cerveja 1 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 4 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: 350 PO
+Pista para sussurro: não se vende nesta categoria
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 18: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 18 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+### semente 2
+Bordel rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Prato do dia, 1d6: 4: ensopado de vegetais 1 PP e 6 PC
+Bebida: aguardente 2 PC e cerveja 1 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 4 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: 350 PO
+Pista para sussurro: não se vende nesta categoria
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 17: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 17 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+### semente 3
+Bordel rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Prato do dia, 1d6: 2: mingau de cereais 1 PP
+Bebida: aguardente 2 PC e cerveja 1 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 4 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: 350 PO
+Pista para sussurro: não se vende nesta categoria
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 25: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 25 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+
+## resumos
+semente 1 19fd78ce
+semente 2 90928d9f
+semente 3 32b59e6d
+semente 4 e0deb29c
+semente 5 9689b3d7
+semente 6 456edbfd
+semente 7 fc75f355
+semente 8 fb63e1a8
+semente 9 340ec913
+semente 10 456edbfd
+semente 11 165ced9a
+semente 12 c3decf17
+semente 13 67e29ef5
+semente 14 6dededa3
+semente 15 456edbfd
+semente 16 9d51d5a5
+semente 17 47497982
+semente 18 d25dc7d5
+semente 19 0c421ff8
+semente 20 f56e007b
+semente 21 ff00b9f5
+semente 22 aef851b5
+semente 23 500f9ff1
+semente 24 39cea7f0
+semente 25 9689b3d7
+semente 26 6dededa3
+semente 27 c1ef3a14
+semente 28 6dededa3
+semente 29 456edbfd
+semente 30 350df130
+semente 31 8f80e298
+semente 32 63920217
+semente 33 5aad5b77
+semente 34 fc75f355
+semente 35 1310aca0
+semente 36 25e91728
+semente 37 4d48890b
+semente 38 1cad1e25
+semente 39 f26cd5b9
+semente 40 5aad5b77
+semente 41 47497982
+semente 42 7e8b1365
+semente 43 bd7be06e
+semente 44 b0934f4d
+semente 45 fb63e1a8
+semente 46 09d5ef05
+semente 47 41835e4a
+semente 48 350df130
+semente 49 f0aa923f
+semente 50 c7048a50
+
+# bordel padrao
+### semente 1
+Bordel padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Prato do dia, 1d8: 5: torta de vegetais 2 PP
+Bebida: aguardente 4 PC, cerveja 2 PP e licor 1 PO
+Tabaco: fumo para mascar 4 PC e fumo para cachimbo 1 PP
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: 250 PO
+Pista para sussurro: 750 PO
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 18: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 18 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+### semente 2
+Bordel padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Prato do dia, 1d8: 2: mingau de cereais 1 PP e 6 PC
+Bebida: aguardente 4 PC, cerveja 2 PP e licor 1 PO
+Tabaco: fumo para mascar 4 PC e fumo para cachimbo 1 PP
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: 250 PO
+Pista para sussurro: 750 PO
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 17: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 17 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+### semente 3
+Bordel padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Prato do dia, 1d8: 8: carne ou ave assada 2 PO
+Bebida: aguardente 4 PC, cerveja 2 PP e licor 1 PO
+Tabaco: fumo para mascar 4 PC e fumo para cachimbo 1 PP
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: 250 PO
+Pista para sussurro: 750 PO
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 25: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 25 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+
+## resumos
+semente 1 2efeb4d5
+semente 2 b6aaa156
+semente 3 722aa4a0
+semente 4 f8f050b3
+semente 5 859c5c4f
+semente 6 00251d90
+semente 7 0b0c39ab
+semente 8 642bd0eb
+semente 9 57ce5b5b
+semente 10 b0c92838
+semente 11 51b59fb9
+semente 12 bbb35b42
+semente 13 dde4ee86
+semente 14 24713096
+semente 15 f769c798
+semente 16 54592778
+semente 17 6eebb3fd
+semente 18 24713096
+semente 19 18776f6f
+semente 20 5e331193
+semente 21 2cba24ad
+semente 22 54592778
+semente 23 12a4cea9
+semente 24 df22e021
+semente 25 b3beec61
+semente 26 4f4a714e
+semente 27 bf82a40b
+semente 28 0f5c06f6
+semente 29 b0c92838
+semente 30 7755333f
+semente 31 041524cd
+semente 32 6b40eb81
+semente 33 d311eac6
+semente 34 0b0c39ab
+semente 35 fdb1563b
+semente 36 73760c89
+semente 37 426f0ca2
+semente 38 a542d463
+semente 39 ec758576
+semente 40 2715ae3e
+semente 41 6eebb3fd
+semente 42 2cba24ad
+semente 43 d3b9b5d5
+semente 44 b0c92838
+semente 45 fdb1563b
+semente 46 c5d398e7
+semente 47 3075c10d
+semente 48 3bd02b2b
+semente 49 93409d90
+semente 50 f4c1dc13
+
+# bordel luxo
+### semente 1
+Bordel de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Cardápio, 1d3+1: 2; 1d6: 4 e 6: torta de peixe ou aves 12 PO, carne ou ave assada 20 PO e de sobremesa frutas, geleias e mel 6 PO
+Bebida: aguardente 2 PP, cerveja 1 PO, licor 2 PO, vinho 10 PO e vinho élfico 20 PO
+Tabaco: fumo para cachimbo 2 PP e fumo exótico para cachimbo 10 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: não se vende nesta categoria
+Pista para sussurro: 1.000 PO
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 14: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 14 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+### semente 2
+Bordel de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Cardápio, 1d3+1: 2; 1d6: 4 e 5: torta de peixe ou aves 12 PO, ensopado de carne 20 PO e de sobremesa frutas, geleias e mel 6 PO
+Bebida: aguardente 2 PP, cerveja 1 PO, licor 2 PO, vinho 10 PO e vinho élfico 20 PO
+Tabaco: fumo para cachimbo 2 PP e fumo exótico para cachimbo 10 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: não se vende nesta categoria
+Pista para sussurro: 1.000 PO
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 18: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 18 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+### semente 3
+Bordel de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Companhia, discrição e informação comprada.
+Funciona: Das 18h ao amanhecer, com comida e bebida pelo dobro.
+Cardápio, 1d3+1: 3; 1d6: 6, 5 e 4: carne ou ave assada 20 PO, ensopado de carne 20 PO, torta de peixe ou aves 12 PO e de sobremesa frutas, geleias e mel 6 PO
+Bebida: aguardente 2 PP, cerveja 1 PO, licor 2 PO, vinho 10 PO e vinho élfico 20 PO
+Tabaco: fumo para cachimbo 2 PP e fumo exótico para cachimbo 10 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Informação
+Rumor: não se vende nesta categoria
+Pista para sussurro: 1.000 PO
+Regras: O rumor comprado aqui é sempre verdadeiro. Uma compra por aventura, rumor ou pista.
+Espalhar, 2d12+2: 19: Pelo mesmo preço, um rumor ou pista, falso ou não, chega a quem interessa em 19 horas.
+Discrição: Quem se encontra aqui não é visto lá fora, a não ser que alguém compre essa informação.
+
+## resumos
+semente 1 b881be48
+semente 2 b75dc9e4
+semente 3 60a80fd8
+semente 4 b35e7149
+semente 5 b71d93c3
+semente 6 8412676c
+semente 7 08f6d73c
+semente 8 6ef6557e
+semente 9 69ff8856
+semente 10 790c17ba
+semente 11 db9c7655
+semente 12 59aefcec
+semente 13 d9643ecc
+semente 14 51ef3a7f
+semente 15 e89178a0
+semente 16 04a1712f
+semente 17 3330167c
+semente 18 c4b79e3c
+semente 19 23250059
+semente 20 d79f9a66
+semente 21 fa71f015
+semente 22 42adaede
+semente 23 4b3a8f48
+semente 24 e08dc091
+semente 25 279bc327
+semente 26 dca5742b
+semente 27 c4857d9f
+semente 28 14ef7805
+semente 29 738beaba
+semente 30 05f4eb2b
+semente 31 26363461
+semente 32 c74f7749
+semente 33 2333b6f6
+semente 34 9bfb274f
+semente 35 c2ea7071
+semente 36 2f33bb23
+semente 37 fd1de5ec
+semente 38 4431f722
+semente 39 326f1759
+semente 40 3330167c
+semente 41 baeef0bb
+semente 42 509d489f
+semente 43 beaaa09f
+semente 44 979ee768
+semente 45 753ba42e
+semente 46 b9f9824a
+semente 47 cbb51a7c
+semente 48 4bd86066
+semente 49 0b258952
+semente 50 c580f937
+
+# tabula rustica
+### semente 1
+Tábula rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Prato do dia, 1d6: 1: pão, queijo e frutas frescas 5 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 1 PP
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+### semente 2
+Tábula rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Prato do dia, 1d6: 4: ensopado de vegetais 8 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 1 PP
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+### semente 3
+Tábula rústica
+Quem frequenta: Trabalhadores, com serviço simples e barato.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Prato do dia, 1d6: 2: mingau de cereais 5 PC
+Bebida: aguardente 1 PC e cerveja 5 PC
+Tabaco: fumo para mascar 1 PC e fumo para cachimbo 2 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 1 PP
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+
+## resumos
+semente 1 15221def
+semente 2 20d20369
+semente 3 676d3892
+semente 4 15221def
+semente 5 bbcaf8d9
+semente 6 676d3892
+semente 7 bbcaf8d9
+semente 8 15221def
+semente 9 676d3892
+semente 10 676d3892
+semente 11 8b1b6d7d
+semente 12 676d3892
+semente 13 00ea6228
+semente 14 20d20369
+semente 15 676d3892
+semente 16 676d3892
+semente 17 15221def
+semente 18 00ea6228
+semente 19 8b1b6d7d
+semente 20 20d20369
+semente 21 20d20369
+semente 22 20d20369
+semente 23 bbcaf8d9
+semente 24 15221def
+semente 25 bbcaf8d9
+semente 26 20d20369
+semente 27 8b1b6d7d
+semente 28 20d20369
+semente 29 676d3892
+semente 30 15221def
+semente 31 15221def
+semente 32 bbcaf8d9
+semente 33 20d20369
+semente 34 bbcaf8d9
+semente 35 8b1b6d7d
+semente 36 15221def
+semente 37 676d3892
+semente 38 bbcaf8d9
+semente 39 00ea6228
+semente 40 20d20369
+semente 41 15221def
+semente 42 676d3892
+semente 43 8b1b6d7d
+semente 44 20d20369
+semente 45 15221def
+semente 46 bbcaf8d9
+semente 47 8b1b6d7d
+semente 48 15221def
+semente 49 00ea6228
+semente 50 8b1b6d7d
+
+# tabula padrao
+### semente 1
+Tábula padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Prato do dia, 1d8: 5: torta de vegetais 1 PP
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 1 PO
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+### semente 2
+Tábula padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Prato do dia, 1d8: 2: mingau de cereais 8 PC
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 1 PO
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+### semente 3
+Tábula padrão
+Quem frequenta: Trabalhadores com mais dinheiro, comerciantes e artesãos abastados.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Prato do dia, 1d8: 8: carne ou ave assada 1 PO
+Bebida: aguardente 2 PC, cerveja 1 PP e licor 5 PP
+Tabaco: fumo para mascar 2 PC e fumo para cachimbo 5 PC
+Informação: Quadro de avisos com 1d4+1 anúncios úteis. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 1 PO
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+
+## resumos
+semente 1 235a49e1
+semente 2 b876c745
+semente 3 69317668
+semente 4 6183848e
+semente 5 f2118f56
+semente 6 b876c745
+semente 7 235a49e1
+semente 8 235a49e1
+semente 9 0c1d0bf7
+semente 10 69317668
+semente 11 6183848e
+semente 12 b876c745
+semente 13 26c8580c
+semente 14 69317668
+semente 15 26c8580c
+semente 16 26c8580c
+semente 17 bd0497cf
+semente 18 69317668
+semente 19 235a49e1
+semente 20 0c1d0bf7
+semente 21 0c1d0bf7
+semente 22 26c8580c
+semente 23 f2118f56
+semente 24 f2118f56
+semente 25 6183848e
+semente 26 b876c745
+semente 27 235a49e1
+semente 28 26c8580c
+semente 29 69317668
+semente 30 bd0497cf
+semente 31 f2118f56
+semente 32 6183848e
+semente 33 69317668
+semente 34 235a49e1
+semente 35 bd0497cf
+semente 36 f2118f56
+semente 37 b876c745
+semente 38 bd0497cf
+semente 39 26c8580c
+semente 40 b876c745
+semente 41 bd0497cf
+semente 42 0c1d0bf7
+semente 43 bd0497cf
+semente 44 69317668
+semente 45 bd0497cf
+semente 46 6183848e
+semente 47 bd0497cf
+semente 48 6183848e
+semente 49 26c8580c
+semente 50 235a49e1
+
+# tabula luxo
+### semente 1
+Tábula de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Cardápio, 1d3+1: 2; 1d6: 4 e 6: torta de peixe ou aves 6 PO, carne ou ave assada 10 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 10 PO, e há mesas de 500 PO
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+### semente 2
+Tábula de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Cardápio, 1d3+1: 2; 1d6: 4 e 5: torta de peixe ou aves 6 PO, ensopado de carne 10 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 10 PO, e há mesas de 500 PO
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+### semente 3
+Tábula de luxo
+Quem frequenta: Nobres, comerciantes ricos e outros abastados. Só existe em metrópoles.
+Além do salão: Jogos de azar e rinhas, também chamada casa de fortuna.
+Cardápio, 1d3+1: 3; 1d6: 6, 5 e 4: carne ou ave assada 10 PO, ensopado de carne 10 PO, torta de peixe ou aves 6 PO e de sobremesa frutas, geleias e mel 3 PO
+Bebida: aguardente 1 PP, cerveja 5 PP, licor 1 PO, vinho 5 PO e vinho élfico 10 PO
+Tabaco: fumo para cachimbo 1 PP e fumo exótico para cachimbo 5 PO
+Informação: Sem quadro de avisos, que casa de luxo não tem. Cada noite de bebedeira rende 1d4 rumores, verdadeiros e falsos.
+Apostas
+Aposta mínima: 10 PO, e há mesas de 500 PO
+Corsário: Tábua de casas 2 a 12; cada rodada joga 2d6. A casa 7 é do Rei e junta moedas; o 12 leva tudo e encerra o jogo.
+Roda de Orcus: Roleta de 1 a 12 (1d12). Par, ímpar, menor ou maior pagam 1,5 para 1; o vizinho, 3 para 1; o número exato, 12 para 1.
+Rinha: O último de pé vence. Favorito paga 1,5 para 1, azarão 3 para 1.
+Habilidade: Dardos, machadinhas, queda de braço e bebida, com a casa de árbitra por uma taxa.
+
+## resumos
+semente 1 31070de5
+semente 2 2cf0b83b
+semente 3 1631a8e6
+semente 4 8245c494
+semente 5 a2875aeb
+semente 6 3c3e3104
+semente 7 881801f4
+semente 8 573a4b59
+semente 9 9be02ad4
+semente 10 2a341026
+semente 11 f96183a8
+semente 12 b772bef0
+semente 13 5107feaf
+semente 14 c11036a0
+semente 15 b80ca40a
+semente 16 4a628399
+semente 17 31070de5
+semente 18 f0ec36c1
+semente 19 2d833fbe
+semente 20 573a4b59
+semente 21 80ce9c4e
+semente 22 94db803f
+semente 23 9353bc32
+semente 24 80ce9c4e
+semente 25 6fb3be73
+semente 26 c4baed9c
+semente 27 fb1057cc
+semente 28 c4baed9c
+semente 29 b80ca40a
+semente 30 1287c482
+semente 31 cb39553a
+semente 32 01e2af8f
+semente 33 e4d7efd5
+semente 34 75ff9651
+semente 35 730555c6
+semente 36 5f684f90
+semente 37 919eceba
+semente 38 06ad74f4
+semente 39 5191c512
+semente 40 31070de5
+semente 41 1287c482
+semente 42 290b566b
+semente 43 df89af68
+semente 44 fddf9013
+semente 45 573a4b59
+semente 46 19fc3f04
+semente 47 eb86bc7f
+semente 48 bcc72a7d
+semente 49 d7d9eb79
+semente 50 72c28250
+
+# rinha
+### semente 1
+Rurik, Barba de Aço contra Engol, o Gigante
+Rinha, 1d4: 1: Luta desarmada entre lutadores
+Rurik, Barba de Aço, 1d6: 4: DV ½ (3 PV), CA 12, JP 5, MO 7; nocauteia com 1–2 em 1d6
+Engol, o Gigante, 1d6: 6: DV ½ (4 PV), CA 11, JP 5, MO 7; nocauteia com 1–3 em 1d6
+Apostas: Em Engol, o Gigante, o favorito, paga 1,5 para 1; em Rurik, Barba de Aço, o azarão, 3 para 1.
+### semente 2
+Godofredo, Ventre de Ferro contra Vectra, Gago Mortal
+Rinha, 1d4: 2: Luta com armas entre lutadores
+Godofredo, Ventre de Ferro, 1d6: 4: DV ½ (4 PV), CA 11, JP 5, MO 7; machado +2 (1d8)
+Vectra, Gago Mortal, 1d6: 5: DV ½ (3 PV), CA 12, JP 5, MO 7; espada curta +2 (1d8+1)
+Apostas: Em Vectra, Gago Mortal, o favorito, paga 1,5 para 1; em Godofredo, Ventre de Ferro, o azarão, 3 para 1.
+### semente 3
+Cobra constritora contra 2 cães
+Rinha, 1d4: 4: Luta entre animais
+Cobra constritora, 1d6: 6: DV 3 (15 PV), CA 14, JP 17, MO 8; mordida +4 (1d4) que agarra e aperta por 2d4 a cada rodada, até um ataque certeiro soltar
+2 cães, 1d6: 5: DV ½ (4 PV), CA 14, JP 18, MO 8; mordida +1 (1d4)
+Apostas: Em Cobra constritora, o favorito, paga 1,5 para 1; em 2 cães, o azarão, 3 para 1.
+
+## resumos
+semente 1 e3022f93
+semente 2 42956d37
+semente 3 1c018fbc
+semente 4 72f1f4b0
+semente 5 39ca962e
+semente 6 5f20d5dd
+semente 7 2b30d438
+semente 8 f344f7c8
+semente 9 9b05a483
+semente 10 c64b8ea4
+semente 11 4393a7d2
+semente 12 ad844f3e
+semente 13 64b84cd2
+semente 14 f7713cfd
+semente 15 5f20d5dd
+semente 16 018d489c
+semente 17 0a53e164
+semente 18 75996539
+semente 19 39ca962e
+semente 20 161f777c
+semente 21 964e9c5d
+semente 22 683c4ec3
+semente 23 81c71bec
+semente 24 139c1e32
+semente 25 0167d941
+semente 26 3a95df4e
+semente 27 39ca962e
+semente 28 3a95df4e
+semente 29 b46d0a6c
+semente 30 1e62a2d4
+semente 31 a5ccf4ee
+semente 32 f7d1a309
+semente 33 5989c649
+semente 34 a5ccf4ee
+semente 35 762c8cfc
+semente 36 dd39a7e4
+semente 37 5af86c4b
+semente 38 82e688a4
+semente 39 9c7bd98c
+semente 40 b5956007
+semente 41 1e62a2d4
+semente 42 64cef91f
+semente 43 c41eb126
+semente 44 b46d0a6c
+semente 45 27ab583b
+semente 46 1557de0b
+semente 47 8a4d4723
+semente 48 82e688a4
+semente 49 08d608e5
+semente 50 b0378bc4
+
+# guarda
+### semente 1
+A guarda: ameaça
+Socorro, 3 em 1d6: 1: Uma patrulha de 4 soldados (1d3+1) chega em 4 minutos (1d4).
+Reação, 2d6: 6: Ameaça. Voz de prisão; quem se render vai preso.
+Quando é óbvio: Monstro atacando, faca no pescoço, ladrão correndo: a guarda vai direto no culpado, sem teste.
+### semente 2
+A guarda não veio
+Socorro, 3 em 1d6: 4: Ninguém atende ao chamado.
+### semente 3
+A guarda: indiferente
+Socorro, 3 em 1d6: 2: Uma patrulha de 3 soldados (1d3+1) chega em 4 minutos (1d4).
+Reação, 2d6: 10: Indiferente. Prende só quem ela achar culpado.
+Quando é óbvio: Monstro atacando, faca no pescoço, ladrão correndo: a guarda vai direto no culpado, sem teste.
+
+## resumos
+semente 1 e815d255
+semente 2 5397e04c
+semente 3 ce36f357
+semente 4 c1440b45
+semente 5 1e1c1749
+semente 6 b5ab4f1e
+semente 7 1e1c1749
+semente 8 9237f49c
+semente 9 6cfa5ffc
+semente 10 eaa30c75
+semente 11 c5bc9ddb
+semente 12 fbf4d872
+semente 13 1fbfa4d6
+semente 14 5397e04c
+semente 15 54407137
+semente 16 2343751d
+semente 17 0b5ddbf0
+semente 18 1fbfa4d6
+semente 19 3a35ca27
+semente 20 5397e04c
+semente 21 5397e04c
+semente 22 5397e04c
+semente 23 1e1c1749
+semente 24 ab9bf6ac
+semente 25 1e1c1749
+semente 26 5397e04c
+semente 27 ce291434
+semente 28 5397e04c
+semente 29 01000b29
+semente 30 daf83f8f
+semente 31 05212232
+semente 32 1e1c1749
+semente 33 5397e04c
+semente 34 1e1c1749
+semente 35 3dd8af6f
+semente 36 dc08bdf8
+semente 37 54407137
+semente 38 1e1c1749
+semente 39 1fbfa4d6
+semente 40 5397e04c
+semente 41 14a83c66
+semente 42 55039459
+semente 43 0c84c097
+semente 44 5397e04c
+semente 45 57d01ca9
+semente 46 1e1c1749
+semente 47 9402d7e2
+semente 48 ba5983d2
+semente 49 1fbfa4d6
+semente 50 da0d302a
+
+# suborno
+### semente 1
+Suborno recusado
+Pela culatra, 1–2 em 1d6: 1: A patrulha se enfurece.
+Nova reação, 2d6: 10 -4 = 6: Ameaça. Voz de prisão; quem se render vai preso.
+### semente 2
+Suborno aceito
+Pela culatra, 1–2 em 1d6: 4: Conta como reação 12, Amigável. Defende o grupo e ataca quem ele acusar.
+### semente 3
+Suborno recusado
+Pela culatra, 1–2 em 1d6: 2: A patrulha se enfurece.
+Nova reação, 2d6: 11 -4 = 7: Neutro. Leva todo mundo para a cadeia, na dúvida.
+
+## resumos
+semente 1 f9f5ee77
+semente 2 f7d9d164
+semente 3 efe6b5ef
+semente 4 a3916226
+semente 5 e7797ff5
+semente 6 4fb71439
+semente 7 e7797ff5
+semente 8 d7c334fc
+semente 9 ca0e7de2
+semente 10 4fb71439
+semente 11 bf72e8f3
+semente 12 4fb71439
+semente 13 6ee184e6
+semente 14 f7d9d164
+semente 15 4fb71439
+semente 16 ca0e7de2
+semente 17 f9f5ee77
+semente 18 6ee184e6
+semente 19 bf72e8f3
+semente 20 f7d9d164
+semente 21 f7d9d164
+semente 22 f7d9d164
+semente 23 e7797ff5
+semente 24 46f72321
+semente 25 e7797ff5
+semente 26 f7d9d164
+semente 27 bf72e8f3
+semente 28 f7d9d164
+semente 29 4fb71439
+semente 30 9b1501cd
+semente 31 a92dbe2c
+semente 32 e7797ff5
+semente 33 f7d9d164
+semente 34 e7797ff5
+semente 35 bf72e8f3
+semente 36 f9f5ee77
+semente 37 ca0e7de2
+semente 38 e7797ff5
+semente 39 6ee184e6
+semente 40 f7d9d164
+semente 41 9b1501cd
+semente 42 0315a1bd
+semente 43 bf72e8f3
+semente 44 f7d9d164
+semente 45 d7c334fc
+semente 46 e7797ff5
+semente 47 bf72e8f3
+semente 48 9b1501cd
+semente 49 6ee184e6
+semente 50 bf72e8f3
+
+# reforços
+### semente 1
+Reforços a caminho
+Reforço, 1–3 em 1d6: 1: Outra patrulha chega em 10 rodadas (2d6), e depois outra a cada 6 rodadas (1d6+2).
+### semente 2
+Sem reforços, por ora
+Reforço, 1–3 em 1d6: 4: O barulho ainda não chamou ninguém.
+### semente 3
+Reforços a caminho
+Reforço, 1–3 em 1d6: 2: Outra patrulha chega em 11 rodadas (2d6), e depois outra a cada 6 rodadas (1d6+2).
+
+## resumos
+semente 1 0201246d
+semente 2 5a8e46bc
+semente 3 afffb1d3
+semente 4 6c06e17b
+semente 5 8d8f0713
+semente 6 7041b0cb
+semente 7 8d8f0713
+semente 8 b917af91
+semente 9 10b39160
+semente 10 1fefc981
+semente 11 91b997e0
+semente 12 a7a25500
+semente 13 807bf37e
+semente 14 5a8e46bc
+semente 15 1fefc981
+semente 16 cbf7b019
+semente 17 0201246d
+semente 18 807bf37e
+semente 19 23f51a52
+semente 20 5a8e46bc
+semente 21 5a8e46bc
+semente 22 5a8e46bc
+semente 23 8d8f0713
+semente 24 2571f2fc
+semente 25 8d8f0713
+semente 26 5a8e46bc
+semente 27 674dce2f
+semente 28 5a8e46bc
+semente 29 1fefc981
+semente 30 f3ee5f01
+semente 31 4884078d
+semente 32 8d8f0713
+semente 33 5a8e46bc
+semente 34 8d8f0713
+semente 35 1cba166d
+semente 36 63c520ce
+semente 37 32e22d0f
+semente 38 8d8f0713
+semente 39 807bf37e
+semente 40 5a8e46bc
+semente 41 f3ee5f01
+semente 42 e2a83a01
+semente 43 fd1fdc34
+semente 44 5a8e46bc
+semente 45 d0347607
+semente 46 8d8f0713
+semente 47 7a6bda52
+semente 48 4440464b
+semente 49 807bf37e
+semente 50 29df4681
+
+# julgamento leve
+### semente 1
+Condenado
+Crime: Leve, como bebedeira, briga de mãos nuas, furto ou fraude até 10 PO, desacato, jogo ilegal.
+3 dias, 2d6 -1 por dia: dia 1: 5 -1 = 4, dia ruim, -4 amanhã; dia 2: 10 -5 = 5, dia ruim, -4 amanhã; dia 3: 6 -5 = 1, condenado
+Pena, 2d6: 9 +8 = 17: Édito público, com a primeira proibição que couber ao crime, nesta ordem: conjurar magias, portar armas, frequentar certos lugares, exercer a profissão. Se nenhuma couber, estigma público por 2 dias (1d4+1).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+### semente 2
+Condenado
+Crime: Leve, como bebedeira, briga de mãos nuas, furto ou fraude até 10 PO, desacato, jogo ilegal.
+3 dias, 2d6 -1 por dia: dia 1: 8 -1 = 7, neutro; dia 2: 8 -1 = 7, neutro; dia 3: 4 -1 = 3, condenado
+Pena, 2d6: 12 +8 = 20: Édito público, com a primeira proibição que couber ao crime, nesta ordem: conjurar magias, portar armas, frequentar certos lugares, exercer a profissão. Se nenhuma couber, estigma público por 4 dias (1d4+1).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+### semente 3
+Condenado
+Crime: Leve, como bebedeira, briga de mãos nuas, furto ou fraude até 10 PO, desacato, jogo ilegal.
+5 dias, 2d6 -1 por dia: dia 1: 8 -1 = 7, neutro; dia 2: 9 -1 = 8, neutro; dia 3: 11 -1 = 10, dia bom, +4 amanhã; dia 4: 3 +3 = 6, dia ruim, -4 amanhã; dia 5: 3 -5 = -2, condenado
+Pena, 2d6: 11 +8 = 19: Édito público, com a primeira proibição que couber ao crime, nesta ordem: conjurar magias, portar armas, frequentar certos lugares, exercer a profissão. Se nenhuma couber, estigma público por 2 dias (1d4+1).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+
+## resumos
+semente 1 837b9220
+semente 2 f0dfdf09
+semente 3 8b25ce1f
+semente 4 6e6e8877
+semente 5 2508c15c
+semente 6 6053f729
+semente 7 16fd162c
+semente 8 4a8140df
+semente 9 9a9975d2
+semente 10 915e0168
+semente 11 a8c9f216
+semente 12 7408397a
+semente 13 f4c8feb2
+semente 14 2e971e0a
+semente 15 80bc790e
+semente 16 6ea9ee8f
+semente 17 0b298940
+semente 18 7ffe4f13
+semente 19 adeaffaa
+semente 20 35ed7961
+semente 21 51b695d5
+semente 22 76e86e21
+semente 23 1bc17395
+semente 24 00583acb
+semente 25 d9ab690b
+semente 26 b684e89d
+semente 27 69696b71
+semente 28 a4dd536e
+semente 29 d8f351ba
+semente 30 19f91b06
+semente 31 6ea9ee8f
+semente 32 3d37e6b4
+semente 33 8591d00f
+semente 34 d60038b6
+semente 35 5ff4e715
+semente 36 93cfa14e
+semente 37 8cb3c2b1
+semente 38 97fcab19
+semente 39 a24589f0
+semente 40 99e16e61
+semente 41 a8bff89f
+semente 42 1608f97c
+semente 43 98aa1984
+semente 44 512c09a1
+semente 45 7bff7995
+semente 46 1943b258
+semente 47 9896f990
+semente 48 6ea9ee8f
+semente 49 b89cbafd
+semente 50 99e17137
+
+# fugitivo leve
+### semente 1
+Reconhecido
+Reputação: Infame 2, pelo crime leve (Livro II, p. 58).
+Recompensa: Nenhuma: a reputação ainda é baixa para cartaz.
+Reconhecido, 2 em 1d6: 1: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 4: Os rumores não chegaram a quem caça recompensas.
+### semente 2
+Passou despercebido
+Reputação: Infame 2, pelo crime leve (Livro II, p. 58).
+Recompensa: Nenhuma: a reputação ainda é baixa para cartaz.
+Reconhecido, 2 em 1d6: 4: Ninguém reparou desta vez.
+### semente 3
+Reconhecido
+Reputação: Infame 2, pelo crime leve (Livro II, p. 58).
+Recompensa: Nenhuma: a reputação ainda é baixa para cartaz.
+Reconhecido, 2 em 1d6: 2: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 6: Os rumores não chegaram a quem caça recompensas.
+
+## resumos
+semente 1 6a104539
+semente 2 ae2e24af
+semente 3 f246440c
+semente 4 6a104539
+semente 5 58035db2
+semente 6 f246440c
+semente 7 58035db2
+semente 8 2148600c
+semente 9 40659f0a
+semente 10 0f5185e6
+semente 11 6ef5c754
+semente 12 76891e8b
+semente 13 1a390a0d
+semente 14 ae2e24af
+semente 15 f246440c
+semente 16 7156ad32
+semente 17 6a104539
+semente 18 1a390a0d
+semente 19 6ef5c754
+semente 20 ae2e24af
+semente 21 ae2e24af
+semente 22 ae2e24af
+semente 23 58035db2
+semente 24 d205c1c7
+semente 25 58035db2
+semente 26 ae2e24af
+semente 27 6ef5c754
+semente 28 ae2e24af
+semente 29 f246440c
+semente 30 4107475b
+semente 31 ecdecff2
+semente 32 58035db2
+semente 33 ae2e24af
+semente 34 58035db2
+semente 35 6ef5c754
+semente 36 2148600c
+semente 37 4bf5a140
+semente 38 58035db2
+semente 39 1a390a0d
+semente 40 ae2e24af
+semente 41 afc54955
+semente 42 c49f23b3
+semente 43 6ef5c754
+semente 44 ae2e24af
+semente 45 2148600c
+semente 46 58035db2
+semente 47 6ef5c754
+semente 48 e1f42494
+semente 49 1a390a0d
+semente 50 6ef5c754
+
+# julgamento medio
+### semente 1
+Condenado
+Crime: Médio, como falso testemunho, agressão armada, furto até 100 PO, roubo até 10 PO, sonegação, profanação.
+3 dias, 2d6 -1 por dia: dia 1: 5 -1 = 4, dia ruim, -4 amanhã; dia 2: 10 -5 = 5, dia ruim, -4 amanhã; dia 3: 6 -5 = 1, condenado
+Pena, 2d6: 9 +6 = 15: Édito público, com a primeira proibição que couber ao crime, nesta ordem: conjurar magias, portar armas, frequentar certos lugares, exercer a profissão. Se nenhuma couber, estigma público por 2 dias (1d4+1).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+### semente 2
+Condenado
+Crime: Médio, como falso testemunho, agressão armada, furto até 100 PO, roubo até 10 PO, sonegação, profanação.
+3 dias, 2d6 -1 por dia: dia 1: 8 -1 = 7, neutro; dia 2: 8 -1 = 7, neutro; dia 3: 4 -1 = 3, condenado
+Pena, 2d6: 12 +6 = 18: Édito público, com a primeira proibição que couber ao crime, nesta ordem: conjurar magias, portar armas, frequentar certos lugares, exercer a profissão. Se nenhuma couber, estigma público por 4 dias (1d4+1).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+### semente 3
+Condenado
+Crime: Médio, como falso testemunho, agressão armada, furto até 100 PO, roubo até 10 PO, sonegação, profanação.
+5 dias, 2d6 -1 por dia: dia 1: 8 -1 = 7, neutro; dia 2: 9 -1 = 8, neutro; dia 3: 11 -1 = 10, dia bom, +4 amanhã; dia 4: 3 +3 = 6, dia ruim, -4 amanhã; dia 5: 3 -5 = -2, condenado
+Pena, 2d6: 11 +6 = 17: Édito público, com a primeira proibição que couber ao crime, nesta ordem: conjurar magias, portar armas, frequentar certos lugares, exercer a profissão. Se nenhuma couber, estigma público por 2 dias (1d4+1).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+
+## resumos
+semente 1 fe0de60d
+semente 2 2233c867
+semente 3 f23e4c2e
+semente 4 f27dc3ae
+semente 5 6f8fe7df
+semente 6 51827db9
+semente 7 4a4707d0
+semente 8 511e00d6
+semente 9 87e92f37
+semente 10 f8ff4f93
+semente 11 06755bfa
+semente 12 1514d839
+semente 13 2b917073
+semente 14 2970d8a5
+semente 15 dee1cf5d
+semente 16 8dba6dce
+semente 17 49ca5b0d
+semente 18 ba8b0c72
+semente 19 619c6b6b
+semente 20 190c0320
+semente 21 46156a68
+semente 22 15e389a8
+semente 23 cab80c36
+semente 24 b3149cc6
+semente 25 dc5ce9ae
+semente 26 0de255b4
+semente 27 5064c1d1
+semente 28 21a802b3
+semente 29 f233ed1c
+semente 30 71da9ebf
+semente 31 8dba6dce
+semente 32 19621783
+semente 33 7fffef42
+semente 34 163dbc83
+semente 35 0f662f92
+semente 36 2893dac7
+semente 37 c690240c
+semente 38 804d7d7c
+semente 39 f707af05
+semente 40 094c76c8
+semente 41 bcc5928e
+semente 42 1e2e5601
+semente 43 5fa72f55
+semente 44 2ba2e94f
+semente 45 cd303ff2
+semente 46 430b3a6d
+semente 47 c78d3c8a
+semente 48 8dba6dce
+semente 49 0c223784
+semente 50 36518974
+
+# fugitivo medio
+### semente 1
+Reconhecido
+Reputação: Infame 3, pelo crime médio (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 100 PO.
+Reconhecido, 3 em 1d6: 1: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 4: Os rumores não chegaram a quem caça recompensas.
+### semente 2
+Passou despercebido
+Reputação: Infame 3, pelo crime médio (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 100 PO.
+Reconhecido, 3 em 1d6: 4: Ninguém reparou desta vez.
+### semente 3
+Reconhecido
+Reputação: Infame 3, pelo crime médio (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 100 PO.
+Reconhecido, 3 em 1d6: 2: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 6: Os rumores não chegaram a quem caça recompensas.
+
+## resumos
+semente 1 27531d4b
+semente 2 496af8f7
+semente 3 36896676
+semente 4 27531d4b
+semente 5 9da63d7a
+semente 6 36896676
+semente 7 9da63d7a
+semente 8 975c9fbe
+semente 9 9da14dac
+semente 10 40a6409c
+semente 11 79d070d5
+semente 12 e12b1c4d
+semente 13 c195bc15
+semente 14 496af8f7
+semente 15 36896676
+semente 16 b8c33e74
+semente 17 27531d4b
+semente 18 c195bc15
+semente 19 b97834ac
+semente 20 496af8f7
+semente 21 496af8f7
+semente 22 496af8f7
+semente 23 9da63d7a
+semente 24 68d48665
+semente 25 9da63d7a
+semente 26 496af8f7
+semente 27 b1eacf3a
+semente 28 496af8f7
+semente 29 36896676
+semente 30 f6fb73bd
+semente 31 7d367f28
+semente 32 9da63d7a
+semente 33 496af8f7
+semente 34 9da63d7a
+semente 35 6168fc98
+semente 36 975c9fbe
+semente 37 efcec7d6
+semente 38 9da63d7a
+semente 39 c195bc15
+semente 40 496af8f7
+semente 41 1c3eff87
+semente 42 760c8b35
+semente 43 a7ba946b
+semente 44 496af8f7
+semente 45 975c9fbe
+semente 46 9da63d7a
+semente 47 13221b88
+semente 48 37fef892
+semente 49 c195bc15
+semente 50 58143d9c
+
+# julgamento grave
+### semente 1
+Condenado
+Crime: Grave, como homicídio, mutilação, furto acima de 100 PO, roubo acima de 10 PO, falsificação, culto proibido.
+3 dias, 2d6 -1 por dia: dia 1: 5 -1 = 4, dia ruim, -4 amanhã; dia 2: 10 -5 = 5, dia ruim, -4 amanhã; dia 3: 6 -5 = 1, condenado
+Pena, 2d6: 9 -4 = 5: Degredo, banido para sempre da cidade, do país ou do reino.
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+### semente 2
+Condenado
+Crime: Grave, como homicídio, mutilação, furto acima de 100 PO, roubo acima de 10 PO, falsificação, culto proibido.
+3 dias, 2d6 -1 por dia: dia 1: 8 -1 = 7, neutro; dia 2: 8 -1 = 7, neutro; dia 3: 4 -1 = 3, condenado
+Pena, 2d6: 12 -4 = 8: Prisão por 9 anos (2d6).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+### semente 3
+Condenado
+Crime: Grave, como homicídio, mutilação, furto acima de 100 PO, roubo acima de 10 PO, falsificação, culto proibido.
+5 dias, 2d6 -1 por dia: dia 1: 8 -1 = 7, neutro; dia 2: 9 -1 = 8, neutro; dia 3: 11 -1 = 10, dia bom, +4 amanhã; dia 4: 3 +3 = 6, dia ruim, -4 amanhã; dia 5: 3 -5 = -2, condenado
+Pena, 2d6: 11 -4 = 7: Prisão por 10 anos (2d6).
+Saídas: Apelar ao nobre local. Aventureiros de 3º nível ou mais podem ter a pena trocada por uma missão forçada.
+
+## resumos
+semente 1 455338e5
+semente 2 6d4019dd
+semente 3 a0b55880
+semente 4 69a9da62
+semente 5 7afc9cab
+semente 6 8a66bfbe
+semente 7 0f70b6a5
+semente 8 8ade9bb7
+semente 9 aeaa286b
+semente 10 4f0733bb
+semente 11 cca15ec9
+semente 12 3247029f
+semente 13 6d4a68d2
+semente 14 c601ccb0
+semente 15 cfcb5aa7
+semente 16 164bba98
+semente 17 006a8201
+semente 18 da131cb2
+semente 19 cd7be4d7
+semente 20 afd6fc81
+semente 21 a8db2054
+semente 22 04b0a8f4
+semente 23 af8de8a1
+semente 24 40b6585a
+semente 25 4e768fdb
+semente 26 d395dd8b
+semente 27 f41c13e9
+semente 28 fc8408d5
+semente 29 3f327c38
+semente 30 f4afe111
+semente 31 164bba98
+semente 32 d24ec854
+semente 33 3a143453
+semente 34 cb3b7a3c
+semente 35 dc98db98
+semente 36 74b2fba2
+semente 37 be2663d8
+semente 38 ae4c7d33
+semente 39 2852f85a
+semente 40 a56e914b
+semente 41 d17e9682
+semente 42 564a6b31
+semente 43 46ba3bde
+semente 44 475e582d
+semente 45 65f9b048
+semente 46 6b75f969
+semente 47 64132227
+semente 48 164bba98
+semente 49 2ed5a09d
+semente 50 1dcff0fe
+
+# fugitivo grave
+### semente 1
+Reconhecido
+Reputação: Infame 4, pelo crime grave (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 500 PO.
+Reconhecido, 4 em 1d6: 1: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 4: Os rumores não chegaram a quem caça recompensas.
+### semente 2
+Reconhecido
+Reputação: Infame 4, pelo crime grave (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 500 PO.
+Reconhecido, 4 em 1d6: 4: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 4: Os rumores não chegaram a quem caça recompensas.
+### semente 3
+Reconhecido
+Reputação: Infame 4, pelo crime grave (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 500 PO.
+Reconhecido, 4 em 1d6: 2: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 6: Os rumores não chegaram a quem caça recompensas.
+
+## resumos
+semente 1 24bad29a
+semente 2 3c5a99f7
+semente 3 742cb667
+semente 4 24bad29a
+semente 5 0008ba2f
+semente 6 742cb667
+semente 7 0008ba2f
+semente 8 c267c947
+semente 9 c4fc35e1
+semente 10 4313c797
+semente 11 b1f79384
+semente 12 c86807fc
+semente 13 573b4bb0
+semente 14 ff3e218a
+semente 15 742cb667
+semente 16 62ea11db
+semente 17 24bad29a
+semente 18 573b4bb0
+semente 19 f376823b
+semente 20 71e43fca
+semente 21 5892e2f0
+semente 22 3c5a99f7
+semente 23 0008ba2f
+semente 24 c879ea34
+semente 25 0008ba2f
+semente 26 9708329d
+semente 27 257d7d25
+semente 28 9708329d
+semente 29 742cb667
+semente 30 6c69132e
+semente 31 30e9c117
+semente 32 0008ba2f
+semente 33 9708329d
+semente 34 0008ba2f
+semente 35 1099c1c7
+semente 36 c267c947
+semente 37 37d55f0b
+semente 38 0008ba2f
+semente 39 573b4bb0
+semente 40 3c5a99f7
+semente 41 c09fdba8
+semente 42 ee2797fe
+semente 43 c0b05002
+semente 44 9708329d
+semente 45 c267c947
+semente 46 0008ba2f
+semente 47 b9f2ec11
+semente 48 759249a1
+semente 49 573b4bb0
+semente 50 c04f8cb5
+
+# julgamento especial
+### semente 1
+Condenado
+Crime: Especial, como atentado ao governo, motim, deserção em guerra, espionagem.
+Julgamento: Crime especial termina sempre em condenação.
+Pena, 2d6: 5 -6 = -1: Morte, empalado (1d6: 6).
+### semente 2
+Condenado
+Crime: Especial, como atentado ao governo, motim, deserção em guerra, espionagem.
+Julgamento: Crime especial termina sempre em condenação.
+Pena, 2d6: 8 -6 = 2: Morte, na fogueira (1d6: 5).
+### semente 3
+Condenado
+Crime: Especial, como atentado ao governo, motim, deserção em guerra, espionagem.
+Julgamento: Crime especial termina sempre em condenação.
+Pena, 2d6: 8 -6 = 2: Morte, na fogueira (1d6: 5).
+
+## resumos
+semente 1 432a722b
+semente 2 e3b9c361
+semente 3 e3b9c361
+semente 4 d93e0fe9
+semente 5 537b10b2
+semente 6 1b5a108d
+semente 7 11eddff3
+semente 8 f2ec8286
+semente 9 d93e0fe9
+semente 10 cf16998d
+semente 11 f40dc1f4
+semente 12 a97c1226
+semente 13 11eddff3
+semente 14 432a722b
+semente 15 1b5a108d
+semente 16 f78db83f
+semente 17 432a722b
+semente 18 4c067bb5
+semente 19 f6cea5bd
+semente 20 8e708448
+semente 21 bfb8c567
+semente 22 335e4f08
+semente 23 1b5a108d
+semente 24 3d0d6078
+semente 25 537b10b2
+semente 26 4c067bb5
+semente 27 cf16998d
+semente 28 4c067bb5
+semente 29 1b5a108d
+semente 30 f6cea5bd
+semente 31 3af0a2e3
+semente 32 11eddff3
+semente 33 4c067bb5
+semente 34 0533bb9c
+semente 35 60c71a35
+semente 36 4410ffc1
+semente 37 073d7780
+semente 38 0f514207
+semente 39 0f514207
+semente 40 c22fcf26
+semente 41 f6cea5bd
+semente 42 3af0a2e3
+semente 43 073d7780
+semente 44 4c067bb5
+semente 45 f2ec8286
+semente 46 4c067bb5
+semente 47 335e4f08
+semente 48 bc72ed9c
+semente 49 11eddff3
+semente 50 a97c1226
+
+# fugitivo especial
+### semente 1
+Reconhecido
+Reputação: Infame 5, pelo crime especial (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 1000 PO, vivo ou morto.
+Reconhecido, 5 em 1d6: 1: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 4: Os rumores não chegaram a quem caça recompensas.
+### semente 2
+Reconhecido
+Reputação: Infame 5, pelo crime especial (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 1000 PO, vivo ou morto.
+Reconhecido, 5 em 1d6: 4: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 4: Os rumores não chegaram a quem caça recompensas.
+### semente 3
+Reconhecido
+Reputação: Infame 5, pelo crime especial (Livro II, p. 58).
+Recompensa: Cartaz de procura-se: 1000 PO, vivo ou morto.
+Reconhecido, 5 em 1d6: 2: Alguém da cidade reconheceu e espalhou rumores.
+Caçadores, 1–3 em 1d6: 6: Os rumores não chegaram a quem caça recompensas.
+
+## resumos
+semente 1 9dc6db80
+semente 2 2d2ab995
+semente 3 636bd785
+semente 4 9dc6db80
+semente 5 bed87343
+semente 6 636bd785
+semente 7 2f519136
+semente 8 9cdf044d
+semente 9 6d616c9f
+semente 10 ddc15a01
+semente 11 c40d7616
+semente 12 800c4a3a
+semente 13 f81e4318
+semente 14 e5b80448
+semente 15 636bd785
+semente 16 ce4ffd71
+semente 17 9dc6db80
+semente 18 f81e4318
+semente 19 5dcf2c85
+semente 20 aade2d48
+semente 21 a4ed505a
+semente 22 2d2ab995
+semente 23 b51f180d
+semente 24 c5a4f5e6
+semente 25 ac9d1010
+semente 26 479215ef
+semente 27 74812a8b
+semente 28 479215ef
+semente 29 636bd785
+semente 30 f28f591c
+semente 31 7b4c8701
+semente 32 2f519136
+semente 33 479215ef
+semente 34 17237b5b
+semente 35 ea10e6b9
+semente 36 9cdf044d
+semente 37 0d12da65
+semente 38 bdd40e68
+semente 39 f81e4318
+semente 40 2d2ab995
+semente 41 f492c7ce
+semente 42 c90c55ac
+semente 43 fd7e2258
+semente 44 479215ef
+semente 45 9cdf044d
+semente 46 7f637299
+semente 47 206d7683
+semente 48 571205c3
+semente 49 f81e4318
+semente 50 fb3158c7
+
+# pena do Livro II simples
+### semente 1
+Pena pelo Livro II
+Crime simples, 1d4: 1: Reprimenda pública.
+### semente 2
+Pena pelo Livro II
+Crime simples, 1d4: 2: Multa de 4 PO (1d6).
+### semente 3
+Pena pelo Livro II
+Crime simples, 1d4: 4: 6 dias de prisão (1d6) e 70 PO de multa (1d10 × 10).
+
+## resumos
+semente 1 9551f37f
+semente 2 ff028367
+semente 3 fdec1f6e
+semente 4 73c72321
+semente 5 9551f37f
+semente 6 c6ce7c09
+semente 7 9551f37f
+semente 8 9551f37f
+semente 9 9c29ec34
+semente 10 1d2887ce
+semente 11 94ce4937
+semente 12 28c53690
+semente 13 442bff2a
+semente 14 d5de814d
+semente 15 c6ce7c09
+semente 16 de03230e
+semente 17 94ce4937
+semente 18 12a9be82
+semente 19 9551f37f
+semente 20 7209de0e
+semente 21 232643cd
+semente 22 ff028367
+semente 23 9551f37f
+semente 24 9551f37f
+semente 25 86f25266
+semente 26 c6ce7c09
+semente 27 9551f37f
+semente 28 c6ce7c09
+semente 29 8ed6958b
+semente 30 9e16cad4
+semente 31 9551f37f
+semente 32 94ce4937
+semente 33 7a3af539
+semente 34 9551f37f
+semente 35 94ce4937
+semente 36 9551f37f
+semente 37 3fa6191d
+semente 38 94ce4937
+semente 39 de03230e
+semente 40 ff028367
+semente 41 9e16cad4
+semente 42 232643cd
+semente 43 9e16cad4
+semente 44 8ed6958b
+semente 45 9e16cad4
+semente 46 86f25266
+semente 47 9e16cad4
+semente 48 73c72321
+semente 49 442bff2a
+semente 50 9551f37f
+
+# pena do Livro II medio
+### semente 1
+Pena pelo Livro II
+Crime médio, 1d6: 1: Reprimenda pública.
+### semente 2
+Pena pelo Livro II
+Crime médio, 1d6: 4: 4 dias de prisão (1d6) e 10 PO de multa (1d10 × 10).
+### semente 3
+Pena pelo Livro II
+Crime médio, 1d6: 2: Multa de 6 PO (1d6).
+
+## resumos
+semente 1 9d990214
+semente 2 fe0f1633
+semente 3 4606bb48
+semente 4 9d990214
+semente 5 33ba0644
+semente 6 4606bb48
+semente 7 0aaa605d
+semente 8 9d990214
+semente 9 2a0bcce1
+semente 10 e29a3584
+semente 11 e400eb1c
+semente 12 2a0bcce1
+semente 13 cbc3802a
+semente 14 68a7d3fe
+semente 15 4606bb48
+semente 16 781bd7df
+semente 17 9d990214
+semente 18 95a1c438
+semente 19 0f603c9d
+semente 20 283e805f
+semente 21 c67f5d94
+semente 22 5e57813b
+semente 23 4071ea41
+semente 24 9d990214
+semente 25 33ba0644
+semente 26 e86d2fa5
+semente 27 0f603c9d
+semente 28 c4d6da2d
+semente 29 4606bb48
+semente 30 9d990214
+semente 31 9d990214
+semente 32 2541d373
+semente 33 bd7f6160
+semente 34 86db59b7
+semente 35 e400eb1c
+semente 36 9d990214
+semente 37 e29a3584
+semente 38 2541d373
+semente 39 11f3a2ba
+semente 40 9dac2d5e
+semente 41 9d990214
+semente 42 781bd7df
+semente 43 7059675f
+semente 44 b5e06492
+semente 45 9d990214
+semente 46 92fe4f9a
+semente 47 7059675f
+semente 48 9d990214
+semente 49 95a1c438
+semente 50 e400eb1c
+
+# pena do Livro II grave
+### semente 1
+Pena pelo Livro II
+Crime grave, 1d6+4: 1+4 = 5: 10 semanas de prisão (2d6).
+### semente 2
+Pena pelo Livro II
+Crime grave, 1d6+4: 4+4 = 8: Banimento perpétuo.
+### semente 3
+Pena pelo Livro II
+Crime grave, 1d6+4: 2+4 = 6: 15 meses de prisão (3d6).
+
+## resumos
+semente 1 cc2d0104
+semente 2 0586c3fc
+semente 3 408a173d
+semente 4 88053235
+semente 5 d0b4762d
+semente 6 2a39acbe
+semente 7 d0b4762d
+semente 8 6371b777
+semente 9 1a2bd5a3
+semente 10 fa426f20
+semente 11 3b9e9913
+semente 12 f110eb39
+semente 13 6e520ecc
+semente 14 0586c3fc
+semente 15 fa426f20
+semente 16 3b693c2b
+semente 17 cc2d0104
+semente 18 6e520ecc
+semente 19 73fc3afe
+semente 20 0586c3fc
+semente 21 0586c3fc
+semente 22 0586c3fc
+semente 23 d0b4762d
+semente 24 7579655b
+semente 25 d0b4762d
+semente 26 0586c3fc
+semente 27 73fc3afe
+semente 28 0586c3fc
+semente 29 fa426f20
+semente 30 2d282949
+semente 31 da12cc6c
+semente 32 d0b4762d
+semente 33 0586c3fc
+semente 34 d0b4762d
+semente 35 2d88b405
+semente 36 cc2d0104
+semente 37 2a39acbe
+semente 38 d0b4762d
+semente 39 6e520ecc
+semente 40 0586c3fc
+semente 41 2d282949
+semente 42 fb65fee7
+semente 43 73fc3afe
+semente 44 0586c3fc
+semente 45 6371b777
+semente 46 d0b4762d
+semente 47 42d85082
+semente 48 2d282949
+semente 49 6e520ecc
+semente 50 2d88b405
+
+# pena do Livro II gravissimo
+### semente 1
+Pena pelo Livro II
+Crime gravíssimo, 1d6+6: 1+6 = 7: Banimento por 8 anos (1d6+4).
+### semente 2
+Pena pelo Livro II
+Crime gravíssimo, 1d6+6: 4+6 = 10: Execução pública.
+### semente 3
+Pena pelo Livro II
+Crime gravíssimo, 1d6+6: 2+6 = 8: Banimento perpétuo.
+
+## resumos
+semente 1 b1d085d0
+semente 2 3a834de1
+semente 3 afebc93f
+semente 4 b1d085d0
+semente 5 6e9068e7
+semente 6 afebc93f
+semente 7 6e9068e7
+semente 8 10296c11
+semente 9 afebc93f
+semente 10 afebc93f
+semente 11 e53910b0
+semente 12 afebc93f
+semente 13 ad43ee31
+semente 14 3a834de1
+semente 15 afebc93f
+semente 16 afebc93f
+semente 17 b1d085d0
+semente 18 ad43ee31
+semente 19 e53910b0
+semente 20 3a834de1
+semente 21 3a834de1
+semente 22 3a834de1
+semente 23 6e9068e7
+semente 24 581ecced
+semente 25 6e9068e7
+semente 26 3a834de1
+semente 27 e53910b0
+semente 28 3a834de1
+semente 29 afebc93f
+semente 30 e4320907
+semente 31 1125d506
+semente 32 6e9068e7
+semente 33 3a834de1
+semente 34 6e9068e7
+semente 35 e53910b0
+semente 36 10296c11
+semente 37 afebc93f
+semente 38 6e9068e7
+semente 39 ad43ee31
+semente 40 3a834de1
+semente 41 e4320907
+semente 42 afebc93f
+semente 43 e53910b0
+semente 44 3a834de1
+semente 45 10296c11
+semente 46 6e9068e7
+semente 47 e53910b0
+semente 48 1125d506
+semente 49 ad43ee31
+semente 50 e53910b0
+

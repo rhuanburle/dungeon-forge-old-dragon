@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/presentation/features/urbano/urbano_page.dart';
+import 'package:dungeon_forge/services/urban/comercio.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 
 Future<void> _abrir(WidgetTester tester, Size tamanho) async {
@@ -43,6 +44,16 @@ void main() {
         'Rolar construção',
         'Reconhecer galeria',
         'Rolar telhado',
+        'Ver preços',
+        'Abrir as portas',
+        'Rinha da noite',
+        'Chamar a guarda',
+        'Subornar',
+        'Reforços',
+        'Julgar',
+        'Apelar',
+        'Pena do Livro II',
+        'Fugitivo',
       ]) {
         for (var i = 0; i < 3; i++) {
           await _tocar(tester, botao);
@@ -72,5 +83,59 @@ void main() {
     await _tocar(tester, 'Rolar localidade');
     expect(find.textContaining('Status 5 – Distrito Nobre'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('o mercado segue a localidade gerada', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    await _tocar(tester, 'Grupo urbano pequeno (aleatório)');
+    await _tocar(tester, 'Aldeia');
+    await _tocar(tester, 'Rolar localidade');
+    await _tocar(tester, 'Ver preços');
+    expect(find.text('Mercado de aldeia'), findsOneWidget);
+    expect(find.text('Teto de preços'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('outra localidade do mesmo tamanho desfaz a escolha à mão', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    await _tocar(tester, 'Grupo urbano pequeno (aleatório)');
+    await _tocar(tester, 'Aldeia');
+    await _tocar(tester, 'Rolar localidade');
+    final seletor = find.byType(DropdownButtonFormField<GrupoUrbano>);
+    await tester.ensureVisible(seletor);
+    await tester.tap(seletor);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Metrópole').last);
+    await tester.pumpAndSettle();
+    await _tocar(tester, 'Ver preços');
+    expect(find.text('Mercado de metrópole'), findsOneWidget);
+    await _tocar(tester, 'Rolar localidade');
+    expect(find.text('Mercado de aldeia'), findsOneWidget);
+  });
+
+  testWidgets('impostos calculam ao contar e mostram a tabela', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    await tester.ensureVisible(find.byTooltip('Mais armas'));
+    await tester.tap(find.byTooltip('Mais armas'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Mais armas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Na entrada: 2 PO'), findsOneWidget);
+    await _tocar(tester, 'Ver os outros impostos');
+    expect(find.text('Funerária'), findsOneWidget);
+    await _tocar(tester, 'Esconder os outros impostos');
+    expect(find.text('Funerária'), findsNothing);
+  });
+
+  testWidgets('crime especial não tem apelação', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    expect(find.text('Apelar'), findsOneWidget);
+    await _tocar(tester, 'Leve');
+    await _tocar(tester, 'Especial');
+    expect(find.text('Apelar'), findsNothing);
+    await _tocar(tester, 'Julgar');
+    expect(find.text('Condenado'), findsOneWidget);
   });
 }

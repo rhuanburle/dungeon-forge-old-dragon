@@ -101,10 +101,10 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [x] Eventos de batalha (LB2 Tabela 7.2, p.95). *Mais a calculadora de XP da aventura (Tabela 9.4 e 1 XP por PO), no mesmo lugar.*
 
 **5d: a cidade que funciona (L)**
-- [ ] Comércio: disponibilidade, preço pelo tamanho do grupo urbano, indisponibilidade e desabastecimento (Urbana Tabelas 2.2–2.4, p.23–26), ligados à cidade gerada.
-- [ ] Impostos e taxas (p.26–29).
-- [ ] Taverna completa: categoria, cardápio, hospedagem, informações e rinhas (Tabelas 2.5, 2.6, 2.8, 2.9, p.30–37), junto do quadro de avisos.
-- [ ] Lei e crime: reação da guarda, julgamento, pena e fugitivos (Tabelas 2.11–2.12, p.42–46; LB2 Tabela 6.14, p.83).
+- [x] Comércio: disponibilidade, preço pelo tamanho do grupo urbano, indisponibilidade e desabastecimento (Urbana Tabelas 2.2–2.4, p.23–26), ligados à cidade gerada. *O cartão Mercado adota o grupo da última localidade ("Cidade ou Metrópole" vira Cidade, o teto menor). Abundante arredonda ¾ para a moeda de cobre mais próxima. Desabastecido por mais de 7 dias cai direto ao teto de Assentamento; só um Assentamento desabastecido fica abaixo dele e arrisca motim. O que só vem por encomenda aparece numa linha por prazo.*
+- [x] Impostos e taxas (p.26–29). *Calculadora da entrada (pedágio, armas, carga para vender ou guardar, docas) e uma ficha de consulta com os outros.*
+- [x] Taverna completa: categoria, cardápio, hospedagem, informações e rinhas (Tabelas 2.5, 2.6, 2.8, 2.9, p.30–37), junto do quadro de avisos. *O livro só dá o número de pratos da casa de luxo (1d3+1); rústica e padrão têm um prato do dia. Corte de cabelo em branco na coluna padrão = não oferecido. A MO do lobo não vem impressa. Contra animal, saem tantos lutadores da coluna 2 quantos o animal enfrenta, e um empate de d6 com o animal é rolado de novo para sempre haver favorito.*
+- [x] Lei e crime: reação da guarda, julgamento, pena e fugitivos (Tabelas 2.11–2.12, p.42–46; LB2 Tabela 6.14, p.83). *Dia bom/ruim vale só para o dia seguinte. A pena pelo Livro II usa Leve→Simples, Médio→Médio, Grave→Grave, Especial→Gravíssimo.*
 
 ## Fase 6: entrega web e uso na mesa (2 partes)
 

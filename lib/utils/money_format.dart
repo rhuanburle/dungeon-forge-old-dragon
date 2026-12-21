@@ -29,3 +29,16 @@ String formatPo(double value) {
 /// Valor de moedas com a unidade, ex.: "6.000 PP".
 String formatMoedas(int value, String unidade) =>
     '${formatMilhar(value)} $unidade';
+
+/// Valor em peças de cobre escrito nas três moedas, da maior para a menor
+/// (1 PO = 10 PP = 100 PC): 750 → "7 PO e 5 PP", 5 → "5 PC".
+String formatarPc(int pc) {
+  if (pc == 0) return '0 PC';
+  final partes = [
+    if (pc >= 100) '${formatMilhar(pc ~/ 100)} PO',
+    if (pc % 100 >= 10) '${pc % 100 ~/ 10} PP',
+    if (pc % 10 > 0) '${pc % 10} PC',
+  ];
+  if (partes.length == 1) return partes.first;
+  return '${partes.sublist(0, partes.length - 1).join(', ')} e ${partes.last}';
+}

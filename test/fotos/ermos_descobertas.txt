@@ -1,0 +1,3347 @@
+# ancestralDiscoveries ocean
+semente 1 f06cd738
+semente 2 502443a4
+semente 3 6a68f0dd
+semente 4 90d5a217
+semente 5 f3659230
+semente 6 2f96ed77
+semente 7 7f5c7da1
+semente 8 131bad69
+semente 9 94343074
+semente 10 55d65746
+semente 11 af47aef8
+semente 12 dff769e6
+semente 13 6e13596b
+semente 14 e19ff689
+semente 15 7f553c39
+semente 16 be841d98
+semente 17 901ddb91
+semente 18 263a9fa5
+semente 19 de557b28
+semente 20 fe641801
+semente 21 f43e6e67
+semente 22 b4769ae9
+semente 23 bd7584c4
+semente 24 42571482
+semente 25 b6a8204e
+semente 26 5d114d09
+semente 27 9ad04179
+semente 28 8e5df712
+semente 29 0d34fc3c
+semente 30 04bc1424
+semente 31 77481a08
+semente 32 dc017feb
+semente 33 92f03ed1
+semente 34 f13f7d6a
+semente 35 14b524ae
+semente 36 072a01eb
+semente 37 b3ba32b8
+semente 38 2f0ce4d6
+semente 39 c0f8d1a0
+semente 40 985e2d80
+semente 41 2783e505
+semente 42 bf68f3d5
+semente 43 c43fbcc0
+semente 44 0546b658
+semente 45 849b44fe
+semente 46 8ef741de
+semente 47 a99ed61a
+semente 48 67d2359f
+semente 49 a6e387f6
+semente 50 fe0b5c8e
+# ancestralDiscoveries glacier
+semente 1 d60978e2
+semente 2 4c1b7760
+semente 3 73367c61
+semente 4 4c71f53d
+semente 5 03d07f8e
+semente 6 9b051fb3
+semente 7 63cd053f
+semente 8 807f28e3
+semente 9 b7eed8d8
+semente 10 78d0bf42
+semente 11 70a36d8e
+semente 12 c0e0aa22
+semente 13 c2037c1d
+semente 14 cfab1345
+semente 15 a872e105
+semente 16 d3fd58a4
+semente 17 0617fbfb
+semente 18 3bc8faaf
+semente 19 5f5babe2
+semente 20 f407fee5
+semente 21 e25fbdc3
+semente 22 0eeb50f5
+semente 23 be5e3c42
+semente 24 05ab3278
+semente 25 77a26788
+semente 26 0ae19975
+semente 27 e69f90ab
+semente 28 27c9986e
+semente 29 93683e78
+semente 30 07397e9e
+semente 31 d875a0ea
+semente 32 d908ef9d
+semente 33 6d0e201d
+semente 34 f62243b8
+semente 35 b4c57e30
+semente 36 98e8c2fd
+semente 37 9d301a1c
+semente 38 8a324b40
+semente 39 efe68e32
+semente 40 20781bc4
+semente 41 d19aa7a7
+semente 42 36af36d9
+semente 43 cd44c50e
+semente 44 0f9e5d84
+semente 45 8aff8e88
+semente 46 7162e1b8
+semente 47 42382d5c
+semente 48 b067372d
+semente 49 b7067268
+semente 50 4dce8948
+# ancestralDiscoveries swamp
+semente 1 ab28f64b
+semente 2 8a01503d
+semente 3 c676feae
+semente 4 2e7fd2f0
+semente 5 900a81d9
+semente 6 d9227b72
+semente 7 9a0cfd76
+semente 8 baf57912
+semente 9 17ee103b
+semente 10 1145308f
+semente 11 9aecfffb
+semente 12 b046fc91
+semente 13 3e10495e
+semente 14 77a8ce3a
+semente 15 b343270c
+semente 16 12189d6f
+semente 17 c32f81d2
+semente 18 ce9ff01c
+semente 19 a37b2503
+semente 20 bb4ac92e
+semente 21 9ca1e906
+semente 22 dbc06aa8
+semente 23 a0906373
+semente 24 904551bb
+semente 25 39e2ab15
+semente 26 a535f03c
+semente 27 00589f0c
+semente 28 4742531b
+semente 29 f4110fbb
+semente 30 54a36205
+semente 31 2a68f671
+semente 32 e0fe61e6
+semente 33 8926f2c6
+semente 34 a90d114f
+semente 35 9f787289
+semente 36 a57db29c
+semente 37 e42d5a93
+semente 38 f977dbbb
+semente 39 df356e43
+semente 40 d06470fb
+semente 41 ffbd878a
+semente 42 cfec3190
+semente 43 c9066255
+semente 44 e95deb15
+semente 45 36f39b3f
+semente 46 28373be9
+semente 47 247e174d
+semente 48 67999870
+semente 49 ef13da95
+semente 50 5f3f7577
+# ancestralDiscoveries forest
+### semente 1
+# Ruínas
+
+_Descobertas Ancestrais na floresta_
+
+## Resumo
+
+Ruínas de uma cidade.
+
+
+## A descoberta
+
+- **Condição:** Dentro de uma fenda
+- **Estado:** Parcialmente operacionais
+- **Guardião:** Guilhotina oculta (1d8 de dano)
+
+## Ruínas em detalhe
+
+- **Tipo:** Cidade
+- **Construção:** 109 casas + muralha + forte
+seguir: null
+### semente 2
+# Vestígios
+
+_Descobertas Ancestrais na floresta_
+
+## Resumo
+
+Cerâmica.
+
+
+## A descoberta
+
+- **Condição:** Dentro de uma fenda
+- **Estado:** Ruídos e tombados
+- **Guardião:** Nenhum
+
+## Vestígios em detalhe
+
+- **Tipo:** Antigos
+- **Item:** Cerâmica
+seguir: null
+### semente 3
+# Relíquias
+
+_Descobertas Ancestrais na floresta_
+
+## Resumo
+
+Relógio solar.
+
+
+## A descoberta
+
+- **Condição:** Dentro de uma caverna
+- **Estado:** Parcialmente operacionais
+- **Guardião:** Dragão Verde
+- **Ficha:** Livro III, p. 58
+
+## Relíquias em detalhe
+
+- **Tipo:** Mecanismos
+- **Item:** Relógio solar
+seguir: null
+
+## resumos
+semente 1 16118409
+semente 2 07d182ed
+semente 3 4db366d6
+semente 4 6881ae5a
+semente 5 f0f6ecd3
+semente 6 40c38a7a
+semente 7 4b54b198
+semente 8 5a17e340
+semente 9 c118c183
+semente 10 f67f09f7
+semente 11 b4bf0bbd
+semente 12 3dcbf659
+semente 13 2e914d1c
+semente 14 ae65b32a
+semente 15 a59f0034
+semente 16 dcbe8ef7
+semente 17 6103b7c8
+semente 18 150000c2
+semente 19 f62a62e1
+semente 20 b4e8b27e
+semente 21 e17851b6
+semente 22 e48e6098
+semente 23 54311db5
+semente 24 49d3ea3d
+semente 25 dad5f08b
+semente 26 c290862c
+semente 27 4325eefa
+semente 28 73f32f8b
+semente 29 54fdb413
+semente 30 f2e2fbe3
+semente 31 5704b2bf
+semente 32 bd3a1874
+semente 33 a9ef3896
+semente 34 9847e6d1
+semente 35 023927df
+semente 36 889d8f62
+semente 37 5bba485b
+semente 38 d29626e1
+semente 39 7e1e0069
+semente 40 858ff54b
+semente 41 db3791b0
+semente 42 ae3e8838
+semente 43 af59bd77
+semente 44 cd438405
+semente 45 a2df3f1d
+semente 46 97cdf7bf
+semente 47 29678e7b
+semente 48 471303da
+semente 49 7f1d2da3
+semente 50 33a7413d
+# ancestralDiscoveries plain
+semente 1 44383970
+semente 2 d64e3744
+semente 3 2c505fe5
+semente 4 2679507f
+semente 5 7c069998
+semente 6 3c41cf3f
+semente 7 261816c9
+semente 8 f8119601
+semente 9 104893bc
+semente 10 e7436b8e
+semente 11 1ceecce0
+semente 12 7a5e23ce
+semente 13 bb464d43
+semente 14 03aec4a9
+semente 15 4a73efe1
+semente 16 1bf401a0
+semente 17 92cdecf9
+semente 18 0ba9498d
+semente 19 a5551260
+semente 20 f1f34ae1
+semente 21 b6dee007
+semente 22 750d3f09
+semente 23 a239f7bc
+semente 24 eab7907a
+semente 25 b3b78946
+semente 26 5bb71629
+semente 27 e49f1d11
+semente 28 291bf6b2
+semente 29 768af234
+semente 30 f3b795bc
+semente 31 b2cb48c0
+semente 32 46e1a583
+semente 33 c1b1c571
+semente 34 bf807682
+semente 35 ff7c4416
+semente 36 6f683eb3
+semente 37 367d9340
+semente 38 8b0811ee
+semente 39 b4763cd8
+semente 40 8e118a60
+semente 41 5f84047d
+semente 42 eb5304dd
+semente 43 9ccf2428
+semente 44 7088e7f8
+semente 45 4fa5ef56
+semente 46 50be8ac6
+semente 47 001f0342
+semente 48 3e1de127
+semente 49 ed56e07e
+semente 50 5a038a06
+# ancestralDiscoveries desert
+semente 1 2be1a059
+semente 2 a2f8de73
+semente 3 7100f5a0
+semente 4 e97468ea
+semente 5 03e6a313
+semente 6 7d006db0
+semente 7 8953efd8
+semente 8 454c0ed0
+semente 9 15e7cd45
+semente 10 65b24955
+semente 11 831a07fd
+semente 12 550ece5f
+semente 13 049839bc
+semente 14 0edb6358
+semente 15 5bdf948a
+semente 16 34663295
+semente 17 4d265738
+semente 18 cdc2ce62
+semente 19 68097ca1
+semente 20 88d74b58
+semente 21 d66a85d4
+semente 22 32ef6c3e
+semente 23 25b78df5
+semente 24 1ef128cd
+semente 25 1cb4de4b
+semente 26 d3cb417e
+semente 27 2631b13a
+semente 28 2ea8b549
+semente 29 97833a91
+semente 30 da4c5573
+semente 31 5cb7844f
+semente 32 95da8db4
+semente 33 6f8fad30
+semente 34 ae404e11
+semente 35 d3941e9f
+semente 36 3cebc0b2
+semente 37 85fed509
+semente 38 d03689a1
+semente 39 3673b649
+semente 40 1731e835
+semente 41 3722fa20
+semente 42 e37f2bce
+semente 43 0e6d6237
+semente 44 03a5dda3
+semente 45 07e779ad
+semente 46 ed994cff
+semente 47 67362e3b
+semente 48 df25b2ea
+semente 49 4de37b43
+semente 50 0264b6fd
+# ancestralDiscoveries hill
+semente 1 768978ad
+semente 2 382d6a1d
+semente 3 db9d1b36
+semente 4 ff5754f6
+semente 5 90cdec27
+semente 6 9a7b251a
+semente 7 5663ee1c
+semente 8 1d736db4
+semente 9 3c1246a3
+semente 10 4b770697
+semente 11 4b634a69
+semente 12 9b53b8f9
+semente 13 e9489148
+semente 14 d317501a
+semente 15 67a408d4
+semente 16 80afaf57
+semente 17 5ce28f34
+semente 18 1a5959be
+semente 19 17a6fea5
+semente 20 74f9bf4e
+semente 21 f64621e6
+semente 22 f8a9b208
+semente 23 80265239
+semente 24 977e1cf1
+semente 25 a64a386f
+semente 26 0ad9111c
+semente 27 d655c22e
+semente 28 4066a47b
+semente 29 66539ff3
+semente 30 0a0c947f
+semente 31 2b143183
+semente 32 1c5bf918
+semente 33 e4bfd1a6
+semente 34 d6bf5a2d
+semente 35 59e54673
+semente 36 604167b6
+semente 37 2cfc0f3b
+semente 38 5fc1367d
+semente 39 7639df7d
+semente 40 fe519c9b
+semente 41 81b1ccd4
+semente 42 28934fd8
+semente 43 2967b19b
+semente 44 72f00f75
+semente 45 fc934a61
+semente 46 7564ceeb
+semente 47 1b92e037
+semente 48 cf3fcd06
+semente 49 5325b2c7
+semente 50 bb6f2869
+# ancestralDiscoveries mountain
+semente 1 48ee11cf
+semente 2 d22b0373
+semente 3 8e238c30
+semente 4 a068681c
+semente 5 f83d3d9d
+semente 6 adba5d00
+semente 7 7eda95aa
+semente 8 245d5ff6
+semente 9 2d14f2b5
+semente 10 25434b85
+semente 11 92c32c17
+semente 12 bb4aa78f
+semente 13 22b3d46a
+semente 14 10125a58
+semente 15 d9a1bf9a
+semente 16 2b172945
+semente 17 5999240e
+semente 18 23d7dcd8
+semente 19 86217bc7
+semente 20 8c528258
+semente 21 8a39e2d4
+semente 22 cc74d13e
+semente 23 f0ca10b7
+semente 24 37f6b8af
+semente 25 72127149
+semente 26 3581f67e
+semente 27 15b25670
+semente 28 853c3a49
+semente 29 0913cac1
+semente 30 5a591f91
+semente 31 55cfe955
+semente 32 ae354b9a
+semente 33 b9ca0c30
+semente 34 f61580db
+semente 35 bf9ea04d
+semente 36 49764490
+semente 37 242187b9
+semente 38 de2400b7
+semente 39 13997827
+semente 40 a3305f35
+semente 41 de9b00ee
+semente 42 9730023e
+semente 43 7f4f5b79
+semente 44 07867aa3
+semente 45 46ac89b3
+semente 46 c6878c15
+semente 47 33684ab9
+semente 48 ebb6c56c
+semente 49 f550d2e9
+semente 50 2713bb43
+# lairs ocean
+semente 1 82ce2f82
+semente 2 a8cb3a14
+semente 3 03569235
+semente 4 f82325fe
+semente 5 5b98cf84
+semente 6 5e23d251
+semente 7 a4c9a184
+semente 8 3732afe1
+semente 9 1845de4e
+semente 10 f963de28
+semente 11 dfd9f687
+semente 12 7c702260
+semente 13 8c8fb03b
+semente 14 f75fc39e
+semente 15 f407ec0a
+semente 16 1f0e888c
+semente 17 9845bc53
+semente 18 2a4ac45a
+semente 19 b2ee272d
+semente 20 293da837
+semente 21 f2057d39
+semente 22 ff7c934b
+semente 23 b77ee53a
+semente 24 1a73f6cf
+semente 25 35a8497e
+semente 26 ddeacdb1
+semente 27 001e76c0
+semente 28 864f4127
+semente 29 c1f5b74f
+semente 30 338f5935
+semente 31 07091760
+semente 32 d247b636
+semente 33 9ab2d91b
+semente 34 4f641e16
+semente 35 37661bc3
+semente 36 ba3e93b5
+semente 37 286113a3
+semente 38 7ebb2e8e
+semente 39 7dc24c28
+semente 40 8795d90c
+semente 41 aab0ae31
+semente 42 0ce0afda
+semente 43 086ee879
+semente 44 6a972334
+semente 45 7b40c58f
+semente 46 28ad73fa
+semente 47 5720c83f
+semente 48 d02bdbc7
+semente 49 3a00bb87
+semente 50 5e3ae66b
+# lairs glacier
+semente 1 3d67dfe0
+semente 2 753ba53e
+semente 3 a1b0a4a7
+semente 4 f7e454d8
+semente 5 76db1bd6
+semente 6 ee2ca78b
+semente 7 12539cae
+semente 8 02c5cbcf
+semente 9 6ae491a0
+semente 10 2488210a
+semente 11 f8c30f1b
+semente 12 af6014f6
+semente 13 e3b4916f
+semente 14 a579d248
+semente 15 80dbf1d4
+semente 16 0e5d6106
+semente 17 eeb6196d
+semente 18 bfbfe698
+semente 19 45661919
+semente 20 d7e96299
+semente 21 fbed216b
+semente 22 d969d511
+semente 23 7427e9f8
+semente 24 e86da961
+semente 25 07ba09e8
+semente 26 a9bc285f
+semente 27 d9162d64
+semente 28 d0286561
+semente 29 8e7210c5
+semente 30 2fa9df67
+semente 31 3a071d12
+semente 32 3bdc0950
+semente 33 6e2bf0bd
+semente 34 91670018
+semente 35 a8eef4f7
+semente 36 8910614b
+semente 37 3a97296d
+semente 38 77fd5134
+semente 39 c820a308
+semente 40 95c255aa
+semente 41 e236eb0f
+semente 42 5d39d99c
+semente 43 d0422605
+semente 44 9259dbca
+semente 45 7d031fbd
+semente 46 86ce6aa0
+semente 47 da2c38fb
+semente 48 44ed28c5
+semente 49 af228279
+semente 50 cf8af5c7
+# lairs swamp
+semente 1 0c1cefd9
+semente 2 bddd0061
+semente 3 a5941dfe
+semente 4 3e4cc0bb
+semente 5 2d6f9107
+semente 6 38ad5646
+semente 7 e3538099
+semente 8 d8b4e5c8
+semente 9 784f26e5
+semente 10 37da3b93
+semente 11 92ed15f4
+semente 12 8e9d7429
+semente 13 8328adb3
+semente 14 f4c35c11
+semente 15 4728e635
+semente 16 2f54598d
+semente 17 110a462c
+semente 18 cf9b1faa
+semente 19 0366ddd0
+semente 20 26a88526
+semente 21 210a586e
+semente 22 1728ff54
+semente 23 35a0fdcb
+semente 24 a069102e
+semente 25 f7d91627
+semente 26 d0a940c4
+semente 27 d34d0dbb
+semente 28 ed31eb64
+semente 29 1cbe8008
+semente 30 4fa6a530
+semente 31 4c13cbfb
+semente 32 e1b9e3dd
+semente 33 9fd1dba0
+semente 34 603655cf
+semente 35 57cf6b16
+semente 36 cee75c6c
+semente 37 156e3328
+semente 38 c3d49c9b
+semente 39 deae8516
+semente 40 50f729f1
+semente 41 20336382
+semente 42 dfe6e963
+semente 43 35efcfd4
+semente 44 714e2f0d
+semente 45 6b808efc
+semente 46 0a2995d9
+semente 47 94767fb0
+semente 48 cc529342
+semente 49 db20b36b
+semente 50 30973a72
+# lairs forest
+### semente 1
+# Masmorra
+
+_Covis na floresta_
+
+## Resumo
+
+- **Níveis:** 3
+- **Salas:** 8
+
+Entrada: tronco de uma árvore oca.
+
+
+## O covil
+
+- **Ocupação:** Ocupado por Metade dos Monstros: a outra metade volta com 2 em 1d6 a cada turno
+
+## A masmorra
+
+- **Entrada:** Tronco de uma árvore oca
+- **Andares:** 2 andares e 1 subnível
+- **Salas por nível:** 3, 2, 3
+- **Guardião:** Banshee
+- **Ficha:** Livro III, p. 22
+
+## Salas
+
+Nível 1, Sala 1: Sala quadrada normal; conteúdo: Corpos em decomposição; ocorrência: Desmoronamento
+
+Nível 1, Sala 2: Corredor em curva para a esquerda; conteúdo: Armadilha, teto retrátil (morte); ocorrência: Fonte de água
+
+Nível 1, Sala 3: Sala retangular; conteúdo: Altar religioso; ocorrência: Alarme dispara
+
+Nível 2, Sala 1: Corredor em curva para a esquerda; conteúdo: Altar religioso; ocorrência: Alarme dispara
+
+Nível 2, Sala 2: Corredor em curva para a esquerda; conteúdo: Sala vazia; ocorrência: Fonte de água
+
+Nível 3, Sala 1: Corredor em curva para a direita; conteúdo: Sala vazia; ocorrência: Porta dimensional
+
+Nível 3, Sala 2: Sala quadrada normal; conteúdo: Móveis domésticos; ocorrência: Alarme dispara
+
+Nível 3, Sala 3: Corredor reto; conteúdo: Armadilha, dardos envenenados (1d6 dardos de 1d4 de dano cada); ocorrência: Corpos em decomposição
+seguir: null
+### semente 2
+# Ninho
+
+_Covis na floresta_
+
+## Resumo
+
+Ninho de 3 Harpias.
+
+
+## O covil
+
+- **Ocupação:** Ocupado por Metade dos Monstros: a outra metade volta com 2 em 1d6 a cada turno
+
+## O ninho
+
+- **Dono:** 3 Harpias
+- **Característica:** Grutas de pedra
+- **Ficha:** Livro III, p. 108
+seguir: null
+### semente 3
+# Caverna
+
+_Covis na floresta_
+
+## Resumo
+
+- **Câmaras:** 2
+
+Habitada por 6 Ursos-Corujas.
+
+
+## O covil
+
+- **Ocupação:** Ocupado
+
+## A caverna
+
+- **Entrada:** Por cima de um grupo de pedras
+- **Morador:** 6 Ursos-Corujas
+- **Ficha:** Livro III, p. 169
+
+## Câmaras
+
+Câmara 1: Túnel estreito (30 cm de largura). Câmara vazia.
+
+Câmara 2: Câmara pequena (6 x 6 metros). Sem saída (fim da caverna).
+seguir: null
+
+## resumos
+semente 1 51b34f63
+semente 2 757aa817
+semente 3 7794e6e4
+semente 4 519a4d69
+semente 5 14b9aed5
+semente 6 ee32852c
+semente 7 2a2bbb6f
+semente 8 bb272212
+semente 9 2c553b33
+semente 10 e6c69299
+semente 11 ace1e52c
+semente 12 54c0fe4b
+semente 13 edfbe654
+semente 14 6673d837
+semente 15 e6167113
+semente 16 da351b3b
+semente 17 acf3e6ba
+semente 18 7702e8d2
+semente 19 9d266e98
+semente 20 c6a20f7c
+semente 21 ca864a24
+semente 22 05a1ea3e
+semente 23 68eb405d
+semente 24 6ca9b4ec
+semente 25 d08471cd
+semente 26 447b6536
+semente 27 e4f42743
+semente 28 6e6b9db2
+semente 29 2f9a2072
+semente 30 f5878b3e
+semente 31 8d6bc639
+semente 32 acb76ed3
+semente 33 c9340936
+semente 34 7641031d
+semente 35 df4e49be
+semente 36 5a482c1e
+semente 37 4f8bb206
+semente 38 75457fed
+semente 39 d6c5bfb4
+semente 40 4fc00113
+semente 41 5fcc0eb4
+semente 42 1cbafc99
+semente 43 884671cc
+semente 44 c08ce55f
+semente 45 8a7bdfae
+semente 46 238e9a53
+semente 47 8b0f7ee8
+semente 48 62aa8354
+semente 49 8844546d
+semente 50 b9952aba
+# lairs plain
+semente 1 afffaf0a
+semente 2 70bc42b0
+semente 3 d1261ae9
+semente 4 d98b7f66
+semente 5 8ded4f64
+semente 6 375a3f85
+semente 7 47ff6ca4
+semente 8 fe6d4549
+semente 9 3a98e8b2
+semente 10 0e1ab6ac
+semente 11 30f7079f
+semente 12 3358252c
+semente 13 89feb000
+semente 14 6043b6d2
+semente 15 5762a3fe
+semente 16 45be3e50
+semente 17 da9d82db
+semente 18 daeae48c
+semente 19 c46de5f5
+semente 20 89c2e703
+semente 21 216e5c35
+semente 22 2dd0247f
+semente 23 3fa3511a
+semente 24 4c4cfbd7
+semente 25 a4a2b89e
+semente 26 c88aa30d
+semente 27 fe60be68
+semente 28 06744dcb
+semente 29 e67010b3
+semente 30 a31979ed
+semente 31 2dd184c8
+semente 32 10fd8516
+semente 33 a2d1e59f
+semente 34 8f7331b6
+semente 35 cc8b930b
+semente 36 8636ce9d
+semente 37 d6ff0d7f
+semente 38 6fa78fae
+semente 39 64797e33
+semente 40 164d3b50
+semente 41 a37bf9e9
+semente 42 279881ae
+semente 43 d25fb091
+semente 44 f62dc388
+semente 45 f04d8d47
+semente 46 2dfe6d9a
+semente 47 fa36c577
+semente 48 720d6f3f
+semente 49 29fd42cd
+semente 50 616bf833
+# lairs desert
+semente 1 f1bf41a3
+semente 2 53d03de3
+semente 3 2e48cd50
+semente 4 245b34a9
+semente 5 aea7cf75
+semente 6 c4ca79d8
+semente 7 7d48714f
+semente 8 207eb052
+semente 9 ab61391f
+semente 10 36d6bfd5
+semente 11 c371d002
+semente 12 c5a596cf
+semente 13 0a14f1ca
+semente 14 14257c5b
+semente 15 98c4010f
+semente 16 a0678547
+semente 17 99a3ba7a
+semente 18 3398f703
+semente 19 64e358b6
+semente 20 dd831a78
+semente 21 d5593270
+semente 22 2a9d5892
+semente 23 cb1b70fd
+semente 24 fffc432c
+semente 25 ee677a2d
+semente 26 733008c2
+semente 27 681f5ef9
+semente 28 77f8cff6
+semente 29 e396789e
+semente 30 49e44afe
+semente 31 df3a4979
+semente 32 672d8173
+semente 33 800f4e3a
+semente 34 6dc07bfd
+semente 35 1a14cf30
+semente 36 0f2008de
+semente 37 bcd30f4a
+semente 38 0bd1adcd
+semente 39 a703fd90
+semente 40 e1e4c6a7
+semente 41 6770fe74
+semente 42 3b4f2295
+semente 43 2e1d7a8e
+semente 44 c3e5d8e3
+semente 45 32f9c9ee
+semente 46 1d06ab33
+semente 47 5a2000fa
+semente 48 65379294
+semente 49 eda5a6ad
+semente 50 e6d012d8
+# lairs hill
+semente 1 2c4f30f7
+semente 2 06a5a92f
+semente 3 094d621c
+semente 4 66730c25
+semente 5 0b054729
+semente 6 99408c64
+semente 7 b939c183
+semente 8 65be9ce6
+semente 9 22c2820b
+semente 10 13c79c51
+semente 11 513a1c0c
+semente 12 a64248f3
+semente 13 1707b7e1
+semente 14 b421623f
+semente 15 7a8c67bb
+semente 16 64c57213
+semente 17 705d8886
+semente 18 c0b0326e
+semente 19 aeaae8b8
+semente 20 21e8ee04
+semente 21 93d2ca7c
+semente 22 91a5b4f6
+semente 23 7dc33ee9
+semente 24 fd01b260
+semente 25 243424f1
+semente 26 bc6effee
+semente 27 e53f0be3
+semente 28 6f1d721a
+semente 29 62c57eca
+semente 30 c5ce8352
+semente 31 6cb3b5b5
+semente 32 3a8bcd7f
+semente 33 b61185ee
+semente 34 cab90679
+semente 35 d5af861e
+semente 36 82824b12
+semente 37 cf31b1be
+semente 38 7f183a41
+semente 39 f61220dc
+semente 40 a3c1ac2b
+semente 41 c4e602a0
+semente 42 d49c2331
+semente 43 e3cafb6c
+semente 44 cf0c39d7
+semente 45 3f05ebaa
+semente 46 2750732f
+semente 47 51647208
+semente 48 0d273a00
+semente 49 49bec13f
+semente 50 3cf4d85a
+# lairs mountain
+semente 1 f0fd729d
+semente 2 80f9e8d9
+semente 3 94f46d7e
+semente 4 c42706e7
+semente 5 8b4a6dd3
+semente 6 702d5ac6
+semente 7 58e58a45
+semente 8 5145f5ec
+semente 9 2dd7e465
+semente 10 adca3f13
+semente 11 a9d1e6f2
+semente 12 edc84fa9
+semente 13 a5d069b5
+semente 14 9a466ad9
+semente 15 5d09ddb5
+semente 16 6c91c00d
+semente 17 7adfabd8
+semente 18 98a9647e
+semente 19 bc52d4e6
+semente 20 70c85f2e
+semente 21 d8c217e6
+semente 22 67584a4c
+semente 23 5289b14f
+semente 24 b3693632
+semente 25 27be0c53
+semente 26 cd953abc
+semente 27 28f514e9
+semente 28 f0a008ac
+semente 29 a6a1b288
+semente 30 2f8372a4
+semente 31 415a5197
+semente 32 3c6fb2d1
+semente 33 4abf54f8
+semente 34 80c02543
+semente 35 5b0c6e60
+semente 36 eed64b20
+semente 37 7486a2a8
+semente 38 397cc717
+semente 39 9171d8dc
+semente 40 d27c9fe9
+semente 41 316c72ee
+semente 42 6e19fbe3
+semente 43 4930c41e
+semente 44 be9b18c5
+semente 45 fc509268
+semente 46 d837f2ed
+semente 47 2e8013ea
+semente 48 f1c3d2de
+semente 49 218bcd1b
+semente 50 e37d5e08
+# riversRoadsIslands ocean
+semente 1 0dfe5b3e
+semente 2 eaba48a7
+semente 3 276d036b
+semente 4 9c2e47f3
+semente 5 65f1a368
+semente 6 80640365
+semente 7 5fc7d3b0
+semente 8 9f127976
+semente 9 acdafb9f
+semente 10 8f19ed01
+semente 11 2b0d36b6
+semente 12 e6161317
+semente 13 e98c05cf
+semente 14 24071da6
+semente 15 80640365
+semente 16 ef050851
+semente 17 0dfe5b3e
+semente 18 46962c9e
+semente 19 65f1a368
+semente 20 1768279a
+semente 21 fcbd090b
+semente 22 1936e5a8
+semente 23 c2bc8c76
+semente 24 33d9054a
+semente 25 8304e7dc
+semente 26 65f1a368
+semente 27 989a9cf4
+semente 28 65f1a368
+semente 29 80640365
+semente 30 83bbd677
+semente 31 76fab4b5
+semente 32 65f1a368
+semente 33 3766ef8b
+semente 34 afbee2c5
+semente 35 458380f4
+semente 36 9f127976
+semente 37 d7a05ba1
+semente 38 13e4afc4
+semente 39 d6680ab5
+semente 40 a99162e3
+semente 41 83bbd677
+semente 42 9dd581c3
+semente 43 dffce7a3
+semente 44 ba2011b6
+semente 45 9f127976
+semente 46 931e948a
+semente 47 e05a54ef
+semente 48 0593b057
+semente 49 06779818
+semente 50 7ca32b4e
+# riversRoadsIslands glacier
+semente 1 86c8e892
+semente 2 138c4e53
+semente 3 711c83ba
+semente 4 6c3f2e47
+semente 5 c8ac942f
+semente 6 7f50ca9f
+semente 7 fbcfec61
+semente 8 3324fb3a
+semente 9 ca76c3ad
+semente 10 97d2a620
+semente 11 d748a16c
+semente 12 6bf56dec
+semente 13 5b9bfe01
+semente 14 e96f528d
+semente 15 bd85f195
+semente 16 4a7c45ae
+semente 17 86c8e892
+semente 18 4f719e5a
+semente 19 580aef4f
+semente 20 a2a93223
+semente 21 c8ac942f
+semente 22 3de5858d
+semente 23 84a19ddd
+semente 24 4a7c45ae
+semente 25 c8ac942f
+semente 26 fbcfec61
+semente 27 b56343f8
+semente 28 fbcfec61
+semente 29 bd85f195
+semente 30 4df8e2bb
+semente 31 235a54b9
+semente 32 fbcfec61
+semente 33 fc072e6f
+semente 34 47b0bd3f
+semente 35 553df4e5
+semente 36 3324fb3a
+semente 37 58654572
+semente 38 694ab60d
+semente 39 cc52da3d
+semente 40 4133b643
+semente 41 4df8e2bb
+semente 42 01e38a91
+semente 43 62baedec
+semente 44 fbcfec61
+semente 45 3324fb3a
+semente 46 148e9b79
+semente 47 10ebe4df
+semente 48 debcc47b
+semente 49 5bd1f5e5
+semente 50 694ab60d
+# riversRoadsIslands swamp
+semente 1 1d50afb3
+semente 2 ac232faa
+semente 3 6e4e3dd7
+semente 4 d9877a3c
+semente 5 41b3f09a
+semente 6 7aed51bc
+semente 7 912fc5dc
+semente 8 7a01f6ab
+semente 9 21d9efae
+semente 10 fb776f81
+semente 11 4b777af5
+semente 12 56ecf0c5
+semente 13 7ad870e8
+semente 14 e0c805a8
+semente 15 cc1872e2
+semente 16 8698c2cb
+semente 17 1d50afb3
+semente 18 3fe36a89
+semente 19 45ace79c
+semente 20 3a571a06
+semente 21 41b3f09a
+semente 22 aa143ab4
+semente 23 456998ac
+semente 24 8698c2cb
+semente 25 41b3f09a
+semente 26 912fc5dc
+semente 27 5e52f0d9
+semente 28 912fc5dc
+semente 29 cc1872e2
+semente 30 7d7a7b54
+semente 31 ca3d84ea
+semente 32 912fc5dc
+semente 33 dfa3aa02
+semente 34 65a05f1e
+semente 35 386ab8ae
+semente 36 7a01f6ab
+semente 37 2b0f94bb
+semente 38 3a3ba684
+semente 39 f558e0c0
+semente 40 47c3c45a
+semente 41 7d7a7b54
+semente 42 303dd2b6
+semente 43 0286d711
+semente 44 912fc5dc
+semente 45 7a01f6ab
+semente 46 d2f27204
+semente 47 dd8c9970
+semente 48 797f0ca8
+semente 49 01be3f1c
+semente 50 3a3ba684
+# riversRoadsIslands forest
+### semente 1
+# Estrada
+
+_Rios, Estradas ou Ilhas na floresta_
+
+## Resumo
+
+Corre do lado 2 para o lado 6 do Hex.
+
+
+## Estrada
+
+- **Tipo:** Estrada pavimentada
+- **Direção (lados do Hex):** 2 para 6
+
+## Seguindo a estrada
+
+Hex 2: Curva à esquerda.
+seguir: Curva à esquerda.
+### semente 2
+# Rio
+
+_Rios, Estradas ou Ilhas na floresta_
+
+## Resumo
+
+Corre do lado 2 para o lado 6 do Hex.
+
+
+## Rio
+
+- **Direção (lados do Hex):** 2 para 6
+
+## Seguindo o rio
+
+Hex 2: Curva à direita.
+seguir: Curva à direita.
+### semente 3
+# Estrada
+
+_Rios, Estradas ou Ilhas na floresta_
+
+## Resumo
+
+Corre do lado 6 para o lado 4 do Hex.
+
+
+## Estrada
+
+- **Tipo:** Estrada pavimentada
+- **Direção (lados do Hex):** 6 para 4
+
+## Seguindo a estrada
+
+Hex 2: Curva à esquerda.
+seguir: Curva à esquerda.
+
+## resumos
+semente 1 39026303
+semente 2 c052265a
+semente 3 7dc1ce27
+semente 4 b08f726c
+semente 5 7a303b8a
+semente 6 bb67ca2c
+semente 7 b9baaf4c
+semente 8 7215207b
+semente 9 af1dbb1e
+semente 10 9f705d51
+semente 11 8b3c3a45
+semente 12 25420f15
+semente 13 29fec958
+semente 14 6a6d1058
+semente 15 075d5352
+semente 16 46962e9b
+semente 17 39026303
+semente 18 3fc76a59
+semente 19 e07e5a0c
+semente 20 7dff23f6
+semente 21 7a303b8a
+semente 22 72c97124
+semente 23 a3793e5c
+semente 24 46962e9b
+semente 25 7a303b8a
+semente 26 b9baaf4c
+semente 27 0b491769
+semente 28 b9baaf4c
+semente 29 075d5352
+semente 30 e0374f44
+semente 31 f604a41a
+semente 32 b9baaf4c
+semente 33 7c58f672
+semente 34 48c668ce
+semente 35 e080631e
+semente 36 7215207b
+semente 37 6e63de0b
+semente 38 5528ec74
+semente 39 a856b970
+semente 40 5403b80a
+semente 41 e0374f44
+semente 42 489f1866
+semente 43 3a9ff361
+semente 44 b9baaf4c
+semente 45 7215207b
+semente 46 a16c6274
+semente 47 1e9ed920
+semente 48 5f4cbdd8
+semente 49 3f1e934c
+semente 50 5528ec74
+# riversRoadsIslands plain
+semente 1 6276c55e
+semente 2 7a984217
+semente 3 0a9d8846
+semente 4 14521413
+semente 5 9083b2a3
+semente 6 18e1decb
+semente 7 1b1c08c5
+semente 8 591a4996
+semente 9 b89c5af9
+semente 10 ea693ffc
+semente 11 42e03738
+semente 12 586bf9f8
+semente 13 0cffe945
+semente 14 97f5f5b1
+semente 15 21a71311
+semente 16 8f084c6a
+semente 17 6276c55e
+semente 18 eca39fde
+semente 19 107681ab
+semente 20 50176a87
+semente 21 9083b2a3
+semente 22 a2faaa51
+semente 23 1b400931
+semente 24 8f084c6a
+semente 25 9083b2a3
+semente 26 1b1c08c5
+semente 27 bdaf86c4
+semente 28 1b1c08c5
+semente 29 21a71311
+semente 30 2460b997
+semente 31 c273d5d5
+semente 32 1b1c08c5
+semente 33 fbb40f83
+semente 34 56e953d3
+semente 35 71c626b1
+semente 36 591a4996
+semente 37 aebf737e
+semente 38 2a3a3d01
+semente 39 84bb4b51
+semente 40 9b8197a7
+semente 41 2460b997
+semente 42 3f0a5bcd
+semente 43 f0bc6c18
+semente 44 1b1c08c5
+semente 45 591a4996
+semente 46 4ce491dd
+semente 47 848de74b
+semente 48 6b9ecd77
+semente 49 c42b57b9
+semente 50 2a3a3d01
+# riversRoadsIslands desert
+semente 1 ffbe39f9
+semente 2 337c2670
+semente 3 24e15635
+semente 4 e2e2ed72
+semente 5 04cd89e0
+semente 6 f0695662
+semente 7 78882352
+semente 8 124db0d1
+semente 9 256427a4
+semente 10 3844664f
+semente 11 3d0889b3
+semente 12 8d58bb8b
+semente 13 b2308956
+semente 14 add3d656
+semente 15 6cc8b650
+semente 16 4a534951
+semente 17 ffbe39f9
+semente 18 ab2eaa4f
+semente 19 7988fe3a
+semente 20 bac95764
+semente 21 04cd89e0
+semente 22 cb28d88a
+semente 23 497a2cc2
+semente 24 4a534951
+semente 25 04cd89e0
+semente 26 78882352
+semente 27 10dad627
+semente 28 78882352
+semente 29 6cc8b650
+semente 30 dfea5bca
+semente 31 addf1d70
+semente 32 78882352
+semente 33 19210780
+semente 34 e8064a6c
+semente 35 b9c0a73c
+semente 36 124db0d1
+semente 37 35369e41
+semente 38 54da6c22
+semente 39 c4035e16
+semente 40 012e8558
+semente 41 dfea5bca
+semente 42 7b0f2b4c
+semente 43 1041e99f
+semente 44 78882352
+semente 45 124db0d1
+semente 46 4167d022
+semente 47 4b46265e
+semente 48 7fe31d76
+semente 49 5fcdd222
+semente 50 54da6c22
+# riversRoadsIslands hill
+semente 1 822f9693
+semente 2 6fbc6b4a
+semente 3 535624b7
+semente 4 7e18dc9c
+semente 5 1b811cba
+semente 6 a2bad09c
+semente 7 085ff2fc
+semente 8 764ed60b
+semente 9 0d018a8e
+semente 10 35c99fe1
+semente 11 adb7bd55
+semente 12 c10d1fa5
+semente 13 3cb0a908
+semente 14 d3763048
+semente 15 3bfe51c2
+semente 16 e1a7f6ab
+semente 17 822f9693
+semente 18 c21d50c9
+semente 19 a367a27c
+semente 20 3feb83a6
+semente 21 1b811cba
+semente 22 9d20afd4
+semente 23 f3b913cc
+semente 24 e1a7f6ab
+semente 25 1b811cba
+semente 26 085ff2fc
+semente 27 699dc539
+semente 28 085ff2fc
+semente 29 3bfe51c2
+semente 30 e6b32d34
+semente 31 0ab42c4a
+semente 32 085ff2fc
+semente 33 8ff77122
+semente 34 444da1be
+semente 35 c82f188e
+semente 36 764ed60b
+semente 37 6f3d831b
+semente 38 741a1d24
+semente 39 571878e0
+semente 40 e3286e7a
+semente 41 e6b32d34
+semente 42 83d8ca16
+semente 43 636a05f1
+semente 44 085ff2fc
+semente 45 764ed60b
+semente 46 8fc2aba4
+semente 47 08f31dd0
+semente 48 2e43e808
+semente 49 4ec6acbc
+semente 50 741a1d24
+# riversRoadsIslands mountain
+semente 1 2bc364f9
+semente 2 7064b570
+semente 3 50e68135
+semente 4 2f059e72
+semente 5 74bb28e0
+semente 6 3c8c0762
+semente 7 e875c252
+semente 8 4d24f3d1
+semente 9 28d200a4
+semente 10 6449914f
+semente 11 77dfccb3
+semente 12 c82ffe8b
+semente 13 fc3f6056
+semente 14 6b93bd56
+semente 15 b84ddf50
+semente 16 852a8c51
+semente 17 2bc364f9
+semente 18 114c4cef
+semente 19 083b673a
+semente 20 1c975664
+semente 21 74bb28e0
+semente 22 3b16778a
+semente 23 b967cbc2
+semente 24 852a8c51
+semente 25 74bb28e0
+semente 26 e875c252
+semente 27 e42d7927
+semente 28 e875c252
+semente 29 b84ddf50
+semente 30 2c0d0cca
+semente 31 d10dde70
+semente 32 e875c252
+semente 33 06a9ae80
+semente 34 57f3e96c
+semente 35 6711e83c
+semente 36 4d24f3d1
+semente 37 700de141
+semente 38 91c2fb22
+semente 39 00ebed16
+semente 40 beee6c58
+semente 41 2c0d0cca
+semente 42 c731dc4c
+semente 43 3c47149f
+semente 44 e875c252
+semente 45 4d24f3d1
+semente 46 61c3df22
+semente 47 96cb4f5e
+semente 48 83bfde76
+semente 49 9cb66122
+semente 50 91c2fb22
+# castlesForts ocean
+semente 1 f0d56242
+semente 2 818157c6
+semente 3 f3fd9b2b
+semente 4 bd6cc46a
+semente 5 ba8b3a36
+semente 6 3ba9572a
+semente 7 298c11e6
+semente 8 d1dfc63e
+semente 9 fab9e356
+semente 10 84360de4
+semente 11 d3707d87
+semente 12 7729e4b0
+semente 13 5f8c356d
+semente 14 58b623c2
+semente 15 4505869b
+semente 16 38c8032e
+semente 17 406f10cf
+semente 18 49b104df
+semente 19 193861a8
+semente 20 727761d8
+semente 21 b9a7cb9f
+semente 22 0be1da93
+semente 23 1c483ae1
+semente 24 6a55b6e3
+semente 25 17fa886b
+semente 26 b918e874
+semente 27 05490a8e
+semente 28 5f097cd5
+semente 29 cbaf29bf
+semente 30 45285123
+semente 31 4a4de239
+semente 32 6548b9dd
+semente 33 b6649588
+semente 34 2a1eb8a2
+semente 35 422a921e
+semente 36 00abb3e9
+semente 37 c4661fc7
+semente 38 2cfe8aad
+semente 39 b20d757f
+semente 40 23c61e88
+semente 41 fbd607db
+semente 42 ea360a2f
+semente 43 8a1a558b
+semente 44 dddc7c98
+semente 45 ee3b168d
+semente 46 5140f97e
+semente 47 3d193ddf
+semente 48 73bd68c5
+semente 49 ebcfa6e0
+semente 50 3253fed0
+# castlesForts glacier
+semente 1 3ca2f846
+semente 2 55ff36f0
+semente 3 98ea4fa1
+semente 4 bd94a7b6
+semente 5 6ee5c124
+semente 6 0b563cbc
+semente 7 1911a594
+semente 8 d27c5142
+semente 9 487698d8
+semente 10 c03e15aa
+semente 11 01d29bf9
+semente 12 b6b17c7e
+semente 13 3d9122c7
+semente 14 0cfbe644
+semente 15 211106d9
+semente 16 3451af58
+semente 17 3a478a4b
+semente 18 11c6a5a5
+semente 19 89e1247e
+semente 20 b90f22cc
+semente 21 a7b672e1
+semente 22 8073d955
+semente 23 13b97d73
+semente 24 89e2e187
+semente 25 0ee52e99
+semente 26 932e88f6
+semente 27 ac4dc4e0
+semente 28 d1082e77
+semente 29 56d44bab
+semente 30 69a9c037
+semente 31 c6bc051d
+semente 32 9ce8ed3b
+semente 33 f6a6359e
+semente 34 0e664db4
+semente 35 2d9f1836
+semente 36 10437698
+semente 37 59f23d7d
+semente 38 edda1005
+semente 39 1c4ac403
+semente 40 63e2c10e
+semente 41 ac8f06df
+semente 42 9c0dda99
+semente 43 9f4c10fd
+semente 44 1ee3e98a
+semente 45 8a7d28e9
+semente 46 08ecfff4
+semente 47 d355911d
+semente 48 036654d9
+semente 49 bafca09c
+semente 50 c63fbd0a
+# castlesForts swamp
+semente 1 201a838b
+semente 2 a6a66ae9
+semente 3 402c2942
+semente 4 449226c7
+semente 5 329f527d
+semente 6 2e3cf641
+semente 7 842637b1
+semente 8 384797c3
+semente 9 4dc85cd7
+semente 10 5e46c1c5
+semente 11 eb6a33c0
+semente 12 92f92a5b
+semente 13 827eacea
+semente 14 753f7473
+semente 15 2cbc67ea
+semente 16 04c8f64b
+semente 17 d3e1f22e
+semente 18 65b99504
+semente 19 d78375ad
+semente 20 24b82dfd
+semente 21 d113292c
+semente 22 3d81c428
+semente 23 527a6086
+semente 24 d0a47f00
+semente 25 5c66636e
+semente 26 8966832b
+semente 27 bf76935d
+semente 28 efdf002e
+semente 29 09c42f4d
+semente 30 5a998b64
+semente 31 6ef4383c
+semente 32 3b009b10
+semente 33 6bca3ea3
+semente 34 7cce6a93
+semente 35 c82f629b
+semente 36 72aace7b
+semente 37 d2b4618c
+semente 38 a0ea682e
+semente 39 89b8be24
+semente 40 ecd90805
+semente 41 11c58e38
+semente 42 7e737b7a
+semente 43 5d1ed2f6
+semente 44 c435355f
+semente 45 1e5dd40e
+semente 46 ecbf9243
+semente 47 330d791a
+semente 48 a682b950
+semente 49 7e2bb621
+semente 50 6bbc7277
+# castlesForts forest
+### semente 1
+# Paliçada
+
+_Castelos e Fortes na floresta_
+
+## Resumo
+
+Decadente, mas ainda de pé. Construída em eras ancestrais.
+
+
+## A fortificação
+
+- **Tamanho:** Média
+- **Defesas:** 3 torres
+- **Idade:** Construída em eras ancestrais
+- **Condições:** Decadente, mas ainda de pé
+
+## Quem está lá
+
+- **Ocupantes:** Humanos
+- **Lorde:** Guerreiro de nível 12
+- **Guarnição:** 130 soldados
+- **Especial:** Sem masmorra por baixo
+- **Rumores:** Nenhum
+seguir: null
+### semente 2
+# Forte
+
+_Castelos e Fortes na floresta_
+
+## Resumo
+
+Bem conservado. Construído há 10 séculos.
+
+
+## A fortificação
+
+- **Defesas:** 3 torres, 1 balestra, 1 fosso
+- **Idade:** Construído há 10 séculos
+- **Condições:** Bem conservado
+
+## Quem está lá
+
+- **Ocupantes:** Abandonado
+- **Lorde:** Nenhum
+- **Guarnição:** Nenhuma
+- **Especial:** Sem masmorra por baixo
+- **Rumores:** 2 rumores
+seguir: null
+### semente 3
+# Torre
+
+_Castelos e Fortes na floresta_
+
+## Resumo
+
+Decadente, mas ainda de pé. Construída há 9 séculos.
+
+
+## A fortificação
+
+- **Tamanho:** 13 andares
+- **Idade:** Construída há 9 séculos
+- **Condições:** Decadente, mas ainda de pé
+
+## Quem está lá
+
+- **Ocupantes:** Humanos
+- **Lorde:** Clérigo de nível 11
+- **Guarnição:** 110 soldados
+- **Especial:** Nenhum
+- **Rumores:** Nenhum
+seguir: null
+
+## resumos
+semente 1 5ead7683
+semente 2 0790ec77
+semente 3 4e6b1904
+semente 4 ee0553df
+semente 5 91e27ad7
+semente 6 f036b1d7
+semente 7 37483dfb
+semente 8 db87abdb
+semente 9 b550ff65
+semente 10 980025e7
+semente 11 e439710e
+semente 12 93f09335
+semente 13 8aad4e69
+semente 14 fdde7bb9
+semente 15 774d7efc
+semente 16 f6863f89
+semente 17 33d2e346
+semente 18 16a8686b
+semente 19 0ceae307
+semente 20 e222ffcd
+semente 21 acc63f5a
+semente 22 7d0f134e
+semente 23 1fb765ac
+semente 24 e1235338
+semente 25 7330ca46
+semente 26 6c5eb191
+semente 27 86d7a643
+semente 28 35715e0c
+semente 29 ca002034
+semente 30 96b12a4c
+semente 31 226f3b14
+semente 32 4e8cfc0a
+semente 33 32fa8815
+semente 34 2b730309
+semente 35 989c4b1c
+semente 36 79b1f793
+semente 37 f16a389e
+semente 38 c8d31e64
+semente 39 550ec4ec
+semente 40 3e3a3c1f
+semente 41 c32990a0
+semente 42 72966810
+semente 43 ea9a4fc4
+semente 44 d4b0f1c5
+semente 45 2b6b0866
+semente 46 98dbbdfd
+semente 47 2cf447c4
+semente 48 fed09bf8
+semente 49 8ed2fca9
+semente 50 ae3dcca5
+# castlesForts plain
+semente 1 040ede0e
+semente 2 3116adc2
+semente 3 7bb407df
+semente 4 a1fbb51e
+semente 5 b88879fa
+semente 6 24e18c46
+semente 7 38f2bf9a
+semente 8 fd19f2ca
+semente 9 832444ea
+semente 10 653d19c0
+semente 11 d520f6e3
+semente 12 a76d809c
+semente 13 921c2994
+semente 14 ffc86006
+semente 15 91f618e7
+semente 16 24275daa
+semente 17 4f7d9a73
+semente 18 6b297538
+semente 19 e76211f4
+semente 20 7e86bfac
+semente 21 7efc82c3
+semente 22 c9f2ed97
+semente 23 810eba75
+semente 24 02ad452f
+semente 25 e25d783f
+semente 26 aeb24510
+semente 27 687a4b22
+semente 28 7c7b8f21
+semente 29 eb5ffcdf
+semente 30 904af48f
+semente 31 22ede925
+semente 32 1329e209
+semente 33 ec021ebc
+semente 34 fcdd2446
+semente 35 c524fc59
+semente 36 11e4b77e
+semente 37 83305bb3
+semente 38 daeff887
+semente 39 e501f3bb
+semente 40 e9c20d0c
+semente 41 cb24ec37
+semente 42 56eecf83
+semente 43 cc42c71f
+semente 44 dac89a9c
+semente 45 063dacd1
+semente 46 1c30332a
+semente 47 3383e083
+semente 48 70a02cb1
+semente 49 a6691e74
+semente 50 1657183c
+# castlesForts desert
+semente 1 1ac215f1
+semente 2 4d4b4393
+semente 3 4b39f918
+semente 4 1a9625dd
+semente 5 54850f7b
+semente 6 7bea96f3
+semente 7 b3807b5f
+semente 8 615f37cd
+semente 9 209dc039
+semente 10 d725fe33
+semente 11 7e71032a
+semente 12 2474f111
+semente 13 537c22de
+semente 14 b7248a0d
+semente 15 1c2d0918
+semente 16 40bdb495
+semente 17 5622a970
+semente 18 8cbbfbc2
+semente 19 811560a3
+semente 20 44158478
+semente 21 1c62755e
+semente 22 c6eb5b32
+semente 23 4c885af0
+semente 24 e4c33766
+semente 25 11ced159
+semente 26 ad81675d
+semente 27 d3878047
+semente 28 ff0ef1a8
+semente 29 2859c8f4
+semente 30 78b9856e
+semente 31 4b18b7d2
+semente 32 587179e6
+semente 33 9aa00a39
+semente 34 e0e3789d
+semente 35 11202f6b
+semente 36 bf57e536
+semente 37 26208bfa
+semente 38 a1c0598f
+semente 39 5f63309a
+semente 40 76024893
+semente 41 216ff762
+semente 42 d97edf74
+semente 43 452597e8
+semente 44 93ab1fe9
+semente 45 0ce4a824
+semente 46 11f6e209
+semente 47 45880448
+semente 48 ed9972be
+semente 49 1724334b
+semente 50 98966ca1
+# castlesForts hill
+semente 1 541fe797
+semente 2 6877d51f
+semente 3 3ac8a62c
+semente 4 da1431cb
+semente 5 9cd45a2f
+semente 6 8f2d15bf
+semente 7 d2323373
+semente 8 c0ed4f7f
+semente 9 cc468fed
+semente 10 0c656baf
+semente 11 55831126
+semente 12 1cc8110d
+semente 13 67bf83c0
+semente 14 541192a1
+semente 15 3ad12254
+semente 16 3fcbd1d1
+semente 17 47a21372
+semente 18 4cb9e096
+semente 19 59045aaf
+semente 20 ce1c6089
+semente 21 472ee382
+semente 22 206b2f96
+semente 23 a98e6e84
+semente 24 63c24c1c
+semente 25 23587faa
+semente 26 1bad79c9
+semente 27 51cb5a7b
+semente 28 af1c86a4
+semente 29 4e162450
+semente 30 1c1887c0
+semente 31 f2afff38
+semente 32 7c1d8672
+semente 33 e2d4232d
+semente 34 325077a1
+semente 35 3fedfd05
+semente 36 be2824e1
+semente 37 1668ccc6
+semente 38 3175ef1a
+semente 39 59e65610
+semente 40 b4510ed7
+semente 41 9f066cf4
+semente 42 04cb7cb8
+semente 43 b871819c
+semente 44 da4eba7d
+semente 45 6bd8ffb2
+semente 46 682ca605
+semente 47 0c2ef36c
+semente 48 39fe992c
+semente 49 c790d7c5
+semente 50 63d256ad
+# castlesForts mountain
+semente 1 5860e8f9
+semente 2 e81df5b1
+semente 3 077840ca
+semente 4 a9fb9545
+semente 5 fce32bd5
+semente 6 69c0f229
+semente 7 7506eda9
+semente 8 dc82ae55
+semente 9 6dd5309f
+semente 10 f512418d
+semente 11 e499a298
+semente 12 3def7a53
+semente 13 91713d12
+semente 14 b5c99efb
+semente 15 75d5db62
+semente 16 e36b9d53
+semente 17 eeb19438
+semente 18 8cba2018
+semente 19 13c624f5
+semente 20 1babfedb
+semente 21 fe00f0b4
+semente 22 cccbf870
+semente 23 7de94cfe
+semente 24 dab9d72e
+semente 25 83c3b988
+semente 26 b4c4ca03
+semente 27 12688d35
+semente 28 d15bc146
+semente 29 b6c8cf3e
+semente 30 af916ac6
+semente 31 93372bda
+semente 32 598ea4f8
+semente 33 856a433b
+semente 34 30be4ceb
+semente 35 2a8cb067
+semente 36 ec76d2bf
+semente 37 c8997734
+semente 38 50be02b8
+semente 39 1e29a642
+semente 40 87795f3d
+semente 41 d2aaad5a
+semente 42 22ecec82
+semente 43 01f4ea6e
+semente 44 5e48e2d7
+semente 45 bfdb11ac
+semente 46 bbd59fcb
+semente 47 08b21b02
+semente 48 daf74c76
+semente 49 3001c993
+semente 50 5062103f
+# templesSanctuaries ocean
+semente 1 a22f3e02
+semente 2 deab1a53
+semente 3 2213eace
+semente 4 433c836d
+semente 5 1eabce1c
+semente 6 d77c2731
+semente 7 f686c7a2
+semente 8 749776c2
+semente 9 58078593
+semente 10 80add202
+semente 11 6cc4e90a
+semente 12 d95480b3
+semente 13 d2ea2524
+semente 14 b4a3959f
+semente 15 5c644082
+semente 16 673a1aa9
+semente 17 c27d4cf2
+semente 18 4ccf9797
+semente 19 cd75af42
+semente 20 b68946b8
+semente 21 67f721cb
+semente 22 301e80cf
+semente 23 2ea769b0
+semente 24 f17d846d
+semente 25 3078b682
+semente 26 d9348756
+semente 27 323ffdae
+semente 28 4075d802
+semente 29 bf2ed11f
+semente 30 a85ea4b0
+semente 31 3c47e86c
+semente 32 4a2f47c0
+semente 33 356cc24d
+semente 34 89744b47
+semente 35 bbb45ce2
+semente 36 a49e55d4
+semente 37 a7160aed
+semente 38 26e4a5be
+semente 39 28327d32
+semente 40 11c47fca
+semente 41 e0204e85
+semente 42 09bb179a
+semente 43 a40c59cf
+semente 44 89065670
+semente 45 9d5ce097
+semente 46 366ca607
+semente 47 fcb9c02b
+semente 48 654d88c6
+semente 49 e7d2056c
+semente 50 2f9c92d2
+# templesSanctuaries glacier
+semente 1 3f02e32e
+semente 2 7b57cd8f
+semente 3 d3fcc654
+semente 4 2ce630e1
+semente 5 6569fc82
+semente 6 28146be3
+semente 7 4ffd85cc
+semente 8 9a273d6e
+semente 9 0656456d
+semente 10 b07db0b8
+semente 11 980cf5a8
+semente 12 701aa349
+semente 13 d73dda3e
+semente 14 861923eb
+semente 15 971cc4ac
+semente 16 cba6df6b
+semente 17 7edd72f6
+semente 18 80030c4d
+semente 19 0c2a1c58
+semente 20 e5fc3fdc
+semente 21 c676d60f
+semente 22 8a1d0d63
+semente 23 fd60d7e2
+semente 24 b473d999
+semente 25 6d8d92a4
+semente 26 896f1ca2
+semente 27 b4ac4e6c
+semente 28 51879f3e
+semente 29 e63530b5
+semente 30 73d13cf4
+semente 31 2961c578
+semente 32 aa45c5a6
+semente 33 9c6ba471
+semente 34 21b2ec85
+semente 35 ea8e32b4
+semente 36 ba284dc0
+semente 37 d0197207
+semente 38 8868c440
+semente 39 d83a1480
+semente 40 f2297eee
+semente 41 151e2619
+semente 42 5866cc04
+semente 43 a7abf3dd
+semente 44 1afe674c
+semente 45 c83e48db
+semente 46 44f6b209
+semente 47 56201fd9
+semente 48 bd463c6a
+semente 49 3412c14e
+semente 50 fc035d08
+# templesSanctuaries swamp
+semente 1 e37bee3f
+semente 2 6d9040c2
+semente 3 ce0cfc1b
+semente 4 09c42f5e
+semente 5 3224df8f
+semente 6 681ad964
+semente 7 75da0105
+semente 8 d2341347
+semente 9 2f0751da
+semente 10 fabde7c7
+semente 11 1d3a4df7
+semente 12 107d557c
+semente 13 7c798eeb
+semente 14 eed8c042
+semente 15 6633f047
+semente 16 20a95968
+semente 17 0aa4310b
+semente 18 455c3f8c
+semente 19 be4ae29f
+semente 20 8e408c63
+semente 21 5206200e
+semente 22 6aaacb66
+semente 23 417bed13
+semente 24 c5d66b64
+semente 25 4ca939ab
+semente 26 ed255b5f
+semente 27 8796dbe3
+semente 28 c9d58ffb
+semente 29 4ef41370
+semente 30 cd59572d
+semente 31 e96eab93
+semente 32 470e88e9
+semente 33 8e706140
+semente 34 9617186c
+semente 35 c96b00d7
+semente 36 e5d93117
+semente 37 60414d5a
+semente 38 8b401ab5
+semente 39 c797102b
+semente 40 6b740b37
+semente 41 11163fee
+semente 42 b042616f
+semente 43 e6a45ed4
+semente 44 2d3b4007
+semente 45 6c29845e
+semente 46 d44557b8
+semente 47 d3f9e50e
+semente 48 227594f5
+semente 49 5c3cca87
+semente 50 6e5811f9
+# templesSanctuaries forest
+### semente 1
+# Zigurate
+
+_Templos e Santuários na floresta_
+
+## Resumo
+
+Dedicado ao Tempo.
+
+
+## O templo
+
+- **Tamanho:** 1 andar e 1 subterrâneo
+- **Idade:** Construído em eras ancestrais
+- **Condição:** Decadente, mas ainda de pé
+- **Material:** Madeira
+- **Objeto de adoração:** Mártir ou santos sepultados
+- **Divindade:** Tempo
+
+## Ocupação
+
+- **Ocupantes:** Religiosos
+- **Seguidores:** 10
+- **Liderança:** O guardião do templo
+- **Guardião:** Dragão Vermelho
+- **Ficha:** Livro III, p. 60
+seguir: null
+### semente 2
+# Templo
+
+_Templos e Santuários na floresta_
+
+## Resumo
+
+Dedicado à Natureza.
+
+
+## O templo
+
+- **Tamanho:** 1 andar e 1 subterrâneo
+- **Idade:** Construído há 9 séculos
+- **Condição:** Bem conservado
+- **Material:** Terra ou lama
+- **Objeto de adoração:** Centro de sacrifícios
+- **Divindade:** Natureza
+
+## Ocupação
+
+- **Ocupantes:** Religiosos
+- **Seguidores:** 110
+- **Liderança:** O guardião do templo
+- **Guardião:** Cérbero
+- **Ficha:** Livro III, p. 32
+seguir: null
+### semente 3
+# Pirâmide
+
+_Templos e Santuários na floresta_
+
+## Resumo
+
+Dedicada a Demogorgon, do Caos.
+
+
+## O templo
+
+- **Tamanho:** 1 andar e 4 subterrâneos
+- **Idade:** Construída há 9 séculos
+- **Condição:** Decadente, mas ainda de pé
+- **Material:** Ouro
+- **Objeto de adoração:** Itens sagrados: Uma arma
+- **Divindade:** Demogorgon, do Caos
+
+## Ocupação
+
+- **Ocupantes:** Abandonado
+- **Seguidores:** Nenhum
+- **Liderança:** Nenhuma
+seguir: null
+
+## resumos
+semente 1 60e22b6f
+semente 2 d3784eb2
+semente 3 5b96bcd5
+semente 4 99b309ce
+semente 5 e08485b1
+semente 6 96e02df2
+semente 7 87150533
+semente 8 f44e3477
+semente 9 8b102318
+semente 10 4de16eb9
+semente 11 708589e9
+semente 12 8569ea16
+semente 13 0e54d1b1
+semente 14 3c271912
+semente 15 905b0155
+semente 16 c2eff2ee
+semente 17 84fd8f3b
+semente 18 eefa8076
+semente 19 e4553071
+semente 20 d976de93
+semente 21 3b8bcf7e
+semente 22 7a8dcc56
+semente 23 774ac399
+semente 24 db754df4
+semente 25 4b2093a1
+semente 26 833abd4f
+semente 27 a929e535
+semente 28 7827374b
+semente 29 47de2532
+semente 30 750200bd
+semente 31 374efa03
+semente 32 9eec24cb
+semente 33 8d531bb0
+semente 34 1e24105e
+semente 35 8576521d
+semente 36 0137ca27
+semente 37 8ae558c8
+semente 38 68c839cb
+semente 39 0b2e5ddd
+semente 40 c9c5fe67
+semente 41 2de6b8de
+semente 42 c476a71d
+semente 43 be5378c6
+semente 44 a3199ad7
+semente 45 2e53df4e
+semente 46 72713cce
+semente 47 11f3a068
+semente 48 7d7cc645
+semente 49 c65b1ded
+semente 50 1f9953eb
+# templesSanctuaries plain
+semente 1 95098162
+semente 2 21d5f093
+semente 3 7d556b2e
+semente 4 107d58cd
+semente 5 82b050fc
+semente 6 02578691
+semente 7 356c7602
+semente 8 afb26962
+semente 9 ed9f07f3
+semente 10 b30d9fe2
+semente 11 36ad7ee2
+semente 12 eb5be693
+semente 13 5aa98510
+semente 14 4d2d955f
+semente 15 ed2b9ca2
+semente 16 43ecb789
+semente 17 47dc4792
+semente 18 facebb33
+semente 19 60dbd14a
+semente 20 9624d0f8
+semente 21 8c59c68b
+semente 22 d99bd88f
+semente 23 50c8c910
+semente 24 185ecd0d
+semente 25 f3d0bd62
+semente 26 3b3c0816
+semente 27 b655b4c6
+semente 28 f835f6c2
+semente 29 07b6ccbf
+semente 30 39f830d0
+semente 31 dae7c5cc
+semente 32 1b9c69e0
+semente 33 4038c00d
+semente 34 cd943de7
+semente 35 298bec6a
+semente 36 86f3be34
+semente 37 3da3314d
+semente 38 e481ac9e
+semente 39 bc2be336
+semente 40 c3963e8a
+semente 41 0545ea25
+semente 42 ad3dcf3a
+semente 43 8bd43267
+semente 44 f2662730
+semente 45 e4311637
+semente 46 616e70e7
+semente 47 5e9021f3
+semente 48 ce7a4966
+semente 49 146afa70
+semente 50 29eb3b0a
+# templesSanctuaries desert
+semente 1 b6f8e931
+semente 2 3939d6ec
+semente 3 09b3e0f5
+semente 4 2da588d4
+semente 5 798d47a1
+semente 6 c38b4412
+semente 7 5477ad43
+semente 8 26a63a4d
+semente 9 e67303b8
+semente 10 7c34f459
+semente 11 fd5bb7c9
+semente 12 9613b736
+semente 13 ef49bf65
+semente 14 beebe2d8
+semente 15 e706d6b5
+semente 16 e4b27d8e
+semente 17 c3db2b05
+semente 18 08ae3b9a
+semente 19 57746651
+semente 20 89b59eed
+semente 21 afb5e354
+semente 22 8cf469b0
+semente 23 95926569
+semente 24 b74a59c2
+semente 25 7f248631
+semente 26 b948d609
+semente 27 113652d5
+semente 28 f8710d15
+semente 29 1f811192
+semente 30 8ff2fa13
+semente 31 43f06259
+semente 32 8c21421b
+semente 33 1a5b665a
+semente 34 e60ac24e
+semente 35 e119d5fd
+semente 36 47ad4961
+semente 37 c494e368
+semente 38 856e99fb
+semente 39 1491c6c9
+semente 40 709dce5d
+semente 41 c5535680
+semente 42 00c336fd
+semente 43 6a5714e6
+semente 44 4c49d071
+semente 45 83a7b688
+semente 46 be6e83fe
+semente 47 88d0d448
+semente 48 2d11402f
+semente 49 81171409
+semente 50 16c4b04b
+# templesSanctuaries hill
+semente 1 c2f495df
+semente 2 457fe782
+semente 3 00c4e809
+semente 4 5526b17e
+semente 5 3e40fdc5
+semente 6 a617983e
+semente 7 1039ea7f
+semente 8 bb3db4a7
+semente 9 ab263ba4
+semente 10 fb55532d
+semente 11 e84f75c5
+semente 12 29204df2
+semente 13 dd38fbe9
+semente 14 bb8cb182
+semente 15 cd426669
+semente 16 65674bd2
+semente 17 94bcc46b
+semente 18 5c25831e
+semente 19 67c4ae1d
+semente 20 a408aa23
+semente 21 8a62cc4e
+semente 22 dabae1a6
+semente 23 43f01b15
+semente 24 4572c944
+semente 25 bc3bc785
+semente 26 3807749f
+semente 27 41192b19
+semente 28 b84c963b
+semente 29 a2e70eee
+semente 30 8e1fc10d
+semente 31 88e4a633
+semente 32 0667e207
+semente 33 0c829080
+semente 34 01131b6a
+semente 35 9b3e4629
+semente 36 fe3f2237
+semente 37 d48ec1c4
+semente 38 0eb4508f
+semente 39 fff0ad45
+semente 40 20fdf777
+semente 41 254556ce
+semente 42 4a8c9cd9
+semente 43 8be28cf2
+semente 44 50aa1347
+semente 45 cd0f7ebe
+semente 46 f095aa02
+semente 47 c2412754
+semente 48 00c837d5
+semente 49 c1bfd6b5
+semente 50 48a87b17
+# templesSanctuaries mountain
+semente 1 42f9b731
+semente 2 f37be8cc
+semente 3 d39d6297
+semente 4 0afc82d4
+semente 5 2faf255b
+semente 6 47c9c858
+semente 7 bb88dae9
+semente 8 0547684d
+semente 9 702235be
+semente 10 1e78dd93
+semente 11 55a33f33
+semente 12 0cd18820
+semente 13 91c4490b
+semente 14 e4abd238
+semente 15 60d28983
+semente 16 8b3ec6a4
+semente 17 4c09d905
+semente 18 6e8c3dec
+semente 19 4f52276b
+semente 20 6c131fcd
+semente 21 66bcdab4
+semente 22 32b80ad0
+semente 23 464cbad7
+semente 24 26b9e7c2
+semente 25 9868bcb7
+semente 26 6fcb2e29
+semente 27 fec27967
+semente 28 a7747935
+semente 29 daa34df4
+semente 30 94044813
+semente 31 ee173c59
+semente 32 9f52f24d
+semente 33 5dc9c07a
+semente 34 d4eff050
+semente 35 84e8fae3
+semente 36 3709a361
+semente 37 bbd1c0ae
+semente 38 2d3b2651
+semente 39 382196cb
+semente 40 6cd00ffd
+semente 41 198dd080
+semente 42 e8b9ff33
+semente 43 496f0ba0
+semente 44 ab297b91
+semente 45 cf2e5488
+semente 46 bf89f564
+semente 47 0b7fa1ca
+semente 48 8e811a2f
+semente 49 a9caaa67
+semente 50 ff2b0ab5
+# naturalDangers ocean
+semente 1 01b14753
+semente 2 e90b9ba8
+semente 3 01b14753
+semente 4 01b14753
+semente 5 3e629912
+semente 6 01b14753
+semente 7 3e629912
+semente 8 01b14753
+semente 9 01b14753
+semente 10 01b14753
+semente 11 ff6c6ed9
+semente 12 01b14753
+semente 13 56927ebb
+semente 14 e90b9ba8
+semente 15 01b14753
+semente 16 01b14753
+semente 17 01b14753
+semente 18 56927ebb
+semente 19 ff6c6ed9
+semente 20 e90b9ba8
+semente 21 e90b9ba8
+semente 22 e90b9ba8
+semente 23 3e629912
+semente 24 01b14753
+semente 25 3e629912
+semente 26 e90b9ba8
+semente 27 ff6c6ed9
+semente 28 e90b9ba8
+semente 29 01b14753
+semente 30 01b14753
+semente 31 01b14753
+semente 32 3e629912
+semente 33 e90b9ba8
+semente 34 3e629912
+semente 35 ff6c6ed9
+semente 36 01b14753
+semente 37 01b14753
+semente 38 3e629912
+semente 39 56927ebb
+semente 40 e90b9ba8
+semente 41 01b14753
+semente 42 01b14753
+semente 43 ff6c6ed9
+semente 44 e90b9ba8
+semente 45 01b14753
+semente 46 3e629912
+semente 47 ff6c6ed9
+semente 48 01b14753
+semente 49 56927ebb
+semente 50 ff6c6ed9
+# naturalDangers glacier
+semente 1 89901015
+semente 2 63160fff
+semente 3 28ef112b
+semente 4 89901015
+semente 5 4c11f1b0
+semente 6 28ef112b
+semente 7 4c11f1b0
+semente 8 89901015
+semente 9 28ef112b
+semente 10 28ef112b
+semente 11 2419e791
+semente 12 28ef112b
+semente 13 22fb6e07
+semente 14 63160fff
+semente 15 28ef112b
+semente 16 28ef112b
+semente 17 89901015
+semente 18 22fb6e07
+semente 19 2419e791
+semente 20 63160fff
+semente 21 63160fff
+semente 22 63160fff
+semente 23 4c11f1b0
+semente 24 89901015
+semente 25 4c11f1b0
+semente 26 63160fff
+semente 27 2419e791
+semente 28 63160fff
+semente 29 28ef112b
+semente 30 89901015
+semente 31 89901015
+semente 32 4c11f1b0
+semente 33 63160fff
+semente 34 4c11f1b0
+semente 35 2419e791
+semente 36 89901015
+semente 37 28ef112b
+semente 38 4c11f1b0
+semente 39 152e7561
+semente 40 63160fff
+semente 41 89901015
+semente 42 28ef112b
+semente 43 2419e791
+semente 44 63160fff
+semente 45 89901015
+semente 46 4c11f1b0
+semente 47 2419e791
+semente 48 89901015
+semente 49 22fb6e07
+semente 50 2419e791
+# naturalDangers swamp
+semente 1 5c89d9b9
+semente 2 3c1e2624
+semente 3 8caecc2a
+semente 4 5c89d9b9
+semente 5 8b73cc49
+semente 6 8caecc2a
+semente 7 3cffe698
+semente 8 5c89d9b9
+semente 9 8caecc2a
+semente 10 8caecc2a
+semente 11 4da5104b
+semente 12 8caecc2a
+semente 13 1861267a
+semente 14 5f24775f
+semente 15 8caecc2a
+semente 16 8caecc2a
+semente 17 5c89d9b9
+semente 18 1861267a
+semente 19 cf95f033
+semente 20 a40c6199
+semente 21 5f24775f
+semente 22 1251667f
+semente 23 3cffe698
+semente 24 5c89d9b9
+semente 25 8b73cc49
+semente 26 f683b510
+semente 27 cf95f033
+semente 28 f683b510
+semente 29 8caecc2a
+semente 30 5c89d9b9
+semente 31 5c89d9b9
+semente 32 d616dbe5
+semente 33 a40c6199
+semente 34 8b73cc49
+semente 35 cf95f033
+semente 36 5c89d9b9
+semente 37 8caecc2a
+semente 38 a7031422
+semente 39 92a3dd5e
+semente 40 a40c6199
+semente 41 5c89d9b9
+semente 42 8caecc2a
+semente 43 cf95f033
+semente 44 f683b510
+semente 45 5c89d9b9
+semente 46 3cffe698
+semente 47 4da5104b
+semente 48 5c89d9b9
+semente 49 1861267a
+semente 50 cf95f033
+# naturalDangers forest
+### semente 1
+# Espinheiro
+
+_Perigos Naturais na floresta_
+
+## Resumo
+
+- **Ponto de jornada:** +1
+
+Mata cerrada de plantas retorcidas e espinhos pontiagudos, que esconde barrancos, fossos e despenhadeiros à frente.
+
+
+## O perigo
+
+- **Efeitos:** 1 ponto de dano a cada 1,5 m de avanço; deslocamento a 2/3 do normal. Impossível marchar ou correr.
+- **Ocorre em:** Pântanos, Florestas, Planícies, Colinas e Desertos
+
+Transpor o perigo custa 1 ponto de jornada a mais. Sem pontos, o dia de viagem acaba aqui.
+seguir: null
+### semente 2
+# Incêndio florestal
+
+_Perigos Naturais na floresta_
+
+## Resumo
+
+- **Ponto de jornada:** +1
+
+Fogo se espalhando pela mata.
+
+
+## O perigo
+
+- **Efeitos:** O fogo alcança o grupo em 1d4+1 rodadas: 2d6 de dano por rodada nas chamas e 1d4 por turno na fumaça até ficar a mais de 30 m da linha de fogo. Acampamentos são destruídos e há 1-2 chances em 1d6 de fadiga. Depois, navegação com -4 e, no Hex, impossível forragear, caçar ou pescar; rios e lagos ficam impróprios.
+- **Ocorre em:** Florestas
+- **Contramedidas:** Correr para longe da frente do fogo.
+
+Transpor o perigo custa 1 ponto de jornada a mais. Sem pontos, o dia de viagem acaba aqui.
+seguir: null
+### semente 3
+# Fontes termais
+
+_Perigos Naturais na floresta_
+
+## Resumo
+
+- **Ponto de jornada:** +1
+
+Água quente que brota do subsolo.
+
+
+## O perigo
+
+- **Efeitos:** Fonte comum: água quente e vapores, sem dano.
+- **Ocorre em:** Pântanos, Florestas, Planícies e Montanhas
+
+Transpor o perigo custa 1 ponto de jornada a mais. Sem pontos, o dia de viagem acaba aqui.
+seguir: null
+
+## resumos
+semente 1 b2aa7ffd
+semente 2 387a7a60
+semente 3 6fe00917
+semente 4 b2aa7ffd
+semente 5 5c9883f1
+semente 6 af1a4b6e
+semente 7 d2f67f40
+semente 8 b2aa7ffd
+semente 9 b7def54d
+semente 10 b7def54d
+semente 11 2305ae9d
+semente 12 b7def54d
+semente 13 70236cc2
+semente 14 21d50b7d
+semente 15 af1a4b6e
+semente 16 b7def54d
+semente 17 b2aa7ffd
+semente 18 70236cc2
+semente 19 fab32698
+semente 20 387a7a60
+semente 21 21d50b7d
+semente 22 387a7a60
+semente 23 d2f67f40
+semente 24 4bb9254d
+semente 25 5c9883f1
+semente 26 387a7a60
+semente 27 fab32698
+semente 28 387a7a60
+semente 29 af1a4b6e
+semente 30 b2aa7ffd
+semente 31 4bb9254d
+semente 32 1b4ad83d
+semente 33 387a7a60
+semente 34 5c9883f1
+semente 35 fab32698
+semente 36 b2aa7ffd
+semente 37 b7def54d
+semente 38 3a9eddca
+semente 39 17c79586
+semente 40 387a7a60
+semente 41 b2aa7ffd
+semente 42 b7def54d
+semente 43 fab32698
+semente 44 387a7a60
+semente 45 b2aa7ffd
+semente 46 d2f67f40
+semente 47 2305ae9d
+semente 48 4bb9254d
+semente 49 70236cc2
+semente 50 fab32698
+# naturalDangers plain
+semente 1 5ef7e930
+semente 2 653d96e0
+semente 3 41a164ea
+semente 4 5ef7e930
+semente 5 b6a670dd
+semente 6 41a164ea
+semente 7 1348b0e4
+semente 8 5ef7e930
+semente 9 41a164ea
+semente 10 b0e97744
+semente 11 a20779ae
+semente 12 41a164ea
+semente 13 dd928d5f
+semente 14 db1eb171
+semente 15 41a164ea
+semente 16 b0e97744
+semente 17 5ef7e930
+semente 18 dd928d5f
+semente 19 dd464fa6
+semente 20 653d96e0
+semente 21 db1eb171
+semente 22 653d96e0
+semente 23 1348b0e4
+semente 24 5ef7e930
+semente 25 b6a670dd
+semente 26 e163fbd6
+semente 27 dd464fa6
+semente 28 e163fbd6
+semente 29 41a164ea
+semente 30 5ef7e930
+semente 31 5ef7e930
+semente 32 366f49b0
+semente 33 653d96e0
+semente 34 b6a670dd
+semente 35 dd464fa6
+semente 36 5ef7e930
+semente 37 b0e97744
+semente 38 b6a670dd
+semente 39 c02bb3d9
+semente 40 653d96e0
+semente 41 5ef7e930
+semente 42 b0e97744
+semente 43 dd464fa6
+semente 44 653d96e0
+semente 45 5ef7e930
+semente 46 1348b0e4
+semente 47 77d0448c
+semente 48 5ef7e930
+semente 49 dd928d5f
+semente 50 dd464fa6
+# naturalDangers desert
+semente 1 a0663598
+semente 2 7e4887b6
+semente 3 e706b59d
+semente 4 a0663598
+semente 5 fca0b09f
+semente 6 e706b59d
+semente 7 fca0b09f
+semente 8 a0663598
+semente 9 e706b59d
+semente 10 1e0893ad
+semente 11 3de355df
+semente 12 e706b59d
+semente 13 77939e58
+semente 14 7e4887b6
+semente 15 e706b59d
+semente 16 1e0893ad
+semente 17 a0663598
+semente 18 77939e58
+semente 19 3de355df
+semente 20 7e4887b6
+semente 21 7e4887b6
+semente 22 7e4887b6
+semente 23 fca0b09f
+semente 24 a0663598
+semente 25 fca0b09f
+semente 26 7e4887b6
+semente 27 3de355df
+semente 28 7e4887b6
+semente 29 e706b59d
+semente 30 a0663598
+semente 31 a0663598
+semente 32 fca0b09f
+semente 33 7e4887b6
+semente 34 fca0b09f
+semente 35 3de355df
+semente 36 a0663598
+semente 37 1e0893ad
+semente 38 fca0b09f
+semente 39 c6409a30
+semente 40 7e4887b6
+semente 41 a0663598
+semente 42 1e0893ad
+semente 43 3de355df
+semente 44 7e4887b6
+semente 45 a0663598
+semente 46 fca0b09f
+semente 47 3de355df
+semente 48 a0663598
+semente 49 77939e58
+semente 50 3de355df
+# naturalDangers hill
+semente 1 441bfca3
+semente 2 373c6521
+semente 3 f022c5e5
+semente 4 441bfca3
+semente 5 03a56460
+semente 6 f022c5e5
+semente 7 f1a97315
+semente 8 441bfca3
+semente 9 f022c5e5
+semente 10 f022c5e5
+semente 11 806966c1
+semente 12 f022c5e5
+semente 13 d738bdfe
+semente 14 1d98b25a
+semente 15 f022c5e5
+semente 16 f022c5e5
+semente 17 441bfca3
+semente 18 d738bdfe
+semente 19 5d7e96e1
+semente 20 373c6521
+semente 21 1d98b25a
+semente 22 373c6521
+semente 23 f1a97315
+semente 24 441bfca3
+semente 25 03a56460
+semente 26 e2c7a4a9
+semente 27 5d7e96e1
+semente 28 e2c7a4a9
+semente 29 f022c5e5
+semente 30 441bfca3
+semente 31 441bfca3
+semente 32 f1a97315
+semente 33 373c6521
+semente 34 03a56460
+semente 35 5d7e96e1
+semente 36 441bfca3
+semente 37 f022c5e5
+semente 38 03a56460
+semente 39 6271e8aa
+semente 40 373c6521
+semente 41 441bfca3
+semente 42 f022c5e5
+semente 43 5d7e96e1
+semente 44 373c6521
+semente 45 441bfca3
+semente 46 f1a97315
+semente 47 806966c1
+semente 48 441bfca3
+semente 49 d738bdfe
+semente 50 5d7e96e1
+# naturalDangers mountain
+semente 1 8c63a349
+semente 2 6526c1f8
+semente 3 d7ea7336
+semente 4 8c63a349
+semente 5 f0624746
+semente 6 d7ea7336
+semente 7 76468bab
+semente 8 8c63a349
+semente 9 d7ea7336
+semente 10 d7ea7336
+semente 11 36ab9f27
+semente 12 d7ea7336
+semente 13 b52e4a90
+semente 14 275a53e3
+semente 15 d7ea7336
+semente 16 d7ea7336
+semente 17 8c63a349
+semente 18 b52e4a90
+semente 19 37787dbf
+semente 20 321f5385
+semente 21 275a53e3
+semente 22 ebb70b83
+semente 23 76468bab
+semente 24 8c63a349
+semente 25 f0624746
+semente 26 9c5f72ec
+semente 27 4c86a3b2
+semente 28 9c5f72ec
+semente 29 d7ea7336
+semente 30 8c63a349
+semente 31 8c63a349
+semente 32 76468bab
+semente 33 321f5385
+semente 34 f0624746
+semente 35 7a4b2700
+semente 36 8c63a349
+semente 37 d7ea7336
+semente 38 f0624746
+semente 39 878f2848
+semente 40 321f5385
+semente 41 8c63a349
+semente 42 d7ea7336
+semente 43 4c86a3b2
+semente 44 9c5f72ec
+semente 45 8c63a349
+semente 46 76468bab
+semente 47 7febad66
+semente 48 8c63a349
+semente 49 b52e4a90
+semente 50 ecde590c
+# civilization ocean
+semente 1 71f2846f
+semente 2 785d8966
+semente 3 e5853983
+semente 4 7cc8b88d
+semente 5 dfb889f1
+semente 6 f2e459a1
+semente 7 c6d6860c
+semente 8 59ce79b1
+semente 9 764494ec
+semente 10 a9491de9
+semente 11 74314888
+semente 12 a6348240
+semente 13 6acab997
+semente 14 bf4ad2cb
+semente 15 293acf36
+semente 16 fd9d8f1d
+semente 17 71f2846f
+semente 18 49612718
+semente 19 39c51f97
+semente 20 bea0d16f
+semente 21 8fc287af
+semente 22 f7e6db95
+semente 23 875258f3
+semente 24 4494e45f
+semente 25 c50e6520
+semente 26 afd1f4fa
+semente 27 2add8a36
+semente 28 726f0e7e
+semente 29 0659e620
+semente 30 1770d99e
+semente 31 94720c91
+semente 32 da494d62
+semente 33 f9a97881
+semente 34 35c3c8b5
+semente 35 9f98db2a
+semente 36 13354653
+semente 37 87c42cdd
+semente 38 9e2b7a74
+semente 39 306ef0f5
+semente 40 b01d0ff0
+semente 41 1770d99e
+semente 42 e0c7d7f9
+semente 43 dd198299
+semente 44 51a754a0
+semente 45 59ce79b1
+semente 46 3e855f5d
+semente 47 e008ca14
+semente 48 2c4f0799
+semente 49 b079975d
+semente 50 6cd6e380
+# civilization glacier
+semente 1 a75ec4c5
+semente 2 1e0a9848
+semente 3 91374b31
+semente 4 65a74053
+semente 5 d886376b
+semente 6 b37e2deb
+semente 7 556d3936
+semente 8 38f460d7
+semente 9 bb692798
+semente 10 44af700f
+semente 11 ade98b96
+semente 12 8821cc3c
+semente 13 09246db3
+semente 14 df56f90d
+semente 15 7599a710
+semente 16 9dbbdffb
+semente 17 a75ec4c5
+semente 18 686dc0b4
+semente 19 d8549d09
+semente 20 b3e69261
+semente 21 4e0db065
+semente 22 4e7f0d37
+semente 23 8a1d28cd
+semente 24 907fb125
+semente 25 aafc2586
+semente 26 0a882e84
+semente 27 57cd8168
+semente 28 cac84e10
+semente 29 107d74b2
+semente 30 93f5751a
+semente 31 a70b61c7
+semente 32 b9ef7b90
+semente 33 08b5a4cb
+semente 34 af7d32fb
+semente 35 8db9fc8c
+semente 36 40f8a8a9
+semente 37 f6452f83
+semente 38 44cadd72
+semente 39 6eb1f391
+semente 40 ae9096a6
+semente 41 93f5751a
+semente 42 91adfd4f
+semente 43 aea16657
+semente 44 438ef492
+semente 45 38f460d7
+semente 46 49a149e7
+semente 47 ded638ee
+semente 48 7d6d709f
+semente 49 0d173129
+semente 50 77e8a79e
+# civilization swamp
+semente 1 a1a65b58
+semente 2 b7920d6b
+semente 3 428cdeca
+semente 4 58860a42
+semente 5 4ce830c6
+semente 6 ec351144
+semente 7 4cf8c7ff
+semente 8 b6e91f66
+semente 9 c40f38b5
+semente 10 ee5f4a8a
+semente 11 7bc63079
+semente 12 4e30132d
+semente 13 c576c9ea
+semente 14 ee7910d0
+semente 15 89f191ff
+semente 16 e9783672
+semente 17 a1a65b58
+semente 18 61f237c3
+semente 19 07bd28a4
+semente 20 d317cd18
+semente 21 d7dd8fac
+semente 22 f28b53a2
+semente 23 6bd384a8
+semente 24 0e875368
+semente 25 ee548851
+semente 26 af0d721f
+semente 27 50c8e349
+semente 28 11cf68c7
+semente 29 5a8f965f
+semente 30 6f67c5ef
+semente 31 1743756a
+semente 32 24311733
+semente 33 4dc0f358
+semente 34 cb4d7120
+semente 35 67870ed3
+semente 36 68c0eaf8
+semente 37 7024a352
+semente 38 8878c05d
+semente 39 7c3f9f24
+semente 40 f889066b
+semente 41 6f67c5ef
+semente 42 3f3f81f2
+semente 43 15904882
+semente 44 1b9f3ea9
+semente 45 b6e91f66
+semente 46 b038a820
+semente 47 47d1679d
+semente 48 249d66b2
+semente 49 16b23d84
+semente 50 84f0249b
+# civilization forest
+### semente 1
+# Instituições de ensino
+
+_Civilização na floresta_
+
+## Resumo
+
+Universidade geral.
+
+
+## O assentamento
+
+- **Detalhe:** Universidade geral
+seguir: null
+### semente 2
+# Vila
+
+_Civilização na floresta_
+
+## Resumo
+
+800 habitantes.
+
+
+## O povoado
+
+- **População:** 800 habitantes
+- **Nível Tecnológico:** Medieval
+- **Aparência:** Casas rústicas de madeira
+- **Alinhamento do Governo:** Ordeiro
+- **Governante:** Ladrão de nível 14
+- **Raça Dominante:** Halflings
+- **Atitude com Visitantes:** Hostilidade aberta e total
+- **Tema Central:** Em reconstrução pós-incêndio
+seguir: null
+### semente 3
+# Povoado
+
+_Civilização na floresta_
+
+## Resumo
+
+80 habitantes.
+
+
+## O povoado
+
+- **População:** 80 habitantes
+- **Nível Tecnológico:** Renascimento
+- **Aparência:** Casas de madeira e pedra
+- **Alinhamento do Governo:** Ordeiro
+- **Governante:** Nobre local
+- **Raça Dominante:** Humano
+- **Atitude com Visitantes:** Hospitalidade sincera
+- **Tema Central:** Em reconstrução pós-incêndio
+seguir: null
+
+## resumos
+semente 1 c50e348a
+semente 2 2b5fdbf9
+semente 3 f7b8ddfc
+semente 4 79f18d6c
+semente 5 83a4267c
+semente 6 7262f512
+semente 7 d660d0ed
+semente 8 12fa9bd8
+semente 9 19fd6bad
+semente 10 ca6f1dc4
+semente 11 14cac6eb
+semente 12 1a649045
+semente 13 7a3e7f6a
+semente 14 148eb65e
+semente 15 37c73445
+semente 16 31edfc9c
+semente 17 c50e348a
+semente 18 7365bf43
+semente 19 63461cd2
+semente 20 d232b9ee
+semente 21 235c3746
+semente 22 44d9c728
+semente 23 fb40965e
+semente 24 6f146c22
+semente 25 4a58927b
+semente 26 a5f1e315
+semente 27 35fa4337
+semente 28 cbb02405
+semente 29 f937c035
+semente 30 6b82d107
+semente 31 98de7e54
+semente 32 1dcf441d
+semente 33 43d66146
+semente 34 b584207a
+semente 35 bb0f4399
+semente 36 48c7caf2
+semente 37 f77ac34c
+semente 38 5c5affff
+semente 39 118a1aa4
+semente 40 60699555
+semente 41 6b82d107
+semente 42 df48671c
+semente 43 74aa89dc
+semente 44 a2d7eb2f
+semente 45 12fa9bd8
+semente 46 c79fe086
+semente 47 1f9f6053
+semente 48 ec90a98c
+semente 49 17617a04
+semente 50 6bd5ee25
+# civilization plain
+semente 1 10208a63
+semente 2 39370e5a
+semente 3 d6c76063
+semente 4 248fc341
+semente 5 ef936d49
+semente 6 9881cf01
+semente 7 6515e034
+semente 8 7744d9e9
+semente 9 95a3b5b4
+semente 10 adf24289
+semente 11 69f96280
+semente 12 4c630c28
+semente 13 c2452617
+semente 14 443958ff
+semente 15 b872e616
+semente 16 2e5c97b5
+semente 17 10208a63
+semente 18 d1a3c598
+semente 19 77674d4f
+semente 20 565e3883
+semente 21 b2525edb
+semente 22 3c9f1c61
+semente 23 f7e4a81b
+semente 24 e24115f7
+semente 25 845a7fb8
+semente 26 53d5ddc6
+semente 27 0457073e
+semente 28 cc370a42
+semente 29 3b306280
+semente 30 eb7a58e6
+semente 31 94001e31
+semente 32 033a0d5a
+semente 33 0e728155
+semente 34 f20573fd
+semente 35 3c90dee2
+semente 36 b076c0ab
+semente 37 060b4d7d
+semente 38 e07eda6c
+semente 39 0d78cd75
+semente 40 6b93db7c
+semente 41 eb7a58e6
+semente 42 5a75bfb1
+semente 43 69be2e81
+semente 44 218ec6ec
+semente 45 7744d9e9
+semente 46 f8c86f05
+semente 47 dd38be4c
+semente 48 0cf7df39
+semente 49 8477acdd
+semente 50 d2444b08
+# civilization desert
+semente 1 f1876a86
+semente 2 b95daa7d
+semente 3 2f88772c
+semente 4 17947088
+semente 5 e4a0543c
+semente 6 0f89ff42
+semente 7 7c8d5ead
+semente 8 5c224ff8
+semente 9 8582e6c3
+semente 10 37fd3da4
+semente 11 4e0288ab
+semente 12 d5908773
+semente 13 30e83028
+semente 14 a182e042
+semente 15 15d84ab5
+semente 16 d56cbeac
+semente 17 f1876a86
+semente 18 96ed523d
+semente 19 e569db92
+semente 20 89d6eed2
+semente 21 00251c12
+semente 22 b8142eb4
+semente 23 965eff1e
+semente 24 567642b2
+semente 25 e04d57bb
+semente 26 869c2c41
+semente 27 86e0aef7
+semente 28 5ae99e59
+semente 29 d1d40405
+semente 30 9f0bb1cd
+semente 31 51586734
+semente 32 0770235d
+semente 33 c8f92bda
+semente 34 e230163a
+semente 35 c8837c59
+semente 36 7a786292
+semente 37 0a164bac
+semente 38 0de440bf
+semente 39 eb0c056a
+semente 40 e15c3ab1
+semente 41 9f0bb1cd
+semente 42 5bf7776c
+semente 43 8b5cfc1c
+semente 44 9c119c8b
+semente 45 5c224ff8
+semente 46 3e0140c6
+semente 47 9a5d0193
+semente 48 ac5675ec
+semente 49 409d900e
+semente 50 ce385b65
+# civilization hill
+semente 1 0b8d3452
+semente 2 65b1fdc1
+semente 3 e8b13300
+semente 4 6e7ebfb4
+semente 5 a0e90bc0
+semente 6 16dd0b56
+semente 7 38c154b1
+semente 8 e8e45ed4
+semente 9 29e580ad
+semente 10 795721a0
+semente 11 df48b2a7
+semente 12 095c3545
+semente 13 f733d8ba
+semente 14 caf49296
+semente 15 5cb68a99
+semente 16 4d578268
+semente 17 0b8d3452
+semente 18 d4c3e113
+semente 19 0161f46e
+semente 20 d92a6826
+semente 21 ffe158ae
+semente 22 aabeebe0
+semente 23 37aa7702
+semente 24 f106df4e
+semente 25 c85108d7
+semente 26 6981749d
+semente 27 d06f6d0b
+semente 28 98662b6d
+semente 29 5afdc139
+semente 30 12fc6607
+semente 31 17e520b0
+semente 32 848ec641
+semente 33 7155b30e
+semente 34 61ec9a2e
+semente 35 3c911f9d
+semente 36 29f421de
+semente 37 c00d4b58
+semente 38 c24e8a2b
+semente 39 bc1ce4f4
+semente 40 7aae5bed
+semente 41 12fc6607
+semente 42 09ab4878
+semente 43 5cd0e530
+semente 44 7f727777
+semente 45 e8e45ed4
+semente 46 7356cc2a
+semente 47 ad3f93ff
+semente 48 956f28e8
+semente 49 aa3cabb4
+semente 50 507e4609
+# civilization mountain
+semente 1 a94e0358
+semente 2 ec573e93
+semente 3 3b7892f6
+semente 4 0ff8f242
+semente 5 5090b63a
+semente 6 c54786e0
+semente 7 e1be8943
+semente 8 5f734de2
+semente 9 a4e01613
+semente 10 de3ce6de
+semente 11 6b88c595
+semente 12 3e0db143
+semente 13 1d7f7948
+semente 14 5f17b548
+semente 15 492e987b
+semente 16 85e78fae
+semente 17 a94e0358
+semente 18 32dbe75d
+semente 19 63748ee0
+semente 20 f1c5ec10
+semente 21 8ef879f4
+semente 22 6cb332ba
+semente 23 1ff7c6ec
+semente 24 4c773b04
+semente 25 6eaef2cd
+semente 26 363e7f87
+semente 27 fc93200d
+semente 28 ce9bad0f
+semente 29 9cf3e65b
+semente 30 a781839d
+semente 31 adf8843e
+semente 32 a0916cc7
+semente 33 0b42f6c0
+semente 34 26267164
+semente 35 1ce12bd7
+semente 36 a5367b34
+semente 37 293cb4d6
+semente 38 9a8f4ad9
+semente 39 8334238a
+semente 40 b3194bc3
+semente 41 a781839d
+semente 42 852ced8e
+semente 43 39f95c46
+semente 44 d14a8cb1
+semente 45 5f734de2
+semente 46 958d4434
+semente 47 ae824409
+semente 48 18951c46
+semente 49 02c7852e
+semente 50 d00dfddf

@@ -1,5 +1,7 @@
 // utils/magic_item_resolver.dart
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../enums/table_enums.dart';
 import 'dice_roller.dart';
 
@@ -402,6 +404,19 @@ class MagicItemResolver {
       naoArma: _Range(100, 100),
       tipo: _Range(81, 100),
     ),
+  ];
+
+  /// Faixas impressas da [column] (ou, com [grupo], da coluna Tipo dessa
+  /// categoria), na ordem do livro: para o teste de cobertura da tabela.
+  @visibleForTesting
+  static List<(String, int, int)> faixas(
+    MagicItemColumn? column, {
+    MagicItemGroup? grupo,
+  }) => [
+    for (final e in _table)
+      if (grupo == null ? e.rangeFor(column!) != null : e.group == grupo)
+        if ((grupo == null ? e.rangeFor(column!) : e.tipo) case final f?)
+          (e.name, f.min, f.max),
   ];
 
   /// Item da [column] para um resultado de 1d100 (1-100; 00 = 100).

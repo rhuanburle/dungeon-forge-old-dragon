@@ -1,0 +1,306 @@
+# explorar
+### semente 1
+Hex 1, Geleira: Teste de Explorar 1d6: 1, Tabela 4.3 1d6: 4. Castelos e Fortes: Castelo.
+# Castelo
+
+_Castelos e Fortes na geleira_
+
+## Resumo
+
+Decadente, mas ainda de pé. Construído há 7 anos.
+
+
+## A fortificação
+
+- **Tamanho:** Grande
+- **Defesas:** 10 torres, 5 balestras, 1 fosso, 1 ponte levadiça, 1 muralha, 1 barbicão, 1 cidadela
+- **Idade:** Construído há 7 anos
+- **Condições:** Decadente, mas ainda de pé
+
+## Quem está lá
+
+- **Ocupantes:** Humanos
+- **Lorde:** Mago de nível 12
+- **Guarnição:** 50 soldados
+- **Especial:** Construído sobre uma masmorra de 2 andares
+- **Rumores:** 3 rumores
+Hex 2, Pântano: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 3, Floresta: Teste de Explorar 1d6: 6. Nada encontrado.
+Hex 4, Planície: Teste de Explorar 1d6: 2. Nada encontrado.
+Hex 5, Deserto: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 6, Colina: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 7, Montanha: Teste de Explorar 1d6: 1, Tabela 4.3 1d6: 3. Rios, Estradas ou Ilhas: Rio.
+# Rio
+
+_Rios, Estradas ou Ilhas na montanha_
+
+## Resumo
+
+Corre do lado 1 para o lado 3 do Hex.
+
+
+## Rio
+
+- **Direção (lados do Hex):** 1 para 3
+Hex 8, Oceano: Teste de Explorar 1d6: 3. Nada encontrado.
+Hex 9, Geleira: Teste de Explorar 1d6: 2. Nada encontrado.
+Hex 10, Pântano: Teste de Explorar 1d6: 2. Nada encontrado.
+Hex 11, Floresta: Teste de Explorar 1d6: 4. Nada encontrado.
+Hex 12, Planície: Teste de Explorar 1d6: 2. Nada encontrado.
+### semente 2
+Hex 1, Geleira: Teste de Explorar 1d6: 4. Nada encontrado.
+Hex 2, Pântano: Teste de Explorar 1d6: 4. Nada encontrado.
+Hex 3, Floresta: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 4, Planície: Teste de Explorar 1d6: 3. Nada encontrado.
+Hex 5, Deserto: Teste de Explorar 1d6: 1, Tabela 4.3 1d6: 3. Rios, Estradas ou Ilhas: Rio.
+# Rio
+
+_Rios, Estradas ou Ilhas no deserto_
+
+## Resumo
+
+Corre do lado 6 para o lado 4 do Hex.
+
+
+## Rio
+
+- **Direção (lados do Hex):** 6 para 4
+Hex 6, Colina: Teste de Explorar 1d6: 3. Nada encontrado.
+Hex 7, Montanha: Teste de Explorar 1d6: 6. Nada encontrado.
+Hex 8, Oceano: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 9, Geleira: Teste de Explorar 1d6: 4. Nada encontrado.
+Hex 10, Pântano: Teste de Explorar 1d6: 2. Nada encontrado.
+Hex 11, Floresta: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 12, Planície: Teste de Explorar 1d6: 5. Nada encontrado.
+### semente 3
+Hex 1, Geleira: Teste de Explorar 1d6: 2. Nada encontrado.
+Hex 2, Pântano: Teste de Explorar 1d6: 6. Nada encontrado.
+Hex 3, Floresta: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 4, Planície: Teste de Explorar 1d6: 4. Nada encontrado.
+Hex 5, Deserto: Teste de Explorar 1d6: 6. Nada encontrado.
+Hex 6, Colina: Teste de Explorar 1d6: 5. Nada encontrado.
+Hex 7, Montanha: Teste de Explorar 1d6: 2. Nada encontrado.
+Hex 8, Oceano: Teste de Explorar 1d6: 1, Tabela 4.3 1d6: 1. Descobertas Ancestrais: Relíquias.
+# Relíquias
+
+_Descobertas Ancestrais no oceano_
+
+## Resumo
+
+Rebolo.
+
+
+## A descoberta
+
+- **Condição:** Em uma enorme cratera
+- **Estado:** Totalmente operacionais
+- **Guardião:** Esfinge
+- **Ficha:** Livro III, p. 73
+
+## Relíquias em detalhe
+
+- **Tipo:** Mecanismos
+- **Item:** Rebolo
+Hex 9, Geleira: Teste de Explorar 1d6: 3. Nada encontrado.
+Hex 10, Pântano: Teste de Explorar 1d6: 3. Nada encontrado.
+Hex 11, Floresta: Teste de Explorar 1d6: 3. Nada encontrado.
+Hex 12, Planície: Teste de Explorar 1d6: 6. Nada encontrado.
+
+## resumos
+semente 1 406fe563
+semente 2 30aa2378
+semente 3 c180e264
+semente 4 7b597bfd
+semente 5 4306d458
+semente 6 19cdd9e9
+semente 7 76c342bb
+semente 8 c3cd84c6
+semente 9 42ce749b
+semente 10 774776b6
+semente 11 f03cf078
+semente 12 499ff431
+semente 13 11412bab
+semente 14 bdcbce9d
+semente 15 c6524ee0
+semente 16 b02c5888
+semente 17 b9a7a1b7
+semente 18 835a917d
+semente 19 735af610
+semente 20 039cc18f
+semente 21 a4779e48
+semente 22 d00762b3
+semente 23 8ce7b092
+semente 24 e257d275
+semente 25 ca2c43b4
+semente 26 69960b54
+semente 27 7329634f
+semente 28 a04f301c
+semente 29 fcb916eb
+semente 30 a293a951
+semente 31 05d76137
+semente 32 70812a0f
+semente 33 0d663737
+semente 34 5bcf1cc3
+semente 35 a3e275c8
+semente 36 a34450f1
+semente 37 68e9c406
+semente 38 ed19122a
+semente 39 d6b0cea0
+semente 40 6be05ea0
+semente 41 71f0ebcb
+semente 42 94fbb10f
+semente 43 1d0fe49b
+semente 44 ef006001
+semente 45 1cb1959d
+semente 46 8b3e002b
+semente 47 6f53e364
+semente 48 872a08c0
+semente 49 a36387f3
+semente 50 b19f9713
+
+# jornada
+### semente 1
+1 plain normal 0.5 null
+4 forest normal 1.0 2d6: 10 - 2 = 8, segue na direção desejada.
+2 forest normal 1.0 2d6: 7 - 2 = 5, segue na direção desejada.
+6 mountain dangerous 4.0 2d6: 7 - 4 = 3, segue na direção desejada.
+1 mountain dangerous 1.5 2d6: 12 - 4 = 8, segue na direção desejada.
+5 forest normal 1.0 null
+4 glacier normal 3.0 2d6: 9 - 3 = 6, segue na direção desejada.
+5 ocean normal null 2d6: 8 - 4 = 4, segue na direção desejada.
+5 forest normal 0.5 2d6: 6 - 2 = 4, segue na direção desejada.
+3 forest normal 2.0 2d6: 6 - 2 = 4, segue na direção desejada.
+3 forest normal 1.0 null
+2 forest normal 1.0 2d6: 6 - 2 = 4, segue na direção desejada.
+2 forest normal 1.0 2d6: 7 - 2 = 5, segue na direção desejada.
+4 plain normal 1.0 2d6: 3 - 1 = 2, segue na direção desejada.
+6 hill dangerous 1.0 2d6: 6 - 6 = 0, perdido, segue um lado à esquerda da direção desejada.
+5 plain normal 1.0 null
+4 forest normal 0.5 2d6: 5 - 2 = 3, segue na direção desejada.
+2 forest normal 1.0 2d6: 6 - 2 = 4, segue na direção desejada.
+3 forest normal 2.0 2d6: 9 - 2 = 7, segue na direção desejada.
+4 plain normal 1.0 2d6: 5 - 1 = 4, segue na direção desejada.
+6 hill dangerous 0.5 null
+1 hill dangerous 2.0 2d6: 7 - 6 = 1, perdido, segue um lado à direita da direção desejada.
+2 hill dangerous 1.0 2d6: 7 - 2 = 5, segue na direção desejada.
+6 forest extreme 1.0 2d6: 5 - 2 = 3, segue na direção desejada.
+6 mountain extreme 2.0 2d6: 8 - 4 = 4, segue na direção desejada.
+4 hill extreme 1.0 null
+6 forest extreme 1.0 2d6: 8 - 2 = 6, segue na direção desejada.
+6 mountain extreme 4.0 2d6: 7 - 4 = 3, segue na direção desejada.
+6 glacier extreme 1.0 2d6: 5 - 7 = -2, perdido, segue dois lados à direita da direção desejada.
+2 swamp extreme 1.0 2d6: 10 - 3 = 7, segue na direção desejada.
+### semente 2
+4 glacier normal 1.5 null
+4 plain normal 1.0 2d6: 8 - 1 = 7, segue na direção desejada.
+1 plain normal 1.0 2d6: 9 - 1 = 8, segue na direção desejada.
+6 hill dangerous 2.0 2d6: 9 - 2 = 7, segue na direção desejada.
+5 plain normal 0.5 2d6: 6 - 1 = 5, segue na direção desejada.
+5 swamp normal 1.0 null
+5 forest normal 2.0 2d6: 2 - 2 = 0, perdido, segue um lado à esquerda da direção desejada.
+1 forest normal 1.0 2d6: 7 - 6 = 1, perdido, segue um lado à direita da direção desejada.
+4 plain normal 0.5 2d6: 6 - 1 = 5, segue na direção desejada.
+6 hill dangerous 2.0 2d6: 9 - 2 = 7, segue na direção desejada.
+3 hill dangerous 1.0 null
+6 forest extreme 1.0 2d6: 7 - 2 = 5, segue na direção desejada.
+3 forest extreme 1.0 2d6: 4 - 2 = 2, segue na direção desejada.
+4 plain extreme 1.0 2d6: 12 - 1 = 11, segue na direção desejada.
+3 plain extreme 1.0 2d6: 11 - 5 = 6, segue na direção desejada.
+2 plain extreme 1.0 null
+3 plain extreme 0.5 2d6: 11 - 1 = 10, segue na direção desejada.
+5 swamp dangerous 1.0 2d6: 7 - 3 = 4, segue na direção desejada.
+5 forest normal 2.0 2d6: 9 - 2 = 7, segue na direção desejada.
+6 mountain dangerous 3.0 2d6: 3 - 4 = -1, perdido, segue dois lados à esquerda da direção desejada.
+5 forest normal 0.5 null
+3 forest normal 2.0 2d6: 8 - 6 = 2, segue na direção desejada.
+5 hill normal 1.0 2d6: 8 - 2 = 6, segue na direção desejada.
+4 mountain normal 2.0 2d6: 5 - 4 = 1, perdido, segue um lado à direita da direção desejada.
+6 plain dangerous 0.5 2d6: 10 - 1 = 9, segue na direção desejada.
+2 plain dangerous 1.0 null
+1 plain dangerous 1.0 2d6: 10 - 1 = 9, segue na direção desejada.
+2 plain dangerous 1.0 2d6: 6 - 1 = 5, segue na direção desejada.
+4 forest dangerous 0.5 2d6: 8 - 6 = 2, segue na direção desejada.
+4 plain dangerous 1.0 2d6: 7 - 1 = 6, segue na direção desejada.
+### semente 3
+2 plain normal 0.5 null
+6 hill dangerous 1.0 2d6: 9 - 2 = 7, segue na direção desejada.
+6 forest extreme 1.0 2d6: 7 - 2 = 5, segue na direção desejada.
+1 forest extreme 2.0 2d6: 3 - 2 = 1, perdido, segue um lado à direita da direção desejada.
+5 hill dangerous 0.5 2d6: 11 - 2 = 9, segue na direção desejada.
+5 plain normal 1.0 null
+2 plain normal 1.0 2d6: 6 - 1 = 5, segue na direção desejada.
+5 swamp normal 2.0 2d6: 6 - 7 = -1, perdido, segue dois lados à esquerda da direção desejada.
+3 swamp normal 0.5 2d6: 11 - 3 = 8, segue na direção desejada.
+6 plain dangerous 1.0 2d6: 6 - 1 = 5, segue na direção desejada.
+4 forest dangerous 1.0 null
+5 hill normal 1.0 2d6: 3 - 2 = 1, perdido, segue um lado à direita da direção desejada.
+6 forest dangerous 1.0 2d6: 4 - 2 = 2, segue na direção desejada.
+3 forest dangerous 1.0 2d6: 5 - 2 = 3, segue na direção desejada.
+1 forest dangerous 1.0 2d6: 4 - 6 = -2, perdido, segue dois lados à direita da direção desejada.
+3 forest dangerous 2.0 null
+5 hill normal 0.5 2d6: 7 - 2 = 5, segue na direção desejada.
+3 hill normal 1.0 2d6: 6 - 2 = 4, segue na direção desejada.
+6 forest dangerous 2.0 2d6: 6 - 2 = 4, segue na direção desejada.
+4 plain dangerous 1.0 2d6: 6 - 1 = 5, segue na direção desejada.
+5 swamp normal 0.5 null
+3 swamp normal 3.0 2d6: 5 - 7 = -2, perdido, segue dois lados à direita da direção desejada.
+3 swamp normal 2.0 2d6: 4 - 3 = 1, perdido, segue um lado à direita da direção desejada.
+3 swamp normal 1.0 2d6: 9 - 3 = 6, segue na direção desejada.
+2 swamp normal 1.5 2d6: 4 - 3 = 1, perdido, segue um lado à direita da direção desejada.
+5 forest normal 1.0 null
+3 forest normal 1.0 2d6: 2 - 2 = 0, perdido, segue um lado à esquerda da direção desejada.
+4 glacier normal 3.0 2d6: 10 - 3 = 7, segue na direção desejada.
+4 plain normal 0.5 2d6: 9 - 5 = 4, segue na direção desejada.
+1 plain normal 1.0 2d6: 2 - 1 = 1, perdido, segue um lado à direita da direção desejada.
+
+## resumos
+semente 1 cf9af415
+semente 2 25542b62
+semente 3 98ec03cf
+semente 4 662b4369
+semente 5 a7f525b8
+semente 6 12b469be
+semente 7 5bca6a45
+semente 8 4515f78f
+semente 9 b732070f
+semente 10 470abb50
+semente 11 e06b1ec8
+semente 12 9f8e8d68
+semente 13 8409a1e4
+semente 14 6f60370a
+semente 15 a6a743d0
+semente 16 7e2edece
+semente 17 2e85da1c
+semente 18 77907cd8
+semente 19 fbf4af63
+semente 20 08c3c16d
+semente 21 4e65f77e
+semente 22 63e0fe73
+semente 23 b989e7bc
+semente 24 7ae61b71
+semente 25 e1c41cfa
+semente 26 efcbad2d
+semente 27 853949f6
+semente 28 822c3648
+semente 29 e4c414f1
+semente 30 c1c81c8b
+semente 31 489ee27f
+semente 32 b9cc58c9
+semente 33 661e70c3
+semente 34 94694857
+semente 35 a624cac5
+semente 36 f3e0cba8
+semente 37 25b1c129
+semente 38 49107a3b
+semente 39 691d9222
+semente 40 e93ab6e7
+semente 41 fa6c7179
+semente 42 f6590251
+semente 43 3f162ab8
+semente 44 c11ac9c8
+semente 45 e0bd66bd
+semente 46 4e4b39a3
+semente 47 f813a3cc
+semente 48 b81f14fd
+semente 49 5738ff1e
+semente 50 2b1c4698

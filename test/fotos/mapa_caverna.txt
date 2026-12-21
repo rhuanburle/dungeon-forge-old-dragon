@@ -1,0 +1,56 @@
+# caverna, semente 1
+tamanho 32x22 principal null
+escada (2, 15, 3)
+sala 1 3,14 8x6 colunas 0 rotulo 6.500,16.500
+sala 2 10,11 1x4 colunas 0 rotulo 10.500,13.500
+sala 3 9,5 3x4 colunas 0 rotulo 10.500,6.500
+sala 4 11,10 3x4 colunas 0 rotulo 12.500,13.500
+sala 5 17,6 13x8 colunas 0 rotulo 23.500,9.500
+sala 6 4,11 4x3 colunas 0 rotulo 4.500,12.500
+sala 7 7,7 1x4 colunas 0 rotulo 7.500,9.500
+sala 8 6,2 2x2 colunas 0 rotulo 6.500,2.500
+piso 180 9658ecb9
+paredes 50 d0f97cb5
+hachura 11156 059f24a3
+# caverna, semente 7919
+tamanho 32x20 principal null
+escada (18, 3, 3)
+sala 1 19,2 8x6 colunas 0 rotulo 22.500,4.500
+sala 2 21,8 1x4 colunas 0 rotulo 21.500,9.500
+sala 3 20,14 3x4 colunas 0 rotulo 21.500,15.500
+sala 4 18,9 3x4 colunas 0 rotulo 19.500,9.500
+sala 5 2,8 13x8 colunas 0 rotulo 8.500,11.500
+sala 6 27,3 3x4 colunas 0 rotulo 28.500,3.500
+sala 7 29,7 1x4 colunas 0 rotulo 29.500,8.500
+sala 8 28,13 2x2 colunas 0 rotulo 28.500,13.500
+piso 177 f4521e7b
+paredes 52 3cc33de3
+hachura 11624 3ab32883
+# caverna, semente 104729
+tamanho 32x24 principal null
+escada (14, 7, 3)
+sala 1 15,6 8x6 colunas 0 rotulo 18.500,8.500
+sala 2 21,11 1x4 colunas 0 rotulo 21.500,12.500
+sala 3 20,18 3x4 colunas 0 rotulo 21.500,19.500
+sala 4 18,13 3x4 colunas 0 rotulo 19.500,13.500
+sala 5 2,12 13x8 colunas 0 rotulo 8.500,15.500
+sala 6 19,3 4x3 colunas 0 rotulo 19.500,4.500
+sala 7 23,3 4x1 colunas 0 rotulo 24.500,3.500
+sala 8 28,2 2x2 colunas 0 rotulo 28.500,2.500
+piso 174 78be2421
+paredes 56 f20155a5
+hachura 11200 070bd41a
+# caverna, semente 31337
+tamanho 37x23 principal null
+escada (11, 13, 3)
+sala 1 12,12 8x6 colunas 0 rotulo 15.500,14.500
+sala 2 15,8 1x4 colunas 0 rotulo 15.500,10.500
+sala 3 14,2 3x4 colunas 0 rotulo 15.500,3.500
+sala 4 16,6 3x4 colunas 0 rotulo 17.500,9.500
+sala 5 22,2 13x8 colunas 0 rotulo 28.500,5.500
+sala 6 11,18 4x3 colunas 0 rotulo 14.500,19.500
+sala 7 7,20 4x1 colunas 0 rotulo 9.500,20.500
+sala 8 2,19 2x2 colunas 0 rotulo 2.500,19.500
+piso 178 31f69f1f
+paredes 58 2f8b0e8b
+hachura 11760 c2339dc3

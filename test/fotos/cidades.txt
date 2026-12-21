@@ -1,0 +1,3296 @@
+# localidade pequenaAleatoria
+### semente 1
+Povoado
+Grupo urbano, 1d10: 5: Povoado
+População, 1d6: 4: 196 habitantes (100+1d100, dado: 96)
+Atividade econômica, 1d6: 4: Agrícola
+Especialidade, 1d6: 2: Pecuária (gado, cavalo, cabra, ovelha)
+Governo/Líder, 1d6: 4: Comuna/Líder Escolhido
+Alinhamento do governo, 1d6: 3: Neutro
+### semente 2
+Assentamento
+Grupo urbano, 1d10: 4: Assentamento
+População, 1d6: 4: 41 habitantes (40+1d10, dado: 1)
+Atividade econômica, 1d6: 3: Extrativista
+Especialidade, 1d6: 1: Mineração (ferro, cobre, ouro, prata, pedras preciosas)
+Governo/Líder, 1d6: 3: Comuna/Conselho
+Alinhamento do governo, 1d6: 6: Caótico
+### semente 3
+Assentamento
+Grupo urbano, 1d10: 2: Assentamento
+População, 1d6: 6: 67 habitantes (60+1d10, dado: 7)
+Atividade econômica, 1d6: 4: Extrativista
+Especialidade, 1d6: 6: Caça/Pesca para produção de peles e couro
+Governo/Líder, 1d6: 5: Comuna/Líder Escolhido
+Alinhamento do governo, 1d6: 2: Ordeiro
+
+## resumos
+semente 1 8069b5b6
+semente 2 49371b03
+semente 3 f43215e1
+semente 4 2d7b9ee8
+semente 5 ec0c5ae9
+semente 6 bf53858a
+semente 7 7a05bd62
+semente 8 dd1c360c
+semente 9 6f7be2b9
+semente 10 39442eb3
+semente 11 fa5e8047
+semente 12 f2ddba84
+semente 13 c0e0bc0d
+semente 14 d2b336eb
+semente 15 de15c3c7
+semente 16 9506465b
+semente 17 c983534c
+semente 18 62a8cf4a
+semente 19 af76d45b
+semente 20 53029531
+semente 21 5524ef59
+semente 22 683f37f0
+semente 23 12829a50
+semente 24 c9962a7d
+semente 25 e8ea0769
+semente 26 050ad8ea
+semente 27 9dbca2cc
+semente 28 8d9248ca
+semente 29 e406b120
+semente 30 9cafb0e2
+semente 31 58fd06bb
+semente 32 aa687c5e
+semente 33 59c64a78
+semente 34 7bc83ac0
+semente 35 d69fcfce
+semente 36 13c27baf
+semente 37 ddfd9730
+semente 38 e8044162
+semente 39 2bd8352f
+semente 40 82a9f641
+semente 41 74ae0127
+semente 42 081086db
+semente 43 1f63dc63
+semente 44 db158036
+semente 45 6b1b2277
+semente 46 652e3956
+semente 47 585f9ba7
+semente 48 017777cd
+semente 49 a022a0e4
+semente 50 d4b1bcbf
+
+# localidade assentamento
+### semente 1
+Assentamento
+População, 1d6: 1: 18 habitantes (10+1d10, dado: 8)
+Atividade econômica, 1d6: 6: Agrícola
+Especialidade, 1d6: 4: Cultura exótica (fumo, cânhamo, café)
+Governo/Líder, 1d6: 2: Comuna/Conselho
+Alinhamento do governo, 1d6: 4: Neutro
+### semente 2
+Assentamento
+População, 1d6: 4: 50 habitantes (40+1d10, dado: 10)
+Atividade econômica, 1d6: 5: Agrícola
+Especialidade, 1d6: 3: Pesca (peixes, frutos do mar e culturas aquáticas)
+Governo/Líder, 1d6: 1: Comuna/Conselho
+Alinhamento do governo, 1d6: 3: Neutro
+### semente 3
+Assentamento
+População, 1d6: 2: 22 habitantes (20+1d10, dado: 2)
+Atividade econômica, 1d6: 5: Agrícola
+Especialidade, 1d6: 4: Cultura exótica (fumo, cânhamo, café)
+Governo/Líder, 1d6: 6: Comuna/Líder Escolhido
+Alinhamento do governo, 1d6: 5: Caótico
+
+## resumos
+semente 1 a7363b80
+semente 2 e2b8b3b0
+semente 3 1c9bd9d3
+semente 4 c8d2b31f
+semente 5 8564d0ac
+semente 6 f358d85e
+semente 7 0ee64c5b
+semente 8 ef390a9e
+semente 9 8a7154e7
+semente 10 89b3ce43
+semente 11 11a33551
+semente 12 663587bf
+semente 13 d2fa16c4
+semente 14 a02f83c7
+semente 15 99a8896c
+semente 16 5d3bf37d
+semente 17 ee983165
+semente 18 92d4e8e5
+semente 19 751d944f
+semente 20 35f18b96
+semente 21 5448043c
+semente 22 e648239c
+semente 23 846d1c6b
+semente 24 6faf940b
+semente 25 3b0d11cc
+semente 26 fb4df197
+semente 27 cd0b830d
+semente 28 ea6489c7
+semente 29 38a6f789
+semente 30 2c383a5d
+semente 31 b24878d8
+semente 32 9812e1b4
+semente 33 85713535
+semente 34 f601f633
+semente 35 93512335
+semente 36 9613c64e
+semente 37 5041645e
+semente 38 6bbd0f97
+semente 39 1a497ea2
+semente 40 e1d08e36
+semente 41 af9dfb94
+semente 42 7b3d2f58
+semente 43 351d321e
+semente 44 f7b80d3e
+semente 45 295ecf77
+semente 46 4abb8b9e
+semente 47 0e90d5f1
+semente 48 d14d8012
+semente 49 53ffd9f8
+semente 50 eddd0dd8
+
+# localidade povoado
+### semente 1
+Povoado
+População, 1d6: 1: 98 habitantes (10+1d100, dado: 88)
+Atividade econômica, 1d6: 6: Agrícola
+Especialidade, 1d6: 4: Cultura exótica (fumo, cânhamo, café)
+Governo/Líder, 1d6: 2: Comuna/Conselho
+Alinhamento do governo, 1d6: 4: Neutro
+### semente 2
+Povoado
+População, 1d6: 4: 110 habitantes (100+1d100, dado: 10)
+Atividade econômica, 1d6: 5: Agrícola
+Especialidade, 1d6: 3: Pesca (peixes, frutos do mar e culturas aquáticas)
+Governo/Líder, 1d6: 1: Comuna/Conselho
+Alinhamento do governo, 1d6: 3: Neutro
+### semente 3
+Povoado
+População, 1d6: 2: 62 habitantes (50+1d100, dado: 12)
+Atividade econômica, 1d6: 5: Agrícola
+Especialidade, 1d6: 4: Cultura exótica (fumo, cânhamo, café)
+Governo/Líder, 1d6: 6: Comuna/Líder Escolhido
+Alinhamento do governo, 1d6: 5: Caótico
+
+## resumos
+semente 1 cc892310
+semente 2 170596ce
+semente 3 6845b99d
+semente 4 6f4666c8
+semente 5 1c2a7a85
+semente 6 4b4bcc7b
+semente 7 92167384
+semente 8 e7c9a62a
+semente 9 06112b05
+semente 10 2510af95
+semente 11 33928938
+semente 12 0a26a1c8
+semente 13 a21f27ef
+semente 14 22a65057
+semente 15 6f5ec32e
+semente 16 80fbb957
+semente 17 a73bb811
+semente 18 5fffa712
+semente 19 119c1308
+semente 20 5a5adca6
+semente 21 ed908024
+semente 22 dafaa667
+semente 23 d1067518
+semente 24 4879b86f
+semente 25 8ec08b4d
+semente 26 9202bd31
+semente 27 fe30bb6a
+semente 28 d489f821
+semente 29 2e99ef54
+semente 30 6ba724b5
+semente 31 453b1618
+semente 32 e4d49ee3
+semente 33 ee58bed9
+semente 34 bb14f22e
+semente 35 3efda14e
+semente 36 d776cea5
+semente 37 df4a7fd0
+semente 38 44896b12
+semente 39 16337c13
+semente 40 39125de4
+semente 41 2dada465
+semente 42 c552e685
+semente 43 0c4eab33
+semente 44 3e997128
+semente 45 b6adfba3
+semente 46 808d056d
+semente 47 b1f5a530
+semente 48 26106b47
+semente 49 792ac9ff
+semente 50 539fed9f
+
+# localidade aldeia
+### semente 1
+Aldeia
+População, 1d6: 1: 288 habitantes (200+1d100, dado: 88)
+Atividade econômica, 1d6: 6: Manufatura
+Especialidade, 1d6: 4: Cerâmica e olaria
+Governo/Líder, 1d6: 2: Comuna/Líder Escolhido
+Alinhamento do governo, 1d6: 4: Neutro
+### semente 2
+Aldeia
+População, 1d6: 4: 360 habitantes (350+1d100, dado: 10)
+Atividade econômica, 1d6: 5: Agrícola
+Especialidade, 1d6: 3: Pesca (peixes e frutos do mar)
+Governo/Líder, 1d6: 1: Comuna/Conselho
+Alinhamento do governo, 1d6: 3: Neutro
+### semente 3
+Aldeia
+População, 1d6: 2: 262 habitantes (250+1d100, dado: 12)
+Atividade econômica, 1d6: 5: Agrícola
+Especialidade, 1d6: 4: Cultura exótica (fumo, cânhamo, café)
+Governo/Líder, 1d6: 6: Domínio/Senhor Local (Sir/Lady)
+Alinhamento do governo, 1d6: 5: Caótico
+
+## resumos
+semente 1 5291afd2
+semente 2 b9d88907
+semente 3 0681e489
+semente 4 c15da4dc
+semente 5 2a8f15c9
+semente 6 1a6471b2
+semente 7 f5bf1441
+semente 8 3329d4d5
+semente 9 e77515ad
+semente 10 19250642
+semente 11 314bd170
+semente 12 cba2f453
+semente 13 5584f20f
+semente 14 b33f489a
+semente 15 01315d68
+semente 16 6733bd6b
+semente 17 a82be069
+semente 18 09ffecbe
+semente 19 a8a36248
+semente 20 2b857748
+semente 21 1bc5b4f5
+semente 22 a7d46c3b
+semente 23 caf75962
+semente 24 04679c03
+semente 25 63f801ae
+semente 26 302c1380
+semente 27 103f2ed3
+semente 28 f5db15b0
+semente 29 60debe96
+semente 30 8f0b9e5c
+semente 31 99e44bbb
+semente 32 acfcf11c
+semente 33 51809bb4
+semente 34 251dbfde
+semente 35 bdc08747
+semente 36 8270b56c
+semente 37 e73cf481
+semente 38 aa0d28ab
+semente 39 d849cfbb
+semente 40 cc2494b5
+semente 41 9f2271b3
+semente 42 21688767
+semente 43 015791c9
+semente 44 c2742353
+semente 45 2bbd90e2
+semente 46 8bea8969
+semente 47 f3160553
+semente 48 7165d09d
+semente 49 286e5a06
+semente 50 e695f068
+
+# localidade vila
+### semente 1
+Vila
+População, 1d6: 1: 588 habitantes (500+1d100, dado: 88)
+Atividade econômica, 1d6: 6: Manufatura
+Especialidade, 1d6: 4: Cerâmica e olaria
+Governo/Líder, 1d6: 2: Burgo/Líder Escolhido: Burgomestre
+Alinhamento do governo, 1d6: 4: Neutro
+### semente 2
+Vila
+População, 1d6: 4: 810 habitantes (800+1d100, dado: 10)
+Atividade econômica, 1d6: 5: Manufatura
+Especialidade, 1d6: 3: Tecelagem (tecidos de lã, linho e seda)
+Governo/Líder, 1d6: 1: Burgo / Líder Escolhido: Prefeito
+Alinhamento do governo, 1d6: 3: Neutro
+### semente 3
+Vila
+População, 1d6: 2: 612 habitantes (600+1d100, dado: 12)
+Atividade econômica, 1d6: 5: Manufatura
+Especialidade, 1d6: 4: Cerâmica e olaria
+Governo/Líder, 1d6: 6: Domínio/Senhor Local (Barão/Baronesa)
+Alinhamento do governo, 1d6: 5: Caótico
+
+## resumos
+semente 1 74bbb81f
+semente 2 0ef3a547
+semente 3 f74b89ec
+semente 4 a6fc021e
+semente 5 92db14f4
+semente 6 f4d0105d
+semente 7 e68f77d0
+semente 8 4ce58461
+semente 9 1c146aaa
+semente 10 1afe6601
+semente 11 939d39cf
+semente 12 7b03b21d
+semente 13 7c5f8749
+semente 14 67dd0cde
+semente 15 673ad0bc
+semente 16 21f69ab5
+semente 17 f7dd0953
+semente 18 4c110bb0
+semente 19 ac4e4dc7
+semente 20 4e31af16
+semente 21 0e73fa14
+semente 22 514477e1
+semente 23 21b4a278
+semente 24 b4ee222d
+semente 25 22778078
+semente 26 98a450ee
+semente 27 1710ff7f
+semente 28 5e9d25ff
+semente 29 fd75cd25
+semente 30 0fc7a437
+semente 31 705a252b
+semente 32 93ba2c6e
+semente 33 ed69b6a1
+semente 34 9b033f58
+semente 35 7a082d7d
+semente 36 f1a5db9b
+semente 37 4eecf104
+semente 38 0794a94b
+semente 39 d1e7287e
+semente 40 894bc3b6
+semente 41 a2b0c305
+semente 42 14c5d070
+semente 43 496634f1
+semente 44 ca1f8778
+semente 45 68968fce
+semente 46 121d9030
+semente 47 94364179
+semente 48 513efb11
+semente 49 84dde71d
+semente 50 d8ce6b3f
+
+# localidade cidade
+### semente 1
+Metrópole
+Dados, 7d6: 1, 4, 6, 4, 2, 4, 3
+Habitantes: 35.000 (dados 1, 2 e 3 somados + 1 = 7, vezes 5.000 por um dado 6)
+Distrito 1, 1d6: 1 (dado diferente): Status 1 – Imundície e Perigo. Distrito Residencial Pobre
+Distrito 2, 1d6: 4: Status 4 – Área Respeitável. Misto, com residências e comércios intercalados
+Distrito 3, 1d6: 6: Status 5 – Distrito Nobre. Distrito do Castelo ou Distrito da Sede do Governo Local
+Distrito 4, 1d6: 4: Status 3 – Distrito Comum. Distrito do Mercado
+Distrito 5, 1d6: 2: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 6, 1d6: 4: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 7, 1d6: 3: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Status 5 – Distrito Nobre: Onde moram o dinheiro e o poder. Calçamento polido e varrido todo dia, palacetes, mansões e vitrais. Nobres, mercadores ricos e seus criados por toda parte, e guarda em cada esquina para manter tudo em ordem.
+Status 4 – Área Respeitável: Ruas largas, calçadas e limpas, casas bem conservadas, com vidro nas janelas e fachadas pintadas. Uma patrulha passa de vez em quando. O povo anda bem vestido e o lugar passa segurança.
+Status 3 – Distrito Comum: Casas simples de pedra ou madeira, gastas mas de pé. Rua meio calçada, meio de terra, alguma sujeira nos cantos. Gente de trabalho, mercadores e viajantes; vida normal, com os incômodos de sempre.
+Status 2 – Distrito Sombrio: Vielas apertadas e escuras, prédios velhos escorados uns nos outros, pedras soltas e poças. O povo é pobre e calejado, e no meio dele andam ladrões, punguistas e trapaceiros.
+Status 1 – Imundície e Perigo: Lama, lixo e esgoto a céu aberto. Casebres caindo aos pedaços, gente faminta de olho em quem parece fraco. A cidade desistiu do lugar; quem manda são as gangues.
+Atividade econômica, dado diferente: 1: Agrícola
+Especialidade, maior número repetido: 4: Culturas exóticas (fumo, cânhamo, café)
+Estatuto político, uma trinca: Domínio
+Governo típico: Rei ou Imperador; a metrópole é a capital
+Alinhamento do governo, mais repetido: 4: Neutro
+Muralhas, 5 pares e 2 ímpares: Sim, há uma muralha.
+Portões, menor dado + 1: 2
+Esgoto: Sim, há sistema de esgoto.
+### semente 2
+Metrópole
+Dados, 7d6: 4, 4, 5, 3, 1, 3, 6
+Habitantes: 40.000 (dados 1, 2 e 3 somados + 1 = 8, vezes 5.000 por um dado 6)
+Distrito 1, 1d6: 4 (dado diferente): Status 3 – Distrito Comum. Distrito do Mercado
+Distrito 2, 1d6: 4: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 3, 1d6: 5: Status 4 – Área Respeitável. Misto, com residências e comércios intercalados
+Distrito 4, 1d6: 3: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 5, 1d6: 1: Status 1 – Imundície e Perigo. Distrito Residencial Pobre
+Distrito 6, 1d6: 3: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 7, 1d6: 6: Status 5 – Distrito Nobre. Distrito do Castelo ou Distrito da Sede do Governo Local
+Status 5 – Distrito Nobre: Onde moram o dinheiro e o poder. Calçamento polido e varrido todo dia, palacetes, mansões e vitrais. Nobres, mercadores ricos e seus criados por toda parte, e guarda em cada esquina para manter tudo em ordem.
+Status 4 – Área Respeitável: Ruas largas, calçadas e limpas, casas bem conservadas, com vidro nas janelas e fachadas pintadas. Uma patrulha passa de vez em quando. O povo anda bem vestido e o lugar passa segurança.
+Status 3 – Distrito Comum: Casas simples de pedra ou madeira, gastas mas de pé. Rua meio calçada, meio de terra, alguma sujeira nos cantos. Gente de trabalho, mercadores e viajantes; vida normal, com os incômodos de sempre.
+Status 2 – Distrito Sombrio: Vielas apertadas e escuras, prédios velhos escorados uns nos outros, pedras soltas e poças. O povo é pobre e calejado, e no meio dele andam ladrões, punguistas e trapaceiros.
+Status 1 – Imundície e Perigo: Lama, lixo e esgoto a céu aberto. Casebres caindo aos pedaços, gente faminta de olho em quem parece fraco. A cidade desistiu do lugar; quem manda são as gangues.
+Atividade econômica, dado diferente: 4: Serviços
+Especialidade, maior número repetido: 4: Atividades Administrativas (governo)
+Estatuto político, um par: Domínio
+Governo típico: Rei ou Imperador; a metrópole é a capital
+Alinhamento do governo, mais repetido: 4: Neutro
+Muralhas, 3 pares e 4 ímpares: Muralha parcial, ainda em obras.
+Portões, menor dado + 1: 2
+Esgoto: Sim, há sistema de esgoto.
+### semente 3
+Metrópole
+Dados, 7d6: 2, 6, 5, 4, 6, 5, 2
+Habitantes: 50.000 (dados 1, 2 e 3 somados + 1 = 5, vezes 10.000 por 2 dados 6)
+Distrito 1, 1d6: 2 (dado diferente): Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 2, 1d6: 6: Status 5 – Distrito Nobre. Distrito do Castelo ou Distrito da Sede do Governo Local
+Distrito 3, 1d6: 5: Status 3 – Distrito Comum. Distrito do Mercado
+Distrito 4, 1d6: 4: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 5, 1d6: 6: Status 4 – Área Respeitável. Misto, com residências e comércios intercalados
+Distrito 6, 1d6: 5: Status 2 – Distrito Sombrio. Misto, com residências e comércios intercalados
+Distrito 7, 1d6: 2: Status 1 – Imundície e Perigo. Distrito Residencial Pobre
+Status 5 – Distrito Nobre: Onde moram o dinheiro e o poder. Calçamento polido e varrido todo dia, palacetes, mansões e vitrais. Nobres, mercadores ricos e seus criados por toda parte, e guarda em cada esquina para manter tudo em ordem.
+Status 4 – Área Respeitável: Ruas largas, calçadas e limpas, casas bem conservadas, com vidro nas janelas e fachadas pintadas. Uma patrulha passa de vez em quando. O povo anda bem vestido e o lugar passa segurança.
+Status 3 – Distrito Comum: Casas simples de pedra ou madeira, gastas mas de pé. Rua meio calçada, meio de terra, alguma sujeira nos cantos. Gente de trabalho, mercadores e viajantes; vida normal, com os incômodos de sempre.
+Status 2 – Distrito Sombrio: Vielas apertadas e escuras, prédios velhos escorados uns nos outros, pedras soltas e poças. O povo é pobre e calejado, e no meio dele andam ladrões, punguistas e trapaceiros.
+Status 1 – Imundície e Perigo: Lama, lixo e esgoto a céu aberto. Casebres caindo aos pedaços, gente faminta de olho em quem parece fraco. A cidade desistiu do lugar; quem manda são as gangues.
+Atividade econômica, dado diferente: 2: Manufatura
+Especialidade, maior número repetido: 6: Joalheria e ourivesaria
+Estatuto político, um par: Domínio
+Governo típico: Rei ou Imperador; a metrópole é a capital
+Alinhamento do governo, mais repetido: 6: Ordeiro
+Muralhas, 5 pares e 2 ímpares: Sim, há uma muralha.
+Portões, menor dado + 1: 3
+Esgoto: Não há.
+Nota: Empate no maior ou no menor dado: o livro desempata pela soma dos dados vizinhos na Ficha de Cidades; aqui vale a ordem dos dados.
+
+## resumos
+semente 1 4e66b5a9
+semente 2 e30f06ad
+semente 3 5b160233
+semente 4 c88f72bb
+semente 5 f5b2c50c
+semente 6 a7d800fa
+semente 7 d92a7ce4
+semente 8 9bc99f65
+semente 9 a17c5202
+semente 10 a6a84fb6
+semente 11 795f7296
+semente 12 b69382a2
+semente 13 1f4ee10d
+semente 14 af1c04bf
+semente 15 68a4c35b
+semente 16 4c11915e
+semente 17 aa7cbb33
+semente 18 906778fa
+semente 19 ba95d403
+semente 20 efb5fe6c
+semente 21 0e009f42
+semente 22 f84568c4
+semente 23 0bd43f35
+semente 24 3ee5048e
+semente 25 7864cc18
+semente 26 8efe5a31
+semente 27 e88a61b0
+semente 28 66ef4731
+semente 29 d0dce4d4
+semente 30 fb35f100
+semente 31 aefaa31e
+semente 32 bda4c5bc
+semente 33 16aad672
+semente 34 6b846145
+semente 35 52f1e01e
+semente 36 211b814a
+semente 37 52ef17f6
+semente 38 87511c64
+semente 39 84fbe37e
+semente 40 a57dcb38
+semente 41 9d27498f
+semente 42 c1ab3ae2
+semente 43 59980491
+semente 44 27baa332
+semente 45 be2c0098
+semente 46 8e3c5cb9
+semente 47 63dac0df
+semente 48 1b5a1c0c
+semente 49 ff20e5c9
+semente 50 faed844c
+
+# npc
+### semente 1
+Soldado
+Classe social, 1d100: 5: Homem Livre
+Ocupação, 1d100: 88: Soldado
+### semente 2
+Agricultor
+Classe social, 1d100: 74: Homem Livre
+Ocupação, 1d100: 10: Agricultor
+### semente 3
+Agricultor
+Classe social, 1d100: 72: Homem Livre
+Ocupação, 1d100: 12: Agricultor
+
+## resumos
+semente 1 f73bf674
+semente 2 3e412d15
+semente 3 daa921e9
+semente 4 cbd8a466
+semente 5 90848d9d
+semente 6 d1a16e1a
+semente 7 aa6119c3
+semente 8 bd836c37
+semente 9 42f16fa1
+semente 10 43448cbf
+semente 11 44abf87d
+semente 12 a7518795
+semente 13 3b2c23f2
+semente 14 ffe36f67
+semente 15 7686f73c
+semente 16 4c9bdeef
+semente 17 28928072
+semente 18 eee6a2a0
+semente 19 95f58a4b
+semente 20 9344890a
+semente 21 dfca7703
+semente 22 7534eaca
+semente 23 98689f73
+semente 24 15ed623f
+semente 25 051872ff
+semente 26 6de48ff0
+semente 27 fcb625e1
+semente 28 466bf3ee
+semente 29 79e4888a
+semente 30 5a93e9c0
+semente 31 75069546
+semente 32 3ce15323
+semente 33 4a9fe206
+semente 34 ee936395
+semente 35 8ac5b36d
+semente 36 0b6f1bc7
+semente 37 4a9a9f31
+semente 38 01f71355
+semente 39 fb45cb81
+semente 40 ebf37589
+semente 41 0297d768
+semente 42 fafcc92d
+semente 43 5e6cbb70
+semente 44 87b8a17a
+semente 45 5fcea206
+semente 46 f7ff6d66
+semente 47 b6d6729a
+semente 48 eea9cdb2
+semente 49 67d64561
+semente 50 1e0f78d7
+
+# rumor
+### semente 1
+Rumor
+Rumor, 1d4: 1: Tem uma seita que se encontra debaixo do poço velho do mercado.
+Verdadeiro ou falso, 1d6: 4: Verdadeiro
+### semente 2
+Rumor
+Rumor, 1d4: 2: O barão quer cobrar o dobro de imposto quando o inverno chegar.
+Verdadeiro ou falso, 1d6: 4: Verdadeiro
+### semente 3
+Rumor
+Rumor, 1d4: 4: Os mercadores juram que o último navio trouxe ouro amaldiçoado.
+Verdadeiro ou falso, 1d6: 6: Verdadeiro
+
+## resumos
+semente 1 e860e85c
+semente 2 7fd42f46
+semente 3 968e56ff
+semente 4 247df7db
+semente 5 2f0757c1
+semente 6 68876cd0
+semente 7 54398f02
+semente 8 27d42d35
+semente 9 f73456ca
+semente 10 ccb8696b
+semente 11 247df7db
+semente 12 f6d8a545
+semente 13 1b98e847
+semente 14 7cc66932
+semente 15 68876cd0
+semente 16 f6d3e6c3
+semente 17 247df7db
+semente 18 b4507b31
+semente 19 2f0757c1
+semente 20 42bfc3e8
+semente 21 7cc66932
+semente 22 7fd42f46
+semente 23 d7d87237
+semente 24 2f0757c1
+semente 25 1e53592c
+semente 26 68876cd0
+semente 27 2f0757c1
+semente 28 68876cd0
+semente 29 968e56ff
+semente 30 eb6f9768
+semente 31 7ec70dd4
+semente 32 1a393c5d
+semente 33 968e56ff
+semente 34 7ec70dd4
+semente 35 5f0e0b79
+semente 36 27d42d35
+semente 37 629d4a6a
+semente 38 5f0e0b79
+semente 39 f6d3e6c3
+semente 40 7fd42f46
+semente 41 eb6f9768
+semente 42 7cc66932
+semente 43 1e53592c
+semente 44 968e56ff
+semente 45 9fe42a4a
+semente 46 9fe42a4a
+semente 47 9fe42a4a
+semente 48 5f0e0b79
+semente 49 1b98e847
+semente 50 7ec70dd4
+
+# rumores da noite
+### semente 1
+Rumor
+Rumor, 1d4: 4: Os mercadores juram que o último navio trouxe ouro amaldiçoado.
+Verdadeiro ou falso, 1d6: 6: Verdadeiro
+### semente 2
+Rumor
+Rumor, 1d4: 2: O barão quer cobrar o dobro de imposto quando o inverno chegar.
+Verdadeiro ou falso, 1d6: 5: Verdadeiro
+Rumor
+Rumor, 1d4: 1: Tem uma seita que se encontra debaixo do poço velho do mercado.
+Verdadeiro ou falso, 1d6: 1: Falso
+### semente 3
+Rumor
+Rumor, 1d4: 4: Os mercadores juram que o último navio trouxe ouro amaldiçoado.
+Verdadeiro ou falso, 1d6: 5: Verdadeiro
+Rumor
+Rumor, 1d4: 1: Tem uma seita que se encontra debaixo do poço velho do mercado.
+Verdadeiro ou falso, 1d6: 2: Falso
+Rumor
+Rumor, 1d4: 3: Viram uma criatura andando pelos esgotos.
+Verdadeiro ou falso, 1d6: 2: Falso
+Rumor
+Rumor, 1d4: 2: O barão quer cobrar o dobro de imposto quando o inverno chegar.
+Verdadeiro ou falso, 1d6: 2: Falso
+
+## resumos
+semente 1 968e56ff
+semente 2 a0ceb54c
+semente 3 1aa20171
+semente 4 e1ce6801
+semente 5 2f0757c1
+semente 6 fbc40879
+semente 7 f6d8a545
+semente 8 1a393c5d
+semente 9 7e1163ac
+semente 10 e52e4404
+semente 11 bdff7fb9
+semente 12 ee358d56
+semente 13 bbbf331d
+semente 14 0f6feff1
+semente 15 93c94a89
+semente 16 0cefbf3e
+semente 17 bf1c1171
+semente 18 f1516d5c
+semente 19 2f0757c1
+semente 20 fc2cc177
+semente 21 966b9543
+semente 22 4e5e4687
+semente 23 5f0e0b79
+semente 24 9fe42a4a
+semente 25 251f134d
+semente 26 ed998893
+semente 27 54398f02
+semente 28 9133d8b6
+semente 29 559e2f47
+semente 30 9ab58964
+semente 31 f6d3e6c3
+semente 32 3e1ed49a
+semente 33 ed64b6c4
+semente 34 f6d3e6c3
+semente 35 5c8b413c
+semente 36 9fe42a4a
+semente 37 a6e6d8ea
+semente 38 7e57ccb1
+semente 39 ee358d56
+semente 40 dcdde9f7
+semente 41 84161d7f
+semente 42 15e6b656
+semente 43 b373b775
+semente 44 04cbdf23
+semente 45 212ae3e2
+semente 46 76bada4c
+semente 47 607f60db
+semente 48 153dd27b
+semente 49 fee455dc
+semente 50 42bfc3e8
+
+# sussurro
+### semente 1
+Sussurro
+Sussurro do Mestre: “Dizem que o conselheiro mais antigo de um culto secreto de… planeja manipular um diplomata estrangeiro da Guarda Local, por conta de vingança pessoal, mas um assassino contratado sumiu, o que pode levar ao rompimento de um tratado. Segundo um taverneiro que ouviu demais, tudo começou por causa de um duelo fatal.”
+Sussurro inicial, para os jogadores: “Dizem que alguém de um culto secreto de… planeja algo contra alguém da Guarda Local. Ninguém sabe dizer por quê, nem o que pode dar errado, mas, se ninguém agir, coisa pior virá. Quem espalhou a história e como tudo começou também é mistério.”
+Como usar: Cada pista descoberta em missão completa o que a frase inicial deixa vago (pp. 20–22).
+Complete com nomes da sua cidade: Pista 2, facção: culto secreto de quem?
+Pista 1, sujeito, 1d12: 1: O conselheiro mais antigo
+Pista 2, facção, 1d12: 4: Um Culto Secreto de…
+Pista 3, ação, 1d12: 12: Manipular
+Pista 4, alvo, 1d12: 4: Um diplomata estrangeiro
+Pista 5, facção, 1d12: 8: A Guarda Local
+Pista 6, motivo, 1d12: 10: Vingança pessoal
+Pista 7, reviravolta, 1d12: 9: Um assassino contratado sumiu
+Pista 8, consequência, 1d12: 6: Um tratado será rompido
+Pista 9, fonte, 1d12: 1: Um taverneiro que ouviu demais
+Pista 10, origem, 1d12: 6: Um duelo fatal
+### semente 2
+Sussurro
+Sussurro do Mestre: “Dizem que um artista prestigiado de uma guilda de ladrões planeja criar uma lei contra um comerciante rico da Ordem dos Cavaleiros, por conta de um oráculo sombrio, mas um aliado mudou de lado, o que pode levar a uma guerra civil. Segundo um capanga arrependido, tudo começou por causa de um duelo fatal.”
+Sussurro inicial, para os jogadores: “Dizem que alguém de uma guilda de ladrões planeja algo contra alguém da Ordem dos Cavaleiros. Ninguém sabe dizer por quê, nem o que pode dar errado, mas, se ninguém agir, coisa pior virá. Quem espalhou a história e como tudo começou também é mistério.”
+Como usar: Cada pista descoberta em missão completa o que a frase inicial deixa vago (pp. 20–22).
+Pista 1, sujeito, 1d12: 10: Um artista prestigiado
+Pista 2, facção, 1d12: 10: Uma Guilda de Ladrões
+Pista 3, ação, 1d12: 5: Criar uma lei
+Pista 4, alvo, 1d12: 9: Um comerciante rico
+Pista 5, facção, 1d12: 7: A Ordem dos Cavaleiros
+Pista 6, motivo, 1d12: 3: Um oráculo sombrio
+Pista 7, reviravolta, 1d12: 12: Um aliado mudou de lado
+Pista 8, consequência, 1d12: 12: Uma guerra civil pode irromper
+Pista 9, fonte, 1d12: 3: Um capanga arrependido
+Pista 10, origem, 1d12: 6: Um duelo fatal
+### semente 3
+Sussurro
+Sussurro do Mestre: “Dizem que um magistrado severo da Guilda dos… planeja forjar provas contra um diplomata estrangeiro da Guilda dos…, por conta de um segredo obscuro, mas o plano já foi descoberto, o que pode levar ao caos na cidade. Segundo uma velha fofoqueira do beco, tudo começou por causa da descoberta de uma magia poderosa.”
+Sussurro inicial, para os jogadores: “Dizem que alguém da Guilda dos… planeja algo contra alguém da Guilda dos… Ninguém sabe dizer por quê, nem o que pode dar errado, mas, se ninguém agir, coisa pior virá. Quem espalhou a história e como tudo começou também é mistério.”
+Como usar: Cada pista descoberta em missão completa o que a frase inicial deixa vago (pp. 20–22).
+Complete com nomes da sua cidade: Pista 2, facção: guilda de qual ofício?; Pista 5, facção: guilda de qual ofício?
+Pista 1, sujeito, 1d12: 8: Um Magistrado severo
+Pista 2, facção, 1d12: 12: A Guilda dos…
+Pista 3, ação, 1d12: 11: Forjar provas
+Pista 4, alvo, 1d12: 4: Um diplomata estrangeiro
+Pista 5, facção, 1d12: 12: A Guilda dos…
+Pista 6, motivo, 1d12: 5: Um segredo obscuro
+Pista 7, reviravolta, 1d12: 2: O plano já foi descoberto
+Pista 8, consequência, 1d12: 1: A cidade cairá no caos
+Pista 9, fonte, 1d12: 7: Uma velha fofoqueira do beco
+Pista 10, origem, 1d12: 2: A descoberta de magia poderosa
+
+## resumos
+semente 1 bcf8b397
+semente 2 13b7709d
+semente 3 b4f2c126
+semente 4 4d8ac304
+semente 5 cca31f60
+semente 6 57e83e7a
+semente 7 8926fcc7
+semente 8 3536e8e4
+semente 9 402e3a2d
+semente 10 cf96ac07
+semente 11 79907133
+semente 12 99c3c7b3
+semente 13 8c3a1ccf
+semente 14 b02b2090
+semente 15 5ab5b662
+semente 16 4f8b94ac
+semente 17 b86bf5c0
+semente 18 60d704b2
+semente 19 6b5c088d
+semente 20 8be5d52a
+semente 21 05f69618
+semente 22 f8e43c2a
+semente 23 a4413705
+semente 24 1ad65fd4
+semente 25 26901f51
+semente 26 f3d0c1e1
+semente 27 83c0b547
+semente 28 886a78fc
+semente 29 e3c30c54
+semente 30 9630af64
+semente 31 e1595f47
+semente 32 ced47ec3
+semente 33 250ad081
+semente 34 82604345
+semente 35 99d45684
+semente 36 f3b0fed8
+semente 37 d7e838f1
+semente 38 32f0708a
+semente 39 62b7982b
+semente 40 deba94d0
+semente 41 8dd8872f
+semente 42 03e758c1
+semente 43 be270de9
+semente 44 388bef36
+semente 45 5cf9c343
+semente 46 29d4a1b7
+semente 47 7135054a
+semente 48 98aedd19
+semente 49 577d11dc
+semente 50 786d903d
+
+# anúncio
+### semente 1
+Serviços oferecidos
+Coluna, 1d4: 1: Serviços oferecidos
+Anúncio, 1d20: 8: Clérigo de passagem cura com magia
+### semente 2
+Propostas de emprego
+Coluna, 1d4: 2: Propostas de emprego
+Anúncio, 1d20: 10: Expedição precisa de pescadores e marujos
+### semente 3
+Procura-se
+Coluna, 1d4: 4: Procura-se
+Anúncio, 1d20: 12: Traidor do reino. 3.000 PO e um título de nobreza
+
+## resumos
+semente 1 077cc377
+semente 2 76872360
+semente 3 0517cd92
+semente 4 3b6f155f
+semente 5 7594de30
+semente 6 f005dd5f
+semente 7 8a1d9d94
+semente 8 40e8e1ec
+semente 9 34a25bb8
+semente 10 abb5647c
+semente 11 b4b9ca4d
+semente 12 f52ccf10
+semente 13 f97d34ef
+semente 14 20e1c51f
+semente 15 c3209930
+semente 16 9c60b525
+semente 17 abe60c01
+semente 18 5cc3b0a0
+semente 19 6bf8ad0b
+semente 20 34a25bb8
+semente 21 20e1c51f
+semente 22 76872360
+semente 23 3925d5f7
+semente 24 5c548daf
+semente 25 fb74c4cc
+semente 26 c3209930
+semente 27 4c7922df
+semente 28 86dcb66b
+semente 29 179c0583
+semente 30 f7f12ab5
+semente 31 489fdd28
+semente 32 abe60c01
+semente 33 0517cd92
+semente 34 00a0430e
+semente 35 b4b9ca4d
+semente 36 3925d5f7
+semente 37 5cacf040
+semente 38 b4b9ca4d
+semente 39 2b660943
+semente 40 c3209930
+semente 41 bfbdf362
+semente 42 1d646e32
+semente 43 f7f12ab5
+semente 44 1851bab9
+semente 45 bfbdf362
+semente 46 fb74c4cc
+semente 47 f7f12ab5
+semente 48 67dda9ba
+semente 49 b7a0d3ed
+semente 50 00971634
+
+# quadro de anúncios
+### semente 1
+Quadro de Avisos
+Anúncios úteis, 1d4+1: 2
+Procura-se, 1d20: 16: Contrabandista de especiarias raras. 700 PO
+Procura-se, 1d20: 16: Contrabandista de especiarias raras. 700 PO
+### semente 2
+Quadro de Avisos
+Anúncios úteis, 1d4+1: 3
+Propostas de emprego, 1d20: 1: Estivadores para descarga de navios
+Serviços oferecidos, 1d20: 15: Troco armas usadas por mantimentos
+Decretos locais, 1d20: 8: Estrangeiros devem se registrar
+### semente 3
+Quadro de Avisos
+Anúncios úteis, 1d4+1: 5
+Procura-se, 1d20: 7: Falsário de moedas reincidente. 1.500 PO
+Procura-se, 1d20: 8: Chefe de um bando de saqueadores. 1.000 PO
+Serviços oferecidos, 1d20: 10: Alquimista paga bem por ingredientes raros
+Serviços oferecidos, 1d20: 19: Compro ouro!
+Propostas de emprego, 1d20: 17: Aventureiros para explorar uma caverna
+
+## resumos
+semente 1 3bc79a39
+semente 2 82dfc2e0
+semente 3 75b3976b
+semente 4 ff04bfd4
+semente 5 d14d2b30
+semente 6 e34f93d0
+semente 7 5b1b89e0
+semente 8 b199791a
+semente 9 be77594e
+semente 10 7c323945
+semente 11 724437f0
+semente 12 06a31450
+semente 13 51141830
+semente 14 694a808e
+semente 15 224eae65
+semente 16 ba1f3726
+semente 17 40f4f8c8
+semente 18 b2fe036a
+semente 19 45430d4b
+semente 20 105366de
+semente 21 09907146
+semente 22 9c6162fb
+semente 23 ba663276
+semente 24 03ae214c
+semente 25 28cb548f
+semente 26 3dde7557
+semente 27 fc415df2
+semente 28 af94006f
+semente 29 8563fb75
+semente 30 d7bfc922
+semente 31 f6477888
+semente 32 5a83834b
+semente 33 d4b779ed
+semente 34 1f8c1b28
+semente 35 92114eea
+semente 36 ea7f1d93
+semente 37 b1e8b756
+semente 38 5754e916
+semente 39 f0f1880f
+semente 40 e61b2774
+semente 41 cd747d8a
+semente 42 487b3e82
+semente 43 29c31a91
+semente 44 cba07e10
+semente 45 6eab2939
+semente 46 cb09d2d2
+semente 47 727a0549
+semente 48 baea5138
+semente 49 8daebe2d
+semente 50 57b15bb1
+
+# construção status1
+### semente 1
+Residência
+Distrito: Status 1 – Imundície e Perigo
+Ocupação, 1d6: 1: Ocupada
+Ocupantes, 1d6: 4: 1d4 (1) caçadores de sucata
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Residência
+Distrito: Status 1 – Imundície e Perigo
+Ocupação, 1d6: 4: Ocupada
+Ocupantes, 1d6: 4: 1d4 (4) caçadores de sucata
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 3: Residência
+Estado geral, 1d6: 1: Devastado: só restam as paredes de fora; piso e teto ruíram.
+Coisas encontradas, 1d6: 3: Parede rabiscada a carvão: contagens e desenhos obscenos por cima
+### semente 3
+Residência
+Distrito: Status 1 – Imundície e Perigo
+Ocupação, 1d6: 2: Ocupada
+Ocupantes, 1d6: 6: 1d4 (2) seguranças protegendo a construção
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 222335eb
+semente 2 3380a9c3
+semente 3 95c18b7b
+semente 4 38e4133e
+semente 5 67ba8737
+semente 6 c0996340
+semente 7 6d4bdc54
+semente 8 116e4fc4
+semente 9 45dae05c
+semente 10 d061c606
+semente 11 4912f10a
+semente 12 434b8eb4
+semente 13 7f619fde
+semente 14 ade4a9d9
+semente 15 735350aa
+semente 16 4d9ed082
+semente 17 441169d0
+semente 18 2fb41e72
+semente 19 d92ec363
+semente 20 511c584c
+semente 21 d35b8f4d
+semente 22 c3189da0
+semente 23 4ef08736
+semente 24 900aecb5
+semente 25 d20e7d4a
+semente 26 931b7fe3
+semente 27 b46770ed
+semente 28 dd1d5ea2
+semente 29 f0a2229a
+semente 30 eef7edd0
+semente 31 04f65fee
+semente 32 beb44b79
+semente 33 a342eaf9
+semente 34 4e458d27
+semente 35 0966df65
+semente 36 ac2e1d2a
+semente 37 b4a33c92
+semente 38 e5bfa9f8
+semente 39 8e866e88
+semente 40 69751678
+semente 41 f3083295
+semente 42 faa26453
+semente 43 cf91cf9e
+semente 44 7a66fcb0
+semente 45 3806fb37
+semente 46 47ccdd38
+semente 47 5e0e3d32
+semente 48 9865e971
+semente 49 0895afdd
+semente 50 d440c8b9
+
+# construção procurando status1
+### semente 1
+Residência
+Distrito: Status 1 – Imundície e Perigo
+Procurando, 1d6: 1: Encontrada
+Ocupação, 1d6: 4: Ocupada
+Ocupantes, 1d6: 6: 1d4 (2) seguranças protegendo a construção
+Andares, 1d6: 4: Dois andares mais um subsolo
+Antes do abandono, 1d6: 2: Residência
+Estado geral, 1d6: 4: Regular: térreo cheio de entulho e lixo, mas dá para ficar.
+Coisas encontradas, 1d6: 3: Parede rabiscada a carvão: contagens e desenhos obscenos por cima
+### semente 2
+Cortiço de residências
+Distrito: Status 1 – Imundície e Perigo
+Procurando, 1d6: 4: Encontrada
+Ocupação, 1d6: 4: Ocupada
+Ocupantes, 1d6: 5: 2d4 (5) bandidos escondidos no prédio
+Andares, 1d6: 3: Dois andares
+Antes do abandono, 1d6: 1: Cortiço de residências
+Estado geral, 1d6: 3: Péssimo: as escadas caíram e os andares de cima ficaram isolados.
+Coisas encontradas, 1d6: 6: Role 1d6 em Coisas Especiais
+Coisas especiais encontradas, 1d6: 6: Esconderijo de contrabandistas: caixotes e barris valendo 500 PO
+### semente 3
+Residência
+Distrito: Status 1 – Imundície e Perigo
+Procurando, 1d6: 2: Encontrada
+Ocupação, 1d6: 6: Desocupada
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 821d353d
+semente 2 d1d2a9df
+semente 3 3821f69e
+semente 4 cdc27598
+semente 5 f368bcb1
+semente 6 1cfbf090
+semente 7 79e0e7f4
+semente 8 19c62d11
+semente 9 1777d1da
+semente 10 740129b9
+semente 11 187bb141
+semente 12 230a89c9
+semente 13 38eb822a
+semente 14 72f418bd
+semente 15 b1e4f38d
+semente 16 caef8d8f
+semente 17 a1bf0c6c
+semente 18 38eb822a
+semente 19 4fecf0ba
+semente 20 6d0e1ee0
+semente 21 8b492df7
+semente 22 7bff937d
+semente 23 3bf521b1
+semente 24 0aaa2d36
+semente 25 8bb3e567
+semente 26 9b99f4ef
+semente 27 14669d5e
+semente 28 8dc4731f
+semente 29 9555cff8
+semente 30 b1c884bb
+semente 31 fce4828a
+semente 32 30a5e14b
+semente 33 d3879eb1
+semente 34 88a7563f
+semente 35 38490ddf
+semente 36 4fb52058
+semente 37 79990f7b
+semente 38 84ecc6e1
+semente 39 38eb822a
+semente 40 c0d7482f
+semente 41 17e92b87
+semente 42 63decf3c
+semente 43 af161990
+semente 44 5f2b7c37
+semente 45 227fad2f
+semente 46 cc9e26c9
+semente 47 d73a88e4
+semente 48 1df97c55
+semente 49 38eb822a
+semente 50 c689f2ba
+
+# encontro de dia status1
+### semente 1
+Inundação
+Distrito: Status 1 – Imundície e Perigo
+Período: Dia
+Chance de evento, 1d10: 5: Ocorre um evento
+Tipo de evento, 2d6: 10: Drama
+Evento, 1d20: 20: Inundação: um canal se rompe e a parte baixa da rua alaga de repente. O povo foge com o que consegue carregar, surgem barcos improvisados, e o caminho fica debaixo d'água até baixar.
+Trajeto: Reinicie um novo trajeto: jogue de novo os eventos pelos distritos a percorrer (p. 59).
+### semente 2
+Extorsão
+Distrito: Status 1 – Imundície e Perigo
+Período: Dia
+Chance de evento, 1d10: 4: Ocorre um evento
+Tipo de evento, 2d6: 9: Crime
+Evento, 1d20: 5: Extorsão: dois bandidos fortes cobram proteção na porta de uma taverna, batendo o porrete na palma da mão para assustar quem entra ou sai.
+Nota: Enfrentar ou fugir: quem encara os bandidos segue o trajeto depois; quem foge começa um trajeto novo. Bandidos, Campeões e Líderes: LB3 p. 183.
+### semente 3
+Colapso
+Distrito: Status 1 – Imundície e Perigo
+Período: Dia
+Chance de evento, 1d10: 2: Ocorre um evento
+Tipo de evento, 2d6: 11: Drama
+Evento, 1d20: 8: Colapso: uma ponte de madeira cede com o peso do povo. Há gente na água e gente pendurada nas beiradas. A passagem só volta depois do conserto.
+Trajeto: Reinicie um novo trajeto: jogue de novo os eventos pelos distritos a percorrer (p. 59).
+
+## resumos
+semente 1 bf1773bb
+semente 2 aae50433
+semente 3 18dfd2ef
+semente 4 dce553cd
+semente 5 46ca4a93
+semente 6 8f3d9380
+semente 7 c9335c49
+semente 8 a4ad3388
+semente 9 d3a43084
+semente 10 5cdf93da
+semente 11 ab0fa693
+semente 12 fdecaed0
+semente 13 5cdf93da
+semente 14 da9bcfff
+semente 15 d9390c5a
+semente 16 5cdf93da
+semente 17 46ca4a93
+semente 18 c111c945
+semente 19 c39ff4ed
+semente 20 8f3d9380
+semente 21 b5bd322d
+semente 22 d9d0ae73
+semente 23 c39ff4ed
+semente 24 ec843990
+semente 25 a3cb9aa5
+semente 26 5cdf93da
+semente 27 46ca4a93
+semente 28 5cdf93da
+semente 29 da9bcfff
+semente 30 3e7c345f
+semente 31 c39ff4ed
+semente 32 b9aed64c
+semente 33 d0c80c6e
+semente 34 24ac4473
+semente 35 024fda9a
+semente 36 40efe749
+semente 37 015e17ee
+semente 38 64dc8dce
+semente 39 8f3d9380
+semente 40 8de20a22
+semente 41 c39ff4ed
+semente 42 8f3d9380
+semente 43 46ca4a93
+semente 44 da9bcfff
+semente 45 c39ff4ed
+semente 46 46ca4a93
+semente 47 75ea428e
+semente 48 3513edd5
+semente 49 8f3d9380
+semente 50 c39ff4ed
+
+# encontro de noite status1
+### semente 1
+Execução
+Distrito: Status 1 – Imundície e Perigo
+Período: Noite
+Crime noturno, 1d6: 1: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+20: 8 → 28: Execução: três criminosos enforcam um traidor num poste.
+### semente 2
+Morte
+Distrito: Status 1 – Imundície e Perigo
+Período: Noite
+Crime noturno, 1d6: 4: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+20: 10 → 30: Morte: numa carroça há um corpo esquartejado e podre. As moscas tomam tudo e o fedor é quase insuportável. Ninguém sabe de quem é a carroça.
+### semente 3
+Mercado
+Distrito: Status 1 – Imundície e Perigo
+Período: Noite
+Crime noturno, 1d6: 2: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+20: 12 → 32: Mercado: uma barraca escondida oferece sangue talhado, e gente esfarrapada faz fila para comprar comida.
+Variações: 1d4: 3 → sangue talhado
+
+## resumos
+semente 1 37c83d35
+semente 2 c8c43635
+semente 3 63149ae7
+semente 4 7836dd93
+semente 5 dea46594
+semente 6 4ed43f2f
+semente 7 3286663a
+semente 8 861d0289
+semente 9 8a3bb5ea
+semente 10 1931aedd
+semente 11 922595c3
+semente 12 bbc78db0
+semente 13 b3f8c673
+semente 14 3ced76c2
+semente 15 1931aedd
+semente 16 b135a801
+semente 17 c34a7f25
+semente 18 f581dc44
+semente 19 45166789
+semente 20 a52c9f4c
+semente 21 3ced76c2
+semente 22 c8c43635
+semente 23 77b59057
+semente 24 1a650468
+semente 25 eb41424a
+semente 26 67ad8e5c
+semente 27 0d7a1f43
+semente 28 1b767121
+semente 29 62df1d4b
+semente 30 52f49648
+semente 31 65788840
+semente 32 0f84c01b
+semente 33 cc230d8e
+semente 34 8567ccbe
+semente 35 922595c3
+semente 36 38819174
+semente 37 4230f946
+semente 38 2cc920d9
+semente 39 55dccee7
+semente 40 f5d9b92b
+semente 41 0991522a
+semente 42 3ea6647d
+semente 43 ed170856
+semente 44 25426b28
+semente 45 0991522a
+semente 46 e3d16247
+semente 47 7b72c3c2
+semente 48 7902818d
+semente 49 2438919d
+semente 50 845299c4
+
+# telhado status1
+### semente 1
+Telhado de Junco/Palha
+Distrito: Status 1 – Imundície e Perigo
+Telhado, 1d6: 1: Telhado de Junco/Palha
+Descrição: Cobertura de gente pobre. Pega fogo à toa, mas dá para subir e atravessar sem muito esforço. Conta como telhado inclinado.
+### semente 2
+Telhado de Junco/Palha
+Distrito: Status 1 – Imundície e Perigo
+Telhado, 1d6: 4: Telhado de Junco/Palha
+Descrição: Cobertura de gente pobre. Pega fogo à toa, mas dá para subir e atravessar sem muito esforço. Conta como telhado inclinado.
+### semente 3
+Telhado de Junco/Palha
+Distrito: Status 1 – Imundície e Perigo
+Telhado, 1d6: 2: Telhado de Junco/Palha
+Descrição: Cobertura de gente pobre. Pega fogo à toa, mas dá para subir e atravessar sem muito esforço. Conta como telhado inclinado.
+
+## resumos
+semente 1 ad57f86c
+semente 2 074f6ac1
+semente 3 99a2aec7
+semente 4 ad57f86c
+semente 5 ec9f7d51
+semente 6 99a2aec7
+semente 7 ec9f7d51
+semente 8 ad57f86c
+semente 9 99a2aec7
+semente 10 99a2aec7
+semente 11 73f768ee
+semente 12 99a2aec7
+semente 13 2244acce
+semente 14 074f6ac1
+semente 15 99a2aec7
+semente 16 99a2aec7
+semente 17 ad57f86c
+semente 18 2244acce
+semente 19 73f768ee
+semente 20 074f6ac1
+semente 21 074f6ac1
+semente 22 074f6ac1
+semente 23 ec9f7d51
+semente 24 ad57f86c
+semente 25 ec9f7d51
+semente 26 074f6ac1
+semente 27 73f768ee
+semente 28 074f6ac1
+semente 29 99a2aec7
+semente 30 ad57f86c
+semente 31 ad57f86c
+semente 32 ec9f7d51
+semente 33 074f6ac1
+semente 34 ec9f7d51
+semente 35 73f768ee
+semente 36 ad57f86c
+semente 37 99a2aec7
+semente 38 ec9f7d51
+semente 39 2244acce
+semente 40 074f6ac1
+semente 41 ad57f86c
+semente 42 99a2aec7
+semente 43 73f768ee
+semente 44 074f6ac1
+semente 45 ad57f86c
+semente 46 ec9f7d51
+semente 47 73f768ee
+semente 48 ad57f86c
+semente 49 2244acce
+semente 50 73f768ee
+
+# construção status2
+### semente 1
+Residência
+Distrito: Status 2 – Distrito Sombrio
+Ocupação, 1d6: 1: Ocupada
+Ocupantes, 1d6: 4: 1d4 (1) caçadores de sucata
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Residência
+Distrito: Status 2 – Distrito Sombrio
+Ocupação, 1d6: 4: Ocupada
+Ocupantes, 1d6: 4: 1d4 (4) caçadores de sucata
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 3: Residência
+Estado geral, 1d6: 1: Devastado: só restam as paredes de fora; piso e teto ruíram.
+Coisas encontradas, 1d6: 3: Parede rabiscada a carvão: contagens e desenhos obscenos por cima
+### semente 3
+Residência
+Distrito: Status 2 – Distrito Sombrio
+Ocupação, 1d6: 2: Ocupada
+Ocupantes, 1d6: 6: 1d4 (2) seguranças protegendo a construção
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 a01bf42b
+semente 2 4e32c283
+semente 3 8372283b
+semente 4 81f813fe
+semente 5 9d4f14c9
+semente 6 ee182d00
+semente 7 736348e3
+semente 8 9d237004
+semente 9 91dac21c
+semente 10 f15548c6
+semente 11 2da9edca
+semente 12 e5cba374
+semente 13 b9f1599e
+semente 14 30a84499
+semente 15 ea0536ea
+semente 16 c8bcff42
+semente 17 db9ed810
+semente 18 82e8e932
+semente 19 c12bda23
+semente 20 26b582cc
+semente 21 1a6bf10d
+semente 22 808da4e0
+semente 23 2bf689cb
+semente 24 f4958df5
+semente 25 bf32c2c1
+semente 26 dd0ff2a3
+semente 27 894caf2d
+semente 28 bbe5bf62
+semente 29 a602fd5a
+semente 30 0cb04590
+semente 31 707f842e
+semente 32 7c69237f
+semente 33 8c020039
+semente 34 67d3baff
+semente 35 62d6cc25
+semente 36 feb2b3ea
+semente 37 4919e552
+semente 38 0f1a4b7b
+semente 39 6b99e908
+semente 40 d67409b8
+semente 41 7cd7bc55
+semente 42 01a61c13
+semente 43 14616bde
+semente 44 d27eec70
+semente 45 41c8ee77
+semente 46 1c0de248
+semente 47 c2810672
+semente 48 b4afddf1
+semente 49 e9c0695d
+semente 50 8c54dc79
+
+# construção procurando status2
+### semente 1
+Residência
+Distrito: Status 2 – Distrito Sombrio
+Procurando, 1d6: 1: Encontrada
+Ocupação, 1d6: 4: Ocupada
+Ocupantes, 1d6: 6: 1d4 (2) seguranças protegendo a construção
+Andares, 1d6: 4: Dois andares mais um subsolo
+Antes do abandono, 1d6: 2: Residência
+Estado geral, 1d6: 4: Regular: térreo cheio de entulho e lixo, mas dá para ficar.
+Coisas encontradas, 1d6: 3: Parede rabiscada a carvão: contagens e desenhos obscenos por cima
+### semente 2
+Cortiço de residências
+Distrito: Status 2 – Distrito Sombrio
+Procurando, 1d6: 4: Encontrada
+Ocupação, 1d6: 4: Ocupada
+Ocupantes, 1d6: 5: 2d4 (5) bandidos escondidos no prédio
+Andares, 1d6: 3: Dois andares
+Antes do abandono, 1d6: 1: Cortiço de residências
+Estado geral, 1d6: 3: Péssimo: as escadas caíram e os andares de cima ficaram isolados.
+Coisas encontradas, 1d6: 6: Role 1d6 em Coisas Especiais
+Coisas especiais encontradas, 1d6: 6: Esconderijo de contrabandistas: caixotes e barris valendo 500 PO
+### semente 3
+Residência
+Distrito: Status 2 – Distrito Sombrio
+Procurando, 1d6: 2: Encontrada
+Ocupação, 1d6: 6: Desocupada
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 e171edfd
+semente 2 8370281f
+semente 3 5427cc5e
+semente 4 62c66918
+semente 5 7ce1588d
+semente 6 068848d0
+semente 7 7ce1588d
+semente 8 788663f1
+semente 9 8f41731a
+semente 10 16bcf879
+semente 11 08463301
+semente 12 f8b66e89
+semente 13 723bfada
+semente 14 432cdd7d
+semente 15 f13222cd
+semente 16 c8c5884f
+semente 17 15e94a2c
+semente 18 723bfada
+semente 19 7be7c7fa
+semente 20 6f01aee8
+semente 21 59178f77
+semente 22 08d5dbbd
+semente 23 7ce1588d
+semente 24 f7994f76
+semente 25 7ce1588d
+semente 26 ae2962af
+semente 27 f9515a9e
+semente 28 dfc0d0df
+semente 29 ed9f16b8
+semente 30 23430afb
+semente 31 88a20a4a
+semente 32 7ce1588d
+semente 33 c8719c71
+semente 34 7ce1588d
+semente 35 0426d69f
+semente 36 77723035
+semente 37 fe19c4fb
+semente 38 7ce1588d
+semente 39 723bfada
+semente 40 7f260c6f
+semente 41 29f8fcc7
+semente 42 dfb19e7c
+semente 43 97447350
+semente 44 6f06aef7
+semente 45 0f2f8f4c
+semente 46 7ce1588d
+semente 47 b17825f5
+semente 48 18bb7495
+semente 49 723bfada
+semente 50 d644fc7a
+
+# encontro de dia status2
+### semente 1
+Nenhum evento
+Distrito: Status 2 – Distrito Sombrio
+Período: Dia
+Chance de evento, 1d10: 5: Nenhum evento
+### semente 2
+Ruprecht da Lamparina
+Distrito: Status 2 – Distrito Sombrio
+Período: Dia
+Chance de evento, 1d10: 4: Ocorre um evento
+Tipo de evento, 2d6: 9: Pessoas
+Evento, 1d20: 5: Ruprecht da Lamparina: um homem baixinho, de lamparina acesa, se oferece como guia por umas poucas moedas. Fala o tempo todo das sombras nas paredes.
+### semente 3
+Gado
+Distrito: Status 2 – Distrito Sombrio
+Período: Dia
+Chance de evento, 1d10: 2: Ocorre um evento
+Tipo de evento, 2d6: 11: Cotidiano
+Evento, 1d20: 8: Gado: um boi bravo foge do curral e dispara pela rua. No tumulto, um personagem acaba no chão. Reinicie um novo trajeto.
+Variações: 1d4: 4 → um personagem
+Trajeto: Reinicie um novo trajeto: jogue de novo os eventos pelos distritos a percorrer (p. 59).
+
+## resumos
+semente 1 8dff4d17
+semente 2 4057b3b5
+semente 3 93323544
+semente 4 f25bc887
+semente 5 ae85cedb
+semente 6 6d11fba8
+semente 7 b3403baf
+semente 8 8dff4d17
+semente 9 a6749424
+semente 10 a5a8f032
+semente 11 1f5e5c8b
+semente 12 50212b0d
+semente 13 a5a8f032
+semente 14 375b8ba7
+semente 15 a9db3da9
+semente 16 a5a8f032
+semente 17 ae85cedb
+semente 18 bd18885d
+semente 19 3ef8e9e5
+semente 20 6d11fba8
+semente 21 81b5d2a4
+semente 22 c5b4ebeb
+semente 23 3ef8e9e5
+semente 24 043de2c8
+semente 25 85ad3417
+semente 26 a5a8f032
+semente 27 ae85cedb
+semente 28 a5a8f032
+semente 29 375b8ba7
+semente 30 2ede7a7d
+semente 31 3ef8e9e5
+semente 32 03eb32ec
+semente 33 133420b5
+semente 34 c90e3520
+semente 35 91fcfb8a
+semente 36 e5ef59ba
+semente 37 5646cfe6
+semente 38 8dff4d17
+semente 39 6d11fba8
+semente 40 a85ef6b3
+semente 41 3ef8e9e5
+semente 42 6d11fba8
+semente 43 ae85cedb
+semente 44 375b8ba7
+semente 45 3ef8e9e5
+semente 46 ae85cedb
+semente 47 64aecf53
+semente 48 fade7edd
+semente 49 6d11fba8
+semente 50 3ef8e9e5
+
+# encontro de noite status2
+### semente 1
+Mercado
+Distrito: Status 2 – Distrito Sombrio
+Período: Noite
+Crime noturno, 1d6: 1: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+10: 8 → 18: Mercado: traficantes vendem caro sangue de bicho.
+Variações: 1d4: 4 → sangue de bicho
+### semente 2
+Feitiço
+Distrito: Status 2 – Distrito Sombrio
+Período: Noite
+Crime noturno, 1d6: 4: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+10: 10 → 20: Feitiço: runas acesas brilham no muro de uma casa abandonada.
+### semente 3
+Assalto
+Distrito: Status 2 – Distrito Sombrio
+Período: Noite
+Crime noturno, 1d6: 2: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+10: 12 → 22: Assalto: seis bandidos rodeiam uns viajantes; um campeão aponta o arco na cabeça de um deles.
+
+## resumos
+semente 1 614d6229
+semente 2 08dd5df3
+semente 3 0cab5b1c
+semente 4 ced52125
+semente 5 221d0623
+semente 6 ce311afa
+semente 7 e265c4d6
+semente 8 fc0f737f
+semente 9 241b066a
+semente 10 0d3ea6ba
+semente 11 3acf3673
+semente 12 cf2e0f33
+semente 13 67a8c3f8
+semente 14 5f80b4ca
+semente 15 0d3ea6ba
+semente 16 c5bc745e
+semente 17 7dd6a1ed
+semente 18 bc5b4d0c
+semente 19 40943d80
+semente 20 763925e0
+semente 21 6b8f11f5
+semente 22 08dd5df3
+semente 23 a5c4d8dd
+semente 24 c9086575
+semente 25 d176a9b0
+semente 26 470f4c88
+semente 27 49fa13cb
+semente 28 aed6296c
+semente 29 8b21b3c9
+semente 30 fc0f737f
+semente 31 58a63d68
+semente 32 b59310bb
+semente 33 8c125d42
+semente 34 87a538ad
+semente 35 a47d5236
+semente 36 74742d77
+semente 37 b1638d50
+semente 38 7fe49a29
+semente 39 43a3c0bf
+semente 40 470f4c88
+semente 41 e8d2c133
+semente 42 92308f22
+semente 43 89ad0ae5
+semente 44 9258d5ff
+semente 45 e8d2c133
+semente 46 162b5602
+semente 47 89ad0ae5
+semente 48 d018a278
+semente 49 41268ffa
+semente 50 d486e3e2
+
+# telhado status2
+### semente 1
+Telhado de Junco/Palha
+Distrito: Status 2 – Distrito Sombrio
+Telhado, 1d6: 1: Telhado de Junco/Palha
+Descrição: Cobertura de gente pobre. Pega fogo à toa, mas dá para subir e atravessar sem muito esforço. Conta como telhado inclinado.
+### semente 2
+Telhado de Madeira
+Distrito: Status 2 – Distrito Sombrio
+Telhado, 1d6: 4: Telhado de Madeira
+Descrição: Típico de oficinas e casebres. Range sob os pés e escorrega na chuva.
+### semente 3
+Telhado de Madeira
+Distrito: Status 2 – Distrito Sombrio
+Telhado, 1d6: 2: Telhado de Madeira
+Descrição: Típico de oficinas e casebres. Range sob os pés e escorrega na chuva.
+
+## resumos
+semente 1 d8e8d11c
+semente 2 f2d8d5ba
+semente 3 957c5af4
+semente 4 d8e8d11c
+semente 5 b2b91b39
+semente 6 957c5af4
+semente 7 b2b91b39
+semente 8 d8e8d11c
+semente 9 957c5af4
+semente 10 957c5af4
+semente 11 1eeacd33
+semente 12 957c5af4
+semente 13 e0dc38bc
+semente 14 f2d8d5ba
+semente 15 957c5af4
+semente 16 957c5af4
+semente 17 d8e8d11c
+semente 18 e0dc38bc
+semente 19 1eeacd33
+semente 20 f2d8d5ba
+semente 21 f2d8d5ba
+semente 22 f2d8d5ba
+semente 23 b2b91b39
+semente 24 d8e8d11c
+semente 25 b2b91b39
+semente 26 f2d8d5ba
+semente 27 1eeacd33
+semente 28 f2d8d5ba
+semente 29 957c5af4
+semente 30 d8e8d11c
+semente 31 d8e8d11c
+semente 32 b2b91b39
+semente 33 f2d8d5ba
+semente 34 b2b91b39
+semente 35 1eeacd33
+semente 36 d8e8d11c
+semente 37 957c5af4
+semente 38 b2b91b39
+semente 39 e0dc38bc
+semente 40 f2d8d5ba
+semente 41 d8e8d11c
+semente 42 957c5af4
+semente 43 1eeacd33
+semente 44 f2d8d5ba
+semente 45 d8e8d11c
+semente 46 b2b91b39
+semente 47 1eeacd33
+semente 48 d8e8d11c
+semente 49 e0dc38bc
+semente 50 1eeacd33
+
+# construção status3
+### semente 1
+Residência
+Distrito: Status 3 – Distrito Comum
+Ocupação, 1d6: 1: Ocupada
+Ocupantes, 1d6: 4: 1d4 (1) caçadores de sucata
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Comercial/Oficina
+Distrito: Status 3 – Distrito Comum
+Ocupação, 1d6: 4: Desocupada
+Andares, 1d6: 4: Dois andares mais um subsolo
+Antes do abandono, 1d6: 5: Comercial/Oficina
+Estado geral, 1d6: 3: Péssimo: as escadas caíram e os andares de cima ficaram isolados.
+Coisas encontradas, 1d6: 1: Ninho com 2d10 (15) Ratos
+### semente 3
+Residência
+Distrito: Status 3 – Distrito Comum
+Ocupação, 1d6: 2: Ocupada
+Ocupantes, 1d6: 6: 1d4 (2) seguranças protegendo a construção
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 7c094226
+semente 2 a41ac03c
+semente 3 d1944b8e
+semente 4 ee873eb1
+semente 5 8e8d093e
+semente 6 51268525
+semente 7 76e85f38
+semente 8 7a10f60b
+semente 9 f32d4cb7
+semente 10 ce141367
+semente 11 9d08788d
+semente 12 8ee6db09
+semente 13 db9979ab
+semente 14 4fe03e9d
+semente 15 0617281d
+semente 16 59acbfb1
+semente 17 422b362d
+semente 18 ce9f25eb
+semente 19 d2e2c2a6
+semente 20 769e9335
+semente 21 1e9c17cd
+semente 22 81bba29d
+semente 23 bb3c7a6e
+semente 24 60c170a8
+semente 25 af07c244
+semente 26 1f00b65f
+semente 27 3bd92a3a
+semente 28 89890f99
+semente 29 cb3f69a9
+semente 30 90a0f0bb
+semente 31 50722d4b
+semente 32 a8cc8284
+semente 33 2c7a5012
+semente 34 ab2cbc14
+semente 35 eb598ac4
+semente 36 34252649
+semente 37 733c5c91
+semente 38 1e892100
+semente 39 0f01841f
+semente 40 5dadb69a
+semente 41 312d91e2
+semente 42 33d6801a
+semente 43 f58ca611
+semente 44 2a95b690
+semente 45 0f9e76b2
+semente 46 713a17bf
+semente 47 52129089
+semente 48 a2909e80
+semente 49 814c8188
+semente 50 8d92df2c
+
+# construção procurando status3
+### semente 1
+Residência
+Distrito: Status 3 – Distrito Comum
+Procurando, 1d6: 1: Encontrada
+Ocupação, 1d6: 4: Desocupada
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Nenhuma construção abandonada encontrada
+Distrito: Status 3 – Distrito Comum
+Procurando, 1d6: 4: Não encontrada
+### semente 3
+Residência
+Distrito: Status 3 – Distrito Comum
+Procurando, 1d6: 2: Encontrada
+Ocupação, 1d6: 6: Desocupada
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 f5569c0c
+semente 2 5d071b93
+semente 3 669138c7
+semente 4 fb157e29
+semente 5 aa672cae
+semente 6 4ad3314f
+semente 7 aa672cae
+semente 8 78de55d0
+semente 9 2cecf965
+semente 10 04e2a01a
+semente 11 92e1d25f
+semente 12 29c836ca
+semente 13 8cffbb61
+semente 14 5d071b93
+semente 15 4ac4bc0e
+semente 16 1f8fb5e4
+semente 17 10ab96d3
+semente 18 8cffbb61
+semente 19 ab0d9c3f
+semente 20 5d071b93
+semente 21 5d071b93
+semente 22 5d071b93
+semente 23 aa672cae
+semente 24 15a811e3
+semente 25 aa672cae
+semente 26 5d071b93
+semente 27 5ffdcf5d
+semente 28 5d071b93
+semente 29 17d2c443
+semente 30 6268cac4
+semente 31 82460e6d
+semente 32 aa672cae
+semente 33 5d071b93
+semente 34 aa672cae
+semente 35 0cd0d1e2
+semente 36 36b9fd20
+semente 37 a2feb85c
+semente 38 aa672cae
+semente 39 8cffbb61
+semente 40 5d071b93
+semente 41 1f6de2f8
+semente 42 8aae1bc1
+semente 43 3d5d78df
+semente 44 5d071b93
+semente 45 6a67eead
+semente 46 aa672cae
+semente 47 f6067470
+semente 48 ca7e5b3e
+semente 49 8cffbb61
+semente 50 574401d5
+
+# encontro de dia status3
+### semente 1
+Nenhum evento
+Distrito: Status 3 – Distrito Comum
+Período: Dia
+Chance de evento, 1d10: 5: Nenhum evento
+### semente 2
+Nenhum evento
+Distrito: Status 3 – Distrito Comum
+Período: Dia
+Chance de evento, 1d10: 4: Nenhum evento
+### semente 3
+Colapso
+Distrito: Status 3 – Distrito Comum
+Período: Dia
+Chance de evento, 1d10: 2: Ocorre um evento
+Tipo de evento, 2d6: 11: Drama
+Evento, 1d20: 8: Colapso: uma ponte de madeira cede com o peso do povo. Há gente na água e gente pendurada nas beiradas. A passagem só volta depois do conserto.
+Trajeto: Reinicie um novo trajeto: jogue de novo os eventos pelos distritos a percorrer (p. 59).
+
+## resumos
+semente 1 57468136
+semente 2 8513df29
+semente 3 1fa23f46
+semente 4 9422e8f6
+semente 5 d878bb12
+semente 6 4be80c45
+semente 7 e0da116c
+semente 8 57468136
+semente 9 54a40a39
+semente 10 b80f6f3b
+semente 11 5b3e8e42
+semente 12 4441e914
+semente 13 b80f6f3b
+semente 14 8410f034
+semente 15 5001ff3c
+semente 16 b80f6f3b
+semente 17 d878bb12
+semente 18 eef8416e
+semente 19 ed192b08
+semente 20 4be80c45
+semente 21 8513df29
+semente 22 18e8462a
+semente 23 ed192b08
+semente 24 7b81bb47
+semente 25 1097c9d1
+semente 26 b80f6f3b
+semente 27 d878bb12
+semente 28 b80f6f3b
+semente 29 8410f034
+semente 30 bf02b270
+semente 31 ed192b08
+semente 32 59bb8715
+semente 33 8513df29
+semente 34 edc8ae26
+semente 35 0db374e9
+semente 36 7c7b106c
+semente 37 ce99775b
+semente 38 57468136
+semente 39 4be80c45
+semente 40 8513df29
+semente 41 ed192b08
+semente 42 4be80c45
+semente 43 d878bb12
+semente 44 8410f034
+semente 45 ed192b08
+semente 46 d878bb12
+semente 47 c23bbedc
+semente 48 e423b787
+semente 49 4be80c45
+semente 50 ed192b08
+
+# encontro de noite status3
+### semente 1
+Necromante
+Distrito: Status 3 – Distrito Comum
+Período: Noite
+Crime noturno, 1d6: 1: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+5: 8 → 13: Necromante: num beco, um mago murmura palavras e ossos se mexem sozinhos à sua frente.
+### semente 2
+Falsários
+Distrito: Status 3 – Distrito Comum
+Período: Noite
+Crime noturno, 1d6: 4: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+5: 10 → 15: Falsários: três homens cunham moedas falsas numa oficina improvisada.
+### semente 3
+Rastro
+Distrito: Status 3 – Distrito Comum
+Período: Noite
+Crime noturno, 1d6: 2: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20+5: 12 → 17: Rastro: uma trilha de sangue leva a uma porta trancada no fundo de um beco.
+
+## resumos
+semente 1 3e85b9e3
+semente 2 35341274
+semente 3 57ae8e17
+semente 4 9c9a2611
+semente 5 5a620382
+semente 6 e535d4f7
+semente 7 e5313b6b
+semente 8 d77c4212
+semente 9 afd3fbb9
+semente 10 8be7321c
+semente 11 55a0d04d
+semente 12 cf53dace
+semente 13 a6bb6322
+semente 14 e35dd0d3
+semente 15 8be7321c
+semente 16 39bcc82d
+semente 17 b17865a0
+semente 18 ba47121d
+semente 19 33725635
+semente 20 621838db
+semente 21 75328ca4
+semente 22 35341274
+semente 23 a1f8ef79
+semente 24 e6fb5b92
+semente 25 b67ce9a6
+semente 26 2e391601
+semente 27 d08bc63b
+semente 28 366e2046
+semente 29 8f5d62c6
+semente 30 d77c4212
+semente 31 c9047341
+semente 32 24c84c20
+semente 33 3914f105
+semente 34 708c6ea4
+semente 35 55a0d04d
+semente 36 8f114b0e
+semente 37 9e2f1d6d
+semente 38 8637cd0c
+semente 39 b5b56378
+semente 40 62fba31e
+semente 41 6fd02d6e
+semente 42 0084bc51
+semente 43 c854fe24
+semente 44 ca5a4da1
+semente 45 6fd02d6e
+semente 46 967c5b24
+semente 47 c854fe24
+semente 48 1e60b924
+semente 49 172d625a
+semente 50 084d13dc
+
+# telhado status3
+### semente 1
+Telhado de Madeira
+Distrito: Status 3 – Distrito Comum
+Telhado, 1d6: 1: Telhado de Madeira
+Descrição: Típico de oficinas e casebres. Range sob os pés e escorrega na chuva.
+### semente 2
+Telhado de Ardósia/Pedra
+Distrito: Status 3 – Distrito Comum
+Telhado, 1d6: 4: Telhado de Ardósia/Pedra
+Descrição: Coisa de casa rica, prédio público e templo. Não queima, não quebra e, pregado em camadas, não escorrega. Conta como telhado inclinado.
+### semente 3
+Terraço de Madeira
+Distrito: Status 3 – Distrito Comum
+Telhado, 1d6: 2: Terraço de Madeira
+Descrição: Piso de tábuas no alto do prédio, onde se estende roupa, se guarda tralha ou se junta gente.
+
+## resumos
+semente 1 5865c0fa
+semente 2 0d9e4602
+semente 3 ef351787
+semente 4 5865c0fa
+semente 5 34b762f5
+semente 6 ef351787
+semente 7 34b762f5
+semente 8 5865c0fa
+semente 9 ef351787
+semente 10 ef351787
+semente 11 7d17bdcc
+semente 12 ef351787
+semente 13 aeff86a0
+semente 14 0d9e4602
+semente 15 ef351787
+semente 16 ef351787
+semente 17 5865c0fa
+semente 18 aeff86a0
+semente 19 7d17bdcc
+semente 20 0d9e4602
+semente 21 0d9e4602
+semente 22 0d9e4602
+semente 23 34b762f5
+semente 24 5865c0fa
+semente 25 34b762f5
+semente 26 0d9e4602
+semente 27 7d17bdcc
+semente 28 0d9e4602
+semente 29 ef351787
+semente 30 5865c0fa
+semente 31 5865c0fa
+semente 32 34b762f5
+semente 33 0d9e4602
+semente 34 34b762f5
+semente 35 7d17bdcc
+semente 36 5865c0fa
+semente 37 ef351787
+semente 38 34b762f5
+semente 39 aeff86a0
+semente 40 0d9e4602
+semente 41 5865c0fa
+semente 42 ef351787
+semente 43 7d17bdcc
+semente 44 0d9e4602
+semente 45 5865c0fa
+semente 46 34b762f5
+semente 47 7d17bdcc
+semente 48 5865c0fa
+semente 49 aeff86a0
+semente 50 7d17bdcc
+
+# construção status4
+### semente 1
+Residência
+Distrito: Status 4 – Área Respeitável
+Ocupação, 1d6: 1: Ocupada
+Ocupantes, 1d6: 4: 1d4 (1) caçadores de sucata
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Comercial/Oficina
+Distrito: Status 4 – Área Respeitável
+Ocupação, 1d6: 4: Desocupada
+Andares, 1d6: 4: Dois andares mais um subsolo
+Antes do abandono, 1d6: 5: Comercial/Oficina
+Estado geral, 1d6: 3: Péssimo: as escadas caíram e os andares de cima ficaram isolados.
+Coisas encontradas, 1d6: 1: Ninho com 2d10 (15) Ratos
+### semente 3
+Residência
+Distrito: Status 4 – Área Respeitável
+Ocupação, 1d6: 2: Ocupada
+Ocupantes, 1d6: 6: 1d4 (2) seguranças protegendo a construção
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 625405ef
+semente 2 8d225dbd
+semente 3 79194c2f
+semente 4 31f3f1e6
+semente 5 41d03291
+semente 6 b26d96dc
+semente 7 4ebd8e87
+semente 8 bc2edcc8
+semente 9 c6f11530
+semente 10 f153e46a
+semente 11 0316011e
+semente 12 c0d7b430
+semente 13 f4f13bba
+semente 14 f04d4dd8
+semente 15 80261ab6
+semente 16 5c8e308a
+semente 17 c3d38804
+semente 18 b3a9de86
+semente 19 cef67eeb
+semente 20 111d19cc
+semente 21 7ccc33cc
+semente 22 69474160
+semente 23 b5f617b7
+semente 24 11c49b81
+semente 25 a07bfcc9
+semente 26 696ec6f4
+semente 27 1960a09d
+semente 28 d075703a
+semente 29 b1eef30e
+semente 30 a69551ec
+semente 31 5a2bc1ea
+semente 32 8bc4b3b7
+semente 33 086592a1
+semente 34 ae0f5a97
+semente 35 76624d5f
+semente 36 2101b7b2
+semente 37 343e84d6
+semente 38 5125e873
+semente 39 683e4aa0
+semente 40 0fc17549
+semente 41 4d1eadf1
+semente 42 e42e65a7
+semente 43 c6f75d52
+semente 44 9423c6b7
+semente 45 fbd6dbdf
+semente 46 ef28bf94
+semente 47 14ce5562
+semente 48 ae378f69
+semente 49 bd7b8855
+semente 50 5479b038
+
+# construção procurando status4
+### semente 1
+Residência
+Distrito: Status 4 – Área Respeitável
+Procurando, 1d6: 1: Encontrada
+Ocupação, 1d6: 4: Desocupada
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Nenhuma construção abandonada encontrada
+Distrito: Status 4 – Área Respeitável
+Procurando, 1d6: 4: Não encontrada
+### semente 3
+Residência
+Distrito: Status 4 – Área Respeitável
+Procurando, 1d6: 2: Encontrada
+Ocupação, 1d6: 6: Desocupada
+Andares, 1d6: 5: Três andares
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 6: Decadente: firme e habitável, só que imundo e fedendo.
+Coisas encontradas, 1d6: 5: Bancos em roda diante de um altar escondido a um deus proibido
+
+## resumos
+semente 1 6e8e28ff
+semente 2 64af6134
+semente 3 2fdac46a
+semente 4 8eaac5a0
+semente 5 22265e49
+semente 6 3e83c8fc
+semente 7 22265e49
+semente 8 c924a495
+semente 9 b2d19fa7
+semente 10 1761ca21
+semente 11 f4d46c4f
+semente 12 6200cf79
+semente 13 a5afa5b6
+semente 14 64af6134
+semente 15 e4d50141
+semente 16 b857dc83
+semente 17 0c14ac14
+semente 18 a5afa5b6
+semente 19 f4d46c4f
+semente 20 64af6134
+semente 21 64af6134
+semente 22 64af6134
+semente 23 22265e49
+semente 24 75e0480e
+semente 25 22265e49
+semente 26 64af6134
+semente 27 f4d46c4f
+semente 28 64af6134
+semente 29 64a962d4
+semente 30 a20a4235
+semente 31 da7163fe
+semente 32 22265e49
+semente 33 64af6134
+semente 34 22265e49
+semente 35 f4d46c4f
+semente 36 dde8de6d
+semente 37 c0756183
+semente 38 22265e49
+semente 39 a5afa5b6
+semente 40 64af6134
+semente 41 ddc9bd87
+semente 42 e7f39290
+semente 43 f4d46c4f
+semente 44 64af6134
+semente 45 83e90d24
+semente 46 22265e49
+semente 47 f4d46c4f
+semente 48 c1f2b359
+semente 49 a5afa5b6
+semente 50 f4d46c4f
+
+# encontro de dia status4
+### semente 1
+Nenhum evento
+Distrito: Status 4 – Área Respeitável
+Período: Dia
+Chance de evento, 1d10: 5: Nenhum evento
+### semente 2
+Nenhum evento
+Distrito: Status 4 – Área Respeitável
+Período: Dia
+Chance de evento, 1d10: 4: Nenhum evento
+### semente 3
+Colapso
+Distrito: Status 4 – Área Respeitável
+Período: Dia
+Chance de evento, 1d10: 2: Ocorre um evento
+Tipo de evento, 2d6: 11: Drama
+Evento, 1d20: 8: Colapso: uma ponte de madeira cede com o peso do povo. Há gente na água e gente pendurada nas beiradas. A passagem só volta depois do conserto.
+Trajeto: Reinicie um novo trajeto: jogue de novo os eventos pelos distritos a percorrer (p. 59).
+
+## resumos
+semente 1 9b3efc3f
+semente 2 d3d87d7c
+semente 3 8aa13547
+semente 4 64e63219
+semente 5 cf06a153
+semente 6 68275340
+semente 7 12f5c567
+semente 8 9b3efc3f
+semente 9 bebabfb8
+semente 10 d112639a
+semente 11 222d4e8b
+semente 12 f9ab216b
+semente 13 d112639a
+semente 14 0a44213f
+semente 15 6616dfb6
+semente 16 d112639a
+semente 17 cf06a153
+semente 18 182b43e5
+semente 19 0ed543ad
+semente 20 68275340
+semente 21 d3d87d7c
+semente 22 854b15cf
+semente 23 0ed543ad
+semente 24 64e63219
+semente 25 64e63219
+semente 26 d112639a
+semente 27 cf06a153
+semente 28 d112639a
+semente 29 0a44213f
+semente 30 fa891533
+semente 31 0ed543ad
+semente 32 64e63219
+semente 33 d3d87d7c
+semente 34 98a2ac95
+semente 35 8cae2ffe
+semente 36 64e63219
+semente 37 c096c392
+semente 38 9b3efc3f
+semente 39 68275340
+semente 40 d3d87d7c
+semente 41 0ed543ad
+semente 42 68275340
+semente 43 cf06a153
+semente 44 0a44213f
+semente 45 0ed543ad
+semente 46 cf06a153
+semente 47 5a1e5f96
+semente 48 52d39505
+semente 49 68275340
+semente 50 0ed543ad
+
+# encontro de noite status4
+### semente 1
+Vigia
+Distrito: Status 4 – Área Respeitável
+Período: Noite
+Crime noturno, 1d6: 1: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20-5: 8 → 3: Vigia: dois cavaleiros da guarda escoltam um preso encapuzado e mandam a rua ficar calada. Reinicie um novo trajeto.
+Trajeto: Reinicie um novo trajeto: jogue de novo os eventos pelos distritos a percorrer (p. 59).
+### semente 2
+Sussurros
+Distrito: Status 4 – Área Respeitável
+Período: Noite
+Crime noturno, 1d6: 4: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20-5: 10 → 5: Sussurros: cortesãs caras trocam cochichos sobre papéis roubados capazes de arruinar famílias inteiras.
+### semente 3
+Corrupção
+Distrito: Status 4 – Área Respeitável
+Período: Noite
+Crime noturno, 1d6: 2: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20-5: 12 → 7: Corrupção: dois oficiais da guarda aceitam um baú de sedas para fazer vista grossa a crimes.
+Variações: 1d4: 3 → um baú de sedas
+
+## resumos
+semente 1 5975a242
+semente 2 1b75e49f
+semente 3 7cdc4777
+semente 4 7e08a3cc
+semente 5 f6090726
+semente 6 26d904c6
+semente 7 80e25c9e
+semente 8 40487a6e
+semente 9 f8d78367
+semente 10 cb7da80c
+semente 11 4d873a94
+semente 12 efd65199
+semente 13 780e410f
+semente 14 435d2947
+semente 15 cb7da80c
+semente 16 52b786ca
+semente 17 962153b5
+semente 18 c879e564
+semente 19 65abf822
+semente 20 8b87e519
+semente 21 435d2947
+semente 22 1b75e49f
+semente 23 b017287b
+semente 24 0791e3a9
+semente 25 679e9c81
+semente 26 96958e6a
+semente 27 11e50b38
+semente 28 359f75c6
+semente 29 0cbfb849
+semente 30 40487a6e
+semente 31 f3289d30
+semente 32 9573caaf
+semente 33 1e94cf68
+semente 34 0cadf3d9
+semente 35 4d873a94
+semente 36 eff17d43
+semente 37 7c856888
+semente 38 efcb3079
+semente 39 1cd8f7f7
+semente 40 96958e6a
+semente 41 2975b380
+semente 42 a251b3be
+semente 43 fd4c69a0
+semente 44 4f2140cf
+semente 45 43d820f5
+semente 46 3401fc6b
+semente 47 fd4c69a0
+semente 48 ef34bf3e
+semente 49 17800f61
+semente 50 a159e45b
+
+# telhado status4
+### semente 1
+Terraço de Pedra
+Distrito: Status 4 – Área Respeitável
+Telhado, 1d6: 1: Terraço de Pedra
+Descrição: Como o terraço de madeira, só que em laje de pedra.
+### semente 2
+Telhado de Ardósia/Pedra
+Distrito: Status 4 – Área Respeitável
+Telhado, 1d6: 4: Telhado de Ardósia/Pedra
+Descrição: Coisa de casa rica, prédio público e templo. Não queima, não quebra e, pregado em camadas, não escorrega. Conta como telhado inclinado.
+### semente 3
+Terraço de Pedra
+Distrito: Status 4 – Área Respeitável
+Telhado, 1d6: 2: Terraço de Pedra
+Descrição: Como o terraço de madeira, só que em laje de pedra.
+
+## resumos
+semente 1 4b275e49
+semente 2 15cb8a81
+semente 3 1cc4d1e0
+semente 4 4b275e49
+semente 5 19decc0e
+semente 6 1cc4d1e0
+semente 7 19decc0e
+semente 8 4b275e49
+semente 9 1cc4d1e0
+semente 10 1cc4d1e0
+semente 11 b2cd4630
+semente 12 1cc4d1e0
+semente 13 6553cdc5
+semente 14 15cb8a81
+semente 15 1cc4d1e0
+semente 16 1cc4d1e0
+semente 17 4b275e49
+semente 18 6553cdc5
+semente 19 b2cd4630
+semente 20 15cb8a81
+semente 21 15cb8a81
+semente 22 15cb8a81
+semente 23 19decc0e
+semente 24 4b275e49
+semente 25 19decc0e
+semente 26 15cb8a81
+semente 27 b2cd4630
+semente 28 15cb8a81
+semente 29 1cc4d1e0
+semente 30 4b275e49
+semente 31 4b275e49
+semente 32 19decc0e
+semente 33 15cb8a81
+semente 34 19decc0e
+semente 35 b2cd4630
+semente 36 4b275e49
+semente 37 1cc4d1e0
+semente 38 19decc0e
+semente 39 6553cdc5
+semente 40 15cb8a81
+semente 41 4b275e49
+semente 42 1cc4d1e0
+semente 43 b2cd4630
+semente 44 15cb8a81
+semente 45 4b275e49
+semente 46 19decc0e
+semente 47 b2cd4630
+semente 48 4b275e49
+semente 49 6553cdc5
+semente 50 b2cd4630
+
+# construção status5
+### semente 1
+Residência
+Distrito: Status 5 – Distrito Nobre
+Ocupação, 1d6: 1: Ocupada
+Ocupantes, 1d6: 4: 1d4 (1) caçadores de sucata
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Comercial/Oficina
+Distrito: Status 5 – Distrito Nobre
+Ocupação, 1d6: 4: Desocupada
+Andares, 1d6: 4: Dois andares mais um subsolo
+Antes do abandono, 1d6: 5: Comercial/Oficina
+Estado geral, 1d6: 3: Péssimo: as escadas caíram e os andares de cima ficaram isolados.
+Coisas encontradas, 1d6: 1: Ninho com 2d10 (15) Ratos
+### semente 3
+Comercial/Oficina
+Distrito: Status 5 – Distrito Nobre
+Ocupação, 1d6: 2: Desocupada
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 5: Comercial/Oficina
+Estado geral, 1d6: 4: Regular: térreo cheio de entulho e lixo, mas dá para ficar.
+Coisas encontradas, 1d6: 6: Role 1d6 em Coisas Especiais
+Coisas especiais encontradas, 1d6: 5: Baú de roupas nobres bem conservadas, valendo 300 PO
+
+## resumos
+semente 1 b7e1f43f
+semente 2 2a5abd55
+semente 3 173ee5e2
+semente 4 88f651fe
+semente 5 3f8aa2c9
+semente 6 58712212
+semente 7 b9aef4b7
+semente 8 e6715a58
+semente 9 283be742
+semente 10 ace517d9
+semente 11 b31a222e
+semente 12 0f099547
+semente 13 b9a92b4a
+semente 14 afe90ba8
+semente 15 cea2a7a6
+semente 16 bb3ddc84
+semente 17 ecf8e354
+semente 18 58e0c5f6
+semente 19 8b13bb23
+semente 20 b5570ffc
+semente 21 2046bca4
+semente 22 7727fc90
+semente 23 fbf3ba47
+semente 24 f190a351
+semente 25 a2148cc1
+semente 26 cfa6f87c
+semente 27 cd9b1d8d
+semente 28 fb918f32
+semente 29 e4a339fd
+semente 30 23bb259c
+semente 31 1a21721a
+semente 32 3787717f
+semente 33 9f3562f1
+semente 34 d86d58ff
+semente 35 f7f4100f
+semente 36 5fb721ea
+semente 37 244dca1f
+semente 38 dd9c117b
+semente 39 d0c82f08
+semente 40 a58e0d59
+semente 41 c83c2401
+semente 42 7c1949fe
+semente 43 7b175c1a
+semente 44 e5f2b027
+semente 45 532ed877
+semente 46 8cc26ee4
+semente 47 a39dcc92
+semente 48 f93d5ff1
+semente 49 357aab5d
+semente 50 ac2845d0
+
+# construção procurando status5
+### semente 1
+Residência
+Distrito: Status 5 – Distrito Nobre
+Procurando, 1d6: 1: Encontrada
+Ocupação, 1d6: 4: Desocupada
+Andares, 1d6: 6: Três andares mais um subsolo
+Antes do abandono, 1d6: 4: Residência
+Estado geral, 1d6: 2: Destruído: só o térreo ainda serve de abrigo.
+Coisas encontradas, 1d6: 4: Papéis velhos, esfarelando, quase impossíveis de ler
+### semente 2
+Nenhuma construção abandonada encontrada
+Distrito: Status 5 – Distrito Nobre
+Procurando, 1d6: 4: Não encontrada
+### semente 3
+Nenhuma construção abandonada encontrada
+Distrito: Status 5 – Distrito Nobre
+Procurando, 1d6: 2: Não encontrada
+
+## resumos
+semente 1 f895788f
+semente 2 0a57c708
+semente 3 15d6fc96
+semente 4 0441a318
+semente 5 900e94ed
+semente 6 15d6fc96
+semente 7 900e94ed
+semente 8 413b53a5
+semente 9 15d6fc96
+semente 10 15d6fc96
+semente 11 d9aab43b
+semente 12 15d6fc96
+semente 13 c2a3b6ba
+semente 14 0a57c708
+semente 15 15d6fc96
+semente 16 15d6fc96
+semente 17 4b84f3a4
+semente 18 c2a3b6ba
+semente 19 d9aab43b
+semente 20 0a57c708
+semente 21 0a57c708
+semente 22 0a57c708
+semente 23 900e94ed
+semente 24 68b70976
+semente 25 900e94ed
+semente 26 0a57c708
+semente 27 d9aab43b
+semente 28 0a57c708
+semente 29 15d6fc96
+semente 30 31a28605
+semente 31 3efd7480
+semente 32 900e94ed
+semente 33 0a57c708
+semente 34 900e94ed
+semente 35 d9aab43b
+semente 36 49299a35
+semente 37 15d6fc96
+semente 38 900e94ed
+semente 39 c2a3b6ba
+semente 40 0a57c708
+semente 41 e8ad5637
+semente 42 15d6fc96
+semente 43 d9aab43b
+semente 44 0a57c708
+semente 45 ef40c94c
+semente 46 900e94ed
+semente 47 d9aab43b
+semente 48 d6a5716f
+semente 49 c2a3b6ba
+semente 50 d9aab43b
+
+# encontro de dia status5
+### semente 1
+Nenhum evento
+Distrito: Status 5 – Distrito Nobre
+Período: Dia
+Chance de evento, 1d10: 5: Nenhum evento
+### semente 2
+Nenhum evento
+Distrito: Status 5 – Distrito Nobre
+Período: Dia
+Chance de evento, 1d10: 4: Nenhum evento
+### semente 3
+Nenhum evento
+Distrito: Status 5 – Distrito Nobre
+Período: Dia
+Chance de evento, 1d10: 2: Nenhum evento
+
+## resumos
+semente 1 35e05cc3
+semente 2 8c6ab4b0
+semente 3 862ef372
+semente 4 b228c025
+semente 5 718942ef
+semente 6 1f0306ac
+semente 7 598d7907
+semente 8 35e05cc3
+semente 9 862ef372
+semente 10 1e95b7be
+semente 11 e30b56f3
+semente 12 862ef372
+semente 13 1e95b7be
+semente 14 ae6f78c3
+semente 15 862ef372
+semente 16 1e95b7be
+semente 17 718942ef
+semente 18 862ef372
+semente 19 45a3d7f1
+semente 20 1f0306ac
+semente 21 8c6ab4b0
+semente 22 862ef372
+semente 23 45a3d7f1
+semente 24 b228c025
+semente 25 b228c025
+semente 26 1e95b7be
+semente 27 718942ef
+semente 28 1e95b7be
+semente 29 ae6f78c3
+semente 30 dd78f87f
+semente 31 45a3d7f1
+semente 32 b228c025
+semente 33 8c6ab4b0
+semente 34 c8acc49d
+semente 35 e3cc2fba
+semente 36 b228c025
+semente 37 862ef372
+semente 38 35e05cc3
+semente 39 1f0306ac
+semente 40 8c6ab4b0
+semente 41 45a3d7f1
+semente 42 1f0306ac
+semente 43 718942ef
+semente 44 ae6f78c3
+semente 45 45a3d7f1
+semente 46 718942ef
+semente 47 14af8193
+semente 48 ab70ffd1
+semente 49 1f0306ac
+semente 50 45a3d7f1
+
+# encontro de noite status5
+### semente 1
+Nenhum evento
+Distrito: Status 5 – Distrito Nobre
+Período: Noite
+Crime noturno, 1d6: 1: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Nota: Resultado -2, menor que 1: o evento é cancelado. Os personagens seguem o trajeto até o final.
+### semente 2
+Nenhum evento
+Distrito: Status 5 – Distrito Nobre
+Período: Noite
+Crime noturno, 1d6: 4: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Nota: Resultado 0, menor que 1: o evento é cancelado. Os personagens seguem o trajeto até o final.
+### semente 3
+Suborno
+Distrito: Status 5 – Distrito Nobre
+Período: Noite
+Crime noturno, 1d6: 2: Evento ligado ao crime
+Tipo de evento: Crime (Eventos Noturnos)
+Evento, 1d20-10: 12 → 2: Suborno: um mercador passa uma bolsa de moedas a um magistrado, e os dois somem juntos numa liteira fechada.
+
+## resumos
+semente 1 c99a0f82
+semente 2 bf02f8a0
+semente 3 5828d5d8
+semente 4 108d60a8
+semente 5 6eb709bb
+semente 6 6463753f
+semente 7 7193f8de
+semente 8 ea8840b5
+semente 9 8d0f01a0
+semente 10 8c82b348
+semente 11 8ec248a4
+semente 12 96c17bb1
+semente 13 4bf17483
+semente 14 157e8b4f
+semente 15 8c82b348
+semente 16 62f24b34
+semente 17 50782ff5
+semente 18 5b0bbc38
+semente 19 b3c0c470
+semente 20 2172b882
+semente 21 157e8b4f
+semente 22 bf02f8a0
+semente 23 d8b537bb
+semente 24 b99751b3
+semente 25 e6091353
+semente 26 06aaa55e
+semente 27 68a3c091
+semente 28 68ca4ed7
+semente 29 df7f6576
+semente 30 ea8840b5
+semente 31 c0b23dbd
+semente 32 bb0160ef
+semente 33 d14325a2
+semente 34 0ad7a34d
+semente 35 8ec248a4
+semente 36 a85c3b58
+semente 37 d32e1121
+semente 38 b1100d05
+semente 39 93b7189b
+semente 40 06aaa55e
+semente 41 5436274b
+semente 42 5de318ea
+semente 43 05b079f7
+semente 44 0f3942e5
+semente 45 5436274b
+semente 46 e49bfbab
+semente 47 05b079f7
+semente 48 2c5c077c
+semente 49 948d3121
+semente 50 8b95f682
+
+# telhado status5
+### semente 1
+Telhado de Ardósia/Pedra
+Distrito: Status 5 – Distrito Nobre
+Telhado, 1d6: 1: Telhado de Ardósia/Pedra
+Descrição: Coisa de casa rica, prédio público e templo. Não queima, não quebra e, pregado em camadas, não escorrega. Conta como telhado inclinado.
+### semente 2
+Telhado de Cerâmica
+Distrito: Status 5 – Distrito Nobre
+Telhado, 1d6: 4: Telhado de Cerâmica
+Descrição: Comum nos bairros ricos. Telha pisada errado racha e faz barulho, ou escorrega e leva quem estiver em cima beiral abaixo. Conta como telhado inclinado.
+### semente 3
+Telhado de Ardósia/Pedra
+Distrito: Status 5 – Distrito Nobre
+Telhado, 1d6: 2: Telhado de Ardósia/Pedra
+Descrição: Coisa de casa rica, prédio público e templo. Não queima, não quebra e, pregado em camadas, não escorrega. Conta como telhado inclinado.
+
+## resumos
+semente 1 cb952aa6
+semente 2 9ec183e7
+semente 3 f6ad124f
+semente 4 cb952aa6
+semente 5 9e21041e
+semente 6 f6ad124f
+semente 7 9e21041e
+semente 8 cb952aa6
+semente 9 f6ad124f
+semente 10 f6ad124f
+semente 11 be207c68
+semente 12 f6ad124f
+semente 13 080ccc55
+semente 14 9ec183e7
+semente 15 f6ad124f
+semente 16 f6ad124f
+semente 17 cb952aa6
+semente 18 080ccc55
+semente 19 be207c68
+semente 20 9ec183e7
+semente 21 9ec183e7
+semente 22 9ec183e7
+semente 23 9e21041e
+semente 24 cb952aa6
+semente 25 9e21041e
+semente 26 9ec183e7
+semente 27 be207c68
+semente 28 9ec183e7
+semente 29 f6ad124f
+semente 30 cb952aa6
+semente 31 cb952aa6
+semente 32 9e21041e
+semente 33 9ec183e7
+semente 34 9e21041e
+semente 35 be207c68
+semente 36 cb952aa6
+semente 37 f6ad124f
+semente 38 9e21041e
+semente 39 080ccc55
+semente 40 9ec183e7
+semente 41 cb952aa6
+semente 42 f6ad124f
+semente 43 be207c68
+semente 44 9ec183e7
+semente 45 cb952aa6
+semente 46 9e21041e
+semente 47 be207c68
+semente 48 cb952aa6
+semente 49 080ccc55
+semente 50 be207c68
+
+# galeria seco
+### semente 1
+Adaga muito enferrujada
+Reconhecimento, 2d6: 5: Achado
+Tempo: 1 turno (10 minutos)
+Achado sem valor, 1d10: 6: Adaga muito enferrujada
+Nível da água: Seco
+Efeito da água: Só umidade e algumas poças. Nada atrapalha.
+### semente 2
+Entroncamento de Túneis
+Reconhecimento, 2d6: 8: Marco
+Tempo: 1 turno (10 minutos)
+Marco, 1d10: 1: Entroncamento de Túneis
+Nível da água: Seco
+Efeito da água: Só umidade e algumas poças. Nada atrapalha.
+### semente 3
+Fosso clandestino de luta estranhamente limpo
+Reconhecimento, 2d6: 8: Marco
+Tempo: 1 turno (10 minutos)
+Marco, 1d10: 7: Fosso clandestino de luta
+Característica, 1d10: 8: Fosso clandestino de luta estranhamente limpo
+Nível da água: Seco
+Efeito da água: Só umidade e algumas poças. Nada atrapalha.
+
+## resumos
+semente 1 b6c02922
+semente 2 c17320b9
+semente 3 b9aa4e7e
+semente 4 5c8069b6
+semente 5 f11fdba2
+semente 6 06faa294
+semente 7 9d733b87
+semente 8 dfdde40e
+semente 9 ab435ed2
+semente 10 0576cec2
+semente 11 2eeefa25
+semente 12 51774f55
+semente 13 f49c538d
+semente 14 ec1a1f54
+semente 15 0d0b99c6
+semente 16 bbe36c4c
+semente 17 cf597a80
+semente 18 cace4981
+semente 19 0576cec2
+semente 20 e48ee49e
+semente 21 f0ca5b9f
+semente 22 9201511c
+semente 23 4ae107ba
+semente 24 6fbf8cba
+semente 25 f11fdba2
+semente 26 cace4981
+semente 27 0576cec2
+semente 28 cace4981
+semente 29 06faa294
+semente 30 0576cec2
+semente 31 029c6ed5
+semente 32 16e61243
+semente 33 cace4981
+semente 34 2eeefa25
+semente 35 1920e634
+semente 36 fab61f7e
+semente 37 0576cec2
+semente 38 2eeefa25
+semente 39 2eeefa25
+semente 40 8da433e7
+semente 41 0576cec2
+semente 42 7ec13c62
+semente 43 0576cec2
+semente 44 cace4981
+semente 45 6c1eeb7c
+semente 46 cace4981
+semente 47 d681ef99
+semente 48 29de20da
+semente 49 16e61243
+semente 50 ce1da3e9
+
+# galeria tibia
+### semente 1
+Adaga muito enferrujada
+Reconhecimento, 2d6: 5: Achado
+Tempo: 1 turno (10 minutos)
+Achado sem valor, 1d10: 6: Adaga muito enferrujada
+Nível da água: Tíbia
+Efeito da água: Água pela canela, incomoda mas não pesa. Nível normal dos esgotos.
+Perdidos: Não sabem voltar ao acesso de entrada. O reconhecimento só acaba quando acharem um acesso novo, e ele não vira Atalho (p. 52).
+### semente 2
+Entroncamento de Túneis
+Reconhecimento, 2d6: 8: Marco
+Tempo: 1 turno (10 minutos)
+Marco, 1d10: 1: Entroncamento de Túneis
+Nível da água: Tíbia
+Efeito da água: Água pela canela, incomoda mas não pesa. Nível normal dos esgotos.
+Perdidos: Não sabem voltar ao acesso de entrada. O reconhecimento só acaba quando acharem um acesso novo, e ele não vira Atalho (p. 52).
+### semente 3
+Fosso clandestino de luta estranhamente limpo
+Reconhecimento, 2d6: 8: Marco
+Tempo: 1 turno (10 minutos)
+Marco, 1d10: 7: Fosso clandestino de luta
+Característica, 1d10: 8: Fosso clandestino de luta estranhamente limpo
+Nível da água: Tíbia
+Efeito da água: Água pela canela, incomoda mas não pesa. Nível normal dos esgotos.
+Perdidos: Não sabem voltar ao acesso de entrada. O reconhecimento só acaba quando acharem um acesso novo, e ele não vira Atalho (p. 52).
+
+## resumos
+semente 1 bf31582f
+semente 2 bcf78dc2
+semente 3 12abc22b
+semente 4 bf46c403
+semente 5 0c803caf
+semente 6 e7becff9
+semente 7 025486eb
+semente 8 8409c5db
+semente 9 1ac1193f
+semente 10 dd8024b5
+semente 11 860cca1b
+semente 12 ed4655ce
+semente 13 a26478e4
+semente 14 43c1dab9
+semente 15 e9c1dcb3
+semente 16 61c77c91
+semente 17 8c270265
+semente 18 1980f510
+semente 19 dd8024b5
+semente 20 c5ee088b
+semente 21 e6c7bed8
+semente 22 bd2aafc1
+semente 23 42cbd087
+semente 24 d3114f38
+semente 25 0c803caf
+semente 26 1980f510
+semente 27 dd8024b5
+semente 28 1980f510
+semente 29 e7becff9
+semente 30 dd8024b5
+semente 31 435cfa7a
+semente 32 9079824b
+semente 33 1980f510
+semente 34 860cca1b
+semente 35 356f1659
+semente 36 e5f9452b
+semente 37 dd8024b5
+semente 38 860cca1b
+semente 39 860cca1b
+semente 40 120cb940
+semente 41 dd8024b5
+semente 42 89d23ec0
+semente 43 dd8024b5
+semente 44 1980f510
+semente 45 9a14b961
+semente 46 1980f510
+semente 47 ef97c162
+semente 48 4c617e67
+semente 49 9079824b
+semente 50 64be4412
+
+# galeria cintura
+### semente 1
+Adaga muito enferrujada
+Reconhecimento, 2d6: 5: Achado
+Tempo: 2 turnos, com água na cintura
+Achado sem valor, 1d10: 6: Adaga muito enferrujada
+Nível da água: Cintura
+Efeito da água: Deslocamento cai à metade: cada reconhecimento leva o dobro de turnos. Combate na água sofre os efeitos.
+### semente 2
+Entroncamento de Túneis
+Reconhecimento, 2d6: 8: Marco
+Tempo: 2 turnos, com água na cintura
+Marco, 1d10: 1: Entroncamento de Túneis
+Nível da água: Cintura
+Efeito da água: Deslocamento cai à metade: cada reconhecimento leva o dobro de turnos. Combate na água sofre os efeitos.
+### semente 3
+Fosso clandestino de luta estranhamente limpo
+Reconhecimento, 2d6: 8: Marco
+Tempo: 2 turnos, com água na cintura
+Marco, 1d10: 7: Fosso clandestino de luta
+Característica, 1d10: 8: Fosso clandestino de luta estranhamente limpo
+Nível da água: Cintura
+Efeito da água: Deslocamento cai à metade: cada reconhecimento leva o dobro de turnos. Combate na água sofre os efeitos.
+
+## resumos
+semente 1 cca81279
+semente 2 0682a0be
+semente 3 bab6a0a7
+semente 4 2909cf3f
+semente 5 ceac677b
+semente 6 9f85f069
+semente 7 30f7b970
+semente 8 b8d46e79
+semente 9 57083275
+semente 10 c0e2d53f
+semente 11 6d30db66
+semente 12 6e92462a
+semente 13 2f858092
+semente 14 e7d0a983
+semente 15 dd3523bd
+semente 16 49868a63
+semente 17 928fa9ff
+semente 18 68d52bfa
+semente 19 c0e2d53f
+semente 20 b74e4769
+semente 21 a2421924
+semente 22 c86c1603
+semente 23 b985aab9
+semente 24 3aaa745f
+semente 25 ceac677b
+semente 26 68d52bfa
+semente 27 c0e2d53f
+semente 28 68d52bfa
+semente 29 9f85f069
+semente 30 c0e2d53f
+semente 31 44b7b4ac
+semente 32 26e6d7a6
+semente 33 68d52bfa
+semente 34 6d30db66
+semente 35 a1e508bb
+semente 36 2883e551
+semente 37 c0e2d53f
+semente 38 6d30db66
+semente 39 6d30db66
+semente 40 80d14fa4
+semente 41 c0e2d53f
+semente 42 01633517
+semente 43 c0e2d53f
+semente 44 68d52bfa
+semente 45 8c67cb17
+semente 46 68d52bfa
+semente 47 1170eb12
+semente 48 33cad5f9
+semente 49 26e6d7a6
+semente 50 61c9b2ca
+
+# galeria pescoco
+### semente 1
+Adaga muito enferrujada
+Reconhecimento, 2d6: 5: Achado
+Tempo: 4 turnos, com água no pescoço
+Achado sem valor, 1d10: 6: Adaga muito enferrujada
+Nível da água: Pescoço
+Efeito da água: Deslocamento cai a 1/4: cada reconhecimento leva o quádruplo de turnos. Combate na água sofre os efeitos.
+Perdidos: Não sabem voltar ao acesso de entrada. O reconhecimento só acaba quando acharem um acesso novo, e ele não vira Atalho (p. 52).
+### semente 2
+Entroncamento de Túneis
+Reconhecimento, 2d6: 8: Marco
+Tempo: 4 turnos, com água no pescoço
+Marco, 1d10: 1: Entroncamento de Túneis
+Nível da água: Pescoço
+Efeito da água: Deslocamento cai a 1/4: cada reconhecimento leva o quádruplo de turnos. Combate na água sofre os efeitos.
+Perdidos: Não sabem voltar ao acesso de entrada. O reconhecimento só acaba quando acharem um acesso novo, e ele não vira Atalho (p. 52).
+### semente 3
+Fosso clandestino de luta estranhamente limpo
+Reconhecimento, 2d6: 8: Marco
+Tempo: 4 turnos, com água no pescoço
+Marco, 1d10: 7: Fosso clandestino de luta
+Característica, 1d10: 8: Fosso clandestino de luta estranhamente limpo
+Nível da água: Pescoço
+Efeito da água: Deslocamento cai a 1/4: cada reconhecimento leva o quádruplo de turnos. Combate na água sofre os efeitos.
+Perdidos: Não sabem voltar ao acesso de entrada. O reconhecimento só acaba quando acharem um acesso novo, e ele não vira Atalho (p. 52).
+
+## resumos
+semente 1 9665179a
+semente 2 44be3461
+semente 3 a204cac0
+semente 4 49278904
+semente 5 09c8d430
+semente 6 dac46d12
+semente 7 f7dcc94b
+semente 8 e8b6d8ca
+semente 9 e0eb5cce
+semente 10 0e4c38cc
+semente 11 26315ed8
+semente 12 f30d6df9
+semente 13 c9ee3617
+semente 14 0e4c5608
+semente 15 82f2ae4e
+semente 16 4aa58840
+semente 17 e96a71b4
+semente 18 ff4a1aa1
+semente 19 0e4c38cc
+semente 20 3bebb1da
+semente 21 ee0dddd7
+semente 22 442fe6b8
+semente 23 ca91b886
+semente 24 a0bfafcb
+semente 25 09c8d430
+semente 26 ff4a1aa1
+semente 27 0e4c38cc
+semente 28 ff4a1aa1
+semente 29 dac46d12
+semente 30 0e4c38cc
+semente 31 71b3b660
+semente 32 6a5d66ee
+semente 33 ff4a1aa1
+semente 34 26315ed8
+semente 35 0d7fdd00
+semente 36 4105d30a
+semente 37 0e4c38cc
+semente 38 26315ed8
+semente 39 26315ed8
+semente 40 61469433
+semente 41 0e4c38cc
+semente 42 8f3e16bf
+semente 43 0e4c38cc
+semente 44 ff4a1aa1
+semente 45 63454f5c
+semente 46 ff4a1aa1
+semente 47 b082f0a9
+semente 48 abce8382
+semente 49 40f770f3
+semente 50 76f72a61
+
+# galeria enxurrada
+### semente 1
+Adaga muito enferrujada
+Reconhecimento, 2d6: 5: Achado
+Tempo: 1 turno (10 minutos)
+Achado sem valor, 1d10: 6: Adaga muito enferrujada
+Nível da água: Enxurrada
+Efeito da água: A correnteza arrasta todos; só resta nadar. Cada um leva 1d4 de dano das pancadas, as tochas se vão e o equipamento frágil estraga. É água turbulenta: cada um tem 1-2 chances em 1d6 de se afogar, mais 1 se estiver sobrecarregado e mais 1 de armadura pesada (LB1 p. 69).
+### semente 2
+Entroncamento de Túneis
+Reconhecimento, 2d6: 8: Marco
+Tempo: 1 turno (10 minutos)
+Marco, 1d10: 1: Entroncamento de Túneis
+Nível da água: Enxurrada
+Efeito da água: A correnteza arrasta todos; só resta nadar. Cada um leva 1d4 de dano das pancadas, as tochas se vão e o equipamento frágil estraga. É água turbulenta: cada um tem 1-2 chances em 1d6 de se afogar, mais 1 se estiver sobrecarregado e mais 1 de armadura pesada (LB1 p. 69).
+### semente 3
+Fosso clandestino de luta estranhamente limpo
+Reconhecimento, 2d6: 8: Marco
+Tempo: 1 turno (10 minutos)
+Marco, 1d10: 7: Fosso clandestino de luta
+Característica, 1d10: 8: Fosso clandestino de luta estranhamente limpo
+Nível da água: Enxurrada
+Efeito da água: A correnteza arrasta todos; só resta nadar. Cada um leva 1d4 de dano das pancadas, as tochas se vão e o equipamento frágil estraga. É água turbulenta: cada um tem 1-2 chances em 1d6 de se afogar, mais 1 se estiver sobrecarregado e mais 1 de armadura pesada (LB1 p. 69).
+
+## resumos
+semente 1 b410f445
+semente 2 06ff65f4
+semente 3 fc1a8321
+semente 4 351b3829
+semente 5 448e30c5
+semente 6 f90cc3b3
+semente 7 2be13d63
+semente 8 49bf2b11
+semente 9 925c5715
+semente 10 1529db25
+semente 11 bd359c88
+semente 12 6151f830
+semente 13 b49da2d0
+semente 14 33155673
+semente 15 1f25f219
+semente 16 b49d2b46
+semente 17 64f5e1af
+semente 18 c5c8524c
+semente 19 1529db25
+semente 20 01e06301
+semente 21 52dee7a6
+semente 22 efca17cb
+semente 23 d1bcd5ad
+semente 24 f119498d
+semente 25 448e30c5
+semente 26 c5c8524c
+semente 27 1529db25
+semente 28 c5c8524c
+semente 29 f90cc3b3
+semente 30 1529db25
+semente 31 7b3ff4db
+semente 32 02a55b9d
+semente 33 c5c8524c
+semente 34 bd359c88
+semente 35 6bfa3293
+semente 36 9bc6ee21
+semente 37 1529db25
+semente 38 bd359c88
+semente 39 bd359c88
+semente 40 36bf863e
+semente 41 1529db25
+semente 42 af27abf7
+semente 43 1529db25
+semente 44 c5c8524c
+semente 45 2d00aa6b
+semente 46 c5c8524c
+semente 47 af804494
+semente 48 2a751a86
+semente 49 becffe9a
+semente 50 dba4cdc4
+
+# encontro no esgoto
+### semente 1
+Bandidos (2d4)
+Nível do grupo: Iniciantes (1º e 2º nível)
+Dificuldade: Mediano (1d10)
+Encontro, 1d10: 5: Bandidos (2d4)
+Quantidade: 2d4 = 8
+### semente 2
+Mosca Gigante
+Nível do grupo: Iniciantes (1º e 2º nível)
+Dificuldade: Mediano (1d10)
+Encontro, 1d10: 4: Mosca Gigante
+Quantidade: Solitário
+### semente 3
+Ratos Gigantes (1d6)
+Nível do grupo: Iniciantes (1º e 2º nível)
+Dificuldade: Mediano (1d10)
+Encontro, 1d10: 2: Ratos Gigantes (1d6)
+Quantidade: 1d6 = 6
+
+## resumos
+semente 1 abbe5a44
+semente 2 e3e88754
+semente 3 6a240788
+semente 4 ade07971
+semente 5 27ad6a8f
+semente 6 23b7bf7c
+semente 7 33df5d49
+semente 8 a39dfa01
+semente 9 f22b9965
+semente 10 15b09f1e
+semente 11 b3ed9e53
+semente 12 f22b9965
+semente 13 1db2ea4d
+semente 14 af7e41f5
+semente 15 6a240788
+semente 16 95a919d9
+semente 17 27ad6a8f
+semente 18 ea294e36
+semente 19 c25ec177
+semente 20 9bbabafb
+semente 21 e3e88754
+semente 22 ea294e36
+semente 23 c25ec177
+semente 24 ade07971
+semente 25 ade07971
+semente 26 9dba6f92
+semente 27 27ad6a8f
+semente 28 9dba6f92
+semente 29 af80808c
+semente 30 33e19be0
+semente 31 c25ec177
+semente 32 ade07971
+semente 33 e3e88754
+semente 34 33df5d49
+semente 35 b3ed9e53
+semente 36 ade07971
+semente 37 f22dd7fc
+semente 38 a39dfa01
+semente 39 a3b03a37
+semente 40 e3e88754
+semente 41 c25ec177
+semente 42 a3b03a37
+semente 43 27ad6a8f
+semente 44 af80808c
+semente 45 c25ec177
+semente 46 27ad6a8f
+semente 47 33e19be0
+semente 48 33df5d49
+semente 49 9bbabafb
+semente 50 c25ec177
+

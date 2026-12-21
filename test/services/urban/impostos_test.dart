@@ -64,4 +64,13 @@ void main() {
     expect(chaves, contains('Pedágio'));
     expect(chaves, hasLength(11));
   });
+
+  test('propriedade fora das muralhas: 2% ao ano, não uma vez só (p.27)', () {
+    final propriedade = const TabelaDeImpostos()
+        .campos()
+        .firstWhere((c) => c.key == 'Propriedade, por ano')
+        .value;
+    expect(propriedade, contains('2%'));
+    expect(propriedade, isNot(contains('uma vez só')));
+  });
 }

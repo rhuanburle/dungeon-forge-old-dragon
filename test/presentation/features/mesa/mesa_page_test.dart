@@ -80,6 +80,12 @@ void main() {
     expect(find.text('50 XP'), findsWidgets);
   });
 
+  testWidgets('XP: quem conta na divisão (LB1 p.151)', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    expect(find.textContaining('mortos também contam'), findsOneWidget);
+    expect(find.textContaining('aprendizes'), findsOneWidget);
+  });
+
   testWidgets('NPC com raça e sexo escolhidos', (tester) async {
     await _abrir(tester, const Size(1400, 1000));
     await _tocar(tester, 'Sorteada (Tabela A3.1, 1d8)');

@@ -363,6 +363,14 @@ class _MesaPageState extends State<MesaPage> {
           oQue: 'personagens',
           aoMudar: (v) => setState(() => _personagens = v),
         ),
+        const SizedBox(height: 4),
+        Text(
+          'Os mortos também contam, mas não recebem; o grupo de aprendizes '
+          'conta como um personagem e também não recebe (Livro I, p.151).',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+        ),
       ],
       botoes: {
         'Adicionar inimigo': () =>

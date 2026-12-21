@@ -187,7 +187,7 @@ class TiposDeTesouro {
       _Parcela.po(3, '10d4x1000'),
       _Parcela.gemas(1, '3d6'),
       _Parcela.objetos(1, '1d10'),
-      _Parcela.magicos(1, [('4', _qualquer), ('1', _pergaminho)]),
+      _Parcela.magicos(2, [('4', _qualquer), ('1', _pergaminho)]),
     ]),
     'H': _Tipo('27.000 PO', [
       _Parcela.po(3, '10d6x1000'),

@@ -142,6 +142,40 @@ void main() {
     });
   }
 
+  testWidgets('com guia, "viajando à noite" continua visível e desliga', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    Future<void> tocar(String texto) async {
+      final alvo = find.text(texto).first;
+      await tester.ensureVisible(alvo);
+      await tester.tap(alvo);
+      await tester.pump();
+    }
+
+    Future<void> chave(String rotulo) async {
+      final alvo = find.descendant(
+        of: find.ancestor(of: find.text(rotulo), matching: find.byType(Row)),
+        matching: find.byType(Switch),
+      );
+      await tester.ensureVisible(alvo.first);
+      await tester.tap(alvo.first);
+      await tester.pump();
+    }
+
+    await chave('Viajando à noite');
+    await chave('Sem guia, mapa ou marco');
+    // A noite ainda impede forragear (p.32), então a chave fica à vista.
+    await tocar('Forragear (1)');
+    expect(find.textContaining('não dá para forragear'), findsOneWidget);
+    await chave('Viajando à noite');
+    await tocar('Forragear (1)');
+    expect(
+      find.textContaining('Forragear, 1 ponto: 1-5 em 1d6'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('segue o rio ou a estrada pela coluna Continuação', (
     tester,
   ) async {

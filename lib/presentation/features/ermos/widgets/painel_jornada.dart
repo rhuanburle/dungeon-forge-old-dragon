@@ -133,17 +133,19 @@ class PainelJornada extends StatelessWidget {
                 '${dia.tempo!.tempo.descricao} hoje: a navegação já perde 4.',
                 style: tema.textTheme.bodySmall,
               ),
-            _chave(
-              'Sem luz natural',
-              dia.semLuz,
-              (v) => _mudar(() => dia.semLuz = v),
-            ),
-            _chave(
-              'Viajando à noite',
-              dia.noite,
-              (v) => _mudar(() => dia.noite = v),
-            ),
           ],
+          // Fora do bloco da navegação: sem luz também não se forrageia
+          // nem se caça (p.32-33), com ou sem guia.
+          _chave(
+            'Sem luz natural',
+            dia.semLuz,
+            (v) => _mudar(() => dia.semLuz = v),
+          ),
+          _chave(
+            'Viajando à noite',
+            dia.noite,
+            (v) => _mudar(() => dia.noite = v),
+          ),
           if (aviso != null) ...[
             const SizedBox(height: 8),
             Text(aviso!, style: tema.textTheme.bodyMedium),

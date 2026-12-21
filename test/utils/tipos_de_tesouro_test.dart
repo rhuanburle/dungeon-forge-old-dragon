@@ -88,6 +88,13 @@ void main() {
       expect(r.split(', '), hasLength(2));
     });
 
+    test('G: itens mágicos em 1-2 em 1d6 (LB1 p.154)', () {
+      // PO, gemas e objetos falham no 6; o 2 ainda traz 4 Qualquer + 1 Pergaminho.
+      final dice = ScriptedDice([6, 6, 6, 2], depois: DiceRoller.withSeed(1));
+      final r = TiposDeTesouro.sortear('G', dice: dice);
+      expect(r, startsWith('Itens mágicos: '));
+    });
+
     test('letra desconhecida é erro', () {
       expect(() => TiposDeTesouro.sortear('W'), throwsFormatException);
       expect(() => TiposDeTesouro.sortear(''), throwsFormatException);

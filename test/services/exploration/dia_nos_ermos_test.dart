@@ -253,6 +253,16 @@ void main() {
       expect(frio.sofreu, isTrue);
       expect(frio.texto, contains('exaust'));
     });
+
+    test(
+      'exposição: qual extremidade congela, amputação e insolação (p.17)',
+      () {
+        final t = SobrevivenciaErmos(ScriptedDice([1])).exposicao(1).texto;
+        expect(t, contains('1 nariz, 2 orelhas, 3-4 mãos, 5-6 pés'));
+        expect(t, contains('amputada'));
+        expect(t, contains('nenhuma atividade física'));
+      },
+    );
   });
 
   group('Tabela 4.2A, vegetação e solo (p.48)', () {

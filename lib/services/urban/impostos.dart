@@ -134,7 +134,7 @@ class TabelaDeImpostos implements Ficha {
     MapEntry(
       'Propriedade, por ano',
       'Imóvel comercial 3%, residencial 5%. Fora das muralhas de cidades e '
-          'metrópoles, 2% uma vez só. Há cidades que cobram por piso e por '
+          'metrópoles, taxa fixa de 2%. Há cidades que cobram por piso e por '
           'janela.',
     ),
     MapEntry('Comercial', '10% do valor declarado da mercadoria que entra.'),

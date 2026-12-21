@@ -377,9 +377,12 @@ class SobrevivenciaErmos {
       'Temperatura, ${_chance(periodos)}: $d. '
       '${sofreu ? 'Fica exausto (testes difíceis) e -3 de movimento; a cada '
                 'período, 1-3 em 1d6 de congelar uma extremidade ou de '
-                'insolação, 1d4 de dano. Com 4 períodos seguidos, uma JPC '
-                'por período para não morrer. Aquecer-se ou se proteger '
-                'encerra tudo.' : 'Aguenta mais um período.'}',
+                'insolação, 1d4 de dano. No frio, 1d6 diz a extremidade (1 '
+                'nariz, 2 orelhas, 3-4 mãos, 5-6 pés), e a que congela duas '
+                'vezes gangrena e é amputada; no calor, a insolação não '
+                'deixa fazer nenhuma atividade física. Com 4 períodos '
+                'seguidos, uma JPC por período para não morrer. Aquecer-se '
+                'ou se proteger encerra tudo.' : 'Aguenta mais um período.'}',
     );
   }
 

@@ -14,6 +14,7 @@ import 'valuable_object_resolver.dart';
 /// "3.000 PP + 800 PO + 2 Gemas: Decorativa (10 PO), Joia (1.000 PO)".
 /// Entende PP, PO, Gemas (Tabela 9.8), Objetos de Valor (Tabela 9.7) e as
 /// descrições da Coluna 15 da Tabela 9.2 ("1 Qualquer", "2 Qualquer"...).
+/// Com `livroII`, os itens mágicos saem das Tabelas 8.2 a 8.11 do LB2.
 class TreasureResolver {
   TreasureResolver._();
 
@@ -23,7 +24,11 @@ class TreasureResolver {
     caseSensitive: false,
   );
 
-  static String resolve(String template, {DiceRoller? dice}) {
+  static String resolve(
+    String template, {
+    DiceRoller? dice,
+    bool livroII = false,
+  }) {
     final roller = dice ?? DiceRoller();
     template = template.trim();
     if (template.isEmpty ||
@@ -36,15 +41,15 @@ class TreasureResolver {
     for (final rawPart in template.split('+')) {
       final part = rawPart.trim();
       if (part.isEmpty) continue;
-      results.add(_resolvePart(part, roller));
+      results.add(_resolvePart(part, roller, livroII));
     }
     return results.join(' + ');
   }
 
-  static String _resolvePart(String part, DiceRoller roller) {
+  static String _resolvePart(String part, DiceRoller roller, bool livroII) {
     for (final item in MagicItem.values) {
       if (item.description.toLowerCase() == part.toLowerCase()) {
-        return resolveMagicItem(item, dice: roller);
+        return resolveMagicItem(item, dice: roller, livroII: livroII);
       }
     }
 
@@ -66,8 +71,12 @@ class TreasureResolver {
   }
 
   /// Sorteia os itens de um resultado da Coluna 15 (Tabela 9.2).
-  static String resolveMagicItem(MagicItem item, {DiceRoller? dice}) =>
-      MagicItemResolver.resolve(item, dice: dice).join(', ');
+  static String resolveMagicItem(
+    MagicItem item, {
+    DiceRoller? dice,
+    bool livroII = false,
+  }) =>
+      MagicItemResolver.resolve(item, dice: dice, livroII: livroII).join(', ');
 
   /// Tesouro pela Tabela 9.3 – Tesouros Aleatórios de Masmorras
   /// (OD2 Livro I – Regras Básicas, p. 149).
@@ -75,7 +84,11 @@ class TreasureResolver {
   /// Lista só o que saiu, ex.: "40 PO + 300 PP + 1 Gema: Decorativa
   /// (10 PO) + Item mágico: Poção de Cura". As peças de prata não têm
   /// chance na tabela, então sempre aparecem.
-  static String resolveByLevel(TreasureLevel level, {DiceRoller? dice}) {
+  static String resolveByLevel(
+    TreasureLevel level, {
+    DiceRoller? dice,
+    bool livroII = false,
+  }) {
     final roller = dice ?? DiceRoller();
     final row = _levelRows[level]!;
     final parts = <String>[];
@@ -105,6 +118,7 @@ class TreasureResolver {
       final item = MagicItemResolver.resolveCategory(
         MagicItemCategory.any,
         dice: roller,
+        livroII: livroII,
       );
       parts.add('Item mágico: $item');
     }

@@ -1307,3 +1307,894 @@ semente 48 62d63769
 semente 49 3e6eea99
 semente 50 095ed2dc
 
+# itens mágicos do livro II
+### semente 1
+# Labirinto Artificial
+
+_Guardar uma espada que está desaparecida, Pântano Fétido_
+
+## A masmorra
+
+- **Porte:** Grande
+- **Construída ou habitada por:** Magos
+- **Os construtores estão:** ancestrais
+- **Objetivo:** Guardar uma espada que está desaparecida
+- **Localização:** Pântano Fétido
+- **Entrada:** Pequena Gruta
+- **Salas:** 30
+- **Ocupantes:** Goblins, 6d10: 22 e Fungos Pigmeu, 3d10 × 10: 100
+- **Líder:** Cubo Gelatinoso
+- **Ficha:** Livro III, Goblins na p. 96, Fungos Pigmeu na p. 85 e Cubo Gelatinoso na p. 37
+- **XP:** Goblins 15, Fungos Pigmeu 25 e Cubo Gelatinoso 150 cada
+- **Rumor:** Um dos Goblins foi capturado na fazenda quando uma ovelha sumiu
+
+## Sala 1: Monstro
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** nenhum som especial
+- **Item:** ossadas empilhadas
+- **Monstros:** Fungos Pigmeu
+- **Tesouro:** Nenhum
+
+## Sala 2: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** sem cheiro especial
+- **Som:** passos ao longe
+- **Item:** caixas, sacos e baús vazios
+- **Monstros:** Fungos Pigmeu
+- **Tesouro especial:** 200 PP + 400 PO + 3 Gemas: 2 Decorativas (10 PO cada), Joia bruta (750 PO)
+- **Item mágico:** Mapa do Tesouro (tipo G)
+
+## Sala 3: Sala Comum (despensa de comida)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** nenhum som especial
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## Sala 4: Armadilha (Desmoronamento)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** vento soprando
+- **Item:** restos de tecidos sujos
+- **Armadilha:** Desmoronamento: pedras soltas fecharam a passagem. Limpar leva 3d6+10 turnos; a outra saída é voltar e achar outro caminho.
+- **Tesouro:** Nenhum
+
+## Sala 5: Armadilha (Bloco que Cai)
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** cheiro de fumaça
+- **Som:** nenhum som especial
+- **Item:** restos de comida e lixo
+- **Armadilha:** Bloco que Cai: uma pedra despenca do teto. 1d10 de dano em quem estiver embaixo.
+- **Tesouro especial:** 800 PP + 400 PO + 4 Gemas: Decorativa danificada (5 PO), Ornamental (50 PO), 2 Decorativas (10 PO cada)
+- **Item mágico:** Espada Bastarda +2
+
+## Sala 6: Armadilha (Porta Secreta)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** passos ao longe
+- **Item:** caixas, sacos e baús vazios
+- **Armadilha:** Porta Secreta: há uma porta oculta na sala. Se ninguém a encontrar, trate a sala como vazia.
+- **Tesouro:** 40 PO + 4 Gemas: Decorativa (10 PO), Joia bruta e danificada (375 PO), Decorativa danificada (5 PO), Decorativa bruta (7,5 PO)
+
+## Sala 7: Monstro
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** arranhado metálico
+- **Item:** móveis velhos
+- **Monstros:** Goblins e Fungos Pigmeu
+- **Item mágico:** Poção da Metamorfose
+
+## Sala 8: Sala Comum (câmara de tortura)
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** cheiro de fumaça
+- **Som:** passos ao longe
+- **Item:** móveis velhos
+- **Tesouro:** 40 PO + 4 Gemas: Ornamental bruta (37,5 PO), Decorativa danificada (5 PO), Decorativa bruta (7,5 PO), Decorativa (10 PO)
+
+## Sala 9: Sala Comum (depósito geral)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** restos de comida e lixo
+- **Tesouro:** Nenhum
+
+## Sala 10: Armadilha (Teto Retrátil)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** nenhum som especial
+- **Item:** móveis velhos
+- **Armadilha:** Teto Retrátil: o teto começa a descer. Se um Ladrão não Desarmar Armadilhas, todos na sala morrem esmagados em até 1d8 turnos.
+- **Tesouro:** Nenhum
+
+## Sala 11: Sala Comum (cripta)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** gotejar ritmado
+- **Item:** completamente vazia
+- **Tesouro:** 300 PP + 10 PO
+
+## Sala 12: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** sem cheiro especial
+- **Som:** nenhum som especial
+- **Item:** restos de tecidos sujos
+- **Monstros:** Goblins
+- **Tesouro:** 30 PO + 1 Gema: Decorativa bruta (7,5 PO)
+
+## Sala 13: Sala Comum (depósito geral)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## Sala 14: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** passos ao longe
+- **Item:** poeira, sujeira e teias
+- **Monstros:** Goblins
+- **Tesouro especial:** 400 PP + 300 PO + 2 Gemas: Semipreciosa (100 PO), Decorativa bruta (7,5 PO)
+
+## Sala 15: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** restos de tecidos sujos
+- **Monstros:** Fungos Pigmeu
+- **Tesouro especial:** 1.000 PP + 1.200 PO + 4 Gemas: Ornamental (50 PO), 2 Semipreciosas brutas (75 PO cada), Semipreciosa (100 PO)
+- **Item mágico:** Mapa do Tesouro (tipo E)
+
+## Sala 16: Armadilha (Dardos Envenenados)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** sussurros e gemidos
+- **Item:** poeira, sujeira e teias
+- **Armadilha:** Dardos Envenenados: 1d6 dardos saem das paredes, 1d4 de dano cada. O veneno faz o que o Mestre decidir.
+- **Tesouro:** 40 PO + 3 Gemas: Ornamental (50 PO), 2 Ornamentais brutas (37,5 PO cada)
+
+## Sala 17: Monstro
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** vento soprando
+- **Item:** móveis velhos
+- **Monstros:** Goblins
+- **Tesouro especial:** 4.000 PP + 1.000 PO + 1 Gema: Ornamental danificada (25 PO) + 2 Objetos de Valor: Metros de Fina Seda (1.000 PO, carga +1), Peles de Animais Raros (500 PO, carga +1)
+
+## Sala 18: Sala Armadilha Especial (Teto Retrátil)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** gotejar ritmado
+- **Item:** ossadas empilhadas
+- **Armadilha:** Teto Retrátil: o teto começa a descer. Se um Ladrão não Desarmar Armadilhas, todos na sala morrem esmagados em até 1d8 turnos.
+- **Item mágico:** Espada Longa +1
+
+## Sala 19: Sala Especial (completamente vazia)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** sem cheiro especial
+- **Som:** nenhum som especial
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** 50 PO + 4 Gemas: Decorativa (10 PO), Semipreciosa (100 PO), Ornamental bruta (37,5 PO), Decorativa bruta (7,5 PO)
+
+## Sala 20: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** restos de comida e lixo
+- **Monstros:** Goblins
+- **Item mágico:** Mapa do Tesouro (tipo B)
+
+## Sala 21: Sala Comum (altar religioso)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## Sala 22: Sala Comum (depósito geral)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de fezes e urina
+- **Som:** nenhum som especial
+- **Item:** móveis velhos
+- **Tesouro:** 500 PP + 30 PO
+
+## Sala 23: Sala Comum (depósito geral)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** arranhado metálico
+- **Item:** completamente vazia
+- **Tesouro:** Nenhum
+
+## Sala 24: Sala Armadilha Especial (Porta Secreta)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** papéis velhos e rasgados
+- **Armadilha:** Porta Secreta: há uma porta oculta na sala. Se ninguém a encontrar, trate a sala como vazia.
+- **Tesouro:** 20 PO + 4 Gemas: Preciosa (500 PO), Decorativa bruta e danificada (3,75 PO), Ornamental (50 PO), Ornamental bruta (37,5 PO)
+
+## Sala 25: Sala Comum (completamente vazia)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** completamente vazia
+- **Tesouro:** Nenhum
+
+## Sala 26: Sala Comum (dormitório)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** passos ao longe
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## Sala 27: Sala Comum (depósito geral)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Tesouro especial:** 600 PP + 50 PO + 1 Gema: Decorativa bruta (7,5 PO)
+
+## Sala 28: Sala Comum (sala de treinamento)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** vento soprando
+- **Item:** restos de tecidos sujos
+- **Tesouro especial:** 100 PP + 50 PO + 1 Gema: Decorativa (10 PO)
+
+## Sala 29: Sala Comum (completamente vazia)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** sem cheiro especial
+- **Som:** passos ao longe
+- **Item:** móveis velhos
+- **Tesouro:** 400 PP + 20 PO
+
+## Sala 30: Sala Comum (despensa de comida)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de terra
+- **Som:** gotejar ritmado
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** 30 PO + 2 Gemas: Decorativa bruta (7,5 PO), Ornamental (50 PO)
+### semente 2
+# Covil Desabitado
+
+_Isolar uma gema que está roubada, Montanha Gelada_
+
+## A masmorra
+
+- **Porte:** Grande
+- **Construída ou habitada por:** Anões
+- **Os construtores estão:** extintos
+- **Objetivo:** Isolar uma gema que está roubada
+- **Localização:** Montanha Gelada
+- **Entrada:** Pequena Gruta
+- **Salas:** 30
+- **Ocupantes:** Esqueletos, 3d10: 17 e Zumbis, 4d6: 19
+- **Líder:** Sombra
+- **Ficha:** Livro III, Esqueletos na p. 76, Zumbis na p. 178 e Sombra na p. 160
+- **XP:** Esqueletos 15, Zumbis 35 e Sombra 50 cada
+- **Rumor:** Um estrangeiro muito rico procurou o sacerdote na fazenda quando uma ovelha sumiu
+
+## Sala 1: Sala Comum (completamente vazia)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de fumaça
+- **Som:** passos ao longe
+- **Item:** móveis velhos
+- **Tesouro:** 200 PP + 50 PO
+
+## Sala 2: Armadilha (Guilhotina Oculta)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** nenhum som especial
+- **Item:** caixas, sacos e baús vazios
+- **Armadilha:** Guilhotina Oculta: uma lâmina escondida desce rápido. 1d8 de dano.
+- **Tesouro especial:** 500 PP + 40 PO + 2 Gemas: 2 Decorativas (10 PO cada)
+
+## Sala 3: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** arranhado metálico
+- **Item:** carcaças de monstros
+- **Monstros:** Zumbis
+- **Tesouro especial:** 1.000 PP + 600 PO + 5 Gemas: Semipreciosa danificada (50 PO), Decorativa bruta e danificada (3,75 PO), Decorativa bruta (7,5 PO), Semipreciosa bruta e danificada (37,5 PO), Decorativa danificada (5 PO)
+- **Item mágico:** Espada Longa +1 (talento: Inteligente, Matadora de dragões; inteligência: 8; comunicação: empatia; detecção: Detectar Invisibilidade, Detectar Desníveis; alinhamento: à escolha do Mestre)
+
+## Sala 4: Armadilha (Teto Retrátil)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** gotejar ritmado
+- **Item:** poeira, sujeira e teias
+- **Armadilha:** Teto Retrátil: o teto começa a descer. Se um Ladrão não Desarmar Armadilhas, todos na sala morrem esmagados em até 1d8 turnos.
+- **Tesouro especial:** 600 PP + 300 PO + 3 Gemas: Decorativa bruta (7,5 PO), Ornamental danificada (25 PO), Joia (1.000 PO)
+
+## Sala 5: Armadilha (Dardos Envenenados)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de terra
+- **Som:** nenhum som especial
+- **Item:** restos de comida e lixo
+- **Armadilha:** Dardos Envenenados: 1d6 dardos saem das paredes, 1d4 de dano cada. O veneno faz o que o Mestre decidir.
+- **Tesouro especial:** 6.000 PP + 1.200 PO + 3 Gemas: Semipreciosa (100 PO), Decorativa bruta (7,5 PO), Decorativa (10 PO)
+- **Item mágico:** Cota de Malha +1
+
+## Sala 6: Sala Comum (refeitório)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** nenhum som especial
+- **Item:** móveis velhos
+- **Tesouro:** 30 PO + 3 Gemas: 2 Decorativas danificadas (5 PO cada), Decorativa (10 PO)
+
+## Sala 7: Armadilha (Poço de Água)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** móveis velhos
+- **Armadilha:** Poço de Água: jorra no meio da sala sem explicação. Pode ser água boa de beber, benta, profana ou envenenada.
+- **Tesouro especial:** 300 PP + 60 PO + 3 Gemas: Decorativa bruta (7,5 PO), Semipreciosa (100 PO), Decorativa danificada (5 PO)
+
+## Sala 8: Monstro
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** completamente vazia
+- **Monstros:** Zumbis
+- **Tesouro:** 50 PO + 4 Gemas: Preciosa (500 PO), Decorativa (10 PO), Ornamental (50 PO), Semipreciosa (100 PO)
+
+## Sala 9: Sala Especial (refeitório)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** sussurros e gemidos
+- **Item:** móveis velhos
+- **Tesouro:** 500 PP + 60 PO
+
+## Sala 10: Sala Comum (despensa de comida)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** móveis velhos
+- **Tesouro:** 400 PP + 60 PO
+
+## Sala 11: Armadilha (Spray Ácido)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** vento soprando
+- **Item:** móveis velhos
+- **Armadilha:** Spray Ácido: 1d4 de dano ácido em todos até 6 m.
+- **Tesouro:** Nenhum
+
+## Sala 12: Armadilha (Portal Dimensional)
+
+- **Ar:** vento forte e gelado
+- **Cheiro:** cheiro de fumaça
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Armadilha:** Portal Dimensional: joga o grupo numa sala qualquer desta masmorra e bagunça o mapa que fizeram.
+- **Tesouro:** 50 PO + 1 Gema: Decorativa (10 PO)
+
+## Sala 13: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos
+- **Tesouro especial:** 2.000 PP + 800 PO + 3 Gemas: 2 Ornamentais (50 PO cada), Semipreciosa bruta (75 PO)
+- **Item mágico:** Espada Longa +3
+
+## Sala 14: Sala Comum (laboratório mágico)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Tesouro:** Nenhum
+
+## Sala 15: Monstro
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** sem cheiro especial
+- **Som:** passos ao longe
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos
+- **Tesouro especial:** 600 PP + 60 PO + 3 Gemas: Preciosa bruta (375 PO), Semipreciosa bruta (75 PO), Decorativa danificada (5 PO)
+
+## Sala 16: Sala Especial (completamente vazia)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** nenhum som especial
+- **Item:** restos de comida e lixo
+- **Tesouro especial:** 1.000 PP + 800 PO + 3 Gemas: Decorativa bruta e danificada (3,75 PO), Semipreciosa bruta (75 PO), Ornamental (50 PO)
+- **Item mágico:** Pergaminho Arcano (7 círculos), Bola de Cristal
+
+## Sala 17: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Monstros:** Zumbis
+- **Tesouro:** 500 PP + 60 PO
+
+## Sala 18: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** restos de tecidos sujos
+- **Monstros:** Esqueletos
+- **Tesouro:** 600 PP + 10 PO
+
+## Sala 19: Armadilha (Guilhotina Oculta)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de fumaça
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Armadilha:** Guilhotina Oculta: uma lâmina escondida desce rápido. 1d8 de dano.
+- **Item mágico:** Mapa do Tesouro (tipo G)
+
+## Sala 20: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** arranhado metálico
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos e Zumbis
+- **Tesouro:** 40 PO + 4 Gemas: 2 Decorativas (10 PO cada), Preciosa danificada (250 PO), Decorativa bruta (7,5 PO)
+
+## Sala 21: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** arranhado metálico
+- **Item:** restos de comida e lixo
+- **Monstros:** Esqueletos e Zumbis
+- **Tesouro:** 100 PP + 20 PO
+
+## Sala 22: Armadilha (Dardos Envenenados)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** passos ao longe
+- **Item:** completamente vazia
+- **Armadilha:** Dardos Envenenados: 1d6 dardos saem das paredes, 1d4 de dano cada. O veneno faz o que o Mestre decidir.
+- **Tesouro:** 10 PO + 4 Gemas: Semipreciosa bruta (75 PO), Decorativa bruta (7,5 PO), Ornamental (50 PO), Decorativa (10 PO)
+
+## Sala 23: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos e Zumbis
+- **Tesouro especial:** 3.000 PP + 800 PO + 6 Gemas: 2 Decorativas brutas (7,5 PO cada), Joia danificada (500 PO), Ornamental danificada (25 PO), Decorativa (10 PO), Ornamental bruta e danificada (18,75 PO) + 1 Objeto de Valor: Tecidos Nobres (800 PO, carga +1)
+
+## Sala 24: Sala Armadilha Especial (Poço de Água)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de fumaça
+- **Som:** gotejar ritmado
+- **Item:** roupas sujas e fétidas
+- **Armadilha:** Poço de Água: jorra no meio da sala sem explicação. Pode ser água boa de beber, benta, profana ou envenenada.
+- **Tesouro:** 300 PP + 40 PO
+
+## Sala 25: Monstro
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de terra
+- **Som:** passos ao longe
+- **Item:** completamente vazia
+- **Monstros:** Zumbis
+- **Tesouro:** Nenhum
+
+## Sala 26: Armadilha (Fosso)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de terra
+- **Som:** gotejar ritmado
+- **Item:** ossadas empilhadas
+- **Armadilha:** Fosso: o piso se abre sobre estacas, 2d6 de dano em quem cair. Com 1-2 em 1d6 não há estacas, e o buraco leva a um nível de baixo.
+- **Item mágico:** Adaga +3
+
+## Sala 27: Sala Comum (câmara de rituais)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de carne podre
+- **Som:** passos ao longe
+- **Item:** restos de comida e lixo
+- **Tesouro:** Nenhum
+
+## Sala 28: Monstro
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** arranhado metálico
+- **Item:** restos de comida e lixo
+- **Monstros:** Esqueletos e Zumbis
+- **Tesouro:** 50 PO + 3 Gemas: Ornamental (50 PO), 2 Decorativas brutas (7,5 PO cada)
+
+## Sala 29: Sala Comum (despensa de comida)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** 600 PP + 20 PO
+
+## Sala 30: Sala Comum (completamente vazia)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Tesouro:** 300 PP + 50 PO
+### semente 3
+# Covil Desabitado
+
+_Defender um artefato que está intacto, Pântano Fétido_
+
+## A masmorra
+
+- **Porte:** Grande
+- **Construída ou habitada por:** Anões
+- **Os construtores estão:** perdidos
+- **Objetivo:** Defender um artefato que está intacto
+- **Localização:** Pântano Fétido
+- **Entrada:** Túnel Secreto
+- **Salas:** 30
+- **Ocupantes:** Esqueletos, 3d10: 16 e Ratos Gigantes, 3d10: 10
+- **Líder:** Necromante
+- **Ficha:** Livro III, Esqueletos na p. 76 e Ratos Gigantes na p. 150
+- **XP:** Esqueletos 15 e Ratos Gigantes 10 cada
+- **Rumor:** Um dos Esqueletos procurou o sacerdote no festival religioso do outono
+
+## Sala 1: Armadilha (Porta Secreta)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** móveis velhos
+- **Armadilha:** Porta Secreta: há uma porta oculta na sala. Se ninguém a encontrar, trate a sala como vazia.
+- **Tesouro:** 500 PP + 30 PO
+
+## Sala 2: Armadilha (Dardos Envenenados)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Armadilha:** Dardos Envenenados: 1d6 dardos saem das paredes, 1d4 de dano cada. O veneno faz o que o Mestre decidir.
+- **Tesouro:** Nenhum
+
+## Sala 3: Armadilha (Fosso)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de terra
+- **Som:** nenhum som especial
+- **Item:** completamente vazia
+- **Armadilha:** Fosso: o piso se abre sobre estacas, 2d6 de dano em quem cair. Com 1-2 em 1d6 não há estacas, e o buraco leva a um nível de baixo.
+- **Tesouro:** 500 PP + 50 PO
+
+## Sala 4: Monstro
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de terra
+- **Som:** nenhum som especial
+- **Item:** poeira, sujeira e teias
+- **Monstros:** Esqueletos
+- **Tesouro:** 60 PO + 1 Gema: Preciosa bruta e danificada (187,5 PO)
+
+## Sala 5: Sala Comum (despensa de comida)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** restos de tecidos sujos
+- **Tesouro:** Nenhum
+
+## Sala 6: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** passos ao longe
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos
+- **Tesouro especial:** 400 PP + 200 PO + 1 Gema: Preciosa bruta (375 PO)
+
+## Sala 7: Sala Comum (despensa de comida)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** gotejar ritmado
+- **Item:** restos de comida e lixo
+- **Tesouro:** 60 PO + 2 Gemas: Joia bruta (750 PO), Preciosa (500 PO)
+
+## Sala 8: Armadilha (Fosso)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** sem cheiro especial
+- **Som:** arranhado metálico
+- **Item:** restos de comida e lixo
+- **Armadilha:** Fosso: o piso se abre sobre estacas, 2d6 de dano em quem cair. Com 1-2 em 1d6 não há estacas, e o buraco leva a um nível de baixo.
+- **Tesouro especial:** 2.000 PP + 800 PO + 3 Gemas: Semipreciosa (100 PO), Ornamental (50 PO), Decorativa (10 PO)
+- **Item mágico:** Mapa do Tesouro (tipo C)
+
+## Sala 9: Sala Comum (despensa de comida)
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** sem cheiro especial
+- **Som:** arranhado metálico
+- **Item:** restos de comida e lixo
+- **Tesouro:** 50 PO + 3 Gemas: Semipreciosa (100 PO), Decorativa (10 PO), Decorativa bruta e danificada (3,75 PO)
+
+## Sala 10: Armadilha (Fosso)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de carne podre
+- **Som:** nenhum som especial
+- **Item:** poeira, sujeira e teias
+- **Armadilha:** Fosso: o piso se abre sobre estacas, 2d6 de dano em quem cair. Com 1-2 em 1d6 não há estacas, e o buraco leva a um nível de baixo.
+- **Tesouro:** 400 PP + 20 PO
+
+## Sala 11: Sala Comum (dormitório)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** sem cheiro especial
+- **Som:** passos ao longe
+- **Item:** ossadas empilhadas
+- **Tesouro:** 30 PO + 1 Gema: Ornamental bruta (37,5 PO)
+
+## Sala 12: Armadilha (Bloco que Cai)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de fumaça
+- **Som:** gotejar ritmado
+- **Item:** papéis velhos e rasgados
+- **Armadilha:** Bloco que Cai: uma pedra despenca do teto. 1d10 de dano em quem estiver embaixo.
+- **Tesouro especial:** 600 PP + 60 PO + 2 Gemas: Decorativa bruta (7,5 PO), Ornamental (50 PO)
+
+## Sala 13: Sala Comum (completamente vazia)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de fumaça
+- **Som:** nenhum som especial
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## Sala 14: Sala Especial (câmara de tortura)
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** ossadas empilhadas
+- **Tesouro:** Nenhum
+
+## Sala 15: Sala Comum (cela de prisão)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** nenhum som especial
+- **Item:** carcaças de monstros
+- **Tesouro especial:** 100 PP + 50 PO + 1 Gema: Preciosa bruta (375 PO)
+
+## Sala 16: Armadilha (Dardos Envenenados)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Armadilha:** Dardos Envenenados: 1d6 dardos saem das paredes, 1d4 de dano cada. O veneno faz o que o Mestre decidir.
+- **Tesouro:** 10 PO + 3 Gemas: Preciosa bruta (375 PO), 2 Decorativas (10 PO cada)
+
+## Sala 17: Monstro
+
+- **Ar:** corrente de ar quente
+- **Cheiro:** sem cheiro especial
+- **Som:** nenhum som especial
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos
+- **Tesouro:** 20 PO + 3 Gemas: Ornamental (50 PO), Decorativa (10 PO), Ornamental bruta (37,5 PO)
+
+## Sala 18: Sala Comum (cela de prisão)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de terra
+- **Som:** gotejar ritmado
+- **Item:** restos de tecidos sujos
+- **Tesouro:** Nenhum
+
+## Sala 19: Sala Comum (completamente vazia)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de fezes e urina
+- **Som:** nenhum som especial
+- **Item:** ossadas empilhadas
+- **Tesouro:** Nenhum
+
+## Sala 20: Sala Comum (refeitório)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** restos de tecidos sujos
+- **Tesouro:** 400 PP + 20 PO
+
+## Sala 21: Sala Especial (biblioteca)
+
+- **Ar:** leve brisa fria
+- **Cheiro:** cheiro de carne podre
+- **Som:** nenhum som especial
+- **Item:** restos de comida e lixo
+- **Tesouro especial:** 100 PP + 10 PO + 2 Gemas: Preciosa (500 PO), Semipreciosa (100 PO)
+
+## Sala 22: Sala Comum (completamente vazia)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## Sala 23: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de fumaça
+- **Som:** gotejar ritmado
+- **Item:** móveis velhos
+- **Monstros:** Esqueletos
+- **Tesouro:** 60 PO + 2 Gemas: Decorativa (10 PO), Preciosa (500 PO)
+
+## Sala 24: Monstro
+
+- **Ar:** leve brisa quente
+- **Cheiro:** sem cheiro especial
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Monstros:** Ratos Gigantes
+- **Tesouro especial:** 500 PP + 50 PO + 2 Gemas: Preciosa (500 PO), Decorativa danificada (5 PO)
+
+## Sala 25: Monstro
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** sem cheiro especial
+- **Som:** gotejar ritmado
+- **Item:** papéis velhos e rasgados
+- **Monstros:** Ratos Gigantes
+- **Tesouro:** 50 PO + 3 Gemas: Ornamental (50 PO), Decorativa bruta (7,5 PO), Decorativa (10 PO)
+
+## Sala 26: Monstro
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** nenhum som especial
+- **Item:** ossadas empilhadas
+- **Monstros:** Um monstro novo à escolha do Mestre e Ratos Gigantes
+- **Tesouro especial:** 300 PP + 500 PO + 3 Gemas: Decorativa (10 PO), 2 Ornamentais (50 PO cada)
+
+## Sala 27: Sala Comum (laboratório mágico)
+
+- **Ar:** sem corrente de ar
+- **Cheiro:** cheiro de terra
+- **Som:** vento soprando
+- **Item:** poeira, sujeira e teias
+- **Tesouro especial:** 400 PP + 100 PO + 4 Gemas: Semipreciosa (100 PO), 2 Decorativas brutas (7,5 PO cada), Decorativa (10 PO)
+
+## Sala 28: Sala Comum (completamente vazia)
+
+- **Ar:** leve brisa quente
+- **Cheiro:** cheiro de umidade e mofo
+- **Som:** nenhum som especial
+- **Item:** móveis velhos
+- **Tesouro:** 200 PP + 20 PO
+
+## Sala 29: Monstro
+
+- **Ar:** leve brisa fria
+- **Cheiro:** sem cheiro especial
+- **Som:** arranhado metálico
+- **Item:** poeira, sujeira e teias
+- **Monstros:** Esqueletos e Ratos Gigantes
+- **Tesouro especial:** 3.000 PP + 1.000 PO + 1 Gema: Semipreciosa bruta (75 PO)
+- **Item mágico:** Pergaminho Arcano (1 círculo), Pergaminho Arcano (1 círculo)
+
+## Sala 30: Sala Comum (despensa de comida)
+
+- **Ar:** corrente de ar fria
+- **Cheiro:** cheiro de fumaça
+- **Som:** nenhum som especial
+- **Item:** poeira, sujeira e teias
+- **Tesouro:** Nenhum
+
+## resumos
+semente 1 869e99dd
+semente 2 ba8c0ad9
+semente 3 b109ad5c
+semente 4 330f4898
+semente 5 78b20d85
+semente 6 0b6715e4
+semente 7 aa1d9e7e
+semente 8 59889ebe
+semente 9 32664da0
+semente 10 7634f23c
+semente 11 a8dc9431
+semente 12 9d792cdd
+semente 13 71cf469d
+semente 14 a9cf5626
+semente 15 e6b78311
+semente 16 d22bf9b0
+semente 17 be39dae7
+semente 18 9589665f
+semente 19 07450953
+semente 20 8a993739
+semente 21 d7cac813
+semente 22 6ebda3a5
+semente 23 8280d6cb
+semente 24 4fc1eef1
+semente 25 65e57c0d
+semente 26 7b17cd69
+semente 27 7e2aff95
+semente 28 bf3035a9
+semente 29 73dad3df
+semente 30 c6c215d0
+semente 31 ac617405
+semente 32 0084caed
+semente 33 689b110f
+semente 34 39ed9dfe
+semente 35 68aa0557
+semente 36 fa45ae39
+semente 37 50fb809d
+semente 38 84d5f854
+semente 39 2d4d803b
+semente 40 cee05a28
+semente 41 053a825e
+semente 42 750be134
+semente 43 0f188ec8
+semente 44 ffb2a912
+semente 45 72036354
+semente 46 866a5174
+semente 47 7fa8af5f
+semente 48 4145a2a0
+semente 49 25bf0dbe
+semente 50 3ccb54c1
+

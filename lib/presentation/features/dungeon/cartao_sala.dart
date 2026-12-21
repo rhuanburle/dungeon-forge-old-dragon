@@ -112,9 +112,15 @@ class CartaoSala extends StatelessWidget {
               if (formulario == null)
                 TextButton(onPressed: aoEditar, child: const Text('Editar')),
               if (atual)
-                Text(
-                  'O grupo está aqui',
-                  style: AppTheme.display(15, color: AppColors.primary),
+                // Num celular de 420 px o cartão tem 350: o rótulo quebra
+                // em vez de passar da borda ao lado do "Editar".
+                Flexible(
+                  flex: 10,
+                  child: Text(
+                    'O grupo está aqui',
+                    textAlign: TextAlign.end,
+                    style: AppTheme.display(15, color: AppColors.primary),
+                  ),
                 )
               else
                 TextButton(

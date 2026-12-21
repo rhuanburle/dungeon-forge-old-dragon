@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../enums/table_enums.dart';
 import 'dice_roller.dart';
+import 'itens_magicos_lb2.dart';
 
 /// Colunas de sorteio da Tabela A1.1 (todas com 1d100).
 enum MagicItemColumn { todos, naoArma, armas, caoticos }
@@ -69,7 +70,9 @@ class _Entry {
 /// pergaminhos → coluna Tipo dentro da categoria; Caóticos → coluna Caóticos.
 ///
 /// O LB1 diz que a lista completa do LB2 (Livro II, Tabela 8.2 e
-/// subtabelas 8.3-8.11) se sobrepõe a esta; o app usa a A1.1 do LB1.
+/// subtabelas 8.3-8.11) se sobrepõe a esta. O padrão é a A1.1 do LB1; com
+/// `livroII`, o item sai das tabelas do LB2 (itens_magicos_lb2.dart), na
+/// mesma coluna.
 class MagicItemResolver {
   MagicItemResolver._();
 
@@ -439,19 +442,29 @@ class MagicItemResolver {
 
   /// Sorteia os itens de um resultado da Coluna 15 da Tabela 9.2.
   /// "2 Qualquer" devolve dois itens.
-  static List<String> resolve(MagicItem item, {DiceRoller? dice}) {
+  static List<String> resolve(
+    MagicItem item, {
+    DiceRoller? dice,
+    bool livroII = false,
+  }) {
     final roller = dice ?? DiceRoller();
     return List.generate(
       item.count,
-      (_) => resolveCategory(item.category, dice: roller),
+      (_) => resolveCategory(item.category, dice: roller, livroII: livroII),
     );
   }
 
   /// Sorteia um item de uma [category] (1d100 na coluna correspondente).
+  /// Com [livroII], pela Tabela 8.2 do LB2 e a tabela do tipo (o item vem
+  /// numa linha, com talento e cargas entre parênteses).
   static String resolveCategory(
     MagicItemCategory category, {
     DiceRoller? dice,
+    bool livroII = false,
   }) {
+    if (livroII) {
+      return ItensMagicosLb2.sortear(category, dice ?? DiceRoller()).texto;
+    }
     final d100 = (dice ?? DiceRoller()).rollDice(1, 100);
     switch (category) {
       case MagicItemCategory.any:

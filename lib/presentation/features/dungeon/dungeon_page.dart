@@ -16,9 +16,12 @@ import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/relogio_turnos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
+import '../../../utils/dice_roller.dart';
+import '../../../utils/itens_magicos_lb2.dart';
 import '../../../utils/treasure_resolver.dart';
 import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
@@ -48,6 +51,15 @@ class _DungeonPageState extends State<DungeonPage> {
 
   bool _usarTesouroPorNivel = false;
   TreasureLevel _nivelTesouro = TreasureLevel.level1;
+
+  /// Itens mágicos pelas Tabelas 8.2 a 8.11 do LB2. Desligada (o padrão),
+  /// a masmorra sai como no LB1, com a A1.1.
+  bool _itensDoLivroII = false;
+
+  /// Cartão do item mágico do LB2: a tabela escolhida e o último item.
+  int _tabelaDoItem = 0;
+  ItemMagicoLb2? _itemSorteado;
+  final _dados = DiceRoller();
 
   int _salaAtual = 1;
   final Set<int> _visitadas = {1};
@@ -111,6 +123,7 @@ class _DungeonPageState extends State<DungeonPage> {
     'nivelGrupo': _nivelGrupo.name,
     'usarTesouroPorNivel': _usarTesouroPorNivel,
     'nivelTesouro': _nivelTesouro.name,
+    'itensDoLivroII': _itensDoLivroII,
     'relogio': _relogio.toJson(),
     'registroTurnos': _registroTurnos,
   };
@@ -152,6 +165,8 @@ class _DungeonPageState extends State<DungeonPage> {
       _nivelGrupo = nivelGrupo;
       _usarTesouroPorNivel = j['usarTesouroPorNivel'] as bool;
       _nivelTesouro = nivelTesouro;
+      // Sessões de antes da chave ficam no Livro I.
+      _itensDoLivroII = j['itensDoLivroII'] as bool? ?? false;
       _relogio = relogio;
       _desfazer.limpar();
       _registroTurnos
@@ -220,6 +235,7 @@ class _DungeonPageState extends State<DungeonPage> {
       useEncounterTables: _usarEncontros,
       treasureLevel: _usarTesouroPorNivel ? _nivelTesouro : null,
       useTreasureByLevel: _usarTesouroPorNivel,
+      itensMagicosDoLivroII: _itensDoLivroII,
     );
     _receita = ReceitaMapa(
       salas: _dungeon.rooms.length,
@@ -379,7 +395,11 @@ class _DungeonPageState extends State<DungeonPage> {
     showDialog<void>(
       context: context,
       builder: (context) {
-        var amostra = TreasureResolver.resolveByLevel(_nivelTesouro);
+        String rolar() => TreasureResolver.resolveByLevel(
+          _nivelTesouro,
+          livroII: _itensDoLivroII,
+        );
+        var amostra = rolar();
         return StatefulBuilder(
           builder: (context, set) => AlertDialog(
             title: Text('Tesouro, ${_nivelTesouro.description}'),
@@ -404,10 +424,7 @@ class _DungeonPageState extends State<DungeonPage> {
                 child: const Text('Fechar'),
               ),
               FilledButton(
-                onPressed: () => set(
-                  () =>
-                      amostra = TreasureResolver.resolveByLevel(_nivelTesouro),
-                ),
+                onPressed: () => set(() => amostra = rolar()),
                 child: const Text('Rolar de novo'),
               ),
             ],
@@ -458,6 +475,8 @@ class _DungeonPageState extends State<DungeonPage> {
             _painelRelogio(),
             const SizedBox(height: 16),
             _ajustes(),
+            const SizedBox(height: 16),
+            _cartaoItemMagico(),
           ],
         ),
         principal: _salas(),
@@ -641,6 +660,14 @@ class _DungeonPageState extends State<DungeonPage> {
               child: const Text('Rolar um tesouro de exemplo'),
             ),
           ],
+          const Divider(height: 32),
+          _chave(
+            'Itens mágicos do Livro II',
+            'Tabelas 8.2 a 8.11: talentos, cargas e espadas inteligentes. '
+                'Desligada, vale a Tabela A1.1 do Livro I.',
+            _itensDoLivroII,
+            (v) => setState(() => _itensDoLivroII = v),
+          ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -658,6 +685,54 @@ class _DungeonPageState extends State<DungeonPage> {
           ),
         ],
       ),
+    );
+  }
+
+  /// As colunas da Tabela 8.2 e as tabelas de cada tipo (LB2 pp.104–123).
+  static final List<(String, ItemMagicoLb2 Function(DiceRoller))>
+  _tabelasDeItem = [
+    (
+      'Qualquer item mágico',
+      (d) => ItensMagicosLb2.sortear(MagicItemCategory.any, d),
+    ),
+    (
+      'Qualquer não arma',
+      (d) => ItensMagicosLb2.sortear(MagicItemCategory.anyNotWeapon, d),
+    ),
+    (
+      'Apenas arma',
+      (d) => ItensMagicosLb2.sortear(MagicItemCategory.weapon, d),
+    ),
+    for (final t in TipoDeItemMagico.values)
+      (t.rotulo, (d) => ItensMagicosLb2.doTipo(t, d)),
+  ];
+
+  Widget _cartaoItemMagico() {
+    final item = _itemSorteado;
+    return CartaoGerador(
+      titulo: 'Item mágico',
+      fonte: 'Livro II, Tabelas 8.2 a 8.11',
+      controles: [
+        Seletor<int>(
+          rotulo: 'Tabela',
+          valor: _tabelaDoItem,
+          opcoes: [for (var i = 0; i < _tabelasDeItem.length; i++) i],
+          nome: (i) => _tabelasDeItem[i].$1,
+          aoMudar: (i) => setState(() => _tabelaDoItem = i),
+        ),
+      ],
+      botoes: {
+        'Rolar item mágico': () => setState(
+          () => _itemSorteado = _tabelasDeItem[_tabelaDoItem].$2(_dados),
+        ),
+      },
+      resultados: item == null ? null : [item],
+      documento: (fichas) => documentoDeFichas(
+        nome: 'Itens mágicos',
+        subtitulo: 'OD2 Livro II, Tabelas 8.2 a 8.11',
+        fichas: fichas,
+      ),
+      secao: Secao.masmorras,
     );
   }
 

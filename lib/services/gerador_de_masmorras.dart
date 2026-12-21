@@ -31,7 +31,8 @@ class GeradorDeMasmorras {
        _roomSizeCalculator =
            roomSizeCalculator ?? RoomSizeCalculator(dice: dice);
 
-  /// Gera uma masmorra completa
+  /// Gera uma masmorra completa. [itensMagicosDoLivroII] troca a A1.1 do
+  /// LB1 pelas Tabelas 8.2 a 8.11 do LB2 nos itens mágicos das salas.
   Dungeon generate({
     required int level,
     required String theme,
@@ -44,6 +45,7 @@ class GeradorDeMasmorras {
     bool useEncounterTables = false,
     TreasureLevel? treasureLevel,
     bool useTreasureByLevel = false,
+    bool itensMagicosDoLivroII = false,
   }) {
     // Gera os dados da masmorra usando a Tabela 9.1
     final dungeonData = _dungeonDataService.generateDungeonData(
@@ -92,6 +94,7 @@ class GeradorDeMasmorras {
       finalTreasureLevel,
       useTreasureByLevel,
       newMonster,
+      itensMagicosDoLivroII,
     );
 
     // Converte para o modelo final
@@ -106,6 +109,7 @@ class GeradorDeMasmorras {
     TreasureLevel? treasureLevel,
     bool useTreasureByLevel,
     String Function()? newMonster,
+    bool itensMagicosDoLivroII,
   ) {
     final rooms = <Room>[];
 
@@ -119,6 +123,7 @@ class GeradorDeMasmorras {
         useTreasureByLevel: useTreasureByLevel,
         dice: _dice,
         newMonster: newMonster,
+        itensDoLivroII: itensMagicosDoLivroII,
       );
       rooms.add(room);
     }

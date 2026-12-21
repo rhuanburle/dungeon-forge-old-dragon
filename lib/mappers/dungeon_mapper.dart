@@ -51,6 +51,8 @@ class DungeonMapper {
   /// [dice] permite resolver as fórmulas de tesouro de forma determinística.
   /// [newMonster] sorteia o "Novo Monstro" da Coluna 10 (por exemplo, pelas
   /// tabelas de encontro); sem ele, o texto diz que o Mestre escolhe.
+  /// [itensDoLivroII] sorteia os itens mágicos nas Tabelas 8.2 a 8.11 do
+  /// LB2 em vez da A1.1 do LB1.
   static Room fromRoomDto(
     RoomGenerationDto dto,
     int index,
@@ -59,6 +61,7 @@ class DungeonMapper {
     bool useTreasureByLevel = false,
     DiceRoller? dice,
     String Function()? newMonster,
+    bool itensDoLivroII = false,
   }) {
     final roller = dice ?? DiceRoller();
     String treasure;
@@ -76,13 +79,14 @@ class DungeonMapper {
           : TreasureResolver.resolveByLevel(
               treasureLevel ?? TreasureLevel.level1,
               dice: roller,
+              livroII: itensDoLivroII,
             );
       specialTreasure = '';
       magicItem = '';
     } else {
       treasure = _buildTreasure(dto, roller);
-      specialTreasure = _buildSpecialTreasure(dto, roller);
-      magicItem = _buildMagicItem(dto, roller);
+      specialTreasure = _buildSpecialTreasure(dto, roller, itensDoLivroII);
+      magicItem = _buildMagicItem(dto, roller, itensDoLivroII);
     }
 
     final monsters = _buildMonsters(dto, dungeonDto, newMonster);
@@ -205,19 +209,31 @@ class DungeonMapper {
 
   /// Coluna 14: soma das partes em moedas/gemas/objetos de todas as
   /// jogadas (os itens mágicos vão para o campo magicItem).
-  static String _buildSpecialTreasure(RoomGenerationDto dto, DiceRoller dice) {
+  static String _buildSpecialTreasure(
+    RoomGenerationDto dto,
+    DiceRoller dice,
+    bool livroII,
+  ) {
     return [
       for (final special in dto.specialTreasures)
         if (special.formula != null)
-          TreasureResolver.resolve(special.formula!, dice: dice),
+          TreasureResolver.resolve(
+            special.formula!,
+            dice: dice,
+            livroII: livroII,
+          ),
     ].join(' + ');
   }
 
   /// Coluna 15: um sorteio por "Item Mágico" obtido nas colunas 13/14.
-  static String _buildMagicItem(RoomGenerationDto dto, DiceRoller dice) {
+  static String _buildMagicItem(
+    RoomGenerationDto dto,
+    DiceRoller dice,
+    bool livroII,
+  ) {
     return [
       for (final item in dto.magicItems)
-        TreasureResolver.resolveMagicItem(item, dice: dice),
+        TreasureResolver.resolveMagicItem(item, dice: dice, livroII: livroII),
     ].join(', ');
   }
 }

@@ -226,16 +226,42 @@ void main() {
         ),
         matching: find.byType(Switch),
       );
-      expect(ajustes, findsNWidgets(2));
+      // Encontros, tesouro por nível e itens mágicos do Livro II.
+      expect(ajustes, findsNWidgets(3));
       await tester.ensureVisible(ajustes.first);
       await tester.tap(ajustes.first);
       await tester.pump();
       final switches = tester.widgetList<Switch>(ajustes).toList();
       expect(switches.first.value, isTrue);
-      expect(switches.last.value, isFalse);
+      expect(switches[1].value, isFalse);
       expect(find.text('Dificuldade da tabela'), findsOneWidget);
       expect(find.text('Perigo'), findsNothing);
     });
+
+    for (final largura in [1400.0, 420.0]) {
+      testWidgets('item mágico do Livro II rola em $largura px (LB2 8.2)', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(largura, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: const Scaffold(body: DungeonPage()),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('Fonte'), findsNothing);
+        final rolar = find.text('Rolar item mágico');
+        await tester.ensureVisible(rolar);
+        await tester.tap(rolar);
+        await tester.pump();
+        expect(find.text('Fonte'), findsOneWidget);
+        expect(find.textContaining('LB2 Tabela 8.'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('relógio de turnos: tocha, descanso e errante (LB1 p.70-72)', (
       tester,
@@ -351,6 +377,42 @@ void main() {
       );
       expect(find.text('Relógio de turnos'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a chave dos itens do Livro II fica na sessão', (tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget pagina() => MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: DungeonPage(key: UniqueKey())),
+      );
+      await tester.pumpWidget(pagina());
+      // Começa desligada: a saída do Livro I não muda.
+      expect(SessaoService.instance.ler('masmorra')!['itensDoLivroII'], false);
+      final chave = find.descendant(
+        of: find
+            .ancestor(
+              of: find.text('Itens mágicos do Livro II'),
+              matching: find.byType(Row),
+            )
+            .first,
+        matching: find.byType(Switch),
+      );
+      await tester.ensureVisible(chave);
+      await tester.tap(chave);
+      await tester.pump();
+      expect(SessaoService.instance.ler('masmorra')!['itensDoLivroII'], true);
+
+      await tester.pumpWidget(pagina());
+      expect(tester.widget<Switch>(chave).value, isTrue);
+
+      final antiga = Map<String, dynamic>.of(
+        SessaoService.instance.ler('masmorra')!,
+      )..remove('itensDoLivroII');
+      SessaoService.instance.gravar('masmorra', antiga);
+      await tester.pumpWidget(pagina());
+      expect(tester.widget<Switch>(chave).value, isFalse);
     });
 
     testWidgets('sessão que não monta fica guardada, não é sobrescrita', (

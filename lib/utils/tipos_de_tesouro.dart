@@ -42,11 +42,17 @@ class TiposDeTesouro {
   /// [vezes] vezes, uma por criatura, e tudo é somado.
   ///
   /// Devolve "Nenhum" quando nada saiu, ou as peças na ordem da tabela:
-  /// "3.000 PO + 200 PC + 2 Gemas: … + Itens mágicos: …".
-  static String sortear(String codigo, {int vezes = 1, DiceRoller? dice}) {
+  /// "3.000 PO + 200 PC + 2 Gemas: … + Itens mágicos: …". Com [livroII],
+  /// os itens mágicos saem das Tabelas 8.2 a 8.11 do LB2.
+  static String sortear(
+    String codigo, {
+    int vezes = 1,
+    DiceRoller? dice,
+    bool livroII = false,
+  }) {
     final roller = dice ?? DiceRoller();
     final tipos = _ler(codigo);
-    final soma = _Soma();
+    final soma = _Soma(livroII);
     for (var i = 0; i < vezes; i++) {
       for (final t in tipos) {
         soma.rolar(t, roller);
@@ -297,6 +303,9 @@ class _Parcela {
 /// O que já saiu, somado entre criaturas. Gemas e objetos ficam contados
 /// e só são sorteados no fim, numa lista só.
 class _Soma {
+  final bool livroII;
+  _Soma(this.livroII);
+
   int po = 0, pp = 0, pc = 0, gemas = 0, objetos = 0;
   final equipamentos = <String>[];
   final magicos = <String>[];
@@ -309,7 +318,11 @@ class _Soma {
           final n = Formula.parse(qtd).rolar(dice);
           for (var i = 0; i < n; i++) {
             magicos.add(
-              MagicItemResolver.resolveCategory(categoria, dice: dice),
+              MagicItemResolver.resolveCategory(
+                categoria,
+                dice: dice,
+                livroII: livroII,
+              ),
             );
           }
         }

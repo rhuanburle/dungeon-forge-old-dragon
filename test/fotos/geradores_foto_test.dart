@@ -69,6 +69,15 @@ void main() {
           dice: dados(s),
         ).generate(level: 3, theme: '', customRoomCount: 12),
       ).toMarkdown(),
+      // Itens das Tabelas 8.2 a 8.11 do LB2; 30 salas para sair item mágico.
+      'itens mágicos do livro II': (s) => dungeonParaDocumento(
+        GeradorDeMasmorras(dice: dados(s)).generate(
+          level: 3,
+          theme: '',
+          customRoomCount: 30,
+          itensMagicosDoLivroII: true,
+        ),
+      ).toMarkdown(),
     };
     casos.forEach((nome, gerar) => b.write('# $nome\n${foto(gerar)}\n'));
     conferirFoto('masmorras', b.toString());

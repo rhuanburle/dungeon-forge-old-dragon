@@ -40,6 +40,7 @@ void main() {
         'Rumor',
         'Sussurro',
         'Quadro inteiro',
+        'Testar Status',
         'Rolar evento',
         'Rolar construção',
         'Reconhecer galeria',

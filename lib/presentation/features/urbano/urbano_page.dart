@@ -5,7 +5,9 @@ import '../../../constants/image_path.dart';
 import '../../../models/documento.dart';
 import '../../../models/ficha.dart';
 import '../../../services/urban/comercio.dart';
+import '../../../services/urban/status.dart';
 import '../../../services/urban/urban_service.dart';
+import '../../../utils/dice_roller.dart';
 import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
@@ -21,12 +23,14 @@ class UrbanoPage extends StatefulWidget {
 
 class _UrbanoPageState extends State<UrbanoPage> {
   final _servico = UrbanService();
+  final _dados = DiceRoller();
 
   TipoLocalidade _tipo = TipoLocalidade.pequenaAleatoria;
 
   /// Dado (1 a 7) que caiu fora da Ficha de Cidades; 0 = nenhum (p. 88).
   int _dadoFora = 0;
   StatusDistrito _statusRua = StatusDistrito.status3;
+  StatusDistrito _statusTeste = StatusDistrito.status3;
   PeriodoDoDia _periodo = PeriodoDoDia.dia;
   bool _testarChance = true;
   bool _crimeNaListaDiurna = false;
@@ -180,6 +184,26 @@ class _UrbanoPageState extends State<UrbanoPage> {
             },
             resultados: _resultados['avisos'],
             documento: (rs) => _documento('Quadro de avisos', rs),
+          ),
+          CartaoGerador(
+            secao: Secao.urbano,
+            titulo: 'Testando Status',
+            fonte: 'Chance em 1d6 pelo Status do distrito, p. 11',
+            controles: [
+              Seletor<StatusDistrito>(
+                rotulo: 'Distrito',
+                valor: _statusTeste,
+                opcoes: StatusDistrito.values,
+                nome: (s) => s.rotulo,
+                aoMudar: (v) => setState(() => _statusTeste = v),
+              ),
+            ],
+            botoes: {
+              'Testar Status': () =>
+                  _rolar('status', () => [testarStatus(_statusTeste, _dados)]),
+            },
+            resultados: _resultados['status'],
+            documento: (rs) => _documento('Testando Status', rs),
           ),
           CartaoGerador(
             secao: Secao.urbano,

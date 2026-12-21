@@ -123,6 +123,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [ ] `Semantics(selected:, button:)` na navegação; alvo de toque de 48 px.
 - [ ] Apagar `action_button.dart`, `responsive_layout.dart` e `custom_text_field.dart`.
 - [ ] Separar os cartões de `dungeon_page.dart` e `ermos_achados.dart` em widgets próprios.
+- [ ] A Roboto de reserva ainda vem do `fonts.gstatic.com` (o motor do Flutter a pede ao abrir); sem rede o app abre igual. Servir do próprio site com `fontFallbackBaseUrl`, ou dizer ao motor que a Alegreya basta.
 
 ## Fase 7: subsistemas e nicho (um de cada vez, quando der vontade)
 

@@ -3,13 +3,15 @@
 // Itens mágicos do OD2 Livro II, Tabelas 8.2 a 8.11 (pp. 104–123): a lista
 // completa, que amplia a A1.1 do Livro I (magic_item_resolver.dart). Aqui
 // só os nomes, as faixas e os dados que o Mestre rola ao achar o item
-// (cargas, quantidade, talento); o efeito de cada um fica no livro.
+// (cargas, quantidade, talento); o efeito de cada um fica no livro. A
+// mente das espadas inteligentes (Tabela 8.4) está em espada_inteligente.dart.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../enums/table_enums.dart';
 import '../models/ficha.dart';
 import 'dice_roller.dart';
+import 'espada_inteligente.dart';
 
 /// Os grupos da Tabela 8.2, cada um com a sua tabela.
 enum TipoDeItemMagico {
@@ -459,13 +461,15 @@ class ItensMagicosLb2 {
   /// Tabela 8.3: tipo, bônus e talento, um 1d100 cada. O bônus +3 a +5
   /// soma ao dado do talento. No 00 a espada é inteligente e o dado do
   /// talento é jogado de novo, sem a soma (o exemplo da p.107 é uma +2);
-  /// outro 00 aí é jogado de novo.
+  /// outro 00 aí é jogado de novo. Depois vem a mente da espada (Tabela
+  /// 8.4).
   static ItemMagicoLb2 espada(DiceRoller dados) {
     final peca = _linha(_espadas, _d100(dados));
     final (bonus, soma) = _linha(_bonusDaEspada, _d100(dados));
     final talentos = <String>[];
     var talento = _linha(_talentosDaEspada, _comSoma(_d100(dados), soma));
-    if (talento == _inteligente) {
+    final inteligente = talento == _inteligente;
+    if (inteligente) {
       talentos.add(_inteligente);
       do {
         talento = _linha(_talentosDaEspada, _d100(dados));
@@ -474,6 +478,8 @@ class ItensMagicosLb2 {
     if (talento != null) talentos.add(talento);
     return ItemMagicoLb2(TipoDeItemMagico.espada, _nomeComBonus(peca, bonus), [
       if (talentos.isNotEmpty) MapEntry('Talento', talentos.join(', ')),
+      if (inteligente)
+        ...EspadaInteligente.sortear(dados, caotica: bonus < 0).detalhes(),
     ]);
   }
 

@@ -158,13 +158,13 @@ void main() {
 
     test('00 no talento: inteligente, e o dado de novo dá o outro talento', () {
       // O exemplo do livro (p.107): 100 e depois 72, matadora de gigantes.
-      final e = rolar(ItensMagicosLb2.espada, [1, 70, 100, 72]);
+      final e = rolar(ItensMagicosLb2.espada, [1, 70, 100, 72, 1, 1]);
       expect(e.nome, 'Espada Longa +2');
       expect(detalhes(e)['Talento'], 'Inteligente, Matadora de gigantes');
     });
 
     test('inteligente sem outro talento', () {
-      final e = rolar(ItensMagicosLb2.espada, [1, 70, 100, 30]);
+      final e = rolar(ItensMagicosLb2.espada, [1, 70, 100, 30, 1, 1]);
       expect(detalhes(e)['Talento'], 'Inteligente');
     });
   });

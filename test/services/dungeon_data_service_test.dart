@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/services/dungeon_data_service.dart';
 import 'package:dungeon_forge/tables/dungeon_table.dart';
+import 'package:dungeon_forge/utils/dice_roller.dart';
 
 import '../utils/scripted_dice.dart';
 
@@ -28,6 +29,9 @@ void main() {
       12,
       8,
       10,
+      // Covil dos ocupantes, depois das colunas: 5d4 Bugbears, 6d10 Kobolds.
+      12,
+      33,
     ]);
     final dto = DungeonDataService(dice: dice).generateDungeonData();
 
@@ -40,7 +44,9 @@ void main() {
     expect(dto.entry, DungeonEntry.smallCave);
     expect(dto.sizeFormula, '1d6 + 6 salas');
     expect(dto.occupantI, 'Bugbears');
+    expect(dto.occupantIQuantity, '5d4: 12');
     expect(dto.occupantII, 'Kobolds');
+    expect(dto.occupantIIQuantity, '6d10: 33');
     expect(dto.leader, 'Necromante');
     expect(
       dto.fullRumor,
@@ -70,7 +76,11 @@ void main() {
     for (final roll in column11.keys) {
       test('2d6 = $roll', () {
         // Mesmo valor em todas as colunas: Ocupante I, II e Líder diferem.
-        final dice = ScriptedDice(List.filled(15, roll));
+        // O covil dos ocupantes rola depois das colunas.
+        final dice = ScriptedDice(
+          List.filled(15, roll),
+          depois: DiceRoller.withSeed(roll),
+        );
         final dto = DungeonDataService(dice: dice).generateDungeonData();
         expect(dto.occupantI, DungeonTable().getColumn10(roll).description);
         expect(dto.occupantII, column11[roll]);

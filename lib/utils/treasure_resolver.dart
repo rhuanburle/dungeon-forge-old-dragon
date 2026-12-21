@@ -2,6 +2,7 @@
 
 import '../enums/table_enums.dart';
 import 'dice_roller.dart';
+import 'formula.dart';
 import 'gem_resolver.dart';
 import 'magic_item_resolver.dart';
 import 'money_format.dart';
@@ -16,8 +17,9 @@ import 'valuable_object_resolver.dart';
 class TreasureResolver {
   TreasureResolver._();
 
-  static final RegExp _dicePattern = RegExp(
-    r'^(\d+)d(\d+)(?:\s*[×x*]\s*([\d.]+))?\s*(PP|PO|Gemas|Objetos de Valor)$',
+  /// Quantidade (fórmula de dados) seguida do que é: "1d6 × 1.000 PO".
+  static final RegExp _unidade = RegExp(
+    r'^(.+?)\s*(PP|PO|Gemas|Objetos de Valor)$',
     caseSensitive: false,
   );
 
@@ -46,19 +48,12 @@ class TreasureResolver {
       }
     }
 
-    final match = _dicePattern.firstMatch(part);
-    if (match == null) return part;
+    final match = _unidade.firstMatch(part);
+    final formula = match == null ? null : Formula.tentar(match.group(1)!);
+    if (formula == null || !formula.temDado) return part;
 
-    final times = int.parse(match.group(1)!);
-    final sides = int.parse(match.group(2)!);
-    final multiplier = match.group(3);
-    final unit = match.group(4)!;
-
-    var value = roller.rollDice(times, sides);
-    if (multiplier != null) {
-      // "1.000" usa ponto como separador de milhar.
-      value *= int.parse(multiplier.replaceAll('.', ''));
-    }
+    final unit = match!.group(2)!;
+    final value = formula.rolar(roller);
 
     switch (unit.toLowerCase()) {
       case 'gemas':

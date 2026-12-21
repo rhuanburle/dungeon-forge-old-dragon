@@ -48,16 +48,6 @@ abstract class BaseTable<T> {
 
     return columns[columnIndex - 1];
   }
-
-  /// Obtém informações sobre a tabela
-  String getTableInfo() {
-    return '''
-Tabela: $tableName
-Descrição: $description
-Colunas: $columnCount
-Roll: 2d6 (2-12)
-''';
-  }
 }
 
 /// Interface para tabelas que possuem métodos específicos por coluna
@@ -146,19 +136,6 @@ abstract class MonsterTable<T> extends BaseTable<T> {
 
     final column = columns[columnIndex - 1];
     return column[roll - minRoll];
-  }
-
-  @override
-  String getTableInfo() {
-    return '''
-Tabela: $tableName
-Descrição: $description
-Fonte: $source
-Terreno: ${terrainType.description}
-Dificuldade: ${difficultyLevel.description} ($diceNotation)
-Colunas: $columnCount
-Roll: $diceNotation ($minRoll-$maxRoll)
-''';
   }
 }
 

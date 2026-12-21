@@ -12,28 +12,6 @@ class DiceRoll {
     : assert(quantity > 0, 'Quantity must be at least 1'),
       assert(modifier >= 0, 'Modifier must be non-negative');
 
-  // Método de fábrica para criar rolagens com notação RPG
-  factory DiceRoll.fromNotation(String notation) {
-    final exp = notation.replaceAll(' ', '').toLowerCase();
-    final regex = RegExp(r'^(\d+)?d(\d+)([+-]\d+)?$');
-    final match = regex.firstMatch(exp);
-
-    if (match == null) {
-      throw FormatException('Invalid dice notation: $notation');
-    }
-
-    final qty = int.tryParse(match[1] ?? '1') ?? 1;
-    final sides = int.parse(match[2]!);
-    final mod = int.tryParse(match[3] ?? '0') ?? 0;
-
-    final type = DiceType.values.firstWhere(
-      (d) => d.sides == sides,
-      orElse: () => throw ArgumentError('Unsupported dice type: d$sides'),
-    );
-
-    return DiceRoll(type: type, quantity: qty, modifier: mod);
-  }
-
   // Calcula o valor mínimo possível
   int get min => quantity * 1 + modifier;
 
@@ -64,35 +42,16 @@ class DiceRoller {
     return total + diceRoll.modifier;
   }
 
-  // Executa múltiplas rolagens do mesmo tipo
-  List<int> rollMultiple(DiceRoll diceRoll, int times) {
-    return List.generate(times, (_) => roll(diceRoll));
-  }
-
   /// Rola [times] dados de [sides] lados e soma (ex.: `rollDice(2, 6)` = 2d6).
   ///
   /// É o ponto único usado pelos geradores; testes podem sobrescrever este
-  /// método para injetar resultados determinísticos.
+  /// método para injetar resultados determinísticos. Fórmulas escritas
+  /// ("1d6+1x10") passam por `Formula`, que rola por aqui.
   int rollDice(int times, int sides) {
     final diceType = DiceType.values.firstWhere(
       (d) => d.sides == sides,
       orElse: () => throw ArgumentError('Unsupported dice type: d$sides'),
     );
     return roll(DiceRoll(type: diceType, quantity: times));
-  }
-
-  // Métodos de conveniência para compatibilidade com código existente
-  static int rollStatic(int times, int sides) {
-    final roller = DiceRoller();
-    final diceType = DiceType.values.firstWhere(
-      (d) => d.sides == sides,
-      orElse: () => throw ArgumentError('Unsupported dice type: d$sides'),
-    );
-    return roller.roll(DiceRoll(type: diceType, quantity: times));
-  }
-
-  static int rollFormula(String formula) {
-    final roller = DiceRoller();
-    return roller.roll(DiceRoll.fromNotation(formula));
   }
 }

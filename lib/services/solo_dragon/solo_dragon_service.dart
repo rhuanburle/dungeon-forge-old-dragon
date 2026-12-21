@@ -1,7 +1,6 @@
-import 'dart:math';
-
 import '../../enums/table_enums.dart';
 import '../../utils/dice_roller.dart';
+import '../../utils/formula.dart';
 import '../../utils/gem_resolver.dart';
 import '../../utils/magic_item_resolver.dart';
 import '../../utils/texto.dart';
@@ -16,29 +15,32 @@ export 'solo_dragon_tables.dart';
 /// Regras do Solo Dragon (LB2, Apêndice V, p.157-167).
 /// Páginas citadas são as impressas no livro.
 class SoloDragonService {
-  final Random _random;
+  /// Os d6 do Solo Dragon.
+  final DiceRoller _dados;
   final List<int>? _scripted;
 
   /// Dados das tabelas do LB1 usadas para detalhar o tesouro (gemas,
-  /// objetos de valor, itens mágicos).
+  /// objetos de valor, itens mágicos). Os mesmos de [_dados], a não ser
+  /// que se passe outros.
   final DiceRoller _lb1;
 
-  SoloDragonService({DiceRoller? lb1Dice})
-    : _random = Random(),
-      _scripted = null,
-      _lb1 = lb1Dice ?? DiceRoller();
+  /// [dados] rola tudo; [lb1Dice], se vier, só as tabelas do LB1.
+  SoloDragonService({DiceRoller? dados, DiceRoller? lb1Dice})
+    : this._(dados ?? DiceRoller(), null, lb1Dice);
+
+  /// Uma sequência só, reproduzível, para os d6 e para o LB1.
   SoloDragonService.withSeed(int seed, {DiceRoller? lb1Dice})
-    : _random = Random(seed),
-      _scripted = null,
-      _lb1 = lb1Dice ?? DiceRoller.withSeed(seed);
+    : this._(DiceRoller.withSeed(seed), null, lb1Dice);
 
   /// Dados pré-definidos (1..6), consumidos em ordem por [rollD6]. Para testes.
   /// As tabelas do LB1 usam [lb1Dice] (ou uma semente fixa), sem consumir
   /// esta lista.
   SoloDragonService.scripted(List<int> d6Rolls, {DiceRoller? lb1Dice})
-    : _random = Random(0),
-      _scripted = List<int>.from(d6Rolls),
-      _lb1 = lb1Dice ?? DiceRoller.withSeed(0);
+    : this._(DiceRoller.withSeed(0), List<int>.from(d6Rolls), lb1Dice);
+
+  SoloDragonService._(DiceRoller dados, this._scripted, DiceRoller? lb1)
+    : _dados = dados,
+      _lb1 = lb1 ?? dados;
 
   int rollD6() {
     final s = _scripted;
@@ -46,7 +48,7 @@ class SoloDragonService {
       if (s.isEmpty) throw StateError('Sem rolagens pré-definidas restantes');
       return s.removeAt(0);
     }
-    return _random.nextInt(6) + 1;
+    return _dados.rollDice(1, 6);
   }
 
   int roll2d6() => rollD6() + rollD6();
@@ -54,27 +56,38 @@ class SoloDragonService {
   /// d6+d6 como dezena e unidade (11..66).
   int rollD6D6() => rollD6() * 10 + rollD6();
 
-  /// Rola "Nd6" ou "Nd3" (o d3 sai de um d6: 1-2, 3-4, 5-6).
+  /// Rola uma fórmula de d6 ou d3 ("3d6", "1d3", "1d6+1"). Todo dado sai
+  /// de [rollD6]; o d3 é um d6 lido como 1-2, 3-4, 5-6.
   int rollDice(String dice) {
-    final m = RegExp(r'^(\d+)d([36])$').firstMatch(dice);
-    if (m == null) throw ArgumentError('Dado não suportado: $dice');
-    final d3 = m.group(2) == '3';
+    final f = Formula.tentar(dice);
+    if (f == null || !f.temDado || (f.lados != 6 && f.lados != 3)) {
+      throw ArgumentError('Dado não suportado: $dice');
+    }
+    return f.totalCom(_somaDeD6(f));
+  }
+
+  int _somaDeD6(Formula f) {
     var total = 0;
-    for (int i = 0; i < int.parse(m.group(1)!); i++) {
+    for (int i = 0; i < f.vezes; i++) {
       final d6 = rollD6();
-      total += d3 ? (d6 + 1) ~/ 2 : d6;
+      total += f.lados == 3 ? (d6 + 1) ~/ 2 : d6;
     }
     return total;
   }
 
-  /// Resolve um dado escrito no texto de uma célula, como o "1d3 caixões"
-  /// do conteúdo 15. Devolve o texto com o número e a rolagem ('1d3: 2').
+  /// Resolve o primeiro dado escrito no texto de uma célula, como o "1d3
+  /// caixões" do conteúdo 15. Devolve o texto com o número e a rolagem
+  /// ('1d3: 2').
   (String, String?) resolveDiceInText(String text) {
-    final m = RegExp(r'(\d+d[36])').firstMatch(text);
-    if (m == null) return (text, null);
-    final dice = m.group(1)!;
-    final value = rollDice(dice);
-    final resolved = ajustarTexto(text.replaceFirst(dice, '$value'));
+    final achada = Formula.noTexto(text).where((a) {
+      final lados = a.$2.lados;
+      return lados == 6 || lados == 3;
+    }).firstOrNull;
+    if (achada == null) return (text, null);
+    final (m, f) = achada;
+    final dice = m[0]!.trim();
+    final value = f.totalCom(_somaDeD6(f));
+    final resolved = ajustarTexto(text.replaceRange(m.start, m.end, '$value'));
     return (resolved, '$dice: $value');
   }
 
@@ -371,9 +384,7 @@ class SoloDragonService {
       case TreasureColumn.silver:
         return '$amount PP';
       case TreasureColumn.gems:
-        final gem = GemResolver.gemFor(_lb1.rollDice(2, 6));
-        final uncut = _lb1.rollDice(1, 6) <= 2;
-        final damaged = _lb1.rollDice(1, 6) == 1;
+        final (:gem, :uncut, :damaged) = GemResolver.sortear(_lb1);
         final text = GemResolver.describe(gem, uncut: uncut, damaged: damaged);
         return 'Gema ${text[0].toLowerCase()}${text.substring(1)}';
       case TreasureColumn.art:

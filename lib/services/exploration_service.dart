@@ -2,6 +2,7 @@ import '../enums/exploration_enums.dart';
 import '../models/exploration.dart';
 import '../models/receita_mapa.dart';
 import '../utils/dice_roller.dart';
+import '../utils/formula.dart';
 part 'exploration/ancestral_detailed.dart';
 part 'exploration/ruins_detailed.dart';
 part 'exploration/relics_detailed.dart';
@@ -18,26 +19,9 @@ part 'exploration/natural_danger_rules.dart';
 // Basic generators split
 part 'exploration_basic/ancestral_basic.dart';
 
-/// Função utilitária para calcular e substituir fórmulas de dados nos textos
-String _calculateDiceFormulas(String text, DiceRoller dados) {
-  // Regex para encontrar padrões como "1d4+1", "2d6", "1d10+5", etc.
-  final dicePattern = RegExp(r'(\d+)d(\d+)([+-]\d+)?');
-
-  return text.replaceAllMapped(dicePattern, (match) {
-    final quantity = int.parse(match.group(1)!);
-    final sides = int.parse(match.group(2)!);
-    final modifier = match.group(3) != null ? int.parse(match.group(3)!) : 0;
-
-    // Calcular o resultado
-    int result = 0;
-    for (int i = 0; i < quantity; i++) {
-      result += dados.rollDice(1, sides);
-    }
-    result += modifier;
-
-    return result.toString();
-  });
-}
+/// Troca cada fórmula de dados do texto ("1d4+1", "2d6") pelo total.
+String _calculateDiceFormulas(String text, DiceRoller dados) =>
+    Formula.trocarNoTexto(text, (f) => '${f.rolar(dados)}');
 
 /// Serviço responsável pela geração de descobertas de exploração dos Ermos
 class ExplorationService {

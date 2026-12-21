@@ -234,11 +234,6 @@ class DungeonDataService {
       int.tryParse(expression) != null
       ? '$value'
       : '${EncounterGenerationService.expressaoLegivel(expression)}: $value';
-
-  /// Obtém informações sobre a tabela de masmorras
-  String getDungeonTableInfo() {
-    return _tableManager.dungeonTable.getTableInfo();
-  }
 }
 
 /// Um grupo da masmorra: o nome do monstro e a quantidade com a rolagem

@@ -1,7 +1,7 @@
 ### semente 1
 # Solo Dragon: Pequena gruta na colina
 
-_Masmorra natural, 20 cômodos explorados_
+_Masmorra natural, 29 cômodos explorados_
 
 ## A masmorra
 
@@ -20,7 +20,7 @@ Mistério desvendado. A masmorra foi criada por um Clérigo Poderoso para definh
 
 ## A Câmara Final
 
-Subtabela A, 1d6: 4. A masmorra deu certo em parte. Subtabela C, 1d6: 3. O construtor foi amaldiçoado.
+Subtabela A, 1d6: 4. A masmorra deu certo em parte. Subtabela C, 1d6: 5. O efeito foi apenas temporário.
 
 
 ## Sala 1: Câmara estreita
@@ -121,61 +121,114 @@ Subtabela A, 1d6: 4. A masmorra deu certo em parte. Subtabela C, 1d6: 3. O const
 - **Tipo:** 2d6: 4
 - **Portas:** 1 Porta de aço enferrujado e bloqueada, d6+d6: 14
 - **Conteúdo:** Pentagrama de invocação no chão, d6+d6: 12
-- **Tesouro:** 2d6: 11, objetos de arte. Tapeçaria Fina (1.000 PO, carga +1).
-- **Armadilha:** Espinhos saem de buracos em toda a sala, d6+d6: 46
+- **Tesouro:** 2d6: 11, objetos de arte. Tela Pintada (1.000 PO, carga +1).
+- **Armadilha:** Quatro pêndulos cortantes balançam, d6+d6: 55
 
-## Sala 14: Câmara estreita
+## Sala 14: Corredor reto
+
+- **Tipo:** 2d6: 11
+- **Portas:** 1 Porta de madeira bloqueada por dentro, d6+d6: 62
+- **Conteúdo:** Água pinga do teto e alaga parte da sala, d6+d6: 36
+- **Armadilha:** Um fio no chão faz soar centenas de sinetas, d6+d6: 44
+
+## Sala 15: Escada que desce
 
 - **Tipo:** 2d6: 10
-- **Portas:** 1 Porta dupla de madeira apodrecida, d6+d6: 55
-- **Conteúdo:** O teto ruiu. Parcialmente bloqueado, d6+d6: 56
-- **Armadilha:** Fio cortante invisível no nível da canela, d6+d6: 62
-- **Encontro:** Cultistas, d6+d6: 36
-- **Ficha:** Livro III, p. 184
-- **Investigação:** 1d6: 4. Nada aqui.
-
-## Sala 15: Corredor em L direita
-
-- **Tipo:** 2d6: 8
-- **Portas:** 2 Portas de madeira bloqueadas por dentro, d6+d6: 66
+- **Portas:** 1 Porta dupla de madeira destrancada, d6+d6: 63
 
 ## Sala 16: Câmara padrão
 
-- **Tipo:** 2d6: 8
-- **Portas:** 3 Portas de madeira bloqueadas por dentro, d6+d6: 13
-- **Investigação:** 1d6: 2. Pista! Coluna 1d6: 4, linha 1d6: 5. Cai B3, idolatrar.
+- **Tipo:** 2d6: 6
+- **Portas:** 3 Portas de madeira reforçadas e trancadas, d6+d6: 32
+- **Conteúdo:** Plantas mortas por todos os lados, d6+d6: 45
+- **Investigação:** 1d6: 4. Nada aqui.
 
 ## Sala 17: Corredor em L direita
 
 - **Tipo:** 2d6: 8
-- **Portas:** 1 Porta ricamente ornamentada, d6+d6: 42
-- **Conteúdo:** Toca de fera, cheia de ossos roídos, d6+d6: 53
-- **Tesouro:** 2d6: 6, peças de ouro. Nada de valor.
-- **Armadilha:** Dardo sai de fissura na parede, d6+d6: 14
-- **Encontro:** Aparição, d6+d6: 31
-- **Ficha:** Livro III, p. 20
+- **Portas:** 1 Porta dupla de madeira destrancada, d6+d6: 25
+- **Conteúdo:** Camas desfeitas e roupa de cama jogada no chão, d6+d6: 34
 
-## Sala 18: Câmara padrão
+## Sala 18: Escada que sobe
 
-- **Tipo:** 2d6: 6
-- **Portas:** 3 Portas de aço enferrujado e bloqueadas, d6+d6: 64
-- **Conteúdo:** Portal místico aparentemente desativado, d6+d6: 65
-- **Tesouro:** 2d6: 9, peças de ouro e de prata. Nada de valor.
-- **Armadilha:** Nenhuma. Algo vem ao encontro, d6+d6: 43
-- **Encontro:** Fungo Violeta, d6+d6: 54
-- **Ficha:** Livro III, p. 86
-- **Investigação:** 1d6: 4. Nada aqui.
+- **Tipo:** 2d6: 4
+- **Portas:** 1 Porta de aço enferrujado e bloqueada, d6+d6: 14
+- **Conteúdo:** Pequeno altar de um deus desconhecido, d6+d6: 31
+- **Armadilha:** Piso se abre e se converte em lâminas, d6+d6: 42
 
-## Sala 19: Corredor reto
+## Sala 19: Câmara estreita
 
-- **Tipo:** 2d6: 7
-- **Portas:** 1 Porta ricamente ornamentada, d6+d6: 42
-- **Conteúdo:** Pequeno altar de um deus do panteão, d6+d6: 62
+- **Tipo:** 2d6: 10
+- **Portas:** 1 Porta de aço destrancada, d6+d6: 65
+- **Conteúdo:** Vazio e sujo. Abandonado, d6+d6: 54
+- **Investigação:** 1d6: 5. Nada aqui.
 
 ## Sala 20: Câmara estreita
 
-- **Tipo:** 2d6: 11
+- **Tipo:** 2d6: 10
+- **Portas:** 1 Porta de aço trancada por dentro, d6+d6: 35
+- **Conteúdo:** Velas, velas e mais velas. Todas acesas, d6+d6: 44
+- **Armadilha:** Nenhuma. Algo vem ao encontro, d6+d6: 43
+- **Encontro:** Goblin, d6+d6: 42
+- **Ficha:** Livro III, p. 96
+- **Porta secreta:** Pode haver, ainda não procurada
+- **Investigação:** 1d6: 6. Nada aqui.
+
+## Sala 21: Corredor reto
+
+- **Tipo:** 2d6: 7
 - **Portas:** 2 Portas de madeira bloqueadas por dentro, d6+d6: 66
+
+## Sala 22: Câmara padrão
+
+- **Tipo:** 2d6: 7
+- **Portas:** 1 Porta de aço enferrujado e bloqueada, d6+d6: 14
+- **Conteúdo:** Um cadáver de alguém recém-morto, d6+d6: 43
+- **Investigação:** 1d6: 1. Pista! Coluna 1d6: 4, linha 1d6: 3. B2 já não valia; cai B3, idolatrar.
+
+## Sala 23: Câmara padrão
+
+- **Tipo:** 2d6: 5
+- **Portas:** 1 Porta dupla de madeira trancada, d6+d6: 26
+- **Investigação:** 1d6: 5. Nada aqui.
+
+## Sala 24: Corredor reto
+
+- **Tipo:** 2d6: 7
+- **Portas:** 1 Porta ricamente ornamentada, d6+d6: 42
+- **Conteúdo:** Vazio e estranhamente limpo, d6+d6: 11
+
+## Sala 25: Câmara padrão
+
+- **Tipo:** 2d6: 7
+- **Portas:** 1 Porta dupla de madeira trancada, d6+d6: 26
+- **Investigação:** 1d6: 5. Nada aqui.
+
+## Sala 26: Escada que sobe
+
+- **Tipo:** 2d6: 2
+- **Portas:** 3 Portas de madeira apodrecidas, d6+d6: 46
+
+## Sala 27: Câmara estreita
+
+- **Tipo:** 2d6: 10
+- **Portas:** 1 Porta de madeira apodrecida, d6+d6: 11
+- **Conteúdo:** Pás, picaretas e pedra amontoada: um depósito de escavação, d6+d6: 64
+- **Investigação:** 1d6: 6. Nada aqui.
+
+## Sala 28: Corredor em L esquerda
+
+- **Tipo:** 2d6: 6
+- **Portas:** 1 Porta de madeira reforçada e trancada, d6+d6: 51
+- **Conteúdo:** Fungos brilhantes em todas as paredes, d6+d6: 55
+- **Armadilha:** Vagarosamente, o teto começa a descer, d6+d6: 31
+- **Porta secreta:** Pode haver, ainda não procurada
+
+## Sala 29: Grande câmara com pilastras e estátuas
+
+- **Tipo:** 2d6: 3
+- **Portas:** 3 Portas de aço enferrujado e bloqueadas, d6+d6: 64
+- **Conteúdo:** Um cadáver de alguém recém-morto, d6+d6: 43
 - **Investigação:** 1d6: 1. Pista! Coluna 1d6: 1, linha 1d6: 4. A2 já não valia; cai A3, uma Marilith.
 
 ## Diário
@@ -222,33 +275,59 @@ Investigação na sala 11. 1d6: 3. Nada aqui.
 
 Sala 12. Corredor em L direita.
 
-Sala 13. Escada que sobe. Pentagrama de invocação no chão. Espinhos saem de buracos em toda a sala. Tesouro: Tapeçaria Fina (1.000 PO, carga +1).
+Sala 13. Escada que sobe. Pentagrama de invocação no chão. Quatro pêndulos cortantes balançam. Tesouro: Tela Pintada (1.000 PO, carga +1).
 
-Sala 14. Câmara estreita. O teto ruiu. Parcialmente bloqueado. Fio cortante invisível no nível da canela. Encontro: Cultistas.
+Sala 14. Corredor reto. Água pinga do teto e alaga parte da sala. Um fio no chão faz soar centenas de sinetas.
 
-Investigação na sala 14. 1d6: 4. Nada aqui.
+Sala 15. Escada que desce.
 
-Sala 15. Corredor em L direita.
+Sala 16. Câmara padrão. Plantas mortas por todos os lados.
 
-Sala 16. Câmara padrão.
+Investigação na sala 16. 1d6: 4. Nada aqui.
 
-Investigação na sala 16. 1d6: 2. Pista! Coluna 1d6: 4, linha 1d6: 5. Cai B3, idolatrar.
+Sala 17. Corredor em L direita. Camas desfeitas e roupa de cama jogada no chão.
 
-Sala 17. Corredor em L direita. Toca de fera, cheia de ossos roídos. Dardo sai de fissura na parede. Encontro: Aparição.
+Sala 18. Escada que sobe. Pequeno altar de um deus desconhecido. Piso se abre e se converte em lâminas.
 
-Sala 18. Câmara padrão. Portal místico aparentemente desativado. Encontro: Fungo Violeta.
+Sala 19. Câmara estreita. Vazio e sujo. Abandonado.
 
-Investigação na sala 18. 1d6: 4. Nada aqui.
+Investigação na sala 19. 1d6: 5. Nada aqui.
 
-Sala 19. Corredor reto. Pequeno altar de um deus do panteão.
+Sala 20. Câmara estreita. Velas, velas e mais velas. Todas acesas. Encontro: Goblin. Talvez uma porta secreta.
 
-Sala 20. Câmara estreita.
+Investigação na sala 20. 1d6: 6. Nada aqui.
 
-Investigação na sala 20. 1d6: 1. Pista! Coluna 1d6: 1, linha 1d6: 4. A2 já não valia; cai A3, uma Marilith.
+Sala 21. Corredor reto.
+
+Sala 22. Câmara padrão. Um cadáver de alguém recém-morto.
+
+Investigação na sala 22. 1d6: 1. Pista! Coluna 1d6: 4, linha 1d6: 3. B2 já não valia; cai B3, idolatrar.
+
+Sala 23. Câmara padrão.
+
+Investigação na sala 23. 1d6: 5. Nada aqui.
+
+Sala 24. Corredor reto. Vazio e estranhamente limpo.
+
+Sala 25. Câmara padrão.
+
+Investigação na sala 25. 1d6: 5. Nada aqui.
+
+Sala 26. Escada que sobe.
+
+Sala 27. Câmara estreita. Pás, picaretas e pedra amontoada: um depósito de escavação.
+
+Investigação na sala 27. 1d6: 6. Nada aqui.
+
+Sala 28. Corredor em L esquerda. Fungos brilhantes em todas as paredes. Vagarosamente, o teto começa a descer. Talvez uma porta secreta.
+
+Sala 29. Grande câmara com pilastras e estátuas. Um cadáver de alguém recém-morto.
+
+Investigação na sala 29. 1d6: 1. Pista! Coluna 1d6: 1, linha 1d6: 4. A2 já não valia; cai A3, uma Marilith.
 
 O mistério se abre. A masmorra foi criada por um Clérigo Poderoso para definhar uma adaga.
 
-A Câmara Final. Subtabela A, 1d6: 4. A masmorra deu certo em parte. Subtabela C, 1d6: 3. O construtor foi amaldiçoado.
+A Câmara Final. Subtabela A, 1d6: 4. A masmorra deu certo em parte. Subtabela C, 1d6: 5. O efeito foi apenas temporário.
 ### semente 2
 # Solo Dragon: Entrada à sua escolha
 
@@ -964,51 +1043,51 @@ O mistério se abre. A masmorra foi criada por uma Sacerdotisa para explorar uma
 A Câmara Final. Subtabela A, 1d6: 1. A masmorra não deu nada certo. Subtabela B, 1d6: 1. O construtor morreu.
 
 ## resumos
-semente 1 0cce21cc
+semente 1 ad1f5805
 semente 2 ab2b80ca
 semente 3 4e0270d2
-semente 4 b0e6b9df
+semente 4 a0c3daa4
 semente 5 81df4288
-semente 6 6c0a3103
+semente 6 12cb448b
 semente 7 3e175976
-semente 8 f8b03379
+semente 8 0b0b3551
 semente 9 b4a2b85e
 semente 10 f7d38650
 semente 11 3eca12ad
-semente 12 730869ef
+semente 12 6c24ecaf
 semente 13 faf58e82
-semente 14 5d231c0d
+semente 14 f3101d3c
 semente 15 610b5813
 semente 16 41beff75
-semente 17 3211dab5
-semente 18 d0f713e6
+semente 17 26c6f391
+semente 18 444b5723
 semente 19 00ee2e9f
-semente 20 4a4df3a0
+semente 20 4bcf63fe
 semente 21 17c33a42
 semente 22 b11465ec
 semente 23 dcbe3e03
 semente 24 c14d3ea0
 semente 25 69c78acb
-semente 26 a7fdbbfe
+semente 26 8a6cf92a
 semente 27 bd286b60
-semente 28 8c6b2d63
+semente 28 27f889fc
 semente 29 8a1768aa
-semente 30 40f3060c
+semente 30 7985b88d
 semente 31 262aefb4
 semente 32 08720fbd
 semente 33 9d47061e
-semente 34 8ba45f89
-semente 35 841fdc99
+semente 34 b4bd1af3
+semente 35 c2ca129a
 semente 36 05d38cb9
 semente 37 127266dc
 semente 38 d0e88c45
 semente 39 f0068685
 semente 40 ec1af8a5
-semente 41 2fa75f96
-semente 42 4382eee2
+semente 41 48505e9a
+semente 42 08b6904b
 semente 43 40c1b785
 semente 44 a1ea71a5
-semente 45 6eae99a9
+semente 45 46590d53
 semente 46 793aa55b
 semente 47 b6f6f2f2
 semente 48 5a45a982

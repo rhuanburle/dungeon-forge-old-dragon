@@ -55,11 +55,13 @@ Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
 
 Vem antes do conteúdo novo, que vai usar tudo isto.
 
-- [ ] `Formula.parse()` em `utils`, com uma tabela de testes, substituindo os sete leitores: `DiceRoll.fromNotation`, `EncounterGenerationService.rollExpression`, `RoladorUrbano._totalQuantidade`, `_calculateDiceFormulas`, `TreasureResolver._dicePattern`, `RoomSizeCalculator._parseSizeFormula`, `SoloDragonService.rollDice/resolveDiceInText`.
-- [ ] `EncounterGenerationService._roll` passa por `rollDice` (hoje o dado fixo não controla as A13 dentro da Masmorra).
-- [ ] Solo Dragon recebe um `DiceRoller` em vez do próprio `Random`; `withSeed` deixa de usar duas sequências iguais.
-- [ ] `GemResolver.sortear(roller)` usado também pelo Solo (hoje repete a lógica).
-- [ ] Apagar `rollStatic`, `rollFormula`, `rollMultiple`, os métodos sem uso do `TableManager`, `getRoomTableInfo` e `getDungeonTableInfo`.
+- [x] `Formula.parse()` em `utils`, com uma tabela de testes, substituindo os sete leitores (e o oitavo, `RoladorUrbano.rolarNotacao`): `DiceRoll.fromNotation`, `EncounterGenerationService.rollExpression`, `RoladorUrbano._totalQuantidade`, `_calculateDiceFormulas`, `TreasureResolver._dicePattern`, `RoomSizeCalculator._parseSizeFormula`, `SoloDragonService.rollDice/resolveDiceInText`.
+- [x] `EncounterGenerationService._roll` passa por `rollDice` (hoje o dado fixo não controla as A13 dentro da Masmorra).
+- [x] Solo Dragon recebe um `DiceRoller` em vez do próprio `Random`; `withSeed` deixa de usar duas sequências iguais.
+- [x] `GemResolver.sortear(roller)` usado também pelo Solo (hoje repete a lógica).
+- [x] Apagar `rollStatic`, `rollFormula`, `rollMultiple`, os métodos sem uso do `TableManager`, `getRoomTableInfo` e `getDungeonTableInfo` (e o `getTableInfo` das tabelas, que só eles usavam).
+
+A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mágico: com o dado do LB1 à parte, o código novo refaz a foto antiga inteira.
 
 ## Fase 4: Ermos em pedaços (uma seção do guia por vez, M cada)
 

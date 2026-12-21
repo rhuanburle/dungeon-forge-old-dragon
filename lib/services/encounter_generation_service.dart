@@ -1,7 +1,6 @@
 // services/encounter_generation_service.dart
 
 import '../data/monstros_lb3.dart';
-import '../enums/dice_enums.dart';
 import '../enums/table_enums.dart';
 import '../models/aproximacao.dart';
 import '../models/encounter_generation.dart';
@@ -9,6 +8,7 @@ import '../tables/animals_table.dart';
 import '../tables/base_table.dart';
 import '../tables/table_manager.dart';
 import '../utils/dice_roller.dart';
+import '../utils/formula.dart';
 
 /// Gera encontros com as tabelas A13 do OD2 Guia de Campanha: Ermos
 /// (Apêndice C, pp. 86-97) e faz o teste de encontro da Tabela 3.1 (p. 38).
@@ -250,23 +250,8 @@ class EncounterGenerationService {
 
   /// Rola uma expressão de quantidade do livro: "3", "2d4", "10d4",
   /// "5+1d3", "4d6+10" ou "1d6+1x10", que é (1d6+1) × 10 (LB3 p. 185).
-  int rollExpression(String expression) {
-    final exp = expression.replaceAll(' ', '').toLowerCase();
-    final match = RegExp(
-      r'^(?:(\d+)\+)?(\d+)d(\d+)(?:\+(\d+))?(?:x(\d+))?$',
-    ).firstMatch(exp);
-    if (match != null) {
-      final base = int.parse(match[1] ?? '0');
-      final times = int.parse(match[2]!);
-      final sides = int.parse(match[3]!);
-      final plus = int.parse(match[4] ?? '0');
-      final multiplier = int.parse(match[5] ?? '1');
-      return (base + _roll(times, sides) + plus) * multiplier;
-    }
-    final fixed = int.tryParse(exp);
-    if (fixed != null) return fixed;
-    throw FormatException('Expressão de dados inválida: $expression');
-  }
+  int rollExpression(String expression) =>
+      Formula.parse(expression).rolar(_diceRoller);
 
   // ---------------------------------------------------------------------------
   // Teste de encontro aleatório (Tabela 3.1)
@@ -412,11 +397,7 @@ class EncounterGenerationService {
 
   int _roll2d6() => _roll(2, 6);
 
-  int _roll(int times, int sides) {
-    final type = DiceType.values.firstWhere(
-      (d) => d.sides == sides,
-      orElse: () => throw ArgumentError('Dado não suportado: d$sides'),
-    );
-    return _diceRoller.roll(DiceRoll(type: type, quantity: times));
-  }
+  /// Todo dado dos encontros passa por [DiceRoller.rollDice]: um dado de
+  /// teste controla também as A13 rodadas dentro da Masmorra.
+  int _roll(int times, int sides) => _diceRoller.rollDice(times, sides);
 }

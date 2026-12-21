@@ -5,6 +5,7 @@
 
 import '../../tables/urban/tabela_urbana.dart';
 import '../../utils/dice_roller.dart';
+import '../../utils/formula.dart';
 
 /// Resultado de uma consulta a uma tabela: qual tabela, o dado, o valor
 /// obtido no dado e a entrada correspondente.
@@ -61,12 +62,8 @@ class TextoResolvido {
   const TextoResolvido(this.texto, this.variacoes);
 }
 
-final RegExp _notacao = RegExp(r'^(\d*)d(\d+)$');
 final RegExp _colchete = RegExp(r'\[(\d*d\d+)\s*–\s*(.*?)\]');
 final RegExp _opcao = RegExp(r'^(\d+)(?:\s*[–-]\s*(\d+))?\.\s*(.+)$');
-final RegExp _quantidade = RegExp(
-  r'(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?(?:\s*x\s*(\d+))?',
-);
 
 /// Envoltório do [DiceRoller] do app usado por todos os geradores urbanos.
 ///
@@ -82,12 +79,11 @@ class RoladorUrbano {
 
   /// Rola uma notação simples ("1d6", "2d6", "1d100").
   int rolarNotacao(String notacao) {
-    final m = _notacao.firstMatch(notacao.trim().toLowerCase());
-    if (m == null) {
+    final f = Formula.parse(notacao);
+    if (!f.temDado) {
       throw FormatException('Notação de dado inválida: $notacao');
     }
-    final vezes = m[1]!.isEmpty ? 1 : int.parse(m[1]!);
-    return rolar(int.parse(m[2]!), vezes);
+    return f.rolar(_roller);
   }
 
   /// Joga o dado da [tabela] e devolve a entrada sorteada.
@@ -139,18 +135,8 @@ class RoladorUrbano {
   /// "2d10 x 10") e devolve cada total. O texto não é alterado.
   List<RolagemQuantidade> rolarQuantidades(String texto) {
     return [
-      for (final m in _quantidade.allMatches(texto))
-        RolagemQuantidade(m[0]!.trim(), _totalQuantidade(m)),
+      for (final (m, f) in Formula.noTexto(texto))
+        RolagemQuantidade(m[0]!.trim(), f.rolar(_roller)),
     ];
-  }
-
-  int _totalQuantidade(RegExpMatch m) {
-    var total = rolar(int.parse(m[2]!), int.parse(m[1]!));
-    if (m[3] != null) {
-      final mod = int.parse(m[4]!);
-      total += m[3] == '+' ? mod : -mod;
-    }
-    if (m[5] != null) total *= int.parse(m[5]!);
-    return total;
   }
 }

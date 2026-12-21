@@ -138,9 +138,4 @@ class RoomGenerationService {
   }
 
   int _roll() => _dice.rollDice(2, 6);
-
-  /// Obtém informações sobre a tabela de salas
-  String getRoomTableInfo() {
-    return _tableManager.roomTable.getTableInfo();
-  }
 }

@@ -19,37 +19,6 @@ void main() {
       expect(diceRoll.max, equals(20)); // 3 * 6 + 2
     });
 
-    test('should create from notation correctly', () {
-      final diceRoll = DiceRoll.fromNotation('2d6+3');
-      expect(diceRoll.type, equals(DiceType.d6));
-      expect(diceRoll.quantity, equals(2));
-      expect(diceRoll.modifier, equals(3));
-    });
-
-    test('should handle notation without quantity', () {
-      final diceRoll = DiceRoll.fromNotation('d20');
-      expect(diceRoll.type, equals(DiceType.d20));
-      expect(diceRoll.quantity, equals(1));
-      expect(diceRoll.modifier, equals(0));
-    });
-
-    test('should handle notation without modifier', () {
-      final diceRoll = DiceRoll.fromNotation('3d8');
-      expect(diceRoll.type, equals(DiceType.d8));
-      expect(diceRoll.quantity, equals(3));
-      expect(diceRoll.modifier, equals(0));
-    });
-
-    test('should throw FormatException for invalid notation', () {
-      expect(() => DiceRoll.fromNotation('invalid'), throwsFormatException);
-      expect(() => DiceRoll.fromNotation('d'), throwsFormatException);
-      expect(() => DiceRoll.fromNotation('2d'), throwsFormatException);
-    });
-
-    test('should throw ArgumentError for unsupported dice type', () {
-      expect(() => DiceRoll.fromNotation('1d7'), throwsArgumentError);
-    });
-
     test('should convert to string correctly', () {
       expect(DiceRoll(type: DiceType.d6).toString(), equals('1d6'));
       expect(
@@ -97,16 +66,6 @@ void main() {
       }
     });
 
-    test('should roll multiple times correctly', () {
-      final diceRoll = DiceRoll(type: DiceType.d6);
-      final results = roller.rollMultiple(diceRoll, 5);
-      expect(results.length, equals(5));
-      for (final result in results) {
-        expect(result, greaterThanOrEqualTo(1));
-        expect(result, lessThanOrEqualTo(6));
-      }
-    });
-
     test('should work with seed for reproducible results', () {
       final seededRoller1 = DiceRoller.withSeed(42);
       final seededRoller2 = DiceRoller.withSeed(42);
@@ -117,33 +76,16 @@ void main() {
     });
   });
 
-  group('DiceRoller static methods (compatibility)', () {
-    test('should roll static method correctly', () {
+  group('DiceRoller.rollDice', () {
+    test('soma os dados e fica no intervalo', () {
+      final roller = DiceRoller.withSeed(5);
       for (int i = 0; i < 100; i++) {
-        final result = DiceRoller.rollStatic(2, 6);
-        expect(result, greaterThanOrEqualTo(2));
-        expect(result, lessThanOrEqualTo(12));
+        expect(roller.rollDice(2, 6), inInclusiveRange(2, 12));
       }
     });
 
-    test('should handle rollFormula correctly', () {
-      for (int i = 0; i < 50; i++) {
-        final result = DiceRoller.rollFormula('3d6+4');
-        expect(result, greaterThanOrEqualTo(7)); // 3 + 4
-        expect(result, lessThanOrEqualTo(22)); // 18 + 4
-      }
-    });
-
-    test('should handle simple formulas', () {
-      for (int i = 0; i < 50; i++) {
-        final result = DiceRoller.rollFormula('2d6');
-        expect(result, greaterThanOrEqualTo(2));
-        expect(result, lessThanOrEqualTo(12));
-      }
-    });
-
-    test('should throw for unsupported dice in static method', () {
-      expect(() => DiceRoller.rollStatic(1, 7), throwsArgumentError);
+    test('dado que não existe é erro', () {
+      expect(() => DiceRoller().rollDice(1, 7), throwsArgumentError);
     });
   });
 }

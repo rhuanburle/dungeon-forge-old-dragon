@@ -1,6 +1,7 @@
 // services/room_size_calculator.dart
 
 import '../utils/dice_roller.dart';
+import '../utils/formula.dart';
 
 /// Serviço responsável por calcular o número de salas baseado nas fórmulas da tabela
 ///
@@ -67,15 +68,10 @@ class RoomSizeCalculator {
 
   /// Rola a fórmula da Coluna 9 (ex.: "2d6 + 4 salas" → 2d6+4).
   int _parseSizeFormula(String formula) {
-    final match = RegExp(
-      r'(\d+)d(\d+)\s*\+\s*(\d+)',
-    ).firstMatch(formula.toLowerCase());
-    if (match == null) {
+    final achada = Formula.noTexto(formula).firstOrNull;
+    if (achada == null) {
       throw ArgumentError('Fórmula de salas não reconhecida: $formula');
     }
-    final diceCount = int.parse(match.group(1)!);
-    final diceSides = int.parse(match.group(2)!);
-    final bonus = int.parse(match.group(3)!);
-    return _dice.rollDice(diceCount, diceSides) + bonus;
+    return achada.$2.rolar(_dice);
   }
 }

@@ -22,13 +22,20 @@ class GemResolver {
     final roller = dice ?? DiceRoller();
     final groups = <String, _GemGroup>{};
     for (int i = 0; i < count; i++) {
-      final gem = gemFor(roller.rollDice(2, 6));
-      final uncut = roller.rollDice(1, 6) <= 2;
-      final damaged = roller.rollDice(1, 6) == 1;
+      final (:gem, :uncut, :damaged) = sortear(roller);
       final key = describe(gem, uncut: uncut, damaged: damaged);
       groups.putIfAbsent(key, () => _GemGroup(gem, uncut, damaged)).count++;
     }
     return groups.values.map((g) => g.text).join(', ');
+  }
+
+  /// Uma gema: 2d6 na Tabela 9.8, 1d6 para bruta (1-2) e 1d6 para
+  /// danificada (1), nessa ordem.
+  static ({GemData gem, bool uncut, bool damaged}) sortear(DiceRoller roller) {
+    final gem = gemFor(roller.rollDice(2, 6));
+    final uncut = roller.rollDice(1, 6) <= 2;
+    final damaged = roller.rollDice(1, 6) == 1;
+    return (gem: gem, uncut: uncut, damaged: damaged);
   }
 
   /// "1 Gema" ou "3 Gemas".

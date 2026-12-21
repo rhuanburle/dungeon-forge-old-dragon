@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/services/exploration/achados.dart';
+import 'package:dungeon_forge/services/exploration/jornada_ermos.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_page.dart';
 import 'package:dungeon_forge/presentation/features/ermos/widgets/ficha_achado.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
@@ -175,6 +176,58 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final tamanho in const [Size(1400, 1000), Size(420, 900)]) {
+    testWidgets('o período liga as chaves de luz (Tabela 2.4) em $tamanho', (
+      tester,
+    ) async {
+      await _abrir(tester, tamanho);
+      Future<void> escolher(String rotulo, String opcao) async {
+        final campo = find.widgetWithText(
+          DropdownButtonFormField<PeriodoDaViagem>,
+          rotulo,
+        );
+        await tester.ensureVisible(campo);
+        await tester.tap(campo);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(opcao).last);
+        await tester.pumpAndSettle();
+      }
+
+      bool chave(String rotulo) => tester
+          .widget<Switch>(
+            find.descendant(
+              // A Row mais perto do rótulo é a da chave.
+              of: find
+                  .ancestor(of: find.text(rotulo), matching: find.byType(Row))
+                  .first,
+              matching: find.byType(Switch),
+            ),
+          )
+          .value;
+
+      // Temperado na primavera: a madrugada é escura.
+      expect(find.textContaining('Tabela 2.4: há luz natural'), findsOne);
+      await escolher('Período do dia', 'Madrugada');
+      expect(chave('Viajando à noite'), isTrue);
+      expect(chave('Sem luz natural'), isFalse);
+      expect(find.textContaining('Tabela 2.4: sem luz natural'), findsOne);
+      final forragear = find.text('Forragear (1)');
+      await tester.ensureVisible(forragear);
+      await tester.tap(forragear);
+      await tester.pump();
+      expect(find.textContaining('não dá para forragear'), findsOneWidget);
+
+      // Acampar recomeça de manhã, com luz.
+      final acampar = find.text('Acampar e começar outro dia');
+      await tester.ensureVisible(acampar);
+      await tester.tap(acampar);
+      await tester.pumpAndSettle();
+      expect(chave('Viajando à noite'), isFalse);
+      expect(find.text('Manhã'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('segue o rio ou a estrada pela coluna Continuação', (
     tester,

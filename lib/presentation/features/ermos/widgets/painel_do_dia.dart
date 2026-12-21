@@ -58,7 +58,12 @@ class PainelDoDia extends StatelessWidget {
             valor: dia.estacao,
             opcoes: Estacao.values,
             nome: (e) => e.descricao,
-            aoMudar: (e) => _mudar(() => dia.estacao = e),
+            // A estação muda a luz natural (Tabela 2.4, p.25).
+            aoMudar: (e) => _mudar(
+              () => dia
+                ..estacao = e
+                ..aplicarLuzNatural(),
+            ),
           ),
           _chave(
             'Variação de temperatura',

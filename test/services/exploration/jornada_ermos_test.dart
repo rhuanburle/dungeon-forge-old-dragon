@@ -141,6 +141,76 @@ void main() {
     });
   });
 
+  group('Luz natural (Tabela 2.4, p.25)', () {
+    const m = PeriodoDaViagem.manha;
+    const t = PeriodoDaViagem.tarde;
+    const n = PeriodoDaViagem.noite;
+    const md = PeriodoDaViagem.madrugada;
+    Set<PeriodoDaViagem> comLuz(ClimaHex c, Estacao e) => {
+      for (final p in PeriodoDaViagem.values)
+        if (JornadaErmos.luzNatural(c, e, p)) p,
+    };
+
+    test('polar: só o verão tem luz o dia todo, o inverno nunca', () {
+      expect(comLuz(ClimaHex.polar, Estacao.primavera), {t, n});
+      expect(comLuz(ClimaHex.polar, Estacao.verao), {m, t, n, md});
+      expect(comLuz(ClimaHex.polar, Estacao.outono), {t});
+      expect(comLuz(ClimaHex.polar, Estacao.inverno), isEmpty);
+    });
+
+    test('temperado: a madrugada é sempre escura', () {
+      expect(comLuz(ClimaHex.temperado, Estacao.primavera), {m, t});
+      expect(comLuz(ClimaHex.temperado, Estacao.verao), {m, t, n});
+      expect(comLuz(ClimaHex.temperado, Estacao.outono), {m, t});
+      expect(comLuz(ClimaHex.temperado, Estacao.inverno), {t});
+    });
+
+    test('tropical: manhã e tarde em qualquer estação', () {
+      for (final e in Estacao.values) {
+        expect(comLuz(ClimaHex.tropical, e), {m, t});
+      }
+    });
+
+    test('a tabela liga as chaves da navegação (Tabela 2.3, p.24)', () {
+      final d = DiaDeViagem()
+        ..clima = ClimaHex.polar
+        ..estacao = Estacao.inverno
+        ..periodo = m
+        ..aplicarLuzNatural();
+      // De dia sem luz: -2; à noite sem luz: -4, sem somar os dois.
+      expect((d.semLuz, d.noite), (true, false));
+      d
+        ..periodo = n
+        ..aplicarLuzNatural();
+      expect((d.semLuz, d.noite), (false, true));
+      // Sol da meia-noite: viajar de noite no verão polar não perde nada.
+      d
+        ..estacao = Estacao.verao
+        ..aplicarLuzNatural();
+      expect((d.semLuz, d.noite), (false, false));
+      expect(d.luzNatural, isTrue);
+    });
+
+    test('o dia novo começa de manhã, com a luz da manhã', () {
+      final d = DiaDeViagem()
+        ..clima = ClimaHex.temperado
+        ..estacao = Estacao.inverno
+        ..periodo = n
+        ..aplicarLuzNatural();
+      expect(d.noite, isTrue);
+      d.novoDia();
+      expect(d.periodo, m);
+      expect((d.semLuz, d.noite), (true, false));
+    });
+
+    test('o período volta do JSON; sessão antiga abre de manhã', () {
+      final d = DiaDeViagem()..periodo = md;
+      expect(DiaDeViagem.fromJson(d.toJson()).periodo, md);
+      final antigo = DiaDeViagem().toJson()..remove('periodo');
+      expect(DiaDeViagem.fromJson(antigo).periodo, m);
+    });
+  });
+
   group('Navegação (Tabela 2.3, p.24)', () {
     test('redutores do terreno e das condições', () {
       expect(JornadaErmos.redutor(HexTerrain.plain), 1);

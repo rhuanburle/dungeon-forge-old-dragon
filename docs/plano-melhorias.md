@@ -143,7 +143,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [ ] Reinos, assentamentos e distritos comerciais (LB2 Tabelas 9.17–9.19, p.143–145). P–M
 - [ ] Ventos e viagem por água (LB2 Tabelas 6.13 e 5.11). M
 - [ ] Animais em viagem (Ermos Tabela 2.6, p.29–31). P
-- [ ] Luz natural e horizonte (Ermos Tabela 2.4, p.25). P
+- [x] Luz natural e horizonte (Ermos Tabela 2.4, p.25). P *No painel da jornada, um seletor de período (manhã, tarde, noite, madrugada) liga as chaves "Sem luz natural" e "Viajando à noite" pela tabela, com o clima e a estação; o Mestre ainda pode mexer nelas. De dia sem luz vale -2, de noite sem luz -4, sem somar (a p.24 dá -6 na floresta à noite); com o sol da meia-noite polar a noite não pesa. Acampar recomeça de manhã. Uma linha diz o alcance do horizonte. Ver o Inexplorado (espiar o Hex vizinho) não ganhou controle próprio.*
 - [ ] Doenças e venenos (LB2 p.99). P
 - [ ] Contratar ajudantes e lealdade diária (LB1 p.77–78). P
 

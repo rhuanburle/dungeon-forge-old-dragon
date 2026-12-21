@@ -18,6 +18,19 @@ enum CaminhoHex {
   final int reducao;
 }
 
+/// Períodos do dia da Tabela 2.4 (p.25).
+enum PeriodoDaViagem {
+  manha('Manhã'),
+  tarde('Tarde'),
+  noite('Noite'),
+  madrugada('Madrugada');
+
+  const PeriodoDaViagem(this.descricao);
+  final String descricao;
+
+  bool get noturno => this == noite || this == madrugada;
+}
+
 /// Teste de navegação livre (Tabela 2.3, p.24): 2d6 menos os redutores.
 /// 2 ou mais segue na direção desejada; 1 ou menos o grupo se perde e o
 /// total diz para que lado desviou (diagrama de navegação, p.24).
@@ -401,6 +414,37 @@ class JornadaErmos {
       (semLuz ? 2 : 0) +
       (noite ? 4 : 0);
 
+  static const _manhaETarde = {PeriodoDaViagem.manha, PeriodoDaViagem.tarde};
+
+  /// Períodos com luz natural por clima e estação (Tabela 2.4, p.25).
+  static const Map<ClimaHex, Map<Estacao, Set<PeriodoDaViagem>>> tabela24 = {
+    ClimaHex.polar: {
+      Estacao.primavera: {PeriodoDaViagem.tarde, PeriodoDaViagem.noite},
+      Estacao.verao: {...PeriodoDaViagem.values},
+      Estacao.outono: {PeriodoDaViagem.tarde},
+      Estacao.inverno: {},
+    },
+    ClimaHex.temperado: {
+      Estacao.primavera: _manhaETarde,
+      Estacao.verao: {
+        PeriodoDaViagem.manha,
+        PeriodoDaViagem.tarde,
+        PeriodoDaViagem.noite,
+      },
+      Estacao.outono: _manhaETarde,
+      Estacao.inverno: {PeriodoDaViagem.tarde},
+    },
+    ClimaHex.tropical: {
+      Estacao.primavera: _manhaETarde,
+      Estacao.verao: _manhaETarde,
+      Estacao.outono: _manhaETarde,
+      Estacao.inverno: _manhaETarde,
+    },
+  };
+
+  static bool luzNatural(ClimaHex c, Estacao e, PeriodoDaViagem p) =>
+      tabela24[c]![e]!.contains(p);
+
   /// Terreno de encontro do Hex, para o teste da Tabela 3.1.
   static TerrainType terrenoDeEncontro(HexTerrain t) => switch (t) {
     HexTerrain.ocean => TerrainType.oceans,
@@ -498,6 +542,9 @@ class DiaDeViagem {
   bool semLuz = false;
   bool noite = false;
 
+  /// Período de agora; com o clima e a estação, diz se há luz (p.25).
+  PeriodoDaViagem periodo = PeriodoDaViagem.manha;
+
   /// Pontos do dia: o menor movimento do grupo (p.19).
   int pontosDoDia = 9;
   double gastos = 0;
@@ -548,6 +595,18 @@ class DiaDeViagem {
 
   /// O que aconteceu hoje: a noite, o tempo, as provisões.
   List<String> registro = [];
+
+  bool get luzNatural => JornadaErmos.luzNatural(clima, estacao, periodo);
+
+  /// Liga as chaves da navegação pela Tabela 2.4: de dia sem luz é "sem luz
+  /// natural" (-2), de noite sem luz é "viajando à noite" (-4), sem somar
+  /// os dois (o exemplo da p.24 dá -6 na floresta à noite). Com luz, como
+  /// no verão polar, a noite não pesa. O Mestre ainda pode mexer nas chaves.
+  void aplicarLuzNatural() {
+    final escuro = !luzNatural;
+    semLuz = escuro && !periodo.noturno;
+    noite = escuro && periodo.noturno;
+  }
 
   /// Tempestade, nevasca ou furacão tiram 4 da navegação, como o nevoeiro.
   bool get tempestuoso => tempo?.tempo.fechaANavegacao ?? false;
@@ -644,6 +703,8 @@ class DiaDeViagem {
     gastosEmMarcha = 0;
     gastosNoDescanso = null;
     marchaNoDescanso = 0;
+    periodo = PeriodoDaViagem.manha;
+    aplicarLuzNatural();
   }
 
   Map<String, dynamic> toJson() => {
@@ -655,6 +716,7 @@ class DiaDeViagem {
     'nevoeiro': nevoeiro,
     'semLuz': semLuz,
     'noite': noite,
+    'periodo': periodo.name,
     'pontosDoDia': pontosDoDia,
     'gastos': gastos,
     'gastosEmMarcha': gastosEmMarcha,
@@ -683,6 +745,9 @@ class DiaDeViagem {
     ..nevoeiro = j['nevoeiro'] as bool
     ..semLuz = j['semLuz'] as bool
     ..noite = j['noite'] as bool
+    ..periodo = PeriodoDaViagem.values.byName(
+      j['periodo'] as String? ?? 'manha',
+    )
     ..pontosDoDia = j['pontosDoDia'] as int
     ..gastos = (j['gastos'] as num).toDouble()
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()

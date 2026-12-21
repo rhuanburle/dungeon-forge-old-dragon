@@ -56,7 +56,11 @@ class PainelJornada extends StatelessWidget {
                   valor: dia.clima,
                   opcoes: ClimaHex.values,
                   nome: (c) => c.descricao,
-                  aoMudar: (c) => _mudar(() => dia.clima = c),
+                  aoMudar: (c) => _mudar(
+                    () => dia
+                      ..clima = c
+                      ..aplicarLuzNatural(),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -135,7 +139,28 @@ class PainelJornada extends StatelessWidget {
               ),
           ],
           // Fora do bloco da navegação: sem luz também não se forrageia
-          // nem se caça (p.32-33), com ou sem guia.
+          // nem se caça (p.32-33), com ou sem guia. O período liga as duas
+          // chaves pela Tabela 2.4; o Mestre ainda pode mudá-las.
+          const SizedBox(height: 8),
+          Seletor<PeriodoDaViagem>(
+            rotulo: 'Período do dia',
+            valor: dia.periodo,
+            opcoes: PeriodoDaViagem.values,
+            nome: (p) => p.descricao,
+            aoMudar: (p) => _mudar(
+              () => dia
+                ..periodo = p
+                ..aplicarLuzNatural(),
+            ),
+          ),
+          Text(
+            dia.luzNatural
+                ? 'Tabela 2.4: há luz natural. Quem observa o horizonte vê '
+                      'todo o Hex onde está, até um subhex.'
+                : 'Tabela 2.4: sem luz natural. A vista vai só até o limite '
+                      'de visão de cada um.',
+            style: tema.textTheme.bodySmall,
+          ),
           _chave(
             'Sem luz natural',
             dia.semLuz,

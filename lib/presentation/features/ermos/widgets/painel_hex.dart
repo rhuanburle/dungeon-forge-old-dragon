@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../enums/exploration_enums.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../shared/widgets/parchment.dart';
-import '../ermos_achados.dart';
+import '../../../../services/exploration/achados.dart';
 
 /// O Hex que o grupo explora: terreno, área e rio.
 class PainelHex extends StatelessWidget {

@@ -4,7 +4,7 @@ import 'package:dungeon_forge/constants/image_path.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/models/receita_mapa.dart';
 import 'package:dungeon_forge/presentation/features/ermos/covil_page.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/presentation/features/salvos/salvos_page.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 import 'package:flutter/material.dart';

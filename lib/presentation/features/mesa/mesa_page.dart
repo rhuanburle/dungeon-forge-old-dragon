@@ -91,12 +91,21 @@ class _MesaPageState extends State<MesaPage> {
     _pilhagens = [];
   });
 
+  bool get _algoNaMesa =>
+      _npcs != null ||
+      _critico != null ||
+      _evento != null ||
+      _panoDeFundo != null ||
+      _ajudantes.isNotEmpty ||
+      _inimigos.isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     return Pagina(
       capa: CapaPagina(
         imagem: Ilustracoes.dados,
         titulo: 'Mesa',
+        recolhida: _algoNaMesa,
         abertura:
             'O que se consulta no meio da sessão: quem é aquele NPC, o que '
             'o crítico fez, se o grupo escapa da perseguição e quanto XP a '

@@ -117,13 +117,13 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [x] Cabeçalhos `nosniff` e `Referrer-Policy` no `firebase.json`.
 
 **6b: celular e acessibilidade (M)**
-- [ ] Navegação embaixo no celular, marca escondida abaixo de 600 px, capa recolhida depois da primeira geração.
-- [ ] Painel do mapa: instruções num bloco recolhível, os 5 botões num menu "Baixar", salas maiores para tocar.
-- [ ] "Baixar PDF" com `Printing.sharePdf` (Safari iOS e PWA); `navigator.share` quando houver.
-- [ ] `Semantics(selected:, button:)` na navegação; alvo de toque de 48 px.
-- [ ] Apagar `action_button.dart`, `responsive_layout.dart` e `custom_text_field.dart`.
-- [ ] Separar os cartões de `dungeon_page.dart` e `ermos_achados.dart` em widgets próprios.
-- [ ] A Roboto de reserva ainda vem do `fonts.gstatic.com` (o motor do Flutter a pede ao abrir); sem rede o app abre igual. Servir do próprio site com `fontFallbackBaseUrl`, ou dizer ao motor que a Alegreya basta.
+- [x] Navegação embaixo no celular, marca escondida abaixo de 600 px, capa recolhida depois da primeira geração. *As sete seções na barra, com ícone e nome curto ("Solo"); a barra some com o teclado aberto. Entre 600 e 1000 px a marca fica no topo e a barra embaixo. A capa recolhe só abaixo de 760 px.*
+- [x] Painel do mapa: instruções num bloco recolhível, os 5 botões num menu "Baixar", salas maiores para tocar. *"Outro traçado" ficou fora do menu. O toque até 24 px fora da parede vale pela sala mais perto (menos com zoom).*
+- [x] "Baixar PDF" com `Printing.sharePdf` (Safari iOS e PWA); `navigator.share` quando houver. *Botão "PDF". Na web o `sharePdf` só cria um link de download, então o app usa `navigator.share` com o arquivo em telas de toque e baixa no computador. Se o navegador recusar por falta de toque (o PDF demora), o aviso traz "Compartilhar" para tocar de novo.*
+- [x] `Semantics(selected:, button:)` na navegação; alvo de toque de 48 px. *Barra e trilho; itens da barra com 58 px de altura.*
+- [x] Apagar `action_button.dart`, `responsive_layout.dart` e `custom_text_field.dart`.
+- [x] Separar os cartões de `dungeon_page.dart` e `ermos_achados.dart` em widgets próprios. *O cartão da sala foi para `dungeon/cartao_sala.dart`. `ermos_achados.dart` não tinha widgets: é o gerador das descobertas e foi para `services/exploration/achados.dart`.*
+- [x] A Roboto de reserva ainda vem do `fonts.gstatic.com` (o motor do Flutter a pede ao abrir); sem rede o app abre igual. Servir do próprio site com `fontFallbackBaseUrl`, ou dizer ao motor que a Alegreya basta. *A Alegreya também se chama "Roboto" no pubspec. Só letras fora das fontes do app (grego, cirílico) ainda buscam a Noto no Google.*
 
 ## Fase 7: subsistemas e nicho (um de cada vez, quando der vontade)
 
@@ -150,6 +150,6 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 ## Decisões em aberto
 
 - ~~Onde ficam as tabelas rápidas da 5c~~: seção nova "Mesa" (decidido em 21/12/2026).
-- Navegação embaixo no celular (6b) muda o visual de todas as seções.
+- ~~Navegação embaixo no celular (6b)~~: feita, com as sete seções à vista (decidido em 21/12/2026).
 - ~~Língua dos arquivos novos e dos renomeados na Fase 4~~: português (decidido em 21/12/2026).
 - Mapas salvos antes de uma mudança no gerador: guardar a versão do gerador ou aceitar que o traçado mude.

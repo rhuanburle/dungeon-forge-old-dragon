@@ -51,3 +51,9 @@ flutter:
           weight: 500
         - asset: assets/fonts/AlegreyaSC-Bold.ttf
           weight: 700
+    # Na web, o motor do Flutter baixa a Roboto do Google se nenhuma fonte
+    # do app tiver esse nome. O tema já usa a Alegreya em tudo; com ela
+    # também como "Roboto", o site não pede fonte a ninguém de fora.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Alegreya-Regular.ttf

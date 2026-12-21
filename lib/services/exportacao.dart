@@ -7,6 +7,7 @@ import '../utils/aviso_ao_usuario.dart';
 import '../presentation/shared/mapa/mapa_pintor.dart';
 import 'mapa/mapa_masmorra.dart';
 import 'download/baixar.dart';
+import 'download/compartilhar.dart';
 // O PDF (pacotes pdf e printing) só desce na primeira impressão.
 import 'exportacao_pdf.dart' deferred as pdf;
 
@@ -58,17 +59,47 @@ class Exportacao {
     }
   }
 
-  static Future<void> imprimir(Documento doc) async {
+  /// Carrega a parte do PDF; se não vier, avisa com [oQue] no começo.
+  static Future<void> _carregar(String oQue) async {
     try {
       await carregarPdf();
     } catch (erro) {
       debugPrint('A parte do PDF não carregou: $erro');
-      throw const AvisoAoUsuario(
-        'A impressão não carregou: talvez o site tenha mudado ou esteja sem '
+      throw AvisoAoUsuario(
+        '$oQue não carregou: talvez o site tenha mudado ou esteja sem '
         'internet. Salve o que quiser guardar, recarregue a página e tente '
         'de novo.',
       );
     }
+  }
+
+  static Future<void> imprimir(Documento doc) async {
+    await _carregar('A impressão');
     await pdf.ExportacaoPdf.imprimir(doc);
+  }
+
+  /// Entrega o arquivo ao jogador; trocável nos testes.
+  @visibleForTesting
+  static Future<Entrega> Function(
+    String nome,
+    Uint8List bytes,
+    String tipo, {
+    bool depoisDoToque,
+  })
+  entregarPdf = compartilharOuBaixar;
+
+  /// Gera o PDF e o entrega: no celular pela folha de compartilhar, no
+  /// computador como download. Devolve nulo quando acabou; se o navegador
+  /// pedir outro toque, devolve a função que tenta de novo com o mesmo
+  /// arquivo, para chamar direto do toque seguinte; se o navegador recusar
+  /// outra vez, o arquivo desce como download.
+  static Future<Future<void> Function()?> baixarPdf(Documento doc) async {
+    await _carregar('O PDF');
+    final nome = nomeArquivo(doc.titulo, 'pdf');
+    final bytes = await pdf.ExportacaoPdf.paraBaixar(doc);
+    const tipo = 'application/pdf';
+    final entrega = await entregarPdf(nome, bytes, tipo);
+    if (entrega != Entrega.pedeOutroToque) return null;
+    return () => entregarPdf(nome, bytes, tipo, depoisDoToque: true);
   }
 }

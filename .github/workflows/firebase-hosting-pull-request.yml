@@ -32,6 +32,9 @@ jobs:
       - name: Test
         run: flutter test
 
+      - name: Testes que só rodam no navegador
+        run: flutter test --platform chrome test/web
+
       - name: Build Flutter Web
         run: flutter build web --release --no-web-resources-cdn
 

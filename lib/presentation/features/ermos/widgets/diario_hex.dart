@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../shared/widgets/parchment.dart';
-import '../ermos_achados.dart';
+import '../../../../services/exploration/achados.dart';
 import 'ficha_achado.dart';
 
 /// Os Hex explorados nesta sessão, do mais recente ao mais antigo.

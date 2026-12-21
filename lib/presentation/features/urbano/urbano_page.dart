@@ -87,6 +87,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
     return Pagina(
       capa: CapaPagina(
         imagem: Ilustracoes.capaUrbano,
+        recolhida: _resultados.isNotEmpty,
         titulo: 'Cidades',
         abertura:
             'Quando o grupo chega à cidade, ninguém fica parado: role quem '

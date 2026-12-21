@@ -165,6 +165,7 @@ class _EncountersPageState extends State<EncountersPage> {
     return Pagina(
       capa: CapaPagina(
         imagem: Ilustracoes.capaEncontros,
+        recolhida: _atual != null,
         titulo: 'Encontros',
         abertura:
             'Quem cruza o caminho do grupo: o terreno escolhe a tabela e o '

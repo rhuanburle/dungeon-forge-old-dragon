@@ -1,5 +1,5 @@
 import 'package:dungeon_forge/models/receita_mapa.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/services/mapa/mapa_masmorra.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';

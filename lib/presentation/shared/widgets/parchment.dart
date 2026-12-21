@@ -219,17 +219,34 @@ class CapaPagina extends StatelessWidget {
   final String abertura;
   final List<Widget> acoes;
 
+  /// No celular, depois da primeira geração, ficam só o título e as ações:
+  /// a ilustração e a abertura empurravam o resultado para fora da tela.
+  final bool recolhida;
+
   const CapaPagina({
     super.key,
     required this.imagem,
     required this.titulo,
     required this.abertura,
     this.acoes = const [],
+    this.recolhida = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final estreito = MediaQuery.sizeOf(context).width < 760;
+    if (estreito && recolhida) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(titulo, style: AppTheme.display(26)),
+          if (acoes.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 10, runSpacing: 10, children: acoes),
+          ],
+        ],
+      );
+    }
     final texto = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

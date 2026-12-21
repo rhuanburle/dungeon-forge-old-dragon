@@ -1,5 +1,5 @@
 import '../../../models/documento.dart';
-import 'ermos_achados.dart';
+import '../../../services/exploration/achados.dart';
 
 /// Linha do diário de um Hex, por exemplo
 /// "Hex 3, Floresta: Teste de Explorar 1d6: 1, Tabela 4.3 1d6: 2, Covis: Tocas".

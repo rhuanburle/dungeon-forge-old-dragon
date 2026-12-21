@@ -1,8 +1,10 @@
 import 'package:dungeon_forge/models/documento.dart';
 import 'package:dungeon_forge/models/receita_mapa.dart';
+import 'package:dungeon_forge/services/download/compartilhar.dart';
 import 'package:dungeon_forge/services/exportacao.dart';
 import 'package:dungeon_forge/services/exportacao_pdf.dart';
 import 'package:dungeon_forge/utils/aviso_ao_usuario.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 
@@ -43,6 +45,68 @@ void main() {
       };
       await Exportacao.preparar();
       expect(chamadas, 1);
+    });
+  });
+
+  group('baixar o PDF', () {
+    late List<(String, Uint8List, String, bool)> entregues;
+    late List<Entrega> respostas;
+
+    setUp(() {
+      entregues = [];
+      respostas = [];
+      Exportacao.entregarPdf =
+          (nome, bytes, tipo, {depoisDoToque = false}) async {
+            entregues.add((nome, bytes, tipo, depoisDoToque));
+            return respostas.isEmpty ? Entrega.baixado : respostas.removeAt(0);
+          };
+    });
+    tearDown(() {
+      Exportacao.entregarPdf = compartilharOuBaixar;
+      Exportacao.carregarPdf = Exportacao.carregarPdfPadrao;
+    });
+
+    test('entrega um PDF com o nome do documento', () async {
+      final repetir = await Exportacao.baixarPdf(doc);
+      expect(repetir, isNull);
+      final (nome, bytes, tipo, depoisDoToque) = entregues.single;
+      expect(depoisDoToque, isFalse);
+      expect(nome, 'cripta-do-rei-avido.pdf');
+      expect(tipo, 'application/pdf');
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    });
+
+    test(
+      'se o navegador pede outro toque, repete com o mesmo arquivo',
+      () async {
+        respostas = [Entrega.pedeOutroToque, Entrega.compartilhado];
+        final repetir = await Exportacao.baixarPdf(doc);
+        expect(repetir, isNotNull);
+        await repetir!();
+        expect(entregues, hasLength(2));
+        expect(identical(entregues[0].$2, entregues[1].$2), isTrue);
+        // Na segunda vez, se o navegador recusar de novo, vira download.
+        expect(entregues[1].$4, isTrue);
+      },
+    );
+
+    test('cancelar a folha de compartilhar não pede nada', () async {
+      respostas = [Entrega.cancelado];
+      expect(await Exportacao.baixarPdf(doc), isNull);
+    });
+
+    test('se a parte do PDF não carrega, o aviso pede para recarregar', () {
+      Exportacao.carregarPdf = () => Future.error(Exception('hash diferente'));
+      expect(
+        Exportacao.baixarPdf(doc),
+        throwsA(
+          isA<AvisoAoUsuario>().having(
+            (a) => a.mensagem,
+            'mensagem',
+            allOf(contains('O PDF não carregou'), contains('recarregue')),
+          ),
+        ),
+      );
     });
   });
 

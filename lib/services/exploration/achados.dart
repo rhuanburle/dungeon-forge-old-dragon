@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import '../../../constants/image_path.dart';
-import '../../../data/monstros_lb3.dart';
-import '../../../enums/exploration_enums.dart';
-import '../../../models/documento.dart';
-import '../../../models/exploration.dart';
-import '../../../models/receita_mapa.dart';
-import '../../../services/exploration_service.dart';
+import '../../constants/image_path.dart';
+import '../../data/monstros_lb3.dart';
+import '../../enums/exploration_enums.dart';
+import '../../models/documento.dart';
+import '../../models/exploration.dart';
+import '../../models/receita_mapa.dart';
+import '../exploration_service.dart';
 
 /// Vinheta de cada terreno do Hex.
 String vinhetaDoHex(HexTerrain t) => Ilustracoes.terreno(switch (t) {

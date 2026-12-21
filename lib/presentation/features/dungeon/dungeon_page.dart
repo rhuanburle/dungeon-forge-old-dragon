@@ -16,7 +16,6 @@ import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/relogio_turnos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/app_theme.dart';
 import '../../../utils/treasure_resolver.dart';
 import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/acoes_documento.dart';
@@ -25,6 +24,7 @@ import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../../shared/widgets/relogio.dart';
+import 'cartao_sala.dart';
 import 'dungeon_documento.dart';
 
 class DungeonPage extends StatefulWidget {
@@ -52,6 +52,10 @@ class _DungeonPageState extends State<DungeonPage> {
   int _salaAtual = 1;
   final Set<int> _visitadas = {1};
 
+  /// A capa recolhe no celular depois que o Mestre gera ou volta a uma
+  /// masmorra; a primeira, feita ao abrir, ainda mostra a abertura.
+  bool _capaRecolhida = false;
+
   final _sorteio = math.Random();
   late ReceitaMapa _receita;
 
@@ -73,7 +77,8 @@ class _DungeonPageState extends State<DungeonPage> {
   void initState() {
     super.initState();
     final guardada = SessaoService.instance.ler(_chaveSessao);
-    if (guardada == null || !_restaurar(guardada)) {
+    _capaRecolhida = guardada != null && _restaurar(guardada);
+    if (!_capaRecolhida) {
       // A masmorra nova grava por cima; a que não abriu fica guardada.
       if (guardada != null) {
         SessaoService.instance.guardarAnterior(_chaveSessao);
@@ -236,7 +241,7 @@ class _DungeonPageState extends State<DungeonPage> {
     _relogio = RelogioTurnos();
     _registroTurnos.clear();
     _desfazer.limpar();
-    if (notificar) setState(() {});
+    if (notificar) setState(() => _capaRecolhida = true);
   }
 
   void _anotarTurno(String texto) {
@@ -432,6 +437,7 @@ class _DungeonPageState extends State<DungeonPage> {
       ),
       capa: CapaPagina(
         imagem: Ilustracoes.capaMasmorras,
+        recolhida: _capaRecolhida,
         titulo: 'Masmorras',
         abertura:
             'Uma masmorra inteira em um clique: quem a construiu, quem mora '
@@ -727,7 +733,7 @@ class _DungeonPageState extends State<DungeonPage> {
           larguraMinima: 330,
           children: [
             for (final sala in _dungeon.rooms)
-              _CartaoSala(
+              CartaoSala(
                 sala: sala,
                 tipo: _edicoes.tipoSala(sala),
                 campos: _edicoes.sala(sala),
@@ -766,166 +772,6 @@ class _Formulas extends StatelessWidget {
         LinhaFicha('Objetos de valor', nivel.valuableObjectsFormula),
         LinhaFicha('Itens mágicos', nivel.magicItemsFormula),
       ],
-    );
-  }
-}
-
-class _CartaoSala extends StatelessWidget {
-  final Room sala;
-  final String tipo;
-  final List<CampoSala> campos;
-  final bool editada;
-  final VoidCallback aoEditar;
-
-  /// Formulário de edição aberto no lugar das linhas.
-  final Widget? formulario;
-  final bool entrada;
-
-  /// Na sala principal, o Líder que o grupo pode achar ali (LB1 p.144).
-  final String? lider;
-  final bool atual;
-  final bool visitada;
-  final VoidCallback aoMarcar;
-
-  const _CartaoSala({
-    required this.sala,
-    required this.tipo,
-    required this.campos,
-    required this.editada,
-    required this.aoEditar,
-    this.formulario,
-    required this.entrada,
-    this.lider,
-    required this.atual,
-    required this.visitada,
-    required this.aoMarcar,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final papel = entrada
-        ? 'Entrada'
-        : lider != null
-        ? 'sala principal'
-        : null;
-
-    return Painel(
-      destaque: atual,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      papel == null
-                          ? 'Sala ${sala.index}'
-                          : 'Sala ${sala.index}, $papel',
-                      style: AppTheme.display(
-                        19,
-                        color: atual ? AppColors.primary : null,
-                      ),
-                    ),
-                    Text(tipo, style: tema.textTheme.titleSmall),
-                    if (lider case final l? when l.isNotEmpty)
-                      Text(
-                        'O grupo pode achar aqui o Líder: $l.',
-                        style: tema.textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-              Ilustracao(vinhetaDaSala(sala), width: 64, height: 64),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (formulario != null) ...[
-            formulario!,
-            const SizedBox(height: 8),
-          ] else
-            for (final c in campos)
-              if (c.nota != null)
-                _LinhaArmadilha(c)
-              else
-                LinhaFicha(c.rotulo, c.valor),
-          Row(
-            children: [
-              if (visitada && !atual || editada)
-                Flexible(
-                  child: Text(
-                    switch ((visitada && !atual, editada)) {
-                      (true, true) => 'Explorada e editada',
-                      (true, false) => 'Explorada',
-                      _ => 'Editada',
-                    },
-                    style: tema.textTheme.bodySmall?.copyWith(
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              const Spacer(),
-              if (formulario == null)
-                TextButton(onPressed: aoEditar, child: const Text('Editar')),
-              if (atual)
-                Text(
-                  'O grupo está aqui',
-                  style: AppTheme.display(15, color: AppColors.primary),
-                )
-              else
-                TextButton(
-                  onPressed: aoMarcar,
-                  child: const Text('Estamos aqui'),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Armadilha com o texto do livro, o nome em negrito como na p. 148.
-class _LinhaArmadilha extends StatelessWidget {
-  final CampoSala campo;
-  const _LinhaArmadilha(this.campo);
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final nota = campo.nota!;
-    final nome = campo.destaque ?? '';
-    final temNome = nome.isNotEmpty && nota.startsWith(nome);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            campo.rotulo,
-            style: AppTheme.display(14, color: AppColors.primary),
-          ),
-          const SizedBox(height: 2),
-          Text.rich(
-            TextSpan(
-              style: tema.textTheme.bodyMedium,
-              children: [
-                if (temNome)
-                  TextSpan(
-                    text: nome,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                TextSpan(text: temNome ? nota.substring(nome.length) : nota),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

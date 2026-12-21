@@ -4,7 +4,7 @@ import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/room.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_sessao.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/edicao.dart';
 import 'package:dungeon_forge/services/relogio_turnos.dart';

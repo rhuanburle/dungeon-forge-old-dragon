@@ -3,7 +3,7 @@ import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/models/encounter_generation.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
 import 'package:dungeon_forge/presentation/features/encounters/encounters_documento.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_documento.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_documento.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_sessao.dart';

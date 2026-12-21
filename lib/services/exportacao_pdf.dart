@@ -22,6 +22,10 @@ class ExportacaoPdf {
     );
   }
 
+  /// O arquivo para baixar ou compartilhar, em A4.
+  static Future<Uint8List> paraBaixar(Documento doc) =>
+      gerarPdf(doc, PdfPageFormat.a4);
+
   static const _papel = PdfColor.fromInt(0xFFF7F1E6);
   static const _tinta = PdfColor.fromInt(0xFF2B2420);
   static const _tintaSuave = PdfColor.fromInt(0xFF5C5047);

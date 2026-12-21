@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../presentation/features/ermos/covil_page.dart';
-import '../presentation/features/ermos/ermos_achados.dart';
+import '../services/exploration/achados.dart';
 import '../presentation/features/main/main_page.dart';
 import '../presentation/features/salvos/salvos_page.dart';
 import 'historico/voltar.dart';

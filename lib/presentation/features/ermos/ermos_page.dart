@@ -17,7 +17,7 @@ import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../encounters/encounters_documento.dart';
-import 'ermos_achados.dart';
+import '../../../services/exploration/achados.dart';
 import 'ermos_documento.dart';
 import 'widgets/diario_hex.dart';
 import 'widgets/ficha_achado.dart';
@@ -452,6 +452,7 @@ class _ErmosPageState extends State<ErmosPage> {
     return Pagina(
       capa: CapaPagina(
         imagem: Ilustracoes.capaErmos,
+        recolhida: _achado != null || _diario.isNotEmpty,
         titulo: 'Ermos',
         abertura:
             'O grupo entra no Hex e procura. Uma chance em 1d6 de achar '

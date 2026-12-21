@@ -58,6 +58,7 @@ class _PainelMapaState extends State<PainelMapa> {
   late MapaMasmorra _mapa = gerarMapaDe(widget.receita);
   final _zoom = TransformationController();
   bool _baixando = false;
+  bool _ajudaAberta = false;
   late bool _escura = widget.receita.escura;
   late Set<int> _luzes = widget.receita.luzes.toSet();
 
@@ -70,7 +71,10 @@ class _PainelMapaState extends State<PainelMapa> {
       _luzes = luzes ?? _luzes;
     });
     widget.aoMudarReceita?.call(
-      widget.receita.comIluminacao(escura: _escura, luzes: _luzes.toList()..sort()),
+      widget.receita.comIluminacao(
+        escura: _escura,
+        luzes: _luzes.toList()..sort(),
+      ),
     );
   }
 
@@ -78,7 +82,9 @@ class _PainelMapaState extends State<PainelMapa> {
   void didUpdateWidget(PainelMapa old) {
     super.didUpdateWidget(old);
     final a = old.receita, b = widget.receita;
-    if (a.semente != b.semente || a.salas != b.salas || a.porte != b.porte ||
+    if (a.semente != b.semente ||
+        a.salas != b.salas ||
+        a.porte != b.porte ||
         a.secretas.join(',') != b.secretas.join(',')) {
       _mapa = gerarMapaDe(b);
       _zoom.value = Matrix4.identity();
@@ -110,7 +116,11 @@ class _PainelMapaState extends State<PainelMapa> {
           ? widget.textoDasSalas?.call() ?? const <int, Bloco>{}
           : const <int, Bloco>{};
       final ppq = pixelsPorQuadrado(mapa);
-      final png = await desenharMapaPng(mapa, pixels: ppq, paraJogadores: vtt || foundry);
+      final png = await desenharMapaPng(
+        mapa,
+        pixels: ppq,
+        paraJogadores: vtt || foundry,
+      );
       if (foundry) {
         final texto = mapaFoundryTexto(
           mapa,
@@ -138,7 +148,11 @@ class _PainelMapaState extends State<PainelMapa> {
           'application/json',
         );
       } else {
-        entregarArquivo(Exportacao.nomeArquivo(titulo, 'png'), png, 'image/png');
+        entregarArquivo(
+          Exportacao.nomeArquivo(titulo, 'png'),
+          png,
+          'image/png',
+        );
       }
     } catch (erro) {
       debugPrint('Mapa: $erro');
@@ -179,6 +193,11 @@ class _PainelMapaState extends State<PainelMapa> {
     );
   }
 
+  /// Quanto, em pixels da tela, o toque pode cair fora da parede e ainda
+  /// valer pela sala: no celular um quadrado tem poucos pixels, e a sala
+  /// pequena some debaixo do dedo.
+  static const _folgaDoToque = 24.0;
+
   void _toque(Offset local, double c) {
     final x = local.dx / c, y = local.dy / c;
     // Na caverna os retângulos das câmaras se cruzam: vale a de número
@@ -194,10 +213,27 @@ class _PainelMapaState extends State<PainelMapa> {
         }
       }
     }
-    if (melhor != null) {
-      widget.aoTocarSala?.call(melhor.numero);
-      return;
+    // Fora de todas: a sala com a parede mais perto, se estiver ao alcance
+    // do dedo (a folga diminui quando o Mestre amplia o mapa).
+    if (melhor == null) {
+      final escala = _zoom.value.getMaxScaleOnAxis();
+      final alcance = _folgaDoToque / (c * escala);
+      menor = alcance;
+      for (final s in _mapa.salas) {
+        final dx = x < s.x
+            ? s.x - x
+            : (x > s.x + s.largura ? x - s.x - s.largura : 0.0);
+        final dy = y < s.y
+            ? s.y - y
+            : (y > s.y + s.altura ? y - s.y - s.altura : 0.0);
+        final d = dx > dy ? dx : dy;
+        if (d <= menor) {
+          menor = d;
+          melhor = s;
+        }
+      }
     }
+    if (melhor != null) widget.aoTocarSala?.call(melhor.numero);
   }
 
   @override
@@ -217,8 +253,10 @@ class _PainelMapaState extends State<PainelMapa> {
           LayoutBuilder(
             builder: (context, box) {
               final alturaMax = box.maxWidth < 600 ? 420.0 : 560.0;
-              final c = [box.maxWidth / m.largura, alturaMax / m.altura]
-                  .reduce((a, b) => a < b ? a : b);
+              final c = [
+                box.maxWidth / m.largura,
+                alturaMax / m.altura,
+              ].reduce((a, b) => a < b ? a : b);
               final tamanho = Size(m.largura * c, m.altura * c);
               return ClipRect(
                 child: Container(
@@ -256,21 +294,12 @@ class _PainelMapaState extends State<PainelMapa> {
                   onPressed: _baixando ? null : widget.aoRefazer,
                   child: const Text('Outro traçado'),
                 ),
-              OutlinedButton(
-                onPressed: _baixando ? null : () => _baixar(vtt: false),
-                child: const Text('Baixar imagem'),
-              ),
-              OutlinedButton(
-                onPressed: _baixando ? null : () => _baixar(vtt: true),
-                child: const Text('Baixar para mesa virtual'),
-              ),
-              OutlinedButton(
-                onPressed: _baixando ? null : () => _baixar(vtt: true, foundry: true),
-                child: const Text('Baixar para o Foundry'),
-              ),
-              TextButton(
-                onPressed: _copiarMacro,
-                child: const Text('Copiar macro do Foundry'),
+              _MenuBaixar(
+                baixando: _baixando,
+                aoBaixarImagem: () => _baixar(vtt: false),
+                aoBaixarVtt: () => _baixar(vtt: true),
+                aoBaixarFoundry: () => _baixar(vtt: true, foundry: true),
+                aoCopiarMacro: _copiarMacro,
               ),
             ],
           ),
@@ -283,7 +312,10 @@ class _PainelMapaState extends State<PainelMapa> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 const SizedBox(width: 10),
-                Text('Desenhando o mapa para baixar…', style: tema.textTheme.bodyMedium),
+                Text(
+                  'Desenhando o mapa para baixar…',
+                  style: tema.textTheme.bodyMedium,
+                ),
               ],
             ),
           ],
@@ -316,7 +348,9 @@ class _PainelMapaState extends State<PainelMapa> {
                     selected: _luzes.contains(s.numero),
                     tooltip: 'Luz na sala ${s.numero}',
                     onSelected: (v) => _mudarIluminacao(
-                      luzes: v ? {..._luzes, s.numero} : ({..._luzes}..remove(s.numero)),
+                      luzes: v
+                          ? {..._luzes, s.numero}
+                          : ({..._luzes}..remove(s.numero)),
                     ),
                   ),
               ],
@@ -325,26 +359,111 @@ class _PainelMapaState extends State<PainelMapa> {
           ],
           Text(
             '${_mapa.salaPrincipal == null ? '' : 'O anel marca a sala '
-                'principal, onde o grupo pode achar o Líder. '}'
-            'Cada quadrado vale ${_metros(metrosPorQuadrado)} m. O arquivo '
-            '.dd2vtt leva a imagem, as paredes, as portas, as colunas e as '
-            'luzes; no Foundry, importe com o módulo Universal Battlemap '
-            'Importer, e a porta secreta vem como parede até o grupo '
-            'encontrá-la. Para o Foundry (v12 a v14) sem módulo: na primeira '
-            'vez, copie a macro e cole numa macro nova do tipo Script. A cada '
-            'mapa, execute a macro e escolha o arquivo baixado em "Baixar '
-            'para o Foundry": ela cria a cena na medida de quadrado do seu '
-            'mundo, com a porta secreta já como porta secreta, e um diário '
-            'com o texto de cada sala, ligado a um alfinete no mapa. Diário '
-            'e alfinetes ficam só para o Mestre.',
+                      'principal, onde o grupo pode achar o Líder. '}'
+            'Cada quadrado vale ${_metros(metrosPorQuadrado)} m.',
             style: tema.textTheme.bodySmall,
           ),
+          // Um botão simples no lugar do ExpansionTile: abre o passo a
+          // passo sem trazer outro widget para o pacote do site.
+          TextButton.icon(
+            onPressed: () => setState(() => _ajudaAberta = !_ajudaAberta),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            icon: Icon(
+              _ajudaAberta ? Icons.expand_less : Icons.expand_more,
+              size: 20,
+            ),
+            label: const Text('Como levar para a mesa virtual'),
+          ),
+          if (_ajudaAberta)
+            Text(
+              'O arquivo .dd2vtt leva a imagem, as paredes, as portas, as '
+              'colunas e as luzes; no Foundry, importe com o módulo Universal '
+              'Battlemap Importer, e a porta secreta vem como parede até o '
+              'grupo encontrá-la. Para o Foundry (v12 a v14) sem módulo: na '
+              'primeira vez, escolha "Copiar macro do Foundry" no menu Baixar '
+              'e cole numa macro nova do tipo Script. A cada mapa, execute a '
+              'macro e escolha o arquivo de "Para o Foundry": ela cria a cena '
+              'na medida de quadrado do seu mundo, com a porta secreta já como '
+              'porta secreta, e um diário com o texto de cada sala, ligado a um '
+              'alfinete no mapa. Diário e alfinetes ficam só para o Mestre.',
+              style: tema.textTheme.bodySmall,
+            ),
         ],
       ),
     );
   }
 }
 
+enum _Saida { imagem, vtt, foundry, macro }
+
+/// Os quatro jeitos de levar o mapa embora, num botão só (o mesmo menu do
+/// "Acender luz" no relógio).
+class _MenuBaixar extends StatelessWidget {
+  final bool baixando;
+  final VoidCallback aoBaixarImagem;
+  final VoidCallback aoBaixarVtt;
+  final VoidCallback aoBaixarFoundry;
+  final VoidCallback aoCopiarMacro;
+
+  const _MenuBaixar({
+    required this.baixando,
+    required this.aoBaixarImagem,
+    required this.aoBaixarVtt,
+    required this.aoBaixarFoundry,
+    required this.aoCopiarMacro,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<_Saida>(
+      enabled: !baixando,
+      tooltip: 'Baixar o mapa',
+      onSelected: (s) => switch (s) {
+        _Saida.imagem => aoBaixarImagem(),
+        _Saida.vtt => aoBaixarVtt(),
+        _Saida.foundry => aoBaixarFoundry(),
+        _Saida.macro => aoCopiarMacro(),
+      },
+      itemBuilder: (_) => const [
+        PopupMenuItem(
+          value: _Saida.imagem,
+          child: Text('Imagem do mapa (PNG)'),
+        ),
+        PopupMenuItem(
+          value: _Saida.vtt,
+          child: Text('Para mesa virtual (.dd2vtt)'),
+        ),
+        PopupMenuItem(
+          value: _Saida.foundry,
+          child: Text('Para o Foundry (.json)'),
+        ),
+        PopupMenuDivider(),
+        PopupMenuItem(
+          value: _Saida.macro,
+          child: Text('Copiar macro do Foundry'),
+        ),
+      ],
+      // O botão é só a aparência: toque, Tab, Enter e leitor de tela vão
+      // para o PopupMenuButton, que abre o menu.
+      child: Semantics(
+        label: 'Baixar',
+        child: IgnorePointer(
+          child: ExcludeFocus(
+            child: ExcludeSemantics(
+              child: OutlinedButton.icon(
+                onPressed: baixando ? null : () {},
+                icon: const Icon(Icons.download, size: 18),
+                label: const Text('Baixar'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// "1,5" em vez de "1.5".
-String _metros(double m) =>
-    m == m.roundToDouble() ? m.toStringAsFixed(0) : m.toString().replaceAll('.', ',');
+String _metros(double m) => m == m.roundToDouble()
+    ? m.toStringAsFixed(0)
+    : m.toString().replaceAll('.', ',');

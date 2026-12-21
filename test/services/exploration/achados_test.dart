@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/models/documento.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_documento.dart';
 
 void main() {

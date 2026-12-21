@@ -14,6 +14,17 @@ const _site = 'https://dungeon-forge-1ca19.web.app';
 final _publicas = Secao.values.where((s) => s != Secao.salvos).toList();
 
 void main() {
+  test('uma fonte se chama Roboto, e o site não pede a do Google', () {
+    // Sem família "Roboto" no app, o motor do Flutter na web baixa a Roboto
+    // do fonts.gstatic.com ao abrir, entregando o IP de quem visita.
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final bloco = RegExp(
+      r'- family: Roboto\n\s+fonts:\n\s+- asset: (\S+)',
+    ).firstMatch(pubspec);
+    expect(bloco, isNotNull);
+    expect(File(bloco!.group(1)!).existsSync(), isTrue);
+  });
+
   test('sitemap.xml traz as seções públicas e não os Salvos', () {
     final xml = File('web/sitemap.xml').readAsStringSync();
     for (final s in _publicas) {

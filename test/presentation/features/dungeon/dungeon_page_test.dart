@@ -309,7 +309,11 @@ void main() {
       await tester.tap(sala);
       await tester.pump();
       expect(tester.widget<FilterChip>(sala).selected, isTrue);
-      expect(find.text('Baixar para o Foundry'), findsOneWidget);
+      final baixar = find.text('Baixar');
+      await tester.ensureVisible(baixar);
+      await tester.tap(baixar);
+      await tester.pumpAndSettle();
+      expect(find.text('Para o Foundry (.json)'), findsOneWidget);
       expect(find.text('Copiar macro do Foundry'), findsOneWidget);
     });
   });

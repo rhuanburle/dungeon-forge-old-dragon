@@ -17,7 +17,7 @@ import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../../shared/widgets/relogio.dart';
-import 'ermos_achados.dart';
+import '../../../services/exploration/achados.dart';
 
 /// Chance em 1d6, a cada turno, de o dono (ou a outra metade dos
 /// monstros) voltar ao covil (Tabela 4.13, Guia Ermos p. 55). Nula quando

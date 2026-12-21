@@ -116,11 +116,19 @@ class ControlesRelogio extends StatelessWidget {
                     child: Text('${f.nome} (${f.turnos} turnos)'),
                   ),
               ],
-              child: IgnorePointer(
-                child: OutlinedButton.icon(
-                  onPressed: aoAcender == null ? null : () {},
-                  icon: const Icon(Icons.local_fire_department, size: 18),
-                  label: const Text('Acender luz'),
+              // Só a aparência: Tab, Enter e leitor de tela vão para o menu.
+              child: Semantics(
+                label: 'Acender luz',
+                child: IgnorePointer(
+                  child: ExcludeFocus(
+                    child: ExcludeSemantics(
+                      child: OutlinedButton.icon(
+                        onPressed: aoAcender == null ? null : () {},
+                        icon: const Icon(Icons.local_fire_department, size: 18),
+                        label: const Text('Acender luz'),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

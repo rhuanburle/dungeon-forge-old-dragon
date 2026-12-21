@@ -114,6 +114,9 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
           : null,
       capa: CapaPagina(
         imagem: Ilustracoes.capaSolo,
+        // Recolhe quando o jogador desce, começa outra ou volta a uma
+        // aventura guardada.
+        recolhida: _sessao.comodos.isNotEmpty || _sessao.aventura > 1,
         titulo: 'Solo Dragon',
         abertura:
             'Sem mestre à mesa, os dados contam a história. Ouça os rumores, '

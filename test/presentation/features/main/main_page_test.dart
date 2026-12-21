@@ -50,7 +50,7 @@ void main() {
       await tester.pump();
     }
 
-    for (final largura in [900.0, 1100.0]) {
+    for (final largura in [400.0, 900.0, 1100.0]) {
       testWidgets(
         'de 1400 para ${largura.toInt()} px mantém o texto em edição',
         (tester) async {
@@ -68,6 +68,119 @@ void main() {
         },
       );
     }
+  });
+
+  group('Navegação no celular', () {
+    Finder barra() => find.byKey(const ValueKey('barra-secoes'));
+    Finder itemDaBarra(Secao s) => find.descendant(
+      of: barra(),
+      matching: find.byKey(ValueKey('barra-${s.name}')),
+    );
+
+    testWidgets('a 390 px as seções ficam embaixo e a marca some', (
+      tester,
+    ) async {
+      await _abrir(tester, largura: 390);
+      expect(barra(), findsOneWidget);
+      expect(find.text('Dungeon Forge'), findsNothing);
+      final alturaDaTela = tester.view.physicalSize.height;
+      for (final s in Secao.values) {
+        final item = itemDaBarra(s);
+        expect(item, findsOneWidget, reason: s.name);
+        final caixa = tester.getRect(item);
+        expect(caixa.height, greaterThanOrEqualTo(48), reason: s.name);
+        expect(caixa.width, greaterThanOrEqualTo(48), reason: s.name);
+        expect(caixa.bottom, alturaDaTela, reason: s.name);
+      }
+    });
+
+    testWidgets('tocar no item troca de seção e marca o escolhido', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await _abrir(tester, largura: 390);
+      expect(
+        tester.getSemantics(itemDaBarra(Secao.masmorras)),
+        matchesSemantics(
+          label: 'Masmorras',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      await tester.tap(itemDaBarra(Secao.ermos));
+      await tester.pump();
+      expect(
+        tester.getSemantics(itemDaBarra(Secao.ermos)),
+        matchesSemantics(
+          label: 'Ermos',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(itemDaBarra(Secao.masmorras)),
+        matchesSemantics(
+          label: 'Masmorras',
+          isButton: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      semantica.dispose();
+    });
+
+    testWidgets('no tablet a marca volta, e a barra continua embaixo', (
+      tester,
+    ) async {
+      await _abrir(tester, largura: 800);
+      expect(barra(), findsOneWidget);
+      expect(find.text('Dungeon Forge'), findsOneWidget);
+    });
+
+    testWidgets('no desktop fica só o trilho', (tester) async {
+      await _abrir(tester);
+      expect(barra(), findsNothing);
+      expect(find.text('Dungeon Forge'), findsOneWidget);
+    });
+
+    testWidgets('com o teclado aberto a barra sai da frente', (tester) async {
+      await _abrir(tester, largura: 390);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pump();
+      expect(barra(), findsNothing);
+      tester.view.resetViewInsets();
+      await tester.pump();
+      expect(barra(), findsOneWidget);
+    });
+  });
+
+  testWidgets('o trilho diz qual seção está aberta', (tester) async {
+    final semantica = tester.ensureSemantics();
+    await _abrir(tester);
+    expect(
+      tester.getSemantics(_itemDaSecao(Secao.masmorras)),
+      matchesSemantics(
+        label: 'Masmorras\n${Secao.masmorras.resumo}',
+        isButton: true,
+        hasSelectedState: true,
+        isSelected: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+    semantica.dispose();
   });
 
   testWidgets('os atalhos do relógio voltam com a seção', (tester) async {

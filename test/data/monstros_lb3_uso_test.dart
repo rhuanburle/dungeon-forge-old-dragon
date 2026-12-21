@@ -10,7 +10,7 @@ import 'package:dungeon_forge/models/documento.dart';
 import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/encounter_generation.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/services/dungeon_data_service.dart';
 import 'package:dungeon_forge/services/encounter_generation_service.dart';
 import 'package:dungeon_forge/services/solo_dragon/solo_dragon_tables.dart';

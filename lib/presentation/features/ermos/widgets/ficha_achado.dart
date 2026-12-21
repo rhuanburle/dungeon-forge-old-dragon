@@ -7,7 +7,7 @@ import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../shared/widgets/parchment.dart';
 import '../covil_page.dart';
-import '../ermos_achados.dart';
+import '../../../../services/exploration/achados.dart';
 
 /// Ficha do que o grupo encontrou no Hex.
 class FichaAchado extends StatelessWidget {

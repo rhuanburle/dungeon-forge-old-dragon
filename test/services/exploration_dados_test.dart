@@ -1,5 +1,5 @@
 import 'package:dungeon_forge/enums/exploration_enums.dart';
-import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
+import 'package:dungeon_forge/services/exploration/achados.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
 import 'package:flutter_test/flutter_test.dart';

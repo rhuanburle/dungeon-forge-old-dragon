@@ -4,7 +4,7 @@ import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/models/exploration.dart';
 
 void main() {
-  group('Deep Verification of Nest, Camp, and Tribe Tables', () {
+  group('Ninhos, acampamentos e tribos (Tabelas 4.21 a 4.24, Guia Ermos p. 59-61)', () {
     late ExplorationService service;
 
     setUp(() {
@@ -15,7 +15,6 @@ void main() {
       test(
         'Roll 1: Águia Gigante (1d6) + Plataforma rochosa - Dice Resolution',
         () {
-
           // Test multiple iterations to verify dice resolution
           for (int i = 0; i < 10; i++) {
             final nest = service.generateNestWithRoll(1);
@@ -29,27 +28,26 @@ void main() {
             // Verify characteristic is static
             expect(nest.characteristic, equals('Plataforma rochosa'));
           }
-
         },
       );
 
-      test('Roll 2: Pégaso (1d6) + Oco no topo de árvores - Dice Resolution', () {
+      test(
+        'Roll 2: Pégaso (1d6) + Oco no topo de árvores - Dice Resolution',
+        () {
+          for (int i = 0; i < 10; i++) {
+            final nest = service.generateNestWithRoll(2);
 
-        for (int i = 0; i < 10; i++) {
-          final nest = service.generateNestWithRoll(2);
+            expect(nest.owner, matches(RegExp(r'^\d+ Pégasos?$')));
+            final ownerNumber = int.parse(nest.owner.split(' ')[0]);
+            expect(ownerNumber, greaterThanOrEqualTo(1));
+            expect(ownerNumber, lessThanOrEqualTo(6));
 
-          expect(nest.owner, matches(RegExp(r'^\d+ Pégasos?$')));
-          final ownerNumber = int.parse(nest.owner.split(' ')[0]);
-          expect(ownerNumber, greaterThanOrEqualTo(1));
-          expect(ownerNumber, lessThanOrEqualTo(6));
-
-          expect(nest.characteristic, equals('Oco no topo de árvores'));
-        }
-
-      });
+            expect(nest.characteristic, equals('Oco no topo de árvores'));
+          }
+        },
+      );
 
       test('Roll 3: Wyvern (1d4) + Grutas de pedra - Dice Resolution', () {
-
         for (int i = 0; i < 10; i++) {
           final nest = service.generateNestWithRoll(3);
 
@@ -60,11 +58,9 @@ void main() {
 
           expect(nest.characteristic, equals('Grutas de pedra'));
         }
-
       });
 
       test('Roll 4: Grifo (1d4) + Ninho de gravetos - Dice Resolution', () {
-
         for (int i = 0; i < 10; i++) {
           final nest = service.generateNestWithRoll(4);
 
@@ -75,11 +71,9 @@ void main() {
 
           expect(nest.characteristic, equals('Ninho de gravetos'));
         }
-
       });
 
       test('Roll 5: Harpia (1d4) + Contém 1d3 ovos - Dice Resolution', () {
-
         for (int i = 0; i < 10; i++) {
           final nest = service.generateNestWithRoll(5);
 
@@ -93,36 +87,35 @@ void main() {
           expect(eggNumber, greaterThanOrEqualTo(1));
           expect(eggNumber, lessThanOrEqualTo(3));
         }
-
       });
 
-      test('Roll 6: Mantícora (1d4) + Contém 1d2 filhotes - Dice Resolution', () {
+      test(
+        'Roll 6: Mantícora (1d4) + Contém 1d2 filhotes - Dice Resolution',
+        () {
+          for (int i = 0; i < 10; i++) {
+            final nest = service.generateNestWithRoll(6);
 
-        for (int i = 0; i < 10; i++) {
-          final nest = service.generateNestWithRoll(6);
+            expect(nest.owner, matches(RegExp(r'^\d+ Mantícoras?$')));
+            final ownerNumber = int.parse(nest.owner.split(' ')[0]);
+            expect(ownerNumber, greaterThanOrEqualTo(1));
+            expect(ownerNumber, lessThanOrEqualTo(4));
 
-          expect(nest.owner, matches(RegExp(r'^\d+ Mantícoras?$')));
-          final ownerNumber = int.parse(nest.owner.split(' ')[0]);
-          expect(ownerNumber, greaterThanOrEqualTo(1));
-          expect(ownerNumber, lessThanOrEqualTo(4));
-
-          expect(
-            nest.characteristic,
-            matches(RegExp(r'^Contém \d+ filhotes?$')),
-          );
-          final babyNumber = int.parse(nest.characteristic.split(' ')[1]);
-          expect(babyNumber, greaterThanOrEqualTo(1));
-          expect(babyNumber, lessThanOrEqualTo(2));
-        }
-
-      });
+            expect(
+              nest.characteristic,
+              matches(RegExp(r'^Contém \d+ filhotes?$')),
+            );
+            final babyNumber = int.parse(nest.characteristic.split(' ')[1]);
+            expect(babyNumber, greaterThanOrEqualTo(1));
+            expect(babyNumber, lessThanOrEqualTo(2));
+          }
+        },
+      );
     });
 
     group('Table 4.22 - Acampamentos Deep Verification', () {
       test(
         'Roll 1: Bandidos (2d4 x 10) + Elfos (2d10 x 10) + Paliçada - Dice Resolution',
         () {
-
           for (int i = 0; i < 10; i++) {
             final camp = service.generateCampWithRolls(1, 1, 1, 1, 1);
             // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
@@ -161,14 +154,12 @@ void main() {
             expect(camp.watch, equals('Guardas dormindo'));
             expect(camp.defenses, equals('Paliçada'));
           }
-
         },
       );
 
       test(
         'Roll 2: Bárbaros (3d10 x 10) + Anões (4d10 x 10) + Muro de terra - Dice Resolution',
         () {
-
           for (int i = 0; i < 10; i++) {
             final camp = service.generateCampWithRolls(2, 2, 2, 2, 2);
             // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
@@ -207,14 +198,12 @@ void main() {
             expect(camp.watch, equals('Sentinelas alertas'));
             expect(camp.defenses, equals('Muro de terra'));
           }
-
         },
       );
 
       test(
         'Roll 3: Cultistas (2d4) + Jogue na tabela 4.23 + Forte abandonado - Dice Resolution',
         () {
-
           for (int i = 0; i < 10; i++) {
             final camp = service.generateCampWithRolls(3, 3, 3, 3, 3);
             // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
@@ -234,14 +223,12 @@ void main() {
             expect(camp.watch, equals('Vigias em ronda'));
             expect(camp.defenses, equals('Forte abandonado'));
           }
-
         },
       );
 
       test(
         'Roll 4: Mercenários (7d6) + Jogue na tabela 4.23 + Torre de vigília - Dice Resolution',
         () {
-
           for (int i = 0; i < 10; i++) {
             final camp = service.generateCampWithRolls(4, 4, 4, 4, 4);
             // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
@@ -261,14 +248,12 @@ void main() {
             expect(camp.watch, equals('Cães de guarda'));
             expect(camp.defenses, equals('Torre de vigília'));
           }
-
         },
       );
 
       test(
         'Roll 5: Patrulha (2d6) + Jogue na tabela 4.23 + Sem defesas - Dice Resolution',
         () {
-
           for (int i = 0; i < 10; i++) {
             final camp = service.generateCampWithRolls(5, 5, 5, 5, 5);
             // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
@@ -291,14 +276,12 @@ void main() {
             expect(camp.watch, equals('Patrulha montada'));
             expect(camp.defenses, equals('Sem defesas'));
           }
-
         },
       );
 
       test(
         'Roll 6: Especial + Jogue na tabela 4.23 + Sem defesas - Dice Resolution',
         () {
-
           for (int i = 0; i < 10; i++) {
             final camp = service.generateCampWithRolls(6, 6, 6, 6, 6);
             // A coluna Especial só vale para o tipo 6 "Especial…" (Guia Ermos p. 60).
@@ -312,14 +295,12 @@ void main() {
             expect(camp.watch, equals('Sem vigília'));
             expect(camp.defenses, equals('Sem defesas'));
           }
-
         },
       );
     });
 
     group('Table 4.23 - Tribos Deep Verification', () {
       test('Subterranean - All Rolls (1-6) - Dice Resolution', () {
-
         final expectedTypes = [
           'Orc',
           'Hobgoblin',
@@ -337,11 +318,9 @@ void main() {
           // Verify member count calculations based on type
           _verifyTribeMemberCalculations(tribe);
         }
-
       });
 
       test('Forests - All Rolls (1-6) - Dice Resolution', () {
-
         final expectedTypes = [
           'Orc',
           'Goblin',
@@ -359,11 +338,9 @@ void main() {
           // Verify member count calculations based on type
           _verifyTribeMemberCalculations(tribe);
         }
-
       });
 
       test('Plains - All Rolls (1-6) - Dice Resolution', () {
-
         final expectedTypes = [
           'Orc',
           'Goblin',
@@ -381,11 +358,9 @@ void main() {
           // Verify member count calculations based on type
           _verifyTribeMemberCalculations(tribe);
         }
-
       });
 
       test('Deserts - All Rolls (1-6) - Dice Resolution', () {
-
         final expectedTypes = [
           'Ogro',
           'Goblin',
@@ -403,11 +378,9 @@ void main() {
           // Verify member count calculations based on type
           _verifyTribeMemberCalculations(tribe);
         }
-
       });
 
       test('Hills - All Rolls (1-6) - Dice Resolution', () {
-
         final expectedTypes = [
           'Goblin',
           'Hobgoblin',
@@ -425,11 +398,9 @@ void main() {
           // Verify member count calculations based on type
           _verifyTribeMemberCalculations(tribe);
         }
-
       });
 
       test('Mountains - All Rolls (1-6) - Dice Resolution', () {
-
         final expectedTypes = [
           'Ogro',
           'Orc',
@@ -450,13 +421,11 @@ void main() {
           // Verify member count calculations based on type
           _verifyTribeMemberCalculations(tribe);
         }
-
       });
     });
 
     group('Table 4.24 - Detalhando Membros Deep Verification', () {
       test('Bugbear (6d6) - Member Calculations', () {
-
         for (int i = 0; i < 10; i++) {
           final tribe = service.generateTribeWithRoll(
             HexTerrain.hill,
@@ -481,11 +450,9 @@ void main() {
           // Verify special: none for Bugbear
           expect(tribe.special, equals(0));
         }
-
       });
 
       test('Drakold (4d10 x 10) - Member Calculations', () {
-
         for (int i = 0; i < 10; i++) {
           final tribe = service.generateTribeWithRoll(
             HexTerrain.ocean,
@@ -517,11 +484,9 @@ void main() {
           // Verify special: none for Drakold
           expect(tribe.special, equals(0));
         }
-
       });
 
       test('Goblin (4d10 x 10) - Member Calculations', () {
-
         for (int i = 0; i < 10; i++) {
           final tribe = service.generateTribeWithRoll(
             HexTerrain.hill,
@@ -554,11 +519,9 @@ void main() {
           // Verify special: 1 a cada 50
           expect(tribe.special, equals(tribe.members ~/ 50));
         }
-
       });
 
       test('Ogro (2d10) - Member Calculations', () {
-
         for (int i = 0; i < 10; i++) {
           final tribe = service.generateTribeWithRoll(
             HexTerrain.desert,
@@ -583,11 +546,9 @@ void main() {
           // Verify special: none for Ogro
           expect(tribe.special, equals(0));
         }
-
       });
 
       test('Orc (3d10 x 10) - Member Calculations', () {
-
         for (int i = 0; i < 10; i++) {
           final tribe = service.generateTribeWithRoll(
             HexTerrain.ocean,
@@ -619,8 +580,30 @@ void main() {
           // Verify special: 1 a cada 50
           expect(tribe.special, equals(tribe.members ~/ 50));
         }
-
       });
+    });
+
+    test('o sorteado sai das linhas da tabela', () {
+      for (var i = 0; i < 30; i++) {
+        expect(
+          service.generateNest().owner,
+          matches(
+            RegExp(
+              r'^\d+ (Águias? Gigantes?|Pégasos?|Wyverns?|Grifos?|Harpias?|Mantícoras?)$',
+            ),
+          ),
+        );
+        expect([
+          'Paliçada',
+          'Muro de terra',
+          'Forte abandonado',
+          'Torre de vigília',
+          'Sem defesas',
+        ], contains(service.generateCamp().defenses));
+        for (final terreno in HexTerrain.values) {
+          _verifyTribeMemberCalculations(service.generateTribe(terreno));
+        }
+      }
     });
   });
 }

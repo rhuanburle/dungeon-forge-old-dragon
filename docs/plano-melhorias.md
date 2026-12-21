@@ -72,7 +72,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [x] Juntar `ancestral_basic.dart` e `ancestral_detailed.dart`; apagar os `generateDetailed*` só usados em teste, `generateAncestralDiscovery` e `continueRiverOrRoad`. *Feito: ficou um `generateAncestralDiscovery`, o que a tela usava (com o detalhe do tipo).*
 - [x] `_relicText` e `:3045` param de cortar a descrição com `substring`; `GuardianType` pelo índice e não pelo texto. *Feito: `Relic.item`; a coluna Guardião da 4.14 e a A1.1 leem `GuardianType.values` pela rolagem.*
 - [x] Renomear as classes `Object`, `Dungeon` e `Trap` de `models/exploration.dart`. *Feito: `ObjetoAncestral` e `MasmorraDoCovil`; `Trap`, `Giant`, `Undead`, `OtherGuardian` e `Dragon` não eram usadas e saíram.*
-- [ ] Juntar os testes que se sobrepõem (ninho/acampamento/tribo em 3 arquivos, caverna em 4, toca em 2).
+- [x] Juntar os testes que se sobrepõem (ninho/acampamento/tribo em 3 arquivos, caverna em 4, toca em 2). *Feito: `test/services/exploration/covis_caverna_test.dart`, `covis_toca_test.dart` e `covis_ninho_acampamento_tribo_test.dart`, com tabelas por linha e 30 sementes para as faixas dos dados.*
 - [x] Renomear `DungeonGeneratorRefactored`. *Feito: `GeradorDeMasmorras`, em `gerador_de_masmorras.dart`.*
 
 ## Fase 5: conteúdo de alto valor (4 partes)

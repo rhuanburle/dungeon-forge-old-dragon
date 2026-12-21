@@ -1,6 +1,6 @@
 # Plano de melhorias
 
-Saiu da revisão de dezembro de 2026 (código, telas, entrega web e o que falta dos livros). Cada fase é uma branch a partir da `origin/main` e um pull request; o canal de pré-visualização do PR é conferido no navegador antes do merge. Marque `[x]` ao terminar.
+Saiu da revisão de dezembro de 2026 (código, telas, entrega web e o que falta dos livros). Os commits vão direto na `main`, e cada push publica o site; antes de publicar uma fase, um review do que mudou. Marque `[x]` ao terminar.
 
 ## Regras para todas as fases
 
@@ -10,7 +10,7 @@ Saiu da revisão de dezembro de 2026 (código, telas, entrega web e o que falta 
 - Mudança no mapa ou na exportação: conferir no Foundry v14 (compatível v12 a v14, sem passo no servidor) e no .dd2vtt.
 - `flutter analyze` e `flutter test` limpos em todo commit.
 
-## Fase 0: rede de segurança (1 PR, P)
+## Fase 0: rede de segurança (P)
 
 Prepara o terreno para as refatorações não mudarem nada sem querer.
 
@@ -21,7 +21,7 @@ Prepara o terreno para as refatorações não mudarem nada sem querer.
 - [x] Tirar `archive` do `pubspec.yaml`. O `image` fica, sem import, só para travar a versão abaixo de 4.11, que quebra com o `archive` que o `pdf` exige.
 - [x] Reescrever `test/README.md` com a estrutura atual.
 
-## Fase 1: dados do usuário (1 PR, M)
+## Fase 1: dados do usuário (M)
 
 Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
 
@@ -34,7 +34,7 @@ Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
 - [ ] `gravar` com espera de 300 ms por chave (hoje grava a masmorra inteira a cada `setState`).
 - [ ] `main.dart:14`: abrir as caixas de Salvos e de Sessão em `try` separados.
 
-## Fase 2: estado das telas (2 PRs, M)
+## Fase 2: estado das telas (M)
 
 **2a: layout e foco**
 - [ ] `main_page.dart:65`: estrutura fixa (ou `KeyedSubtree` com `GlobalKey`) para a troca em 1000 px não recriar as seções.
@@ -51,7 +51,7 @@ Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
 - [ ] Covil dos Ermos grava sessão como a Masmorra (relógio, sala atual, traçado).
 - [ ] `mapa_masmorra.dart:403`: o corredor de recurso passa por `corredorLivre`; teste com 100 salas e várias sementes, nenhum chão de sala encosta em corredor alheio fora das portas.
 
-## Fase 3: dados e fórmulas num lugar só (1 PR, M)
+## Fase 3: dados e fórmulas num lugar só (M)
 
 Vem antes do conteúdo novo, que vai usar tudo isto.
 
@@ -61,7 +61,7 @@ Vem antes do conteúdo novo, que vai usar tudo isto.
 - [ ] `GemResolver.sortear(roller)` usado também pelo Solo (hoje repete a lógica).
 - [ ] Apagar `rollStatic`, `rollFormula`, `rollMultiple`, os métodos sem uso do `TableManager`, `getRoomTableInfo` e `getDungeonTableInfo`.
 
-## Fase 4: Ermos em pedaços (um PR por seção do guia, M cada)
+## Fase 4: Ermos em pedaços (uma seção do guia por vez, M cada)
 
 `exploration_service.dart` tem 4955 linhas. Fatia por fatia, com os testes de "foto" da Fase 0 garantindo saída idêntica.
 
@@ -73,7 +73,7 @@ Vem antes do conteúdo novo, que vai usar tudo isto.
 - [ ] Juntar os testes que se sobrepõem (ninho/acampamento/tribo em 3 arquivos, caverna em 4, toca em 2).
 - [ ] Renomear `DungeonGeneratorRefactored`.
 
-## Fase 5: conteúdo de alto valor (4 PRs)
+## Fase 5: conteúdo de alto valor (4 partes)
 
 **5a: tesouro e XP do monstro (M)**
 - [ ] Tipos de tesouro A a O (LB1 Tabela 9.5, p.154–155; repetida no LB3 p.228–229), resolvidos pelo `TreasureResolver`.
@@ -104,7 +104,7 @@ Vem antes do conteúdo novo, que vai usar tudo isto.
 - [ ] Taverna completa: categoria, cardápio, hospedagem, informações e rinhas (Tabelas 2.5, 2.6, 2.8, 2.9, p.30–37), junto do quadro de avisos.
 - [ ] Lei e crime: reação da guarda, julgamento, pena e fugitivos (Tabelas 2.11–2.12, p.42–46; LB2 Tabela 6.14, p.83).
 
-## Fase 6: entrega web e uso na mesa (2 PRs)
+## Fase 6: entrega web e uso na mesa (2 partes)
 
 **6a: carregar rápido e funcionar sem rede (M)**
 - [ ] Subset latino das 7 fontes Alegreya (2,1 MB → ~30 KB cada).
@@ -122,7 +122,7 @@ Vem antes do conteúdo novo, que vai usar tudo isto.
 - [ ] Apagar `action_button.dart`, `responsive_layout.dart` e `custom_text_field.dart`.
 - [ ] Separar os cartões de `dungeon_page.dart` e `ermos_achados.dart` em widgets próprios.
 
-## Fase 7: subsistemas e nicho (um PR cada, quando der vontade)
+## Fase 7: subsistemas e nicho (um de cada vez, quando der vontade)
 
 - [ ] Itens mágicos completos do LB2, com espadas inteligentes (Tabelas 8.2–8.11, p.104–123). L
 - [ ] Marcos urbanos e rejornada (Urbana p.80–87). L

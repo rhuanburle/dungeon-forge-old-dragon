@@ -95,6 +95,7 @@ class GeradorDeAncestrais {
       description: '${type.description}: $itemText',
       details: _getRelicDetailsWithRolls(type, itemText, condition),
       condition: condition,
+      item: itemText,
     );
   }
 
@@ -448,10 +449,8 @@ Tabelas Utilizadas:
       complement == 'Sem complemento' ? item : '$item $complement';
 
   /// Texto da relíquia com inicial minúscula, para usar no meio da frase.
-  String relicText(Relic relic) {
-    final t = relic.description.substring(relic.type.description.length + 2);
-    return '${t[0].toLowerCase()}${t.substring(1)}';
-  }
+  String relicText(Relic relic) =>
+      '${relic.item[0].toLowerCase()}${relic.item.substring(1)}';
 
   /// "ossadas de halfling", "ossadas com tesouro do tipo B".
   String ossuaryText(Ossuary o) {
@@ -532,9 +531,7 @@ Guardião: $guardianText
     return {
       'type': relic.type.description,
       'size': null,
-      'condition': relic.description.substring(
-        relic.type.description.length + 2,
-      ),
+      'condition': relic.item,
       'power': null,
       'subtype': null,
     };

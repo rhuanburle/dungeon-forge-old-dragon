@@ -54,16 +54,15 @@ class GeradorDeCovis {
     final levels = _getDungeonFloors(floorsRoll);
     final floorsText = _getDungeonFloorsDescription(floorsRoll, levels);
     final roomsRoll = _dados.rollDice(1, 6);
-    final guardian = _getDungeonGuardian(_dados.rollDice(1, 6));
-    final guardianDetails = guardian == 'Nenhum'
+    // A coluna Guardião da 4.14 tem as linhas da A1.1, na mesma ordem.
+    final guardianType = linhaDaTabela(
+      GuardianType.values,
+      _dados.rollDice(1, 6),
+    );
+    final guardian = guardianType.description;
+    final guardianDetails = guardianType == GuardianType.none
         ? ''
-        : _guardioes
-              .generateGuardian(
-                GuardianType.values.firstWhere(
-                  (g) => g.description == guardian,
-                ),
-              )
-              .description;
+        : _guardioes.generateGuardian(guardianType).description;
 
     // "Salas: … por andar": o dado da linha sorteada vale para cada nível.
     final roomsPerFloor = [
@@ -412,18 +411,6 @@ Tabelas Utilizadas:
         throw foraDaTabela(roll, 6);
     }
   }
-
-  String _getDungeonGuardian(int roll) =>
-      linhaDaTabela(_dungeonGuardianTable, roll);
-
-  static const _dungeonGuardianTable = <String>[
-    'Nenhum',
-    'Armadilhas',
-    'Gigantes',
-    'Mortos-Vivos',
-    'Outros',
-    'Dragões',
-  ];
 
   /// Texto da coluna Andares da 4.14 (Guia Ermos p. 56).
   String _getDungeonFloorsDescription(int roll, int levels) {

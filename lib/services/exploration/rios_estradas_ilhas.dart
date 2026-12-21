@@ -356,7 +356,7 @@ Tabelas Utilizadas:
       // 4.5".
       if (detailTypeRoll == 5 && detailSubRoll > 1) {
         detailSub = _guardioes
-            .generateGuardian(GuardianType.values[detailSubRoll - 1])
+            .generateGuardian(linhaDaTabela(GuardianType.values, detailSubRoll))
             .description;
       } else if (detailTypeRoll == 6 && detailSubRoll == 5) {
         final ruin = _ancestrais.generateRuin();

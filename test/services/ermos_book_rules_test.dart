@@ -26,6 +26,8 @@ void main() {
         expect(relic.type, RelicType.containers);
         expect(relic.description, contains('Barril'));
         expect(relic.condition, startsWith(contents[roll - 1]));
+        expect(relic.item, 'Barril ${contents[roll - 1]}');
+        expect(relic.description, 'Recipientes: ${relic.item}');
       }
     });
 

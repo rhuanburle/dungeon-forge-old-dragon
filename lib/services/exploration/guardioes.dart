@@ -273,16 +273,7 @@ class GeradorDeGuardioes {
     return generateGuardian(type);
   }
 
-  /// Obtém o tipo de guardião baseado na rolagem
+  /// Coluna Tipo da A1.1: as linhas são as de [GuardianType], na ordem.
   GuardianType _getGuardianType(int roll) =>
-      linhaDaTabela(_guardianTypeTable, roll);
-
-  static const _guardianTypeTable = <GuardianType>[
-    GuardianType.none,
-    GuardianType.traps,
-    GuardianType.giants,
-    GuardianType.undead,
-    GuardianType.others,
-    GuardianType.dragons,
-  ];
+      linhaDaTabela(GuardianType.values, roll);
 }

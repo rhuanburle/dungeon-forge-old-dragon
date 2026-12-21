@@ -71,11 +71,16 @@ class Relic {
   final String details;
   final String condition;
 
+  /// O item já com o complemento da 4.7, sem o tipo: "Barril totalmente
+  /// vazio". A [description] é "Tipo: item".
+  final String item;
+
   const Relic({
     required this.type,
     required this.description,
     required this.details,
     required this.condition,
+    required this.item,
   });
 }
 

@@ -279,7 +279,7 @@ class GeradorDeAchados {
   Achado gerar(DiscoveryType tipo, HexTerrain terreno, {bool comRio = false}) {
     return comFichas(switch (tipo) {
       DiscoveryType.ancestralDiscoveries => ancestral(
-        servico.generateDetailedAncestralDiscovery(),
+        servico.generateAncestralDiscovery(),
         terreno,
       ),
       DiscoveryType.lairs => covil(terreno),

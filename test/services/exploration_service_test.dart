@@ -694,7 +694,7 @@ void main() {
 
     group('Teste de Detalhamento Completo dos Ermos', () {
       test('deve gerar detalhes completos para descobertas ancestrais', () {
-        final result = service.generateDetailedAncestralDiscovery();
+        final result = service.generateAncestralDiscovery();
 
         expect(result, isNotNull);
         expect(result.type, isA<AncestralThingType>());
@@ -707,7 +707,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para ruínas', () {
-        final result = service.generateDetailedRuin();
+        final result = service.generateRuin();
 
         expect(result, isNotNull);
         expect(result.type, isA<RuinType>());
@@ -718,7 +718,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para relíquias', () {
-        final result = service.generateDetailedRelic();
+        final result = service.generateRelic();
 
         expect(result, isNotNull);
         expect(result.type, isA<RelicType>());
@@ -728,7 +728,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para objetos', () {
-        final result = service.generateDetailedObject();
+        final result = service.generateObject();
 
         expect(result, isNotNull);
         expect(result.type, isA<ObjectType>());
@@ -737,7 +737,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para vestígios', () {
-        final result = service.generateDetailedVestige();
+        final result = service.generateVestige();
 
         expect(result, isNotNull);
         expect(result.type, isA<VestigeType>());
@@ -746,7 +746,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para ossadas', () {
-        final result = service.generateDetailedOssuary();
+        final result = service.generateOssuary();
 
         expect(result, isNotNull);
         expect(result.type, isA<OssuaryType>());
@@ -755,7 +755,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para itens mágicos', () {
-        final result = service.generateDetailedMagicalItem();
+        final result = service.generateMagicalItem();
 
         expect(result, isNotNull);
         expect(result.type, isA<MagicalItemType>());
@@ -765,7 +765,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para covis', () {
-        final result = service.generateDetailedLair(terrain: HexTerrain.forest);
+        final result = service.generateLair(terrain: HexTerrain.forest);
 
         expect(result, isNotNull);
         expect(result.type, isA<LairType>());
@@ -776,7 +776,10 @@ void main() {
       });
 
       test('deve gerar detalhes completos para rios, estradas e ilhas', () {
-        final result = service.generateDetailedRiversRoadsIslands();
+        final result = service.generateRiversRoadsIslands(
+          isOcean: false,
+          hasRiver: false,
+        );
 
         expect(result, isNotNull);
         expect(result.type, isA<RiversRoadsIslandsType>());
@@ -786,9 +789,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para castelos e fortes', () {
-        final result = service.generateDetailedCastleFort(
-          terrain: HexTerrain.hill,
-        );
+        final result = service.generateCastleFort(terrain: HexTerrain.hill);
 
         expect(result, isNotNull);
         expect(result.type, isA<CastleFortType>());
@@ -800,7 +801,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para templos e santuários', () {
-        final result = service.generateDetailedTempleSanctuary();
+        final result = service.generateTempleSanctuary();
 
         expect(result, isNotNull);
         expect(result.type, isA<TempleSanctuaryType>());
@@ -811,9 +812,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para perigos naturais', () {
-        final result = service.generateDetailedNaturalDanger(
-          terrain: HexTerrain.mountain,
-        );
+        final result = service.generateNaturalDanger(HexTerrain.mountain);
 
         expect(result, isNotNull);
         expect(result.type, isA<NaturalDangerType>());
@@ -823,7 +822,7 @@ void main() {
       });
 
       test('deve gerar detalhes completos para civilização', () {
-        final result = service.generateDetailedCivilization();
+        final result = service.generateCivilization();
 
         expect(result, isNotNull);
         expect(result.type, isA<CivilizationType>());
@@ -834,7 +833,7 @@ void main() {
       });
 
       test('deve separar informações em seções distintas', () {
-        final result = service.generateDetailedAncestralDiscovery();
+        final result = service.generateAncestralDiscovery();
 
         // Verifica se as informações estão separadas em seções
         expect(result.description, contains('Tipo:'));
@@ -847,7 +846,7 @@ void main() {
       });
 
       test('deve citar a tabela usada nos detalhes', () {
-        final result = service.generateDetailedRuin();
+        final result = service.generateRuin();
 
         expect(result.description, isNotEmpty);
         expect(result.details, contains('Tabela 4.5'));
@@ -857,7 +856,7 @@ void main() {
         final results = <String>{};
 
         for (int i = 0; i < 10; i++) {
-          final result = service.generateDetailedAncestralDiscovery();
+          final result = service.generateAncestralDiscovery();
           results.add(result.description);
         }
 

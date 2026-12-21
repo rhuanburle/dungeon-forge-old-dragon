@@ -3,21 +3,7 @@ import '../models/exploration.dart';
 import '../models/receita_mapa.dart';
 import '../utils/dice_roller.dart';
 import '../utils/formula.dart';
-part 'exploration/ancestral_detailed.dart';
-part 'exploration/ruins_detailed.dart';
-part 'exploration/relics_detailed.dart';
-part 'exploration/objects_detailed.dart';
-part 'exploration/vestiges_detailed.dart';
-part 'exploration/ossuaries_detailed.dart';
-part 'exploration/magical_items_detailed.dart';
-part 'exploration/lairs_detailed.dart';
-part 'exploration/rivers_roads_islands_detailed.dart';
-part 'exploration/castle_fort_detailed.dart';
-part 'exploration/temple_sanctuary_detailed.dart';
-part 'exploration/civilization_detailed.dart';
 part 'exploration/natural_danger_rules.dart';
-// Basic generators split
-part 'exploration_basic/ancestral_basic.dart';
 
 /// Troca cada fórmula de dados do texto ("1d4+1", "2d6") pelo total.
 String _calculateDiceFormulas(String text, DiceRoller dados) =>
@@ -76,16 +62,50 @@ class ExplorationService {
     );
   }
 
-  /// Gera descoberta ancestral (Tabela 4.4)
-  AncestralDiscovery generateAncestralDiscovery() =>
-      generateAncestralDiscoveryBasicImpl(this);
+  /// Coisa ancestral (Tabela 4.4, Guia Ermos p. 50): cinco jogadas de 1d6
+  /// (tipo, condição, material, estado e guardião) e o detalhe do tipo, que
+  /// sai da tabela própria (4.5 a 4.12).
+  AncestralDiscovery generateAncestralDiscovery() {
+    final type = _getAncestralThingType(_dados.rollDice(1, 6));
+    final condition = _getAncestralCondition(_dados.rollDice(1, 6));
+    final material = _getAncestralMaterial(_dados.rollDice(1, 6));
+    final state = _getAncestralState(_dados.rollDice(1, 6));
+    final guardian = _getAncestralGuardian(_dados.rollDice(1, 6));
+    final guardianText = _resolveAncestralGuardian(guardian);
+    final specific = _generateAncestralSpecificDetails(type);
+
+    return AncestralDiscovery(
+      type: type,
+      condition: condition,
+      material: material,
+      state: state,
+      guardian: guardian,
+      description: _getAncestralDescription(
+        type,
+        condition,
+        material,
+        state,
+        guardianText,
+      ),
+      details: _getAncestralDetails(
+        type,
+        condition,
+        material,
+        state,
+        guardianText,
+      ),
+      specificType: specific['type'],
+      specificSize: specific['size'],
+      specificCondition: specific['condition'],
+      specificPower: specific['power'],
+      specificSubtype: specific['subtype'],
+    );
+  }
 
   /// Gera ruínas (Tabela 4.5, Guia Ermos p. 51): 1d6 para o tipo e 1d6 na
   /// coluna do tipo.
-  Ruin generateRuin() => generateRuinWithRolls(
-    _dados.rollDice(1, 6),
-    _dados.rollDice(1, 6),
-  );
+  Ruin generateRuin() =>
+      generateRuinWithRolls(_dados.rollDice(1, 6), _dados.rollDice(1, 6));
 
   /// "uma casa", "um forte": artigo da coluna Tipo da 4.5.
   String _ruinArticle(RuinType type) => switch (type) {
@@ -144,10 +164,8 @@ class ExplorationService {
   }
 
   /// Gera vestígios (Tabelas 4.9 e 4.10, Guia Ermos p. 53).
-  Vestige generateVestige() => generateVestigeWithRolls(
-    _dados.rollDice(1, 6),
-    _dados.rollDice(1, 6),
-  );
+  Vestige generateVestige() =>
+      generateVestigeWithRolls(_dados.rollDice(1, 6), _dados.rollDice(1, 6));
 
   /// Versão determinística de [generateVestige].
   Vestige generateVestigeWithRolls(int typeRoll, int detailRoll) {
@@ -342,11 +360,15 @@ Tabelas Utilizadas:
     );
   }
 
-  ({String text, bool deadEnd, int newDirections, FormaCamara forma, double largura, double comprimento}) _cavechamber(
-    int typeRoll,
-    int contentRoll,
-    int specialRoll,
-  ) {
+  ({
+    String text,
+    bool deadEnd,
+    int newDirections,
+    FormaCamara forma,
+    double largura,
+    double comprimento,
+  })
+  _cavechamber(int typeRoll, int contentRoll, int specialRoll) {
     final (type, forma, largura, comprimento) = _getCaveChamberType(typeRoll);
     var newDirections = 0;
     String content;
@@ -386,12 +408,14 @@ Tabelas Utilizadas:
       );
       final indice = chambers.length;
       chambers.add(chamber.text);
-      planta.add(CamaraPlanta(
-        pai: pai,
-        forma: chamber.forma,
-        largura: chamber.largura,
-        comprimento: chamber.comprimento,
-      ));
+      planta.add(
+        CamaraPlanta(
+          pai: pai,
+          forma: chamber.forma,
+          largura: chamber.largura,
+          comprimento: chamber.comprimento,
+        ),
+      );
       if (!chamber.deadEnd) abertas.add(indice);
       for (var k = 0; k < chamber.newDirections; k++) {
         abertas.add(indice);
@@ -433,10 +457,8 @@ Tabelas Utilizadas:
 
   /// Gera ninho (Tabela 4.21, Guia Ermos p. 60): 1d6 para o dono e 1d6
   /// para a característica.
-  Nest generateNest() => generateNestWithRoll(
-    _dados.rollDice(1, 6),
-    _dados.rollDice(1, 6),
-  );
+  Nest generateNest() =>
+      generateNestWithRoll(_dados.rollDice(1, 6), _dados.rollDice(1, 6));
 
   /// Ninho com linhas fixas (para testes). Se [characteristicRoll] for
   /// omitido, usa a mesma linha do dono.
@@ -558,11 +580,6 @@ Tabelas Utilizadas:
       direction: direction,
     );
   }
-
-  /// Próximo trecho de um rio ou estrada já encontrado. Só o texto; veja
-  /// [continueCourse].
-  String continueRiverOrRoad(RiversRoadsIslandsType type) =>
-      continueCourse(type).text;
 
   /// Próximo trecho pela coluna Continuação das tabelas 4.26/4.27 (Guia
   /// Ermos p. 63-65). "Especial…" consulta a coluna Especial; resultados que
@@ -1465,19 +1482,6 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
     return resolved.description;
   }
 
-  String _getAncestralDescription(
-    AncestralThingType type,
-    AncestralCondition condition,
-    AncestralMaterial material,
-    AncestralState state,
-    String guardianText,
-  ) {
-    return '${type.description}: '
-        '${_ancestralConditionText(condition, material, type).toLowerCase()}, '
-        '${_ancestralStateText(state, type).toLowerCase()}. '
-        'Guardião: $guardianText.';
-  }
-
   String _getAncestralDetails(
     AncestralThingType type,
     AncestralCondition condition,
@@ -1994,25 +1998,60 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
       case 1:
         final width = _dados.rollDice(1, 10) + 10;
         final length = _dados.rollDice(1, 10) + 10;
-        return ('Câmara larga ($width x $length metros)', FormaCamara.larga, width.toDouble(), length.toDouble());
+        return (
+          'Câmara larga ($width x $length metros)',
+          FormaCamara.larga,
+          width.toDouble(),
+          length.toDouble(),
+        );
       case 2:
         // 1d6+1 x 1d6+1 metros: duas rolagens (Guia Ermos p. 58).
         final width = _dados.rollDice(1, 6) + 1;
         final length = _dados.rollDice(1, 6) + 1;
-        return ('Câmara pequena ($width x $length metros)', FormaCamara.pequena, width.toDouble(), length.toDouble());
+        return (
+          'Câmara pequena ($width x $length metros)',
+          FormaCamara.pequena,
+          width.toDouble(),
+          length.toDouble(),
+        );
       case 3:
-        return ('Corredor em curva para a esquerda (1 metro de diâmetro)', FormaCamara.curvaEsquerda, 1.0, 1.0);
+        return (
+          'Corredor em curva para a esquerda (1 metro de diâmetro)',
+          FormaCamara.curvaEsquerda,
+          1.0,
+          1.0,
+        );
       case 4:
-        return ('Corredor em curva para a direita (1 metro de diâmetro)', FormaCamara.curvaDireita, 1.0, 1.0);
+        return (
+          'Corredor em curva para a direita (1 metro de diâmetro)',
+          FormaCamara.curvaDireita,
+          1.0,
+          1.0,
+        );
       case 5:
         final width = _dados.rollDice(1, 6) + 2;
-        return ('Túnel estreito (${width * 10} cm de largura)', FormaCamara.tunelEstreito, width / 10, 1.0);
+        return (
+          'Túnel estreito (${width * 10} cm de largura)',
+          FormaCamara.tunelEstreito,
+          width / 10,
+          1.0,
+        );
       case 6:
         final height = _dados.rollDice(1, 6) + 2;
-        return ('Túnel baixo (${height * 10} cm de altura)', FormaCamara.tunelBaixo, 1.0, 1.0);
+        return (
+          'Túnel baixo (${height * 10} cm de altura)',
+          FormaCamara.tunelBaixo,
+          1.0,
+          1.0,
+        );
       default:
         final size = _dados.rollDice(1, 6) + 1;
-        return ('Câmara pequena ($size x $size metros)', FormaCamara.pequena, size.toDouble(), size.toDouble());
+        return (
+          'Câmara pequena ($size x $size metros)',
+          FormaCamara.pequena,
+          size.toDouble(),
+          size.toDouble(),
+        );
     }
   }
 
@@ -2166,10 +2205,7 @@ ${_relicHasComplement(type) ? '• Tabela 4.7: Detalhando Armas, Armaduras e Rec
     final partes = switch (roll) {
       2 => [relics(_dados.rollDice(1, 2))],
       3 => [relics(_dados.rollDice(1, 3))],
-      4 => [
-        relics(_dados.rollDice(1, 2)),
-        objects(_dados.rollDice(1, 2)),
-      ],
+      4 => [relics(_dados.rollDice(1, 2)), objects(_dados.rollDice(1, 2))],
       5 => [
         relics(_dados.rollDice(1, 2)),
         objects(_dados.rollDice(1, 2)),
@@ -2811,53 +2847,6 @@ Tabelas Utilizadas:
     }
   }
 
-  /// Gera descoberta ancestral com detalhamento completo (Tabela 4.4)
-  AncestralDiscovery generateDetailedAncestralDiscovery() =>
-      generateDetailedAncestralDiscoveryImpl(this);
-
-  /// Gera ruína com detalhamento completo (Tabela 4.5)
-  Ruin generateDetailedRuin() => generateDetailedRuinImpl(this);
-
-  /// Gera relíquia com detalhamento completo (Tabela 4.6)
-  Relic generateDetailedRelic() => generateDetailedRelicImpl(this);
-
-  /// Gera objeto com detalhamento completo (Tabela 4.8)
-  Object generateDetailedObject() => generateDetailedObjectImpl(this);
-
-  /// Gera vestígio com detalhamento completo (Tabela 4.9)
-  Vestige generateDetailedVestige() => generateDetailedVestigeImpl(this);
-
-  /// Gera ossada com detalhamento completo (Tabela 4.11)
-  Ossuary generateDetailedOssuary() => generateDetailedOssuaryImpl(this);
-
-  /// Gera item mágico com detalhamento completo (Tabela 4.12)
-  MagicalItem generateDetailedMagicalItem() =>
-      generateDetailedMagicalItemImpl(this);
-
-  /// Gera covil com detalhamento completo (Tabela 4.13)
-  Lair generateDetailedLair({required HexTerrain terrain}) =>
-      generateDetailedLairImpl(this, terrain: terrain);
-
-  /// Gera rios, estradas e ilhas com detalhamento completo (Tabela 4.25)
-  RiversRoadsIslands generateDetailedRiversRoadsIslands() =>
-      generateDetailedRiversRoadsIslandsImpl(this);
-
-  /// Gera castelo/forte com detalhamento completo (Tabela 4.30)
-  CastleFort generateDetailedCastleFort({required HexTerrain terrain}) =>
-      generateDetailedCastleFortImpl(this, terrain: terrain);
-
-  /// Gera templo/santuário com detalhamento completo (Tabelas 4.33-4.37)
-  TempleSanctuary generateDetailedTempleSanctuary() =>
-      generateDetailedTempleSanctuaryImpl(this);
-
-  /// Gera perigo natural com detalhamento completo (Tabela 4.38)
-  NaturalDanger generateDetailedNaturalDanger({required HexTerrain terrain}) =>
-      generateNaturalDanger(terrain);
-
-  /// Gera civilização com detalhamento completo (Tabela 4.39)
-  Civilization generateDetailedCivilization() =>
-      generateDetailedCivilizationImpl(this);
-
   String _getTechLevel(int roll) {
     switch (roll) {
       case 1:
@@ -2966,8 +2955,9 @@ Tabelas Utilizadas:
     }
   }
 
-  // Métodos auxiliares para geração de descrições detalhadas
-  String _generateDetailedAncestralDescription(
+  /// Uma linha por campo da 4.4 ("Tipo: …", "Condição: …"); a tela lê
+  /// linha a linha.
+  String _getAncestralDescription(
     AncestralThingType type,
     AncestralCondition condition,
     AncestralMaterial material,
@@ -2981,14 +2971,6 @@ Estado: ${_ancestralStateText(state, type)}
 Guardião: $guardianText
 ''';
   }
-
-  String _generateDetailedAncestralDetails(
-    AncestralThingType type,
-    AncestralCondition condition,
-    AncestralMaterial material,
-    AncestralState state,
-    String guardianText,
-  ) => _getAncestralDetails(type, condition, material, state, guardianText);
 
   /// Gera detalhes específicos baseados no tipo de descoberta ancestral
   Map<String, String?> _generateAncestralSpecificDetails(
@@ -3865,9 +3847,7 @@ Tabelas Utilizadas:
       _dados.rollDice(1, 6),
       _dados.rollDice(1, 6),
     );
-    final description = _getAncientDeityDescription(
-      _dados.rollDice(1, 6),
-    );
+    final description = _getAncientDeityDescription(_dados.rollDice(1, 6));
     final name = _generateAncientDeityName();
     final aspects = _getAncientDeityAspectsForAlignment(alignmentRoll);
     return 'Nome: $name\n'

@@ -1,4 +1,4 @@
-part of '../exploration_service.dart';
+part of 'perigos_naturais.dart';
 
 /// Um desdobramento ou variação do Apêndice B: nome, chances em 1d6 e efeito.
 typedef _DangerOption = (String name, int chances, String effect);

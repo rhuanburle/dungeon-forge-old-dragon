@@ -1,7 +1,8 @@
 // services/mesa/viagem.dart
 //
-// Pano de fundo para viagens (Livro II, Tabela 9.16, p. 142) e fuga e
-// perseguição (Livro II, Tabela 6.16, p. 85 e 86).
+// Pano de fundo para viagens (Livro II, Tabela 9.16, p. 142), fuga e
+// perseguição (Livro II, Tabela 6.16, p. 85 e 86) e viagem por água: ventos
+// (Tabela 6.13, p. 79 e 80) e embarcações (Tabela 5.11, p. 55).
 
 import '../../models/ficha.dart';
 import '../../utils/dice_roller.dart';
@@ -312,5 +313,339 @@ class Perseguicao {
     return 'Os fugitivos correram $n ${n == 1 ? 'rodada' : 'rodadas'} na '
         'velocidade máxima, para onde o Mestre decidir, sem mapear. Se '
         'entraram em área desconhecida, estão perdidos.';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Viagem por água
+// ---------------------------------------------------------------------------
+
+/// Livro II, Tabela 5.11 (p. 55). O movimento é em Hex por dia, como o de
+/// viagem a pé (p. 75): cada Hex tem uns 6 km.
+enum Embarcacao {
+  barcaca(
+    'Barcaça',
+    10,
+    40,
+    [18],
+    0,
+    true,
+    '8 pessoas ou 300 kg',
+    'Só o condutor',
+    '4.000 PO',
+  ),
+  canoa(
+    'Canoa',
+    12,
+    10,
+    [18],
+    0,
+    true,
+    '1 pessoa ou 50 kg',
+    'Só o condutor',
+    '100 PO',
+  ),
+  barcoAVela(
+    'Barco à vela',
+    11,
+    90,
+    [36],
+    1,
+    false,
+    '15 pessoas ou 1.000 kg',
+    '1 capitão e 5 marinheiros',
+    '2.000 PO',
+  ),
+  navioAVela(
+    'Navio à vela',
+    10,
+    150,
+    [36],
+    2,
+    false,
+    '45 pessoas ou 3.000 kg',
+    '1 capitão e 20 marinheiros',
+    '20.000 PO',
+  ),
+  galeao(
+    'Galeão',
+    12,
+    180,
+    [45],
+    3,
+    false,
+    '50 pessoas ou 10.000 kg',
+    '1 capitão e 40 marinheiros',
+    '50.000 PO',
+  ),
+  // O livro dá MV 27/54 à trirreme, que tem velas e remos.
+  trirreme(
+    'Trirreme',
+    12,
+    220,
+    [27, 54],
+    1,
+    true,
+    '80 soldados',
+    '1 capitão, 20 marinheiros e 150 remadores',
+    '30.000 PO',
+  );
+
+  final String rotulo;
+  final int ca;
+  final int pv;
+  final List<int> movimentos;
+  final int mastros;
+  final bool remos;
+  final String carga;
+  final String tripulacao;
+  final String custo;
+
+  const Embarcacao(
+    this.rotulo,
+    this.ca,
+    this.pv,
+    this.movimentos,
+    this.mastros,
+    this.remos,
+    this.carga,
+    this.tripulacao,
+    this.custo,
+  );
+
+  String get propulsao => switch ((mastros, remos)) {
+    (0, _) => 'remos',
+    (final m, false) => 'velas (${m == 1 ? '1 mastro' : '$m mastros'})',
+    (_, true) => 'velas e remos',
+  };
+
+  String get resumo =>
+      'CA $ca, PV $pv, MV ${movimentos.join('/')}, $propulsao. Carga: '
+      '$carga. Tripulação: $tripulacao. Custo: $custo.';
+}
+
+enum Aguas {
+  mar('Mar (vento a cada dia)', 1),
+  rioAFavor('Rio a favor da corrente', 2),
+  rioContra('Rio contra a corrente', 0.25);
+
+  final String rotulo;
+
+  /// Quanto a corrente multiplica o movimento do dia (Livro II, p. 79).
+  final double fator;
+  const Aguas(this.rotulo, this.fator);
+}
+
+/// Livro II, Tabela 6.13 (p. 79): condição do vento em 2d6.
+enum Vento {
+  calmaria('Calmaria', 'Sem vento: não dá para velejar.'),
+  normal('Ventos', 'Deslocamento normal.'),
+  tempestade('Tempestade', 'A embarcação vai para onde o mar quiser.');
+
+  final String rotulo;
+  final String efeito;
+  const Vento(this.rotulo, this.efeito);
+}
+
+Vento ventoDoDado(int d) => switch (d) {
+  <= 2 => Vento.calmaria,
+  <= 11 => Vento.normal,
+  _ => Vento.tempestade,
+};
+
+/// Direções do diagrama de tempestades (Livro II, p. 80), em 1d8, a partir
+/// da proa e no sentido horário.
+const direcoesDaTempestade = [
+  'em frente, pela proa',
+  'à frente e a estibordo',
+  'a estibordo',
+  'para trás e a estibordo',
+  'para trás, pela popa',
+  'para trás e a bombordo',
+  'a bombordo',
+  'à frente e a bombordo',
+];
+
+/// 4.5 vira "4,5"; 36.0 vira "36".
+String numeroComVirgula(double n) {
+  if (n == n.roundToDouble()) return n.toInt().toString();
+  var t = n.toStringAsFixed(2);
+  while (t.endsWith('0')) {
+    t = t.substring(0, t.length - 1);
+  }
+  return t.replaceAll('.', ',');
+}
+
+/// Um dia de viagem por água.
+class DiaNaAgua implements Ficha {
+  final int numero;
+  final Embarcacao embarcacao;
+  final int mv;
+  final Aguas aguas;
+  final int? dadoDoVento;
+  final bool ancorada;
+  final int? multiplicador;
+  final int? direcao;
+  final int? dadoDaCosta;
+  final int? dadoDoNaufragio;
+  final bool comCapitao;
+  final int? dadoDoNevoeiro;
+
+  const DiaNaAgua({
+    required this.numero,
+    required this.embarcacao,
+    required this.mv,
+    required this.aguas,
+    this.dadoDoVento,
+    this.ancorada = false,
+    this.multiplicador,
+    this.direcao,
+    this.dadoDaCosta,
+    this.dadoDoNaufragio,
+    this.comCapitao = true,
+    this.dadoDoNevoeiro,
+  });
+
+  Vento? get vento => switch (dadoDoVento) {
+    final d? => ventoDoDado(d),
+    null => null,
+  };
+
+  bool get _tempestade => vento == Vento.tempestade;
+
+  /// Chance de naufrágio na tempestade: 2 em 1d6, ou 1 com dois mastros
+  /// ou mais.
+  int get chanceDeNaufragio => embarcacao.mastros >= 2 ? 1 : 2;
+
+  bool get encalhou => dadoDaCosta != null && dadoDaCosta! <= 3;
+
+  bool get naufragou =>
+      dadoDoNaufragio != null && dadoDoNaufragio! <= chanceDeNaufragio;
+
+  /// Hex percorridos no dia.
+  double get hex {
+    if (_tempestade) return ancorada ? 0 : (mv * multiplicador!).toDouble();
+    if (vento == Vento.calmaria && !embarcacao.remos) return 0;
+    return mv * aguas.fator;
+  }
+
+  @override
+  String get titulo {
+    final h = hex;
+    final km = h * 6;
+    final base =
+        'Dia $numero: ${numeroComVirgula(h)} Hex (${numeroComVirgula(km)} km)';
+    if (naufragou) return '$base e naufrágio';
+    if (encalhou) return '$base e encalhe';
+    return base;
+  }
+
+  @override
+  List<MapEntry<String, String>> campos() => [
+    if (aguas != Aguas.mar)
+      MapEntry(
+        aguas.rotulo,
+        aguas == Aguas.rioAFavor
+            ? 'A corrente dobra o movimento.'
+            : 'A corrente divide o movimento por quatro.',
+      ),
+    if (vento case final v?)
+      MapEntry(
+        'Vento, Tabela 6.13, 2d6: $dadoDoVento',
+        '${v.rotulo}. ${v.efeito}'
+            '${v == Vento.calmaria && embarcacao.remos ? ' Os remos seguem.' : ''}',
+      ),
+    if (_tempestade && ancorada)
+      const MapEntry('Porto', 'O capitão lançou âncora em porto protegido.'),
+    if (multiplicador case final m?)
+      MapEntry('Arrastada, MV × 1d3: $m', '$mv × $m = ${mv * m} Hex.'),
+    if (direcao case final d?)
+      MapEntry('Direção, 1d8: $d', direcoesDaTempestade[d - 1]),
+    if (dadoDaCosta case final c?)
+      MapEntry(
+        'Paralelo à costa, 1–3 em 1d8: $c',
+        c <= 3
+            ? 'Chega perto demais e encalha ou naufraga na praia.'
+            : 'Fica longe da costa.',
+      ),
+    if (dadoDoNaufragio case final n?)
+      MapEntry(
+        'Naufrágio, $chanceDeNaufragio em 1d6: $n',
+        naufragou ? 'A água invade e o barco afunda.' : 'Aguenta.',
+      ),
+    if (_tempestade && !ancorada && !comCapitao)
+      const MapEntry(
+        'Perdidos',
+        'Sem capitão nem navegador, ninguém sabe onde estão.',
+      ),
+    if (dadoDoNevoeiro case final n?)
+      MapEntry(
+        'Nevoeiro, 10% em 1d100: $n',
+        n <= 10
+            ? 'Nevoeiro: terra e barcos só se veem no mesmo Hex.'
+            : 'Sem nevoeiro: terra visível a 6 Hex, barcos a 2 Hex.',
+      ),
+  ];
+}
+
+class GeradorDeViagemPorAgua {
+  final DiceRoller _dados;
+  GeradorDeViagemPorAgua([DiceRoller? dados]) : _dados = dados ?? DiceRoller();
+
+  /// Um dia de viagem. No mar, o vento é rolado uma vez ao dia (Livro II,
+  /// p. 80); nos rios, só a corrente conta.
+  DiaNaAgua dia(
+    int numero, {
+    required Embarcacao embarcacao,
+    required int mv,
+    Aguas aguas = Aguas.mar,
+    bool comCapitao = true,
+    bool paraleloACosta = false,
+    bool ancorada = false,
+  }) {
+    if (aguas != Aguas.mar) {
+      return DiaNaAgua(
+        numero: numero,
+        embarcacao: embarcacao,
+        mv: mv,
+        aguas: aguas,
+      );
+    }
+    final vento = _dados.rollDice(2, 6);
+    if (ventoDoDado(vento) != Vento.tempestade) {
+      return DiaNaAgua(
+        numero: numero,
+        embarcacao: embarcacao,
+        mv: mv,
+        aguas: aguas,
+        dadoDoVento: vento,
+        dadoDoNevoeiro: _dados.rollDice(1, 100),
+      );
+    }
+    if (ancorada) {
+      return DiaNaAgua(
+        numero: numero,
+        embarcacao: embarcacao,
+        mv: mv,
+        aguas: aguas,
+        dadoDoVento: vento,
+        ancorada: true,
+      );
+    }
+    final multiplicador = _dados.rollDice(1, 3);
+    final direcao = _dados.rollDice(1, 8);
+    final costa = paraleloACosta ? _dados.rollDice(1, 8) : null;
+    return DiaNaAgua(
+      numero: numero,
+      embarcacao: embarcacao,
+      mv: mv,
+      aguas: aguas,
+      dadoDoVento: vento,
+      multiplicador: multiplicador,
+      direcao: direcao,
+      dadoDaCosta: costa,
+      dadoDoNaufragio: _dados.rollDice(1, 6),
+      comCapitao: comCapitao,
+    );
   }
 }

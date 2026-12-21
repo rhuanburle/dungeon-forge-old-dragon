@@ -92,6 +92,22 @@ void main() {
     expect(f.xp, 4);
   });
 
+  test('o XP que leva do 4º ao 5º nível aparece como XP', () {
+    final f = Faccao('F', nivel: 4, xp: 55);
+    final fs = Faccoes(ScriptedDice([8]))..todas.add(f);
+    final ficha = fs.faccaoAtrapalhou(f);
+    expect(f.nivel, 5);
+    expect(_campos(ficha)['Ganho, 1d10: 8'], '+8 XP.');
+  });
+
+  test('outro Hostil na vingança total não volta a trilha a 1', () {
+    final f = Faccao('F')
+      ..vinganca = Vinganca.total
+      ..trilha = 4;
+    Faccoes(ScriptedDice([2])).reagir(f);
+    expect((f.vinganca, f.trilha), (Vinganca.total, 4));
+  });
+
   test('reação com +4/-4 e as duas vinganças (p. 40–41)', () {
     final f = Faccao('F');
     final fs = Faccoes(ScriptedDice([6, 2, 3, 6, 1]));

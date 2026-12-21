@@ -195,7 +195,13 @@ class EstadiaNoMarco {
         ),
       );
       final r = _d(2, 6);
-      nome = climaEstranho ? _especial(r, campos) : _comum(r, campos);
+      if (climaEstranho) {
+        // Só a ocorrência seguinte ao clima estranho vai às especiais.
+        climaEstranho = false;
+        nome = _especial(r, campos);
+      } else {
+        nome = _comum(r, campos);
+      }
     }
     dia++;
     return _Relato('Fim do dia $numero: $nome', [...campos, ...estado()]);

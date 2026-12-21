@@ -341,14 +341,17 @@ class Faccoes {
 
   /// A facção atrapalhou o grupo: ganha XP pelo próprio dado (p. 40).
   Ficha faccaoAtrapalhou(Faccao f) {
-    final d = _dados.rollDice(1, f.dado);
+    // O dado e o nível de antes do ganho: o XP pode subir a facção.
+    final dado = f.dado;
+    final jaNoQuinto = f.nivel >= 5;
+    final d = _dados.rollDice(1, dado);
     final notas = ganharXp(f, d);
     return _Relato('${f.nome} atrapalhou o grupo', [
       MapEntry(
-        'Ganho, 1d${f.dado}: $d',
-        f.nivel >= 5 && notas.isEmpty
+        'Ganho, 1d$dado: $d',
+        jaNoQuinto && notas.isEmpty
             ? 'No nível 5 o XP cura recursos, e nenhum está ferido.'
-            : '+$d ${f.nivel >= 5 ? 'PV nos recursos feridos' : 'XP'}.',
+            : '+$d ${jaNoQuinto ? 'PV nos recursos feridos' : 'XP'}.',
       ),
       for (final n in notas) MapEntry('Nível', n),
     ]);
@@ -360,8 +363,9 @@ class Faccoes {
     final r = ReacaoComFaccao(f, _dados.rollDice(2, 6), modificador);
     switch (r.reacao) {
       case ReacaoDaFaccao.hostil:
+        // Já em vingança total, a trilha segue de onde estava.
+        if (f.vinganca != Vinganca.total) f.trilha = 1;
         f.vinganca = Vinganca.total;
-        f.trilha = 1;
       case ReacaoDaFaccao.ameaca when f.vinganca != Vinganca.total:
         f.vinganca = Vinganca.simples;
         f.trilha = 1;

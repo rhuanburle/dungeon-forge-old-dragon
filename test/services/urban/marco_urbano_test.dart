@@ -52,6 +52,14 @@ void main() {
     expect(e.trilha, 2);
   });
 
+  test('o clima estranho manda às especiais só a ocorrência seguinte', () {
+    final e = EstadiaNoMarco(ScriptedDice([1, 3, 1, 2]));
+    e
+      ..fimDoDia()
+      ..fimDoDia();
+    expect(e.climaEstranho, isFalse);
+  });
+
   test('9–10 joga nas especiais; incêndio destrói 1d3 localidades', () {
     // 1d6 1: 2d6 9 → especiais 2d6 9: Medo.
     final e = EstadiaNoMarco(ScriptedDice([1, 9, 9]));

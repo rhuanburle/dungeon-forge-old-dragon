@@ -16,6 +16,8 @@ import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import 'cartao_contratar_ajudantes.dart';
 import 'cartao_doencas_e_venenos.dart';
+import 'cartao_dominio.dart';
+import 'cartao_modo_legado.dart';
 import 'cartao_reinos.dart';
 import 'cartao_seguidores.dart';
 import 'cartao_viagem_por_agua.dart';
@@ -136,6 +138,9 @@ class _MesaPageState extends State<MesaPage> {
           CartaoSeguidores(dados: _dados),
           CartaoReino(dados: _dados),
           CartaoDistritoComercial(dados: _dados),
+          CartaoDominio(dados: _dados),
+          CartaoAventuraDeLegado(dados: _dados),
+          CartaoTurnoDeLegado(dados: _dados),
           _cartaoXp(),
         ],
       ),

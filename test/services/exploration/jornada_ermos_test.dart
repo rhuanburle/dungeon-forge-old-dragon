@@ -280,6 +280,8 @@ void main() {
       final fumaca = DiaDeViagem()..mudarSemLuz(true);
       final volta = DiaDeViagem.fromJson(fumaca.toJson())..novoDia();
       expect((volta.semLuz, volta.luzManual), (true, true));
+      final semAMarcaNova = fumaca.toJson()..remove('escuridaoAMao');
+      expect(DiaDeViagem.fromJson(semAMarcaNova).escuridaoAMao, isTrue);
     });
 
     test('com período salvo e sem a marca, as chaves vêm da tabela', () {

@@ -805,10 +805,12 @@ class DiaDeViagem {
         j['luzManual'] as bool? ??
         (j['periodo'] == null &&
             ((j['semLuz'] as bool) || (j['noite'] as bool)))
-    // No site de antes, "Sem luz natural" só ligava à mão.
+    // No site de antes, "Sem luz natural" só ligava à mão; com a marca
+    // manual salva, vale a marca.
     ..escuridaoAMao =
         j['escuridaoAMao'] as bool? ??
-        (j['periodo'] == null && (j['semLuz'] as bool))
+        ((j['luzManual'] as bool? ?? j['periodo'] == null) &&
+            (j['semLuz'] as bool))
     ..pontosDoDia = j['pontosDoDia'] as int
     ..gastos = (j['gastos'] as num).toDouble()
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()

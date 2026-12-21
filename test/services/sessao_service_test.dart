@@ -40,6 +40,37 @@ void main() {
       s.apagar('solo');
       expect(s.ler('solo'), isNull);
     });
+
+    test('cada seção tem a versão do formato dela', () {
+      final s = SessaoService.instance;
+      s.gravar('ermos', {'a': 1}, versao: 2);
+      s.gravar('solo', {'a': 1});
+      expect(s.ler('ermos', versao: 2)?['a'], 1);
+      // Mudar o formato dos Ermos não descarta a sessão do Solo.
+      expect(s.ler('solo')?['a'], 1);
+    });
+
+    test('sessão que não abre fica guardada antes de ser trocada', () async {
+      final s = SessaoService.instance;
+      final caixa = Hive.box<String>('sessao');
+      await caixa.put('masmorra', '{estragada');
+      expect(s.ler('masmorra'), isNull);
+      expect(caixa.get('masmorra.anterior'), '{estragada');
+
+      // De outra versão: também fica guardada, uma cópia por versão.
+      s.gravar('ermos', {'a': 2}, versao: 2);
+      expect(s.ler('ermos'), isNull); // um build velho, que lê a v1
+      s.gravar('ermos', {'a': 1});
+      expect(s.ler('ermos', versao: 2), isNull); // o build novo de volta
+      expect(caixa.get('ermos.anterior.v2'), contains('"a":2'));
+      expect(caixa.get('ermos.anterior.v1'), contains('"a":1'));
+
+      // A seção leu mas não conseguiu montar.
+      s.gravar('solo', {'a': 2});
+      s.guardarAnterior('solo');
+      s.gravar('solo', {'a': 3});
+      expect(caixa.get('solo.anterior.v1'), contains('"a":2'));
+    });
   });
 
   test('sem armazenamento, ler devolve nulo e gravar não falha', () {

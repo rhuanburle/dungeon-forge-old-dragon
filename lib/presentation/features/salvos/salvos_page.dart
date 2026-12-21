@@ -159,6 +159,7 @@ class _SalvosPageState extends State<SalvosPage> {
       valueListenable: _servico.versao,
       builder: (context, _, _) {
         final todos = _servico.todos();
+        final semAbrir = _servico.deVersaoMaisNova().length;
         final itens = _filtro == null
             ? todos
             : todos.where((i) => i.secao == _filtro).toList();
@@ -173,7 +174,7 @@ class _SalvosPageState extends State<SalvosPage> {
                 'navegador; exporte em Markdown ou imprima para levar à mesa, '
                 'ou baixe tudo num arquivo para abrir em outro navegador.',
             acoes: [
-              if (todos.isNotEmpty)
+              if (todos.isNotEmpty || semAbrir > 0)
                 OutlinedButton(
                   onPressed: _exportar,
                   child: const Text('Baixar tudo'),
@@ -185,7 +186,7 @@ class _SalvosPageState extends State<SalvosPage> {
                 ),
             ],
           ),
-          corpo: todos.isEmpty
+          corpo: todos.isEmpty && semAbrir == 0
               ? Vazio(
                   imagem: Ilustracoes.dados,
                   texto: _servico.disponivel
@@ -198,24 +199,38 @@ class _SalvosPageState extends State<SalvosPage> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: Text('Tudo, ${todos.length}'),
-                          selected: _filtro == null,
-                          onSelected: (_) => setState(() => _filtro = null),
-                        ),
-                        for (final s in Secao.values)
-                          if (presentes.contains(s))
-                            ChoiceChip(
-                              label: Text(s.titulo),
-                              selected: _filtro == s,
-                              onSelected: (_) => setState(() => _filtro = s),
-                            ),
-                      ],
-                    ),
+                    if (semAbrir > 0) ...[
+                      Text(
+                        semAbrir == 1
+                            ? '1 item guardado não abre nesta versão do app. '
+                                  'Ele continua guardado e vai junto no '
+                                  'Baixar tudo.'
+                            : '$semAbrir itens guardados não abrem nesta '
+                                  'versão do app. Eles continuam guardados e '
+                                  'vão junto no Baixar tudo.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (todos.isNotEmpty)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ChoiceChip(
+                            label: Text('Tudo, ${todos.length}'),
+                            selected: _filtro == null,
+                            onSelected: (_) => setState(() => _filtro = null),
+                          ),
+                          for (final s in Secao.values)
+                            if (presentes.contains(s))
+                              ChoiceChip(
+                                label: Text(s.titulo),
+                                selected: _filtro == s,
+                                onSelected: (_) => setState(() => _filtro = s),
+                              ),
+                        ],
+                      ),
                     const SizedBox(height: 20),
                     for (final item in itens) ...[
                       _Linha(

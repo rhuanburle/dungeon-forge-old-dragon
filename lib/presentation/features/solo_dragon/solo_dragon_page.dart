@@ -34,7 +34,9 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
   void initState() {
     super.initState();
     final guardada = SessaoService.instance.ler(_chaveSessao);
-    if (guardada != null) _sessao.restaurar(guardada);
+    if (guardada != null && !_sessao.restaurar(guardada)) {
+      SessaoService.instance.guardarAnterior(_chaveSessao);
+    }
   }
 
   /// Toda mudança na tela passa por aqui; a aventura é guardada junto, para

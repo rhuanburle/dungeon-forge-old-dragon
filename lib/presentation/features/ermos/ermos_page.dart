@@ -61,7 +61,9 @@ class _ErmosPageState extends State<ErmosPage> {
   void initState() {
     super.initState();
     final guardada = SessaoService.instance.ler(_chaveSessao);
-    if (guardada != null) _restaurar(guardada);
+    if (guardada != null && !_restaurar(guardada)) {
+      SessaoService.instance.guardarAnterior(_chaveSessao);
+    }
   }
 
   /// Toda mudança passa por aqui; o diário é guardado junto, para voltar se
@@ -95,7 +97,8 @@ class _ErmosPageState extends State<ErmosPage> {
     };
   }
 
-  void _restaurar(Map<String, dynamic> j) {
+  /// Falso se a sessão não deu para montar.
+  bool _restaurar(Map<String, dynamic> j) {
     try {
       Map<String, dynamic> mapa(dynamic o) =>
           Map<String, dynamic>.from(o as Map);
@@ -126,8 +129,10 @@ class _ErmosPageState extends State<ErmosPage> {
           ? null
           : PassoDaJornada.fromJson(mapa(j['pendente']));
       _avisoJornada = j['avisoJornada'] as String?;
+      return true;
     } catch (erro) {
       debugPrint('Sessão dos Ermos ilegível: $erro');
+      return false;
     }
   }
 

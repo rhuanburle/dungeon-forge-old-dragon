@@ -25,14 +25,14 @@ Prepara o terreno para as refatorações não mudarem nada sem querer.
 
 Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
 
-- [ ] `salvos_service.dart` `importar`: normalizar o registro guardado (`fromJson` → `toJson`) antes de comparar. Hoje restaurar o próprio backup duplica itens antigos com "(do arquivo)".
-- [ ] `exportarTudo`: levar também os registros que não abrem (chave `brutos`) e mostrar "N itens não puderam ser lidos" na tela de Salvos.
-- [ ] `ItemSalvo.fromJson`: `secao` desconhecida não vira `masmorras`; registro com `v` maior que o atual não é reescrito como v1 (fica só leitura ou é recusado com aviso).
-- [ ] `salvar`: id sem colisão no mesmo milissegundo (contador).
-- [ ] `SessaoService`: versão de formato por chave, e o dado que não abre fica guardado em `"$chave.anterior"` em vez de ser sobrescrito.
-- [ ] `dungeon_page.dart:74`: sessão ilegível não gera masmorra nova por cima.
-- [ ] `gravar` com espera de 300 ms por chave (hoje grava a masmorra inteira a cada `setState`).
-- [ ] `main.dart:14`: abrir as caixas de Salvos e de Sessão em `try` separados.
+- [x] `salvos_service.dart` `importar`: normalizar o registro guardado (`fromJson` → `toJson`) antes de comparar. Hoje restaurar o próprio backup duplica itens antigos com "(do arquivo)".
+- [x] `exportarTudo`: levar também os itens de uma versão mais nova do app (chave `brutos`), que a importação devolve como vieram, sem sobrescrever nada (no mesmo id ou numa cópia ao lado, com o id da cópia dentro), e avisar na tela de Salvos quantos não abrem. Registro só estragado não vai junto nem entra no aviso.
+- [x] `ItemSalvo.fromJson`: `secao` desconhecida ou `v` maior que o atual lança `FormatException`; o registro fica guardado como está, em vez de virar masmorra ou ser reescrito como v1.
+- [x] `salvar`: id sem colisão no mesmo milissegundo (contador).
+- [x] `SessaoService`: versão de formato por chave, e o dado que não abre fica guardado em `"$chave.anterior"` em vez de ser sobrescrito.
+- [x] `dungeon_page.dart:74`: sessão que não monta fica em `masmorra.anterior` antes de a masmorra nova gravar por cima. O mesmo nos Ermos e no Solo.
+- [ ] ~~`gravar` com espera de 300 ms por chave~~. Fica de fora: gravar uma masmorra de 100 salas custa cerca de 0,4 ms e os campos de texto não gravam a cada tecla; a espera só traria o risco de perder a última mudança ao recarregar.
+- [x] `main.dart:14`: abrir as caixas de Salvos e de Sessão em `try` separados.
 
 ## Fase 2: estado das telas (M)
 

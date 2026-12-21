@@ -126,6 +126,153 @@ void main() {
       expect(servico.todos().single.titulo, 'Cripta');
     });
 
+    test('restaurar o próprio backup não duplica itens antigos', () async {
+      final caixa = Hive.box<String>('salvos');
+      // Gravado antes de o formato levar a versão.
+      final semVersao = _item().toJson()..remove('v');
+      await caixa.put('1', jsonEncode(semVersao));
+      // Renomeado antes de o nome ir para o documento.
+      final renomeado = {
+        ..._item().toJson(),
+        'id': '2',
+        'titulo': 'Cripta do Rei',
+      };
+      await caixa.put('2', jsonEncode(renomeado));
+
+      final r = await servico.importar(servico.exportarTudo());
+      expect(r.copias, 0);
+      expect(r.iguais, 2);
+      expect(
+        {for (final i in servico.todos()) i.titulo},
+        {'Cripta', 'Cripta do Rei'},
+      );
+    });
+
+    test('item de versão mais nova vai junto no arquivo e volta', () async {
+      final caixa = Hive.box<String>('salvos');
+      await servico.salvar(Secao.masmorras, _item().documento);
+      const novo = '{"v": 2, "id": "futuro", "secao": "masmorras"}';
+      const tavernas = '{"v": 1, "id": "t", "secao": "tavernas"}';
+      await caixa.put('futuro', novo);
+      await caixa.put('t', tavernas);
+      // Estragado de vez: nenhuma versão abriria, não vai junto.
+      await caixa.put('torto', '{não é json');
+      expect(servico.deVersaoMaisNova(), {'futuro': novo, 't': tavernas});
+
+      final arquivo = servico.exportarTudo();
+      await caixa.clear();
+      final r = await servico.importar(arquivo);
+      expect(r.importados, 1);
+      expect(r.guardadosSemLer, 2);
+      expect(r.resumo, contains('2 não abrem nesta versão'));
+      expect(jsonDecode(caixa.get('futuro')!), jsonDecode(novo));
+      expect(caixa.get('torto'), isNull);
+
+      // Importar de novo não mexe no que já voltou.
+      final denovo = await servico.importar(arquivo);
+      expect(denovo.guardadosSemLer, 0);
+      expect(caixa.length, 3);
+    });
+
+    test(
+      'item de versão mais nova no arquivo fica guardado como veio',
+      () async {
+        final caixa = Hive.box<String>('salvos');
+        final tavernas = {..._item().toJson(), 'id': 't', 'secao': 'tavernas'};
+        final arquivo = jsonEncode({
+          'formato': SalvosService.formatoArquivo,
+          'v': 1,
+          'salvos': [tavernas],
+        });
+        final r = await servico.importar(arquivo);
+        expect(r.guardadosSemLer, 1);
+        expect(r.ilegiveis, 0);
+        expect(jsonDecode(caixa.get('t')!), tavernas);
+        expect((await servico.importar(arquivo)).iguais, 1);
+      },
+    );
+
+    test('texto bruto estragado no arquivo só é contado', () async {
+      final arquivo = jsonEncode({
+        'formato': SalvosService.formatoArquivo,
+        'v': 1,
+        'salvos': [],
+        'brutos': [
+          {'id': 'x', 'texto': '{estragado'},
+        ],
+      });
+      final r = await servico.importar(arquivo);
+      expect(r.ilegiveis, 1);
+      expect(r.guardadosSemLer, 0);
+      expect(Hive.box<String>('salvos').length, 0);
+    });
+
+    test('cópia ao lado leva o próprio id dentro dela', () async {
+      final caixa = Hive.box<String>('salvos');
+      await servico.salvar(Secao.masmorras, _item().documento);
+      final daqui = servico.todos().single.id;
+      final deLa = {..._item().toJson(), 'id': daqui, 'secao': 'tavernas'};
+      final arquivo = jsonEncode({
+        'formato': SalvosService.formatoArquivo,
+        'v': 1,
+        // O mesmo item chega pela lista e como texto, com outros espaços.
+        'salvos': [deLa],
+        'brutos': [
+          {
+            'id': daqui,
+            'texto': const JsonEncoder.withIndent('  ').convert(deLa),
+          },
+        ],
+      });
+      final r = await servico.importar(arquivo);
+      expect(r.guardadosSemLer, 1);
+      expect(r.iguais, 1);
+      final copia = jsonDecode(caixa.get('$daqui-arquivo')!) as Map;
+      expect(copia['id'], '$daqui-arquivo');
+      expect(copia['secao'], 'tavernas');
+      expect(caixa.length, 2);
+
+      final denovo = await servico.importar(arquivo);
+      expect(denovo.guardadosSemLer, 0);
+      expect(caixa.length, 2);
+    });
+
+    test('texto bruto que esta versão abre entra como item', () async {
+      final arquivo = jsonEncode({
+        'formato': SalvosService.formatoArquivo,
+        'v': 1,
+        'salvos': [],
+        'brutos': [
+          {'id': '1', 'texto': jsonEncode(_item().toJson())},
+        ],
+      });
+      final r = await servico.importar(arquivo);
+      expect(r.importados, 1);
+      expect(servico.todos().single.titulo, 'Cripta');
+    });
+
+    test('item de seção desconhecida ou de versão nova não vira outro', () {
+      final secaoNova = {..._item().toJson(), 'secao': 'tavernas'};
+      final versaoNova = {
+        ..._item().toJson(),
+        'v': ItemSalvo.versaoFormato + 1,
+      };
+      expect(() => ItemSalvo.fromJson(secaoNova), throwsFormatException);
+      expect(() => ItemSalvo.fromJson(versaoNova), throwsFormatException);
+    });
+
+    test('dois salvos no mesmo instante não se sobrescrevem', () async {
+      // No navegador o relógio só anda de milissegundo em milissegundo.
+      final instante = DateTime(2026, 12, 21, 10);
+      servico.relogio = () => instante;
+      addTearDown(() => servico.relogio = DateTime.now);
+      final a = await servico.salvar(Secao.masmorras, _item().documento);
+      final b = await servico.salvar(Secao.masmorras, _item().documento);
+      final c = await servico.salvar(Secao.masmorras, _item().documento);
+      expect({a.id, b.id, c.id}, hasLength(3));
+      expect(servico.todos(), hasLength(3));
+    });
+
     test('arquivo de outro app ou de versão mais nova é recusado', () {
       expect(servico.importar('não é json'), throwsFormatException);
       expect(servico.importar('{"salvos": []}'), throwsFormatException);

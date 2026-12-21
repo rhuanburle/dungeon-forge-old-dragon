@@ -73,6 +73,10 @@ class _DungeonPageState extends State<DungeonPage> {
     super.initState();
     final guardada = SessaoService.instance.ler(_chaveSessao);
     if (guardada == null || !_restaurar(guardada)) {
+      // A masmorra nova grava por cima; a que não abriu fica guardada.
+      if (guardada != null) {
+        SessaoService.instance.guardarAnterior(_chaveSessao);
+      }
       _gerar(notificar: false);
       SessaoService.instance.gravar(_chaveSessao, _toJson());
     }

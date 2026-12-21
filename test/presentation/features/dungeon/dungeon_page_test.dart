@@ -315,7 +315,8 @@ void main() {
   });
 
   group('Sessão guardada', () {
-    setUp(() => SessaoService.instance.usarCaixa(_CaixaEmMemoria()));
+    late _CaixaEmMemoria caixa;
+    setUp(() => SessaoService.instance.usarCaixa(caixa = _CaixaEmMemoria()));
     tearDown(() => SessaoService.instance.usarCaixa(null));
 
     testWidgets('sessão de antes do relógio abre a mesma masmorra', (
@@ -346,6 +347,27 @@ void main() {
       );
       expect(find.text('Relógio de turnos'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sessão que não monta fica guardada, não é sobrescrita', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // Lê como JSON da versão certa, mas falta a masmorra.
+      SessaoService.instance.gravar('masmorra', {'salaAtual': 1});
+      final quebrada = jsonEncode({'salaAtual': 1, 'v': 1});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: DungeonPage()),
+        ),
+      );
+      expect(caixa.get(SessaoService.chaveAnterior('masmorra', 1)), quebrada);
+      // A masmorra nova foi gravada no lugar.
+      expect(SessaoService.instance.ler('masmorra')?['masmorra'], isNotNull);
     });
   });
 }

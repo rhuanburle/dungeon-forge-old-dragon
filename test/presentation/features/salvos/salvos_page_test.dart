@@ -81,6 +81,25 @@ void main() {
     await tester.pump();
     expect(find.text('Markdown'), findsNothing);
   });
+
+  testWidgets('item que não abre é avisado e continua no Baixar tudo', (
+    tester,
+  ) async {
+    final caixa = _CaixaEmMemoria();
+    SalvosService.instance.usarCaixa(caixa);
+    await caixa.put('futuro', '{"v": 2, "id": "futuro"}');
+    // Estragado de vez: não entra no aviso.
+    await caixa.put('torto', '{não é json');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(body: SalvosPage()),
+      ),
+    );
+    expect(find.textContaining('1 item guardado não abre'), findsOneWidget);
+    expect(find.text('Baixar tudo'), findsOneWidget);
+    expect(find.textContaining('Nada guardado ainda'), findsNothing);
+  });
 }
 
 /// Caixa do Hive só em memória: a de disco não termina de gravar dentro do
@@ -90,6 +109,12 @@ class _CaixaEmMemoria implements Box<String> {
 
   @override
   Iterable<String> get values => _dados.values;
+
+  @override
+  Iterable<dynamic> get keys => _dados.keys;
+
+  @override
+  bool containsKey(dynamic key) => _dados.containsKey(key);
 
   @override
   String? get(dynamic key, {String? defaultValue}) =>

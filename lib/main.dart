@@ -11,16 +11,24 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  try {
-    await Hive.initFlutter();
-    await SalvosService.instance.abrir();
-    await SessaoService.instance.abrir();
-  } catch (erro) {
-    // Sem armazenamento (modo privado, cota cheia) o app abre do mesmo
-    // jeito; os Salvos avisam que não dá para guardar.
-    debugPrint('Salvos indisponíveis: $erro');
+  // Sem armazenamento (modo privado, cota cheia) o app abre do mesmo jeito;
+  // os Salvos avisam que não dá para guardar. Cada caixa tenta abrir por
+  // conta própria: uma que falha não leva a outra junto.
+  if (await _tentar('Armazenamento', Hive.initFlutter)) {
+    await _tentar('Salvos', SalvosService.instance.abrir);
+    await _tentar('Sessão', SessaoService.instance.abrir);
   }
   runApp(const DungeonForgeApp());
+}
+
+Future<bool> _tentar(String nome, Future<void> Function() abrir) async {
+  try {
+    await abrir();
+    return true;
+  } catch (erro) {
+    debugPrint('$nome indisponível: $erro');
+    return false;
+  }
 }
 
 /// Datas, dicas e rótulos dos widgets do Material em português.

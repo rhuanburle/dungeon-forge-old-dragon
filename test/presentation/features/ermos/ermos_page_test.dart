@@ -229,6 +229,34 @@ void main() {
     });
   }
 
+  for (final tamanho in const [Size(1400, 1000), Size(420, 900)]) {
+    testWidgets('animais em viagem (Tabela 2.6) em $tamanho', (tester) async {
+      await _abrir(tester, tamanho);
+      Future<void> tocar(Finder alvo) async {
+        await tester.ensureVisible(alvo.first);
+        await tester.tap(alvo.first);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.text('Acrescentar animal'));
+      await tocar(find.text('Camelo').last);
+      await tocar(find.byTooltip('Mais um Camelo'));
+      await tocar(find.text('Acrescentar animal'));
+      await tocar(find.text('Boi ou Iaque').last);
+      expect(find.text('2 × Camelo'), findsOneWidget);
+      expect(
+        find.textContaining('Juntos: 8.000 moedas, 24 rações'),
+        findsOneWidget,
+      );
+      await tocar(find.text('Moral: perigo'));
+      expect(find.textContaining('Moral. Camelo, perigo (moral 7'), findsOne);
+      expect(find.textContaining('o Mestre decide'), findsOneWidget);
+      await tocar(find.byTooltip('Menos um Boi ou Iaque'));
+      expect(find.text('1 × Boi ou Iaque'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('segue o rio ou a estrada pela coluna Continuação', (
     tester,
   ) async {

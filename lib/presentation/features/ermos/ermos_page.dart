@@ -18,9 +18,11 @@ import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../encounters/encounters_documento.dart';
 import '../../../services/exploration/achados.dart';
+import '../../../services/exploration/animais_em_viagem.dart';
 import 'ermos_documento.dart';
 import 'widgets/diario_hex.dart';
 import 'widgets/ficha_achado.dart';
+import 'widgets/painel_animais.dart';
 import 'widgets/painel_do_dia.dart';
 import 'widgets/painel_hex.dart';
 import 'widgets/painel_jornada.dart';
@@ -55,6 +57,7 @@ class _ErmosPageState extends State<ErmosPage> {
   final _encontros = EncounterGenerationService();
   final _clima = ClimaErmos();
   final _sobrevivencia = SobrevivenciaErmos();
+  final _animais = AnimaisEmViagem();
   DiaDeViagem _dia = DiaDeViagem();
   String? _avisoJornada;
 
@@ -420,6 +423,13 @@ class _ErmosPageState extends State<ErmosPage> {
     () => _dia.registro.add(_sobrevivencia.privacao(_dia.diasDePrivacao).texto),
   );
 
+  /// Um teste de moral por tipo de animal do grupo (Ermos p.30-31).
+  void _testarMoralDosAnimais(MotivoDoMoral motivo) => setState(() {
+    for (final a in _dia.animais.keys) {
+      _dia.registro.add('Moral. ${_animais.testarMoral(a, motivo)}');
+    }
+  });
+
   void _gerarDireto(DiscoveryType tipo) {
     setState(() {
       _hexAtual = null;
@@ -506,6 +516,13 @@ class _ErmosPageState extends State<ErmosPage> {
                 aoProcurarAgua: _procurarAgua,
                 aoTestarTemperatura: _testarTemperatura,
                 aoTestarPrivacao: _testarPrivacao,
+              ),
+              const SizedBox(height: 16),
+              PainelAnimais(
+                dia: _dia,
+                terreno: _terreno,
+                aoMudar: () => setState(() {}),
+                aoTestarMoral: _testarMoralDosAnimais,
               ),
               const SizedBox(height: 16),
               GeradoresDiretos(aoGerar: _gerarDireto),

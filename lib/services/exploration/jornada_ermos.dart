@@ -3,6 +3,7 @@
 import '../../enums/exploration_enums.dart';
 import '../../enums/table_enums.dart';
 import '../../utils/dice_roller.dart';
+import 'animais_em_viagem.dart';
 import 'clima_ermos.dart';
 
 export 'clima_ermos.dart' show ClimaHex;
@@ -593,6 +594,12 @@ class DiaDeViagem {
   /// Dias seguidos sem comida ou água (p.37).
   int diasDePrivacao = 1;
 
+  /// Animais do grupo e quantos de cada (Tabela 2.6, p.29).
+  Map<AnimalDeViagem, int> animais = {};
+
+  /// Marchou ontem: marchar hoje força os animais (p.30).
+  bool marchouOntem = false;
+
   /// O que aconteceu hoje: a noite, o tempo, as provisões.
   List<String> registro = [];
 
@@ -699,6 +706,7 @@ class DiaDeViagem {
 
   /// Depois de acampar, a contagem recomeça (p.23).
   void novoDia() {
+    marchouOntem = gastosEmMarcha > 0;
     gastos = 0;
     gastosEmMarcha = 0;
     gastosNoDescanso = null;
@@ -734,6 +742,8 @@ class DiaDeViagem {
     'periodosExpostos': periodosExpostos,
     'diasDePrivacao': diasDePrivacao,
     'registro': registro,
+    'animais': {for (final e in animais.entries) e.key.name: e.value},
+    'marchouOntem': marchouOntem,
   };
 
   factory DiaDeViagem.fromJson(Map<String, dynamic> j) => DiaDeViagem()
@@ -771,5 +781,10 @@ class DiaDeViagem {
     ..diasDePrivacao = j['diasDePrivacao'] as int? ?? 1
     ..registro = [
       for (final t in j['registro'] as List? ?? const []) t as String,
-    ];
+    ]
+    ..animais = {
+      for (final e in (j['animais'] as Map? ?? const {}).entries)
+        AnimalDeViagem.values.byName(e.key as String): e.value as int,
+    }
+    ..marchouOntem = j['marchouOntem'] as bool? ?? false;
 }

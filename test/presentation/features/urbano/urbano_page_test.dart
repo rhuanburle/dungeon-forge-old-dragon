@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/presentation/features/urbano/urbano_page.dart';
 import 'package:dungeon_forge/services/urban/comercio.dart';
+import 'package:dungeon_forge/services/urban/perigos.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 
 Future<void> _abrir(WidgetTester tester, Size tamanho) async {
@@ -63,6 +64,7 @@ void main() {
         'Apelar',
         'Pena do Livro II',
         'Fugitivo',
+        'Rolar perigo',
       ]) {
         for (var i = 0; i < 3; i++) {
           await _tocar(tester, botao);
@@ -179,6 +181,29 @@ void main() {
     await _tocar(tester, 'Fim da briga');
     expect(find.text('Fim da briga'), findsNWidgets(2));
     expect(find.textContaining('Verdadeiro, confirmado'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('perigos: cada um rola, e o monstro tem rodadas', (tester) async {
+    await _abrir(tester, const Size(420, 900));
+    // O monstro por último, para as rodadas.
+    for (final p in [
+      ...PerigoUrbano.values.where((p) => p != PerigoUrbano.monstro),
+      PerigoUrbano.monstro,
+    ]) {
+      final seletor = find.byType(DropdownButtonFormField<PerigoUrbano>);
+      await tester.ensureVisible(seletor);
+      await tester.tap(seletor);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(p.rotulo).last);
+      await tester.pumpAndSettle();
+      await _tocar(tester, 'Rolar perigo');
+      expect(find.text(p.rotulo), findsWidgets);
+    }
+    await _tocar(tester, 'Rodada do monstro');
+    await _tocar(tester, 'Rodada do monstro');
+    expect(find.textContaining('Rodada 2'), findsOneWidget);
+    await _tocar(tester, 'Nova luta');
     expect(tester.takeException(), isNull);
   });
 

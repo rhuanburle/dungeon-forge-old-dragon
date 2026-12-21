@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dungeon_forge/presentation/features/urbano/urbano_page.dart';
 import 'package:dungeon_forge/services/urban/comercio.dart';
 import 'package:dungeon_forge/services/urban/perigos.dart';
+import 'package:dungeon_forge/services/urban/urbancrawl.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 
 Future<void> _abrir(WidgetTester tester, Size tamanho) async {
@@ -48,6 +49,9 @@ void main() {
         'Nova perseguição',
         'Rolar construção',
         'Reconhecer galeria',
+        'Percorrer trajeto',
+        'Explorar um turno',
+        'Outro ponto',
         'Rolar telhado',
         'Atravessar',
         'Ver preços',
@@ -254,6 +258,32 @@ void main() {
     }
     await _tocar(tester, 'Nova estadia');
     expect(find.text('Dia 1, trilha de ocorrências em 1.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('urbancrawl: trajeto pelos caminhos, atalhos e relógio', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    for (final caminho in CaminhoUrbano.values.reversed) {
+      final seletor = find.byType(DropdownButtonFormField<CaminhoUrbano>);
+      await tester.ensureVisible(seletor);
+      await tester.tap(seletor);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(caminho.rotulo).last);
+      await tester.pumpAndSettle();
+      await _tocar(tester, 'Percorrer trajeto');
+      expect(find.text('Trajeto: ${caminho.curto}'), findsOneWidget);
+    }
+    await _tocar(tester, 'Abrir atalho');
+    if (find.text('Abrir atalho').evaluate().isNotEmpty) {
+      await _tocar(tester, 'Abrir atalho');
+    }
+    expect(find.text('Abrir atalho'), findsNothing);
+    await _tocar(tester, 'Outro ponto');
+    expect(find.text('Abrir atalho'), findsOneWidget);
+    await _tocar(tester, 'Zerar o relógio');
+    expect(find.text('Relógio: 0 turnos (0 min).'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

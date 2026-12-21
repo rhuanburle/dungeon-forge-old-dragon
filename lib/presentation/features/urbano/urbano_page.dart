@@ -17,6 +17,7 @@ import 'cartao_marco_urbano.dart';
 import 'cartao_perigos.dart';
 import 'cartao_perseguicao.dart';
 import 'cartao_telhados.dart';
+import 'cartao_urbancrawl.dart';
 import 'cidade_que_funciona.dart';
 
 /// Geradores do Guia de Campanha Urbana, um cartão por tabela.
@@ -336,6 +337,10 @@ class _UrbanoPageState extends State<UrbanoPage> {
             botoes: {'Reconhecer galeria': () => _rolar('galeria', _galeria)},
             resultados: _resultados['galeria'],
             documento: (rs) => _documento('Galerias', rs),
+          ),
+          CartaoUrbancrawl(
+            evento: (s, p) => _servico.gerarEncontro(status: s, periodo: p),
+            galeria: _servico.gerarGaleria,
           ),
           CartaoTelhados(
             tipoDeTelhado: (s) => _servico.gerarTelhado(status: s),

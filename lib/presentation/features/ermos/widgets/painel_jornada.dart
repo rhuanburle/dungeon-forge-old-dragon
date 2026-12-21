@@ -124,10 +124,15 @@ class PainelJornada extends StatelessWidget {
           ),
           if (dia.navegacaoLivre) ...[
             _chave(
-              'Nevoeiro, tempestade ou nevasca',
+              'Nevoeiro',
               dia.nevoeiro,
               (v) => _mudar(() => dia.nevoeiro = v),
             ),
+            if (dia.tempestuoso)
+              Text(
+                '${dia.tempo!.tempo.descricao} hoje: a navegação já perde 4.',
+                style: tema.textTheme.bodySmall,
+              ),
             _chave(
               'Sem luz natural',
               dia.semLuz,

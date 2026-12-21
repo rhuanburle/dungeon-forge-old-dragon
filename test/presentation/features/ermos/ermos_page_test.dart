@@ -98,6 +98,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final tamanho in const [Size(1400, 1000), Size(375, 800)]) {
+    testWidgets('o dia: tempo, acampamento e provisões em $tamanho', (
+      tester,
+    ) async {
+      await _abrir(tester, tamanho);
+      Future<void> tocar(String texto) async {
+        final alvo = find.text(texto).first;
+        await tester.ensureVisible(alvo);
+        await tester.tap(alvo);
+        await tester.pump();
+      }
+
+      await tocar('Rolar o tempo de hoje');
+      expect(
+        find.textContaining('Tabela 1.2, coluna Aberto, 2d6: '),
+        findsWidgets,
+      );
+      expect(find.textContaining('Tabela 1.4, '), findsOneWidget);
+
+      await tocar('Acampar e começar outro dia');
+      expect(find.textContaining('Noite. '), findsOneWidget);
+      expect(find.textContaining('Tabela 2.5, 1d'), findsOneWidget);
+      expect(find.text('Rolar o tempo de novo'), findsOneWidget);
+
+      await tocar('Forragear (1)');
+      expect(
+        find.textContaining('Forragear, 1 ponto: 1-5 em 1d6'),
+        findsOneWidget,
+      );
+      expect(find.text('8 de 9'), findsOneWidget);
+      await tocar('Caçar (2)');
+      expect(find.textContaining('Caçar, 2 pontos'), findsOneWidget);
+      expect(find.text('6 de 9'), findsOneWidget);
+      await tocar('Pescar (1)');
+      expect(find.textContaining('Sem água para pescar'), findsOneWidget);
+      expect(find.text('6 de 9'), findsOneWidget);
+      await tocar('Procurar água (1)');
+      expect(find.textContaining('Procurar água, 1 ponto'), findsOneWidget);
+      await tocar('Explorar o hexágono');
+      expect(find.textContaining('Tabela 4.2A, 1d6: '), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('segue o rio ou a estrada pela coluna Continuação', (
     tester,
   ) async {

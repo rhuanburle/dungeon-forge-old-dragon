@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../services/encounter_generation_service.dart';
+import '../../../services/exploration/clima_ermos.dart';
+import '../../../services/exploration/dia_nos_ermos.dart';
 import '../../../services/exploration/jornada_ermos.dart';
 import '../../../services/sessao_service.dart';
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../enums/exploration_enums.dart';
+import '../../../enums/table_enums.dart';
 import '../../../models/documento.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
@@ -18,6 +21,7 @@ import 'ermos_achados.dart';
 import 'ermos_documento.dart';
 import 'widgets/diario_hex.dart';
 import 'widgets/ficha_achado.dart';
+import 'widgets/painel_do_dia.dart';
 import 'widgets/painel_hex.dart';
 import 'widgets/painel_jornada.dart';
 
@@ -49,6 +53,8 @@ class _ErmosPageState extends State<ErmosPage> {
   /// Viagem de Hex em Hex (Guia Ermos p.19-24 e 45-47).
   final _jornada = JornadaErmos();
   final _encontros = EncounterGenerationService();
+  final _clima = ClimaErmos();
+  final _sobrevivencia = SobrevivenciaErmos();
   DiaDeViagem _dia = DiaDeViagem();
   String? _avisoJornada;
 
@@ -163,6 +169,7 @@ class _ErmosPageState extends State<ErmosPage> {
       terreno: _terreno,
       selvagem: _selvagem,
       comRio: _comRio,
+      paisagem: _jornada.paisagem(_terreno),
     );
     setState(() {
       _hexAtual = hex;
@@ -190,7 +197,7 @@ class _ErmosPageState extends State<ErmosPage> {
             caminho: d.caminho,
             marcha: d.marcha,
             navegacaoLivre: d.navegacaoLivre,
-            nevoeiro: d.nevoeiro,
+            nevoeiro: d.navegacaoFechada,
             semLuz: d.semLuz,
             noite: d.noite,
           );
@@ -241,21 +248,7 @@ class _ErmosPageState extends State<ErmosPage> {
         'restam ${pontosLegiveis(d.restante)}.',
       );
     }
-    final terrenoDoEncontro = JornadaErmos.terrenoDeEncontro(passo.terreno);
-    if (EncounterGenerationService.encounterCheckDie(terrenoDoEncontro) ==
-        null) {
-      linhas.add('A Tabela 3.1 não tem teste de encontro no oceano.');
-    } else {
-      final t = _encontros.checkForEncounter(
-        terrain: terrenoDoEncontro,
-        danger: passo.perigo,
-      );
-      linhas.add(
-        '${linhaDoTeste(t)}'
-        '${t.hasEncounter ? ' Role o encontro na seção Encontros, '
-                  '${terrenoDoEncontro.lugar}.' : ''}',
-      );
-    }
+    linhas.add(_testeDeEncontro(passo.terreno, passo.perigo));
     if (d.motivoDaExaustao case final motivo?) linhas.add(motivo);
     final hex = _gerador.explorar(
       numero: ++_contador,
@@ -263,9 +256,11 @@ class _ErmosPageState extends State<ErmosPage> {
       selvagem: _selvagem,
       comRio: _comRio,
       jornada: linhas,
+      paisagem: _jornada.paisagem(passo.terreno),
     );
     setState(() {
       _pendente = null;
+      d.pescasNoHex = 0;
       _avisoJornada = null;
       _terreno = passo.terreno;
       d.perigo = passo.perigo;
@@ -294,10 +289,136 @@ class _ErmosPageState extends State<ErmosPage> {
         : _dia.reorientar(n) ?? 'Não há pontos para se reorientar hoje.';
   });
 
+  /// Teste de encontro da Tabela 3.1 no terreno e na periculosidade.
+  String _testeDeEncontro(
+    HexTerrain terreno,
+    DangerLevel perigo, {
+    String? motivo,
+  }) {
+    final t = JornadaErmos.terrenoDeEncontro(terreno);
+    if (EncounterGenerationService.encounterCheckDie(t) == null) {
+      return 'A Tabela 3.1 não tem teste de encontro no oceano.';
+    }
+    final teste = _encontros.checkForEncounter(terrain: t, danger: perigo);
+    return '${linhaDoTeste(teste, motivo: motivo)}'
+        '${teste.hasEncounter ? ' Role o encontro na seção Encontros, '
+                  '${t.lugar}.' : ''}';
+  }
+
+  TempoDoDia _rolarClima() => _clima.rolar(
+    clima: _dia.clima,
+    estacao: _dia.estacao,
+    coluna: _dia.colunaDoTempo,
+    variacao: _dia.variacaoDeTemperatura,
+  );
+
+  /// Acampa: o teste de acampamento e a noite (Tabela 2.5), e o tempo do
+  /// dia seguinte pela coluna que o de hoje manda.
   void _novoDia() => setState(() {
+    final noite = _sobrevivencia.acampar(rangerOuDruida: _dia.rangerOuDruida);
+    final lugar = JornadaErmos.terrenoDeEncontro(_terreno).lugar;
+    final encontro = noite.ocorrencia == OcorrenciaDaNoite.encontro
+        ? ' Role o encontro na seção Encontros, $lugar.'
+        : '';
+    if (_dia.tempo case final ontem?) {
+      _dia.colunaDoTempo = ClimaErmos.seguinte(ontem);
+    }
     _dia.novoDia();
+    _dia.tempo = _rolarClima();
+    _dia.registro = [
+      'Noite. ${noite.texto}$encontro',
+      'Tempo. ${_dia.tempo!.texto}',
+    ];
     _avisoJornada = null;
   });
+
+  /// Rola (ou rola de novo) o tempo de hoje, na coluna de hoje.
+  void _rolarTempo() => setState(() {
+    final tempo = _rolarClima();
+    _dia.tempo = tempo;
+    _dia.registro.add('Tempo. ${tempo.texto}');
+  });
+
+  /// Gasta os pontos da atividade e anota o resultado no dia.
+  void _anotar(Atividade a, {String? extra}) => setState(() {
+    if (a.custo > 0) _dia.gastar(a.custo, emMarcha: false);
+    _dia.registro.add([a.texto, ?extra].join(' '));
+  });
+
+  /// Forragear e caçar pedem luz (p.32-33); pescar, não.
+  bool get _semLuz => _dia.semLuz || _dia.noite;
+
+  void _forragear() {
+    if (_semLuz) return _semLuzParaIsso('forragear');
+    _anotar(
+      _sobrevivencia.forragear(
+        terreno: _terreno,
+        estacao: _dia.estacao,
+        clima: _dia.clima,
+        pessoas: _dia.pessoas,
+        rastrear: _dia.rastrear,
+      ),
+    );
+  }
+
+  void _cacar() {
+    if (_semLuz) return _semLuzParaIsso('caçar');
+    final a = _sobrevivencia.cacar(
+      terreno: _terreno,
+      estacao: _dia.estacao,
+      clima: _dia.clima,
+      pessoas: _dia.pessoas,
+      rastrear: _dia.rastrear,
+    );
+    _anotar(
+      a,
+      extra: a.encontroExtra
+          ? _testeDeEncontro(
+              _terreno,
+              _dia.perigo,
+              motivo: 'Teste extra pela caça',
+            )
+          : null,
+    );
+  }
+
+  void _semLuzParaIsso(String o) => setState(
+    () => _dia.registro.add(
+      'Sem luz natural não dá para $o; pescar dá (p.32-35).',
+    ),
+  );
+
+  void _pescar() {
+    final a = _sobrevivencia.pescar(
+      terreno: _terreno,
+      comRio: _comRio,
+      pessoas: _dia.pessoas,
+      rastrear: _dia.rastrear,
+      tentativasAnteriores: _dia.pescasNoHex,
+    );
+    if (a.custo > 0) _dia.pescasNoHex++;
+    _anotar(a);
+  }
+
+  void _procurarAgua() => _anotar(
+    _sobrevivencia.procurarAgua(
+      terreno: _terreno,
+      estacao: _dia.estacao,
+      clima: _dia.clima,
+      comRio: _comRio,
+      rastrear: _dia.rastrear,
+    ),
+  );
+
+  void _testarTemperatura() => setState(
+    () => _dia.registro.add(
+      _sobrevivencia.exposicao(_dia.periodosExpostos).texto,
+    ),
+  );
+
+  void _testarPrivacao() => setState(
+    () => _dia.registro.add(_sobrevivencia.privacao(_dia.diasDePrivacao).texto),
+  );
 
   void _gerarDireto(DiscoveryType tipo) {
     setState(() {
@@ -317,12 +438,17 @@ class _ErmosPageState extends State<ErmosPage> {
     _mostrarResultado();
   }
 
-  Documento _documento() =>
-      ermosParaDocumento(_achado, _diario, explorados: _contador);
+  Documento _documento() => ermosParaDocumento(
+    _achado,
+    _diario,
+    explorados: _contador,
+    hoje: _dia.registro,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final temAlgo = _achado != null || _diario.isNotEmpty;
+    final temAlgo =
+        _achado != null || _diario.isNotEmpty || _dia.registro.isNotEmpty;
     return Pagina(
       capa: CapaPagina(
         imagem: Ilustracoes.capaErmos,
@@ -350,6 +476,7 @@ class _ErmosPageState extends State<ErmosPage> {
                 // Outro Hex de partida: o Hex em que o grupo parou não vale.
                 aoMudarTerreno: (t) => setState(() {
                   _terreno = t;
+                  _dia.pescasNoHex = 0;
                   _pendente = null;
                   _avisoJornada = null;
                 }),
@@ -366,6 +493,18 @@ class _ErmosPageState extends State<ErmosPage> {
                 aoReorientar: _reorientar,
                 aoNovoDia: _novoDia,
                 aviso: _avisoJornada,
+              ),
+              const SizedBox(height: 16),
+              PainelDoDia(
+                dia: _dia,
+                aoMudar: () => setState(() {}),
+                aoRolarTempo: _rolarTempo,
+                aoForragear: _forragear,
+                aoCacar: _cacar,
+                aoPescar: _pescar,
+                aoProcurarAgua: _procurarAgua,
+                aoTestarTemperatura: _testarTemperatura,
+                aoTestarPrivacao: _testarPrivacao,
               ),
               const SizedBox(height: 16),
               GeradoresDiretos(aoGerar: _gerarDireto),
@@ -426,6 +565,11 @@ class _ErmosPageState extends State<ErmosPage> {
               'Hex e segue viagem sem achar nada.',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
+            if (hex.paisagem case final p?)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(p, style: Theme.of(context).textTheme.bodyMedium),
+              ),
             for (final linha in hex.jornada)
               Padding(
                 padding: const EdgeInsets.only(top: 6),

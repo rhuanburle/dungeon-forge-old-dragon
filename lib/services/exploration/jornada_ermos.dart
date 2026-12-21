@@ -3,16 +3,9 @@
 import '../../enums/exploration_enums.dart';
 import '../../enums/table_enums.dart';
 import '../../utils/dice_roller.dart';
+import 'clima_ermos.dart';
 
-/// Clima da região, que escolhe o bloco da Tabela 4.2 (p.47).
-enum ClimaHex {
-  polar('Polar'),
-  temperado('Temperado'),
-  tropical('Tropical');
-
-  const ClimaHex(this.descricao);
-  final String descricao;
-}
+export 'clima_ermos.dart' show ClimaHex;
 
 /// Trilhas e estradas baixam o custo do Hex, nunca abaixo de 1 (p.20).
 enum CaminhoHex {
@@ -205,6 +198,164 @@ class JornadaErmos {
     return (terreno, novo);
   }
 
+  /// Subtabelas opcionais 4.2A (p.48): vegetação e solo, 1d6 cada.
+  static const Map<HexTerrain, (List<String>, List<String>)> tabela42A = {
+    HexTerrain.ocean: (
+      [
+        'nenhuma',
+        'gramíneas e cactos',
+        'árvores esparsas',
+        'árvores esparsas',
+        'mata fechada',
+        'mangue',
+      ],
+      [
+        'praia arenosa',
+        'praia de cascalho',
+        'baía',
+        'laguna',
+        'falésias',
+        'cabo ou pontal',
+      ],
+    ),
+    HexTerrain.glacier: (
+      [
+        'nenhuma',
+        'nenhuma',
+        'gramíneas e musgo',
+        'gramíneas e arbustos',
+        'arbustos e musgos',
+        'pinheiros esparsos',
+      ],
+      [
+        'deserto gelado',
+        'deserto gelado',
+        'glaciar',
+        'glaciar',
+        'moraina',
+        'fiorde',
+      ],
+    ),
+    HexTerrain.swamp: (
+      [
+        'poucas árvores',
+        'vegetação rasteira',
+        'mato alto aquático',
+        'bosque alagado',
+        'floresta alagada',
+        'turfeira',
+      ],
+      [
+        'lamaçal',
+        'lagoas esparsas',
+        'alagado e raso',
+        'alagado e raso',
+        'alagado e profundo',
+        'alagado e profundo',
+      ],
+    ),
+    HexTerrain.forest: (
+      [
+        'bosque',
+        'floresta heterogênea',
+        'floresta heterogênea',
+        'pinheiros',
+        'pinheiros',
+        'selva fechada',
+      ],
+      [
+        'plano e regular',
+        'plano e regular',
+        'levemente irregular',
+        'ondulações constantes',
+        'rochoso e irregular',
+        'acidentado com ravinas',
+      ],
+    ),
+    HexTerrain.plain: (
+      [
+        'gramíneas',
+        'mato alto e fechado',
+        'arbustos esparsos',
+        'árvores pequenas isoladas',
+        'pequenos bosques',
+        'árvores grandes esparsas',
+      ],
+      [
+        'plano e regular',
+        'levemente irregular',
+        'ondulações constantes',
+        'acidentado com ravinas',
+        'cânions',
+        'leito rachado de lago seco',
+      ],
+    ),
+    HexTerrain.desert: (
+      [
+        'nenhuma',
+        'nenhuma',
+        'gramíneas',
+        'arbustos esparsos',
+        'árvores isoladas e retorcidas',
+        'cactos',
+      ],
+      [
+        'plano e arenoso',
+        'dunas de areia fofa',
+        'acidentado com pedras',
+        'deserto de sal plano',
+        'acidentado com ravinas',
+        'cânions profundos',
+      ],
+    ),
+    HexTerrain.hill: (
+      [
+        'gramíneas',
+        'mato alto e fechado',
+        'arbustos esparsos',
+        'árvores isoladas',
+        'pequenos bosques',
+        'árvores grandes esparsas',
+      ],
+      [
+        'irregular com vales rasos',
+        'irregular com vales profundos',
+        'mar de morros',
+        'acidentado com ravinas',
+        'platôs do tipo mesa',
+        'irregular com vales rasos',
+      ],
+    ),
+    HexTerrain.mountain: (
+      [
+        'nenhuma',
+        'nenhuma',
+        'gramíneas',
+        'mato alto e fechado',
+        'arbustos esparsos',
+        'árvores isoladas',
+      ],
+      [
+        'rochoso e liso',
+        'cascalho solto',
+        'rochas pontudas',
+        'rochas lisas com reentrâncias',
+        'rochas escorregadias',
+        'desfiladeiro',
+      ],
+    ),
+  };
+
+  /// "Tabela 4.2A, 1d6: 4 e 6. Vegetação: pinheiros; solo: acidentado com
+  /// ravinas."
+  String paisagem(HexTerrain t) {
+    final v = _dados.rollDice(1, 6);
+    final s = _dados.rollDice(1, 6);
+    final (vegetacao, solo) = tabela42A[t]!;
+    return 'Tabela 4.2A, 1d6: $v e $s. Vegetação: ${vegetacao[v - 1]}; '
+        'solo: ${solo[s - 1]}.';
+  }
+
   /// Custo de entrada (Tabela 2.2, p.20). Nulo no oceano.
   static int? custoBase(HexTerrain t) => switch (t) {
     HexTerrain.plain => 1,
@@ -287,7 +438,7 @@ class JornadaErmos {
           _dados.rollDice(2, 6),
           redutor(
             terreno,
-            nevoeiro: dia.nevoeiro,
+            nevoeiro: dia.navegacaoFechada,
             semLuz: dia.semLuz,
             noite: dia.noite,
           ),
@@ -364,6 +515,44 @@ class DiaDeViagem {
   /// Para onde o grupo segue desde a última falha de navegação; nulo na
   /// direção desejada. Vale de um dia para o outro (p.24).
   String? desvio;
+
+  Estacao estacao = Estacao.primavera;
+
+  /// O tempo de hoje; nulo até a primeira rolagem.
+  TempoDoDia? tempo;
+
+  /// Coluna das Tabelas 1.1 a 1.3 para o tempo de hoje: Aberto no primeiro
+  /// dia, depois a que o tempo de ontem manda (p.15-16).
+  ColunaDoTempo colunaDoTempo = ColunaDoTempo.aberto;
+
+  /// Variação opcional da temperatura média (p.13-15).
+  bool variacaoDeTemperatura = false;
+
+  /// Ranger do 6º nível ou druida do 3º: acampamento sempre seguro (p.26).
+  bool rangerOuDruida = false;
+
+  /// Quantos forrageiam, caçam ou pescam juntos.
+  int pessoas = 1;
+
+  /// Rastrear do ranger que participa; 0 sem ranger.
+  int rastrear = 0;
+
+  /// Pescas já feitas na região: cada uma tira 1 da próxima (p.35).
+  int pescasNoHex = 0;
+
+  /// Períodos seguidos em hipotermia ou hipertermia (p.17).
+  int periodosExpostos = 1;
+
+  /// Dias seguidos sem comida ou água (p.37).
+  int diasDePrivacao = 1;
+
+  /// O que aconteceu hoje: a noite, o tempo, as provisões.
+  List<String> registro = [];
+
+  /// Tempestade, nevasca ou furacão tiram 4 da navegação, como o nevoeiro.
+  bool get tempestuoso => tempo?.tempo.fechaANavegacao ?? false;
+
+  bool get navegacaoFechada => nevoeiro || tempestuoso;
 
   double get restante => pontosDoDia - gastos;
   double get metade => pontosDoDia / 2;
@@ -472,6 +661,17 @@ class DiaDeViagem {
     'gastosNoDescanso': gastosNoDescanso,
     'marchaNoDescanso': marchaNoDescanso,
     'desvio': desvio,
+    'estacao': estacao.name,
+    'tempo': tempo?.toJson(),
+    'colunaDoTempo': colunaDoTempo.name,
+    'variacaoDeTemperatura': variacaoDeTemperatura,
+    'rangerOuDruida': rangerOuDruida,
+    'pessoas': pessoas,
+    'rastrear': rastrear,
+    'pescasNoHex': pescasNoHex,
+    'periodosExpostos': periodosExpostos,
+    'diasDePrivacao': diasDePrivacao,
+    'registro': registro,
   };
 
   factory DiaDeViagem.fromJson(Map<String, dynamic> j) => DiaDeViagem()
@@ -488,5 +688,23 @@ class DiaDeViagem {
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()
     ..gastosNoDescanso = (j['gastosNoDescanso'] as num?)?.toDouble()
     ..marchaNoDescanso = (j['marchaNoDescanso'] as num? ?? 0).toDouble()
-    ..desvio = j['desvio'] as String?;
+    ..desvio = j['desvio'] as String?
+    // Sessões de antes do clima não têm o que segue.
+    ..estacao = Estacao.values.byName(j['estacao'] as String? ?? 'primavera')
+    ..tempo = j['tempo'] == null
+        ? null
+        : TempoDoDia.fromJson(Map<String, dynamic>.from(j['tempo'] as Map))
+    ..colunaDoTempo = ColunaDoTempo.values.byName(
+      j['colunaDoTempo'] as String? ?? 'aberto',
+    )
+    ..variacaoDeTemperatura = j['variacaoDeTemperatura'] as bool? ?? false
+    ..rangerOuDruida = j['rangerOuDruida'] as bool? ?? false
+    ..pessoas = j['pessoas'] as int? ?? 1
+    ..rastrear = j['rastrear'] as int? ?? 0
+    ..pescasNoHex = j['pescasNoHex'] as int? ?? 0
+    ..periodosExpostos = j['periodosExpostos'] as int? ?? 1
+    ..diasDePrivacao = j['diasDePrivacao'] as int? ?? 1
+    ..registro = [
+      for (final t in j['registro'] as List? ?? const []) t as String,
+    ];
 }

@@ -161,6 +161,9 @@ class HexExplorado {
   /// explorou o Hex.
   final List<String> jornada;
 
+  /// Vegetação e solo da Tabela 4.2A (p.48); nulo quando não foi rolado.
+  final String? paisagem;
+
   const HexExplorado({
     required this.numero,
     required this.terreno,
@@ -169,6 +172,7 @@ class HexExplorado {
     this.tipo,
     this.achado,
     this.jornada = const [],
+    this.paisagem,
   });
 
   String get resumo => achado == null
@@ -183,6 +187,7 @@ class HexExplorado {
     'tipo': tipo?.toJson(),
     'achado': achado?.toJson(),
     'jornada': jornada,
+    'paisagem': paisagem,
   };
 
   factory HexExplorado.fromJson(Map<String, dynamic> j) => HexExplorado(
@@ -195,6 +200,7 @@ class HexExplorado {
         ? null
         : Achado.fromJson(_mapaJson(j['achado'])),
     jornada: [for (final t in j['jornada'] as List? ?? const []) t as String],
+    paisagem: j['paisagem'] as String?,
   );
 }
 
@@ -247,6 +253,7 @@ class GeradorDeAchados {
     required bool selvagem,
     required bool comRio,
     List<String> jornada = const [],
+    String? paisagem,
   }) {
     final teste = Rolagem('Teste de Explorar', 6, servico.dados.rollDice(1, 6));
     if (teste.valor != 1) {
@@ -256,6 +263,7 @@ class GeradorDeAchados {
         selvagem: selvagem,
         teste: teste,
         jornada: jornada,
+        paisagem: paisagem,
       );
     }
     final lados = selvagem ? 6 : 8;
@@ -273,6 +281,7 @@ class GeradorDeAchados {
       tipo: tipo,
       achado: gerar(resultado.discoveryType!, terreno, comRio: comRio),
       jornada: jornada,
+      paisagem: paisagem,
     );
   }
 

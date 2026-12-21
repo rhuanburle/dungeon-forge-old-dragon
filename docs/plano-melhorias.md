@@ -84,12 +84,12 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [x] Encontros mostram XP, tesouro carregado (rolado) e tesouro do covil; Masmorra, Ermos e Solo ganham a linha XP ao lado da Ficha (os tesouros deles já vêm das tabelas próprias).
 
 **5b: um dia nos Ermos (M)**
-- [ ] Clima do dia (Ermos Tabelas 1.1–1.3, p.12–14): 2d6 por clima, estação e tempo de ontem, com temperatura e a variação opcional de 2d10. O tempo de ontem fica na sessão.
-- [ ] Clima ligado ao redutor de navegação (hoje interruptor manual) e às notas de combate no clima (p.41).
-- [ ] Roupas, temperatura e hipo/hipertermia (Tabela 1.4, p.16–17).
-- [ ] Forragear, caçar, pescar e procurar água (Tabelas 2.7–2.10, p.33–36) gastando ponto de jornada; privação (p.37).
-- [ ] "Acampar" rola a ocorrência da noite pelo tipo de acampamento (Tabela 2.5, p.27).
-- [ ] Vegetação e solo do Hex (Tabela 4.2A, p.48).
+- [x] Clima do dia (Ermos Tabelas 1.1–1.3, p.12–14): 2d6 por clima, estação e tempo de ontem, com temperatura e a variação opcional de 2d10. O tempo de ontem fica na sessão. Neve, nevasca e tempestade elétrica rolam junto. O dia depois da tempestade usa a coluna Tempestuoso com a temperatura da coluna Chuvoso, e só neva com 0° ou menos.
+- [x] Clima ligado ao redutor de navegação (hoje interruptor manual) e às notas de combate no clima (p.41). O interruptor ficou só para o nevoeiro.
+- [x] Roupas, temperatura e hipo/hipertermia (Tabela 1.4, p.16–17).
+- [x] Forragear, caçar, pescar e procurar água (Tabelas 2.7–2.10, p.33–36) gastando ponto de jornada; privação (p.37). O resultado da caça segue a regra (o dado do teste, +1 em grupo), e não o exemplo do livro, que contradiz a Tabela 2.9.
+- [x] "Acampar" rola a ocorrência da noite pelo tipo de acampamento (Tabela 2.5, p.27).
+- [x] Vegetação e solo do Hex (Tabela 4.2A, p.48).
 
 **5c: tabelas rápidas (M)**
 - [ ] NPC completo: nome, personalidade, aparência e histórico (LB2 Tabelas 4.1–4.3, p.38–41; LB1 p.52–54). Completa o NPC urbano e serve de NPC avulso.

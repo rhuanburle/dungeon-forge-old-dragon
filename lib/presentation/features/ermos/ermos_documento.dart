@@ -8,19 +8,22 @@ String linhaDoDiario(HexExplorado h) {
     '${h.teste.tabela} ${h.teste.texto}',
     if (h.tipo != null) '${h.tipo!.tabela} ${h.tipo!.texto}',
   ].join(', ');
-  final viagem = h.jornada.isEmpty ? '' : ' ${h.jornada.join(' ')}';
+  final viagem = [?h.paisagem, ...h.jornada].map((t) => ' $t').join();
   return 'Hex ${h.numero}, ${h.terreno.description}: $rolagens. '
       '${h.resumo}.$viagem';
 }
 
 /// Achado atual e o diário da sessão em forma de documento. [explorados] é
-/// quantos Hex a sessão explorou; o diário guarda só os últimos.
+/// quantos Hex a sessão explorou; o diário guarda só os últimos. [hoje] é o
+/// registro do dia: a noite, o tempo e as provisões.
 Documento ermosParaDocumento(
   Achado? atual,
   List<HexExplorado> diario, {
   int? explorados,
+  List<String> hoje = const [],
 }) {
   final total = explorados ?? diario.length;
+  final blocoHoje = Bloco('Hoje nos ermos', paragrafos: hoje);
   final blocoDiario = Bloco(
     'Diário',
     paragrafos: [
@@ -39,7 +42,7 @@ Documento ermosParaDocumento(
       subtitulo: total == 1
           ? '1 Hex explorado nesta sessão'
           : '$total Hex explorados nesta sessão',
-      blocos: [blocoDiario],
+      blocos: [if (hoje.isNotEmpty) blocoHoje, blocoDiario],
     );
   }
   return Documento(
@@ -65,6 +68,7 @@ Documento ermosParaDocumento(
               'Hex ${i + 2}: ${_comPonto(atual.trechos[i])}',
           ],
         ),
+      if (hoje.isNotEmpty) blocoHoje,
       if (diario.isNotEmpty) blocoDiario,
     ],
   );

@@ -28,9 +28,10 @@ String quantidadeNaFrase(EncounterGeneration e) =>
     e.isSolitary ? 'solitário' : quantidadeComAjuste(e);
 
 /// Linha de um teste da Tabela 3.1 ou da masmorra, por exemplo
-/// "Hex adentrado: 1-2 chances em 1d8, deu 2, encontro.".
-String linhaDoTeste(EncounterCheck t) =>
-    '${t.reasonLabel}: ${t.chanceLabel}, deu ${t.roll}, '
+/// "Hex adentrado: 1-2 chances em 1d8, deu 2, encontro.". [motivo] troca o
+/// rótulo do teste.
+String linhaDoTeste(EncounterCheck t, {String? motivo}) =>
+    '${motivo ?? t.reasonLabel}: ${t.chanceLabel}, deu ${t.roll}, '
     '${t.hasEncounter ? 'encontro' : 'nada'}.';
 
 /// Tamanho do acampamento para exibir, por exemplo "3d10 × 10".

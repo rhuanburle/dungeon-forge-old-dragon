@@ -2,6 +2,7 @@
 
 import 'package:dungeon_forge/enums/exploration_enums.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
+import 'package:dungeon_forge/services/exploration/clima_ermos.dart';
 import 'package:dungeon_forge/services/exploration/jornada_ermos.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -306,6 +307,60 @@ void main() {
         ..desvio = 'na direção oposta à desejada'
         ..noite = true;
       expect(DiaDeViagem.fromJson(d.toJson()).toJson(), d.toJson());
+    });
+
+    test('o tempo, a estação e o registro voltam do JSON', () {
+      final d = DiaDeViagem()
+        ..estacao = Estacao.inverno
+        ..tempo = ClimaErmos(
+          _Dados([2, 4, 5]),
+        ).rolar(clima: ClimaHex.temperado, estacao: Estacao.inverno)
+        ..colunaDoTempo = ColunaDoTempo.chuvoso
+        ..variacaoDeTemperatura = true
+        ..rangerOuDruida = true
+        ..pessoas = 3
+        ..rastrear = 2
+        ..pescasNoHex = 1
+        ..periodosExpostos = 2
+        ..diasDePrivacao = 3
+        ..registro = ['Noite: nada.'];
+      final volta = DiaDeViagem.fromJson(d.toJson());
+      expect(volta.toJson(), d.toJson());
+      expect(volta.tempo!.tempo, Tempo.nevasca);
+    });
+
+    test('sessão de antes do clima abre com os valores de início', () {
+      final antigo = DiaDeViagem().toJson()
+        ..removeWhere(
+          (k, _) => const {
+            'estacao',
+            'tempo',
+            'colunaDoTempo',
+            'variacaoDeTemperatura',
+            'rangerOuDruida',
+            'pessoas',
+            'rastrear',
+            'pescasNoHex',
+            'periodosExpostos',
+            'diasDePrivacao',
+            'registro',
+          }.contains(k),
+        );
+      final d = DiaDeViagem.fromJson(antigo);
+      expect(d.estacao, Estacao.primavera);
+      expect(d.tempo, isNull);
+      expect(d.registro, isEmpty);
+    });
+
+    test('tempestade do dia tira 4 da navegação sem a chave', () {
+      final d = DiaDeViagem()
+        ..tempo = ClimaErmos(
+          _Dados([2, 6]),
+        ).rolar(clima: ClimaHex.temperado, estacao: Estacao.primavera);
+      expect(d.tempo!.tempo, Tempo.tempestade);
+      expect(d.nevoeiro, isFalse);
+      final n = JornadaErmos(_Dados([9])).navegar(HexTerrain.plain, d)!;
+      expect(n.redutor, 1 + 4);
     });
   });
 }

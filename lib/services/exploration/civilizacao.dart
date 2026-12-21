@@ -144,47 +144,33 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
     );
   }
 
-  CivilizationType _getCivilizationType(int roll) {
-    switch (roll) {
-      case 1:
-        return CivilizationType.settlement;
-      case 2:
-        return CivilizationType.settlement;
-      case 3:
-        return CivilizationType.village;
-      case 4:
-        return CivilizationType.town;
-      case 5:
-        return CivilizationType.city;
-      case 6:
-        return CivilizationType.metropolis;
-      default:
-        return CivilizationType.settlement;
-    }
-  }
+  CivilizationType _getCivilizationType(int roll) =>
+      linhaDaTabela(_civilizationTypeTable, roll);
 
-  SettlementType _getSettlementType(int roll) {
-    switch (roll) {
-      case 1:
-        return SettlementType.extractionMines;
-      case 2:
-        return SettlementType.commercialOutpost;
-      case 3:
-        return SettlementType.ruralProperty;
-      case 4:
-        return SettlementType.educationalInstitutions;
-      case 5:
-        return SettlementType.tavernAndInn;
-      case 6:
-        return SettlementType.settlement;
-      default:
-        return SettlementType.extractionMines;
-    }
-  }
+  static const _civilizationTypeTable = <CivilizationType>[
+    CivilizationType.settlement,
+    CivilizationType.settlement,
+    CivilizationType.village,
+    CivilizationType.town,
+    CivilizationType.city,
+    CivilizationType.metropolis,
+  ];
+
+  SettlementType _getSettlementType(int roll) =>
+      linhaDaTabela(_settlementTypeTable, roll);
+
+  static const _settlementTypeTable = <SettlementType>[
+    SettlementType.extractionMines,
+    SettlementType.commercialOutpost,
+    SettlementType.ruralProperty,
+    SettlementType.educationalInstitutions,
+    SettlementType.tavernAndInn,
+    SettlementType.settlement,
+  ];
 
   /// Colunas Aldeia, Vila, Cidade e Metrópole da 4.39 (Guia Ermos p. 73).
   String _getCivilizationPopulationWithRoll(CivilizationType type, int roll) {
-    final r = roll.clamp(1, 6);
+    final r = linhaDoD6(roll) + 1;
     switch (type) {
       case CivilizationType.village:
         return '${150 + 50 * r} habitantes';
@@ -262,8 +248,10 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
         return 'Guerreiro de nível ${_dados.rollDice(1, 6) + 10}';
       case 5:
         return 'Clérigo de nível ${_dados.rollDice(1, 4) + 10}';
-      default:
+      case 6:
         return 'Mago de nível ${_dados.rollDice(1, 4) + 10}';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -290,8 +278,10 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
           second = pureRace();
         }
         return 'Multirracial ($first e $second)';
+      case >= 1 && <= 4:
+        return _specialRaces[roll - 1];
       default:
-        return _specialRaces[linhaDoD6(roll)];
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -308,7 +298,7 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
       case 6:
         return 'Renascimento';
       default:
-        return 'Medieval';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -326,7 +316,7 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
       case 6:
         return 'Casas de madeira e pedra';
       default:
-        return 'Casas rústicas de madeira';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -342,64 +332,40 @@ ${settlementType == null ? '' : '• Tabela 4.40: Assentamentos\n'}• Tabela 4.
       case 6:
         return 'Caótico';
       default:
-        return 'Neutro';
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  String _getAttitude(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Extrema curiosidade';
-      case 2:
-        return 'Hospitalidade sincera';
-      case 3:
-        return 'Ansiedade para fazer negócios';
-      case 4:
-        return 'Indiferença total';
-      case 5:
-        return 'Misteriosa e estranha';
-      case 6:
-        return 'Hostilidade aberta e total';
-      default:
-        return 'Indiferença total';
-    }
-  }
+  String _getAttitude(int roll) => linhaDaTabela(_attitudeTable, roll);
 
-  String _getTemaPovoado(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Pacata, rural e isolada';
-      case 2:
-        return 'Entreposto comercial rural';
-      case 3:
-        return 'Sob maldição ou chantagem de inimigos fortes';
-      case 4:
-        return 'Erguida em torno da torre de um mago';
-      case 5:
-        return 'Em reconstrução pós-incêndio';
-      case 6:
-        return 'Sofrendo ataques de monstros';
-      default:
-        return 'Pacata, rural e isolada';
-    }
-  }
+  static const _attitudeTable = <String>[
+    'Extrema curiosidade',
+    'Hospitalidade sincera',
+    'Ansiedade para fazer negócios',
+    'Indiferença total',
+    'Misteriosa e estranha',
+    'Hostilidade aberta e total',
+  ];
 
-  String _getTemaCidade(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Sede do governo central';
-      case 2:
-        return 'Cidade livre com forte apelo comercial';
-      case 3:
-        return 'Tomada pelas guildas de criminosos';
-      case 4:
-        return 'Possui o templo principal de uma região';
-      case 5:
-        return 'Em reconstrução pós-guerra';
-      case 6:
-        return 'Cercada por inimigos';
-      default:
-        return 'Sede do governo central';
-    }
-  }
+  String _getTemaPovoado(int roll) => linhaDaTabela(_temaPovoadoTable, roll);
+
+  static const _temaPovoadoTable = <String>[
+    'Pacata, rural e isolada',
+    'Entreposto comercial rural',
+    'Sob maldição ou chantagem de inimigos fortes',
+    'Erguida em torno da torre de um mago',
+    'Em reconstrução pós-incêndio',
+    'Sofrendo ataques de monstros',
+  ];
+
+  String _getTemaCidade(int roll) => linhaDaTabela(_temaCidadeTable, roll);
+
+  static const _temaCidadeTable = <String>[
+    'Sede do governo central',
+    'Cidade livre com forte apelo comercial',
+    'Tomada pelas guildas de criminosos',
+    'Possui o templo principal de uma região',
+    'Em reconstrução pós-guerra',
+    'Cercada por inimigos',
+  ];
 }

@@ -67,9 +67,9 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 
 `exploration_service.dart` tem 4955 linhas. Fatia por fatia, com os testes de "foto" da Fase 0 garantindo saída idêntica.
 
-- [ ] Uma classe por seção do Guia Ermos, cada uma recebendo `DiceRoller`: Ancestral (4.4–4.12), Covis (4.13–4.24), Rios/Estradas/Ilhas, Castelos e Fortes (4.30–4.32), Templos e Santuários, Perigos naturais, Civilização, Guardiões. `ExplorationService` fica como fachada até a tela migrar.
-- [ ] Tabelas viram listas `const` indexadas pela rolagem; rolagem fora da faixa dá erro (hoje 119 `default:` devolvem a linha 1 em silêncio).
-- [ ] Juntar `ancestral_basic.dart` e `ancestral_detailed.dart`; apagar os `generateDetailed*` só usados em teste, `generateAncestralDiscovery` e `continueRiverOrRoad`.
+- [x] Uma classe por seção do Guia Ermos, cada uma recebendo `DiceRoller`: Ancestral (4.4–4.12), Covis (4.13–4.24), Rios/Estradas/Ilhas, Castelos e Fortes (4.30–4.32), Templos e Santuários, Perigos naturais, Civilização, Guardiões. `ExplorationService` fica como fachada até a tela migrar. *Feito: `GeradorDe…` em `lib/services/exploration/`, um commit por seção; ajudantes comuns em `comum.dart`; a fachada tem as seções como campos públicos e repassa as chamadas.*
+- [x] Tabelas viram listas `const` indexadas pela rolagem; rolagem fora da faixa dá erro (hoje 119 `default:` devolvem a linha 1 em silêncio). *Feito: 53 tabelas viraram listas (`linhaDaTabela`); as que rolam dados dentro da linha continuam `switch`, com a linha que o `default` cobria escrita por extenso e `RangeError` fora da faixa. `linhaDoD6` também deixou de fazer `clamp`. Os dois `default` que sobraram são "os outros povos não têm" da 4.24.*
+- [x] Juntar `ancestral_basic.dart` e `ancestral_detailed.dart`; apagar os `generateDetailed*` só usados em teste, `generateAncestralDiscovery` e `continueRiverOrRoad`. *Feito: ficou um `generateAncestralDiscovery`, o que a tela usava (com o detalhe do tipo).*
 - [ ] `_relicText` e `:3045` param de cortar a descrição com `substring`; `GuardianType` pelo índice e não pelo texto.
 - [ ] Renomear as classes `Object`, `Dungeon` e `Trap` de `models/exploration.dart`.
 - [ ] Juntar os testes que se sobrepõem (ninho/acampamento/tribo em 3 arquivos, caverna em 4, toca em 2).
@@ -150,5 +150,5 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 
 - Onde ficam as tabelas rápidas da 5c: seção nova ("Mesa") ou espalhadas nas seções que já existem.
 - Navegação embaixo no celular (6b) muda o visual de todas as seções.
-- Língua dos arquivos novos e dos renomeados na Fase 4 (português, como `salvos_service` e `jornada_ermos`, ou inglês).
+- ~~Língua dos arquivos novos e dos renomeados na Fase 4~~: português (decidido em 21/12/2026).
 - Mapas salvos antes de uma mudança no gerador: guardar a versão do gerador ou aceitar que o traçado mude.

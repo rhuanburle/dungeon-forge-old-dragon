@@ -130,7 +130,7 @@ class GeradorDeRiosEstradasIlhas {
         case 6:
           return RiversRoadsIslandsType.island;
         default:
-          return RiversRoadsIslandsType.road;
+          throw foraDaTabela(roll, 6);
       }
     } else if (hasRiver) {
       switch (roll) {
@@ -144,7 +144,7 @@ class GeradorDeRiosEstradasIlhas {
         case 6:
           return RiversRoadsIslandsType.island;
         default:
-          return RiversRoadsIslandsType.road;
+          throw foraDaTabela(roll, 6);
       }
     } else {
       switch (roll) {
@@ -158,7 +158,7 @@ class GeradorDeRiosEstradasIlhas {
         case 6:
           return RiversRoadsIslandsType.river;
         default:
-          return RiversRoadsIslandsType.road;
+          throw foraDaTabela(roll, 6);
       }
     }
   }
@@ -237,24 +237,17 @@ Tabelas Utilizadas:
 
   /// Coluna "Encontrando Rios" (4.26) e "Encontrando Estradas" (4.27),
   /// que são iguais (Guia Ermos p. 63-64).
-  String _getRiversRoadsIslandsDirection(int roll) {
-    switch (roll) {
-      case 1:
-        return '1 para 3';
-      case 2:
-        return '5 para 1';
-      case 3:
-        return '4 para 2';
-      case 4:
-        return '2 para 6';
-      case 5:
-        return '3 para 5';
-      case 6:
-        return '6 para 4';
-      default:
-        return '1 para 3';
-    }
-  }
+  String _getRiversRoadsIslandsDirection(int roll) =>
+      linhaDaTabela(_riversRoadsIslandsDirectionTable, roll);
+
+  static const _riversRoadsIslandsDirectionTable = <String>[
+    '1 para 3',
+    '5 para 1',
+    '4 para 2',
+    '2 para 6',
+    '3 para 5',
+    '6 para 4',
+  ];
 
   /// Coluna Continuação da 4.27 (Guia Ermos p. 64); 6 é "Especial…".
   String _getRoadContinuation(int roll) => _getRiverContinuation(roll);
@@ -262,6 +255,8 @@ Tabelas Utilizadas:
   /// Coluna Especial da 4.27.
   String _getRoadSpecial(int roll) {
     switch (roll) {
+      case 1:
+        return 'Bifurcação para 1 nova direção';
       case 2:
         return 'Encruzilhada para 2 novas direções';
       case 3:
@@ -275,7 +270,7 @@ Tabelas Utilizadas:
       case 6:
         return 'A estrada termina em uma aldeia';
       default:
-        return 'Bifurcação para 1 nova direção';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -288,14 +283,18 @@ Tabelas Utilizadas:
         return 'Curva à direita';
       case 6:
         return 'Especial';
-      default:
+      case >= 1 && <= 3:
         return 'Mesma direção';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
   /// Coluna Especial da 4.26.
   String _getRiverSpecial(int roll) {
     switch (roll) {
+      case 1:
+        return 'Corredeiras';
       case 2:
         return 'Cachoeira';
       case 3:
@@ -307,40 +306,33 @@ Tabelas Utilizadas:
       case 6:
         return 'Forma um cânion';
       default:
-        return 'Corredeiras';
+        throw foraDaTabela(roll, 6);
     }
   }
 
   // Tabela 4.28 - Ilhas
-  String _getIslandType(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Pedras estéreis';
-      case 2:
-        return 'Banco de areia';
-      case 3:
-        return 'Ilhota';
-      case 4:
-        return 'Ilha Pequena';
-      case 5:
-        return 'Ilha Média';
-      case 6:
-        return 'Ilha Grande';
-      default:
-        return 'Pedras estéreis';
-    }
-  }
+  String _getIslandType(int roll) => linhaDaTabela(_islandTypeTable, roll);
+
+  static const _islandTypeTable = <String>[
+    'Pedras estéreis',
+    'Banco de areia',
+    'Ilhota',
+    'Ilha Pequena',
+    'Ilha Média',
+    'Ilha Grande',
+  ];
 
   /// Coluna Tamanho da 4.28 (Guia Ermos p. 65). "2d10 x 20 metros" é
   /// multiplicação, como "2d4 x 10" bandidos na 4.22.
   String _getIslandSize(int typeRoll, int sizeRoll) {
     final meters = switch (typeRoll) {
+      1 => _dados.rollDice(1, 6) + 2,
       2 => _dados.rollDice(2, 10) * 20,
       3 => _dados.rollDice(1, 10) * 10,
       4 => _dados.rollDice(5, 10) * 10,
       5 => _dados.rollDice(5, 10) * 100,
       6 => null,
-      _ => _dados.rollDice(1, 6) + 2,
+      _ => throw foraDaTabela(typeRoll, 6),
     };
     if (meters == null) return '${_dados.rollDice(2, 6) + 5} km';
     return '${milhar(meters)} metros';
@@ -398,135 +390,66 @@ Tabelas Utilizadas:
       case 6: // Ilha Grande
         return _dados.rollDice(1, 4) + 2;
       default:
-        return 1;
+        throw foraDaTabela(typeRoll, 6);
     }
   }
 
-  String _getIslandDetailType(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Problemas';
-      case 2:
-        return 'Provisões';
-      case 3:
-        return 'Relevo Dominante';
-      case 4:
-        return 'Tema';
-      case 5:
-        return 'Habitantes';
-      case 6:
-        return 'Especial';
-      default:
-        return 'Problemas';
-    }
-  }
+  String _getIslandDetailType(int roll) =>
+      linhaDaTabela(_islandDetailTypeTable, roll);
 
-  String _getIslandDetailSub(int typeRoll, int subRoll) {
-    switch (typeRoll) {
-      case 1: // Problemas
-        switch (subRoll) {
-          case 1:
-            return 'Areia movediça';
-          case 2:
-            return 'Espinheiro';
-          case 3:
-            return 'Recifes pontiagudos';
-          case 4:
-            return 'Nativos canibais';
-          case 5:
-            return 'Plantas carnívoras';
-          case 6:
-            return 'Piratas/Bandidos';
-          default:
-            return 'Areia movediça';
-        }
-      case 2: // Provisões
-        switch (subRoll) {
-          case 1:
-            return 'Peixes e crustáceos (Pescar)';
-          case 2:
-            return 'Frutas (forragear)';
-          case 3:
-            return 'Ovos de aves (forragear)';
-          case 4:
-            return 'Animais (caçar)';
-          case 5:
-            return 'Animais (caçar)';
-          case 6:
-            return 'Água de coco (Buscar água)';
-          default:
-            return 'Peixes e crustáceos (Pescar)';
-        }
-      case 3: // Relevo Dominante
-        switch (subRoll) {
-          case 1:
-            return 'Colina';
-          case 2:
-            return 'Montanha';
-          case 3:
-            return 'Planície';
-          case 4:
-            return 'Pântanos';
-          case 5:
-            return 'Florestas';
-          case 6:
-            return 'Deserto';
-          default:
-            return 'Colina';
-        }
-      case 4: // Tema
-        switch (subRoll) {
-          case 1:
-            return 'Vale perdido';
-          case 2:
-            return 'Ilha Fungoide';
-          case 3:
-            return 'Ilha Gigante';
-          case 4:
-            return 'Paraíso dos Insetos';
-          case 5:
-            return 'Ilha dos Mortos-Vivos';
-          case 6:
-            return 'Ilha Pirata';
-          default:
-            return 'Vale perdido';
-        }
-      case 5: // Habitantes
-        switch (subRoll) {
-          case 1:
-            return 'Nenhum';
-          case 2:
-            return 'Armadilhas';
-          case 3:
-            return 'Gigantes';
-          case 4:
-            return 'Mortos-Vivos';
-          case 5:
-            return 'Outros';
-          case 6:
-            return 'Dragões';
-          default:
-            return 'Nenhum';
-        }
-      case 6: // Especial
-        switch (subRoll) {
-          case 1:
-            return 'Mina de Metal';
-          case 2:
-            return 'Mina de Gemas';
-          case 3:
-            return 'Antigo Naufrágio';
-          case 4:
-            return 'Poço de betume';
-          case 5:
-            return 'Ruínas';
-          case 6:
-            return 'Vulcão';
-          default:
-            return 'Mina de Metal';
-        }
-      default:
-        return 'Areia movediça';
-    }
-  }
+  static const _islandDetailTypeTable = <String>[
+    'Problemas',
+    'Provisões',
+    'Relevo Dominante',
+    'Tema',
+    'Habitantes',
+    'Especial',
+  ];
+
+  /// Colunas da 4.29, uma por tipo de detalhe (a linha de [_getIslandDetailType]).
+  String _getIslandDetailSub(int typeRoll, int subRoll) =>
+      linhaDaTabela(linhaDaTabela(_islandDetailSubTable, typeRoll), subRoll);
+
+  static const _islandDetailSubTable = <List<String>>[
+    // Problemas
+    [
+      'Areia movediça',
+      'Espinheiro',
+      'Recifes pontiagudos',
+      'Nativos canibais',
+      'Plantas carnívoras',
+      'Piratas/Bandidos',
+    ],
+    // Provisões
+    [
+      'Peixes e crustáceos (Pescar)',
+      'Frutas (forragear)',
+      'Ovos de aves (forragear)',
+      'Animais (caçar)',
+      'Animais (caçar)',
+      'Água de coco (Buscar água)',
+    ],
+    // Relevo Dominante
+    ['Colina', 'Montanha', 'Planície', 'Pântanos', 'Florestas', 'Deserto'],
+    // Tema
+    [
+      'Vale perdido',
+      'Ilha Fungoide',
+      'Ilha Gigante',
+      'Paraíso dos Insetos',
+      'Ilha dos Mortos-Vivos',
+      'Ilha Pirata',
+    ],
+    // Habitantes
+    ['Nenhum', 'Armadilhas', 'Gigantes', 'Mortos-Vivos', 'Outros', 'Dragões'],
+    // Especial
+    [
+      'Mina de Metal',
+      'Mina de Gemas',
+      'Antigo Naufrágio',
+      'Poço de betume',
+      'Ruínas',
+      'Vulcão',
+    ],
+  ];
 }

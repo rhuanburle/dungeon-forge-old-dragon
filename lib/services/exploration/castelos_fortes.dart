@@ -3,7 +3,7 @@ import '../../models/exploration.dart';
 import '../../utils/dice_roller.dart';
 import 'comum.dart';
 
-/// Castelos e fortes (Tabelas 4.30 a 4.32, Guia Ermos p. 67-69).
+/// Castelos e fortes (Tabelas 4.30 a 4.32, Guia Ermos p. 67-68).
 class GeradorDeCastelos {
   GeradorDeCastelos(this._dados);
 
@@ -228,24 +228,17 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
   String _getOtherOccupantsByTerrain(HexTerrain terrain, int roll) =>
       _otherOccupantsTable[terrain]![linhaDoD6(roll)];
 
-  CastleFortType _getCastleFortType(int roll) {
-    switch (roll) {
-      case 1:
-        return CastleFortType.palisade;
-      case 2:
-        return CastleFortType.tower;
-      case 3:
-        return CastleFortType.tower;
-      case 4:
-        return CastleFortType.fort;
-      case 5:
-        return CastleFortType.fort;
-      case 6:
-        return CastleFortType.castle;
-      default:
-        return CastleFortType.palisade;
-    }
-  }
+  CastleFortType _getCastleFortType(int roll) =>
+      linhaDaTabela(_castleFortTypeTable, roll);
+
+  static const _castleFortTypeTable = <CastleFortType>[
+    CastleFortType.palisade,
+    CastleFortType.tower,
+    CastleFortType.tower,
+    CastleFortType.fort,
+    CastleFortType.fort,
+    CastleFortType.castle,
+  ];
 
   /// Coluna Idade da 4.31 e da 4.33 (Guia Ermos p. 68 e 70).
   String getCastleFortAge(int roll, {bool feminine = false}) {
@@ -263,8 +256,10 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
             '${quantidade(_dados.rollDice(1, 4), 'século', 'séculos')}';
       case 5:
         return '$built há ${_dados.rollDice(1, 6) + 4} séculos';
-      default:
+      case 6:
         return '$built em eras ancestrais';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -283,7 +278,7 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
       case 6:
         return 'Em ruínas';
       default:
-        return feminine ? 'Bem conservada' : 'Bem conservado';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -300,8 +295,10 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
         return 'Guerreiro de nível ${_dados.rollDice(1, 10) + 10}';
       case 5:
         return 'Clérigo de nível ${_dados.rollDice(1, 4) + 10}';
-      default:
+      case 6:
         return 'Mago de nível ${_dados.rollDice(1, 4) + 10}';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -326,14 +323,15 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
         final count = _dados.rollDice(10, 6) * 10;
         return '$count soldados';
       default:
-        final count = _dados.rollDice(2, 6) * 10;
-        return '$count soldados';
+        throw foraDaTabela(roll, 6);
     }
   }
 
   /// Coluna Especial da 4.31 (Guia Ermos p. 68).
   String _getCastleFortSpecial(int roll, {bool feminine = false}) {
     switch (roll) {
+      case 1:
+        return 'Nenhum';
       case 2:
         return 'Está sob cerco';
       case 3:
@@ -350,7 +348,7 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
         return '${feminine ? 'Construída' : 'Construído'} sobre uma masmorra '
             'de ${quantidade(floors, 'andar', 'andares')}';
       default:
-        return 'Nenhum';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -358,10 +356,11 @@ ${occupantsRoll == 6 ? '• Tabela 4.32: Outros Ocupantes (${terrain.description
   /// transforme metade dos rumores obtidos em rumores falsos."
   String _getCastleFortRumors(int roll) {
     final n = switch (roll) {
+      1 || 2 => 0,
       3 => _dados.rollDice(1, 3),
       4 || 5 => _dados.rollDice(1, 3) + 1,
       6 => _dados.rollDice(1, 4) + 1,
-      _ => 0,
+      _ => throw foraDaTabela(roll, 6),
     };
     return n == 0 ? 'Nenhum' : quantidade(n, 'rumor', 'rumores');
   }

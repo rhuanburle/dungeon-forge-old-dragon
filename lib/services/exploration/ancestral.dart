@@ -180,100 +180,65 @@ ${tables.map((t) => '• $t').join('\n')}
 """;
   }
 
-  AncestralThingType _getAncestralThingType(int roll) {
-    switch (roll) {
-      case 1:
-        return AncestralThingType.ruins;
-      case 2:
-        return AncestralThingType.relics;
-      case 3:
-        return AncestralThingType.objects;
-      case 4:
-        return AncestralThingType.vestiges;
-      case 5:
-        return AncestralThingType.ossuaries;
-      case 6:
-        return AncestralThingType.magicalItems;
-      default:
-        return AncestralThingType.ruins;
-    }
-  }
+  AncestralThingType _getAncestralThingType(int roll) =>
+      linhaDaTabela(_ancestralThingTypeTable, roll);
 
-  AncestralCondition _getAncestralCondition(int roll) {
-    switch (roll) {
-      case 1:
-        return AncestralCondition.partiallyCovered;
-      case 2:
-        return AncestralCondition.totallyCovered;
-      case 3:
-        return AncestralCondition.overgrown;
-      case 4:
-        return AncestralCondition.inCrevice;
-      case 5:
-        return AncestralCondition.inCrater;
-      case 6:
-        return AncestralCondition.inCave;
-      default:
-        return AncestralCondition.partiallyCovered;
-    }
-  }
+  static const _ancestralThingTypeTable = <AncestralThingType>[
+    AncestralThingType.ruins,
+    AncestralThingType.relics,
+    AncestralThingType.objects,
+    AncestralThingType.vestiges,
+    AncestralThingType.ossuaries,
+    AncestralThingType.magicalItems,
+  ];
 
-  AncestralMaterial _getAncestralMaterial(int roll) {
-    switch (roll) {
-      case 1:
-        return AncestralMaterial.ashes;
-      case 2:
-        return AncestralMaterial.sandOrEarth;
-      case 3:
-        return AncestralMaterial.vegetation;
-      case 4:
-        return AncestralMaterial.stone;
-      case 5:
-        return AncestralMaterial.vines;
-      case 6:
-        return AncestralMaterial.webs;
-      default:
-        return AncestralMaterial.ashes;
-    }
-  }
+  AncestralCondition _getAncestralCondition(int roll) =>
+      linhaDaTabela(_ancestralConditionTable, roll);
 
-  AncestralState _getAncestralState(int roll) {
-    switch (roll) {
-      case 1:
-        return AncestralState.veryDeteriorated;
-      case 2:
-        return AncestralState.partiallyDeteriorated;
-      case 3:
-        return AncestralState.ruinedAndFallen;
-      case 4:
-        return AncestralState.partiallyOperational;
-      case 5:
-        return AncestralState.fullyOperational;
-      case 6:
-        return AncestralState.almostUntouched;
-      default:
-        return AncestralState.veryDeteriorated;
-    }
-  }
+  static const _ancestralConditionTable = <AncestralCondition>[
+    AncestralCondition.partiallyCovered,
+    AncestralCondition.totallyCovered,
+    AncestralCondition.overgrown,
+    AncestralCondition.inCrevice,
+    AncestralCondition.inCrater,
+    AncestralCondition.inCave,
+  ];
 
-  AncestralGuardian _getAncestralGuardian(int roll) {
-    switch (roll) {
-      case 1:
-        return AncestralGuardian.none;
-      case 2:
-        return AncestralGuardian.traps;
-      case 3:
-        return AncestralGuardian.giants;
-      case 4:
-        return AncestralGuardian.undead;
-      case 5:
-        return AncestralGuardian.others;
-      case 6:
-        return AncestralGuardian.dragons;
-      default:
-        return AncestralGuardian.none;
-    }
-  }
+  AncestralMaterial _getAncestralMaterial(int roll) =>
+      linhaDaTabela(_ancestralMaterialTable, roll);
+
+  static const _ancestralMaterialTable = <AncestralMaterial>[
+    AncestralMaterial.ashes,
+    AncestralMaterial.sandOrEarth,
+    AncestralMaterial.vegetation,
+    AncestralMaterial.stone,
+    AncestralMaterial.vines,
+    AncestralMaterial.webs,
+  ];
+
+  AncestralState _getAncestralState(int roll) =>
+      linhaDaTabela(_ancestralStateTable, roll);
+
+  static const _ancestralStateTable = <AncestralState>[
+    AncestralState.veryDeteriorated,
+    AncestralState.partiallyDeteriorated,
+    AncestralState.ruinedAndFallen,
+    AncestralState.partiallyOperational,
+    AncestralState.fullyOperational,
+    AncestralState.almostUntouched,
+  ];
+
+  AncestralGuardian _getAncestralGuardian(int roll) =>
+      linhaDaTabela(_ancestralGuardianTable, roll);
+
+  static const _ancestralGuardianTable = <AncestralGuardian>[
+    AncestralGuardian.none,
+    AncestralGuardian.traps,
+    AncestralGuardian.giants,
+    AncestralGuardian.undead,
+    AncestralGuardian.others,
+    AncestralGuardian.dragons,
+  ];
 
   /// Ruínas, relíquias e ossadas são femininas; objetos, vestígios e itens
   /// mágicos, masculinos. Todos no plural, como na coluna Tipo da 4.4.
@@ -622,24 +587,16 @@ Guardião: $guardianText
   // removed unused: _generateDetailedCivilizationDetails
 
   // Métodos auxiliares para obter tipos e detalhes
-  RuinType _getRuinType(int roll) {
-    switch (roll) {
-      case 1:
-        return RuinType.house;
-      case 2:
-        return RuinType.village;
-      case 3:
-        return RuinType.city;
-      case 4:
-        return RuinType.fort;
-      case 5:
-        return RuinType.castle;
-      case 6:
-        return RuinType.temple;
-      default:
-        return RuinType.house;
-    }
-  }
+  RuinType _getRuinType(int roll) => linhaDaTabela(_ruinTypeTable, roll);
+
+  static const _ruinTypeTable = <RuinType>[
+    RuinType.house,
+    RuinType.village,
+    RuinType.city,
+    RuinType.fort,
+    RuinType.castle,
+    RuinType.temple,
+  ];
 
   String _getRuinSizeWithRolls(int roll, RuinType type) {
     // Tabela 4.5 - Ruínas
@@ -675,7 +632,7 @@ Guardião: $guardianText
       case 6:
         return 'Palácio';
       default:
-        return 'Casa';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -701,8 +658,7 @@ Guardião: $guardianText
         final houses = _dados.rollDice(8, 6);
         return '$houses casas';
       default:
-        final houses = _dados.rollDice(2, 4);
-        return '$houses casas';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -728,8 +684,7 @@ Guardião: $guardianText
         final houses = _dados.rollDice(30, 6);
         return '$houses casas + muralha + forte';
       default:
-        final houses = _dados.rollDice(10, 6);
-        return '$houses casas';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -749,7 +704,7 @@ Guardião: $guardianText
       case 6:
         return 'Forte + 2 torres + muralha';
       default:
-        return 'Forte';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -769,7 +724,7 @@ Guardião: $guardianText
       case 6:
         return 'Castelo + 6 torres + 2 muralhas + fosso';
       default:
-        return 'Castelo';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -789,47 +744,31 @@ Guardião: $guardianText
       case 6:
         return 'Mosteiro';
       default:
-        return 'Templo';
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  RelicType _getRelicType(int roll) {
-    switch (roll) {
-      case 1:
-        return RelicType.tools;
-      case 2:
-        return RelicType.mechanisms;
-      case 3:
-        return RelicType.tombs;
-      case 4:
-        return RelicType.armors;
-      case 5:
-        return RelicType.weapons;
-      case 6:
-        return RelicType.containers;
-      default:
-        return RelicType.tools;
-    }
-  }
+  RelicType _getRelicType(int roll) => linhaDaTabela(_relicTypeTable, roll);
 
-  ObjectType _getObjectType(int roll) {
-    switch (roll) {
-      case 1:
-        return ObjectType.utensils;
-      case 2:
-        return ObjectType.clothes;
-      case 3:
-        return ObjectType.furniture;
-      case 4:
-        return ObjectType.toys;
-      case 5:
-        return ObjectType.vehicles;
-      case 6:
-        return ObjectType.books;
-      default:
-        return ObjectType.utensils;
-    }
-  }
+  static const _relicTypeTable = <RelicType>[
+    RelicType.tools,
+    RelicType.mechanisms,
+    RelicType.tombs,
+    RelicType.armors,
+    RelicType.weapons,
+    RelicType.containers,
+  ];
+
+  ObjectType _getObjectType(int roll) => linhaDaTabela(_objectTypeTable, roll);
+
+  static const _objectTypeTable = <ObjectType>[
+    ObjectType.utensils,
+    ObjectType.clothes,
+    ObjectType.furniture,
+    ObjectType.toys,
+    ObjectType.vehicles,
+    ObjectType.books,
+  ];
 
   String _getObjectSubtype(ObjectType type, int roll) {
     switch (type) {
@@ -849,7 +788,7 @@ Guardião: $guardianText
           case 6:
             return 'Utensílios para primeiros socorros';
           default:
-            return 'Talheres';
+            throw foraDaTabela(roll, 6);
         }
       case ObjectType.clothes:
         switch (roll) {
@@ -866,7 +805,7 @@ Guardião: $guardianText
           case 6:
             return 'Trajes nobres';
           default:
-            return 'Túnicas e camisas';
+            throw foraDaTabela(roll, 6);
         }
       case ObjectType.furniture:
         switch (roll) {
@@ -884,7 +823,7 @@ Guardião: $guardianText
           case 6:
             return 'Vários móveis em miniatura';
           default:
-            return 'Trono';
+            throw foraDaTabela(roll, 6);
         }
       case ObjectType.toys:
         switch (roll) {
@@ -901,7 +840,7 @@ Guardião: $guardianText
           case 6:
             return 'Jogo de tabuleiro';
           default:
-            return 'Boneca de pano';
+            throw foraDaTabela(roll, 6);
         }
       case ObjectType.vehicles:
         switch (roll) {
@@ -918,7 +857,7 @@ Guardião: $guardianText
           case 6:
             return 'Balão';
           default:
-            return 'Carroça';
+            throw foraDaTabela(roll, 6);
         }
       case ObjectType.books:
         switch (roll) {
@@ -935,29 +874,22 @@ Guardião: $guardianText
           case 6:
             return 'Pergaminho mágico';
           default:
-            return 'Mapa de tesouro';
+            throw foraDaTabela(roll, 6);
         }
     }
   }
 
-  VestigeType _getVestigeType(int roll) {
-    switch (roll) {
-      case 1:
-        return VestigeType.religious;
-      case 2:
-        return VestigeType.signs;
-      case 3:
-        return VestigeType.ancient;
-      case 4:
-        return VestigeType.source;
-      case 5:
-        return VestigeType.structure;
-      case 6:
-        return VestigeType.paths;
-      default:
-        return VestigeType.religious;
-    }
-  }
+  VestigeType _getVestigeType(int roll) =>
+      linhaDaTabela(_vestigeTypeTable, roll);
+
+  static const _vestigeTypeTable = <VestigeType>[
+    VestigeType.religious,
+    VestigeType.signs,
+    VestigeType.ancient,
+    VestigeType.source,
+    VestigeType.structure,
+    VestigeType.paths,
+  ];
 
   String _getVestigeDetail(VestigeType type, int roll) {
     switch (type) {
@@ -976,7 +908,7 @@ Guardião: $guardianText
           case 6:
             return 'Altar';
           default:
-            return 'Pirâmide';
+            throw foraDaTabela(roll, 6);
         }
       case VestigeType.signs:
         switch (roll) {
@@ -993,7 +925,7 @@ Guardião: $guardianText
           case 6:
             return 'Perigo. Vá embora';
           default:
-            return 'Marco de fronteira';
+            throw foraDaTabela(roll, 6);
         }
       case VestigeType.ancient:
         switch (roll) {
@@ -1010,7 +942,7 @@ Guardião: $guardianText
           case 6:
             return 'Cerâmica';
           default:
-            return 'Pontas de flecha';
+            throw foraDaTabela(roll, 6);
         }
       case VestigeType.source:
         final sourceType = _getSourceType(roll);
@@ -1031,7 +963,7 @@ Guardião: $guardianText
           case 6:
             return 'Escadaria';
           default:
-            return 'Dique';
+            throw foraDaTabela(roll, 6);
         }
       case VestigeType.paths:
         switch (roll) {
@@ -1048,51 +980,37 @@ Guardião: $guardianText
           case 6:
             return 'Ponte de cordas';
           default:
-            return 'Trilha';
+            throw foraDaTabela(roll, 6);
         }
     }
   }
 
-  OssuaryType _getOssuaryType(int roll) {
-    switch (roll) {
-      case 1:
-        return OssuaryType.small;
-      case 2:
-        return OssuaryType.humanoid;
-      case 3:
-        return OssuaryType.medium;
-      case 4:
-        return OssuaryType.large;
-      case 5:
-        return OssuaryType.colossal;
-      case 6:
-        return OssuaryType.special;
-      default:
-        return OssuaryType.small;
-    }
-  }
+  OssuaryType _getOssuaryType(int roll) =>
+      linhaDaTabela(_ossuaryTypeTable, roll);
+
+  static const _ossuaryTypeTable = <OssuaryType>[
+    OssuaryType.small,
+    OssuaryType.humanoid,
+    OssuaryType.medium,
+    OssuaryType.large,
+    OssuaryType.colossal,
+    OssuaryType.special,
+  ];
 
   // Método removido - implementação incorreta da tabela 4.11
   // A tabela 4.11 usa tipo (coluna 1) e depois tamanho específico (colunas 2-7)
 
-  MagicalItemType _getMagicalItemType(int roll) {
-    switch (roll) {
-      case 1:
-        return MagicalItemType.weapons;
-      case 2:
-        return MagicalItemType.armors;
-      case 3:
-        return MagicalItemType.potions;
-      case 4:
-        return MagicalItemType.rings;
-      case 5:
-        return MagicalItemType.staves;
-      case 6:
-        return MagicalItemType.others;
-      default:
-        return MagicalItemType.weapons;
-    }
-  }
+  MagicalItemType _getMagicalItemType(int roll) =>
+      linhaDaTabela(_magicalItemTypeTable, roll);
+
+  static const _magicalItemTypeTable = <MagicalItemType>[
+    MagicalItemType.weapons,
+    MagicalItemType.armors,
+    MagicalItemType.potions,
+    MagicalItemType.rings,
+    MagicalItemType.staves,
+    MagicalItemType.others,
+  ];
 
   String _getMagicalItemPowerWithRolls(int roll, MagicalItemType type) {
     switch (type) {
@@ -1111,62 +1029,41 @@ Guardião: $guardianText
     }
   }
 
-  String _getMagicalWeaponPower(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Espada Longa -1 Amaldiçoada (Caótica)';
-      case 2:
-        return 'Espada Longa +1';
-      case 3:
-        return 'Espada Longa +2';
-      case 4:
-        return 'Adaga +1';
-      case 5:
-        return 'Machado de Batalha +1';
-      case 6:
-        return 'Flechas +1 (10 unidades)';
-      default:
-        return 'Arma mágica';
-    }
-  }
+  String _getMagicalWeaponPower(int roll) =>
+      linhaDaTabela(_magicalWeaponPowerTable, roll);
 
-  String _getMagicalArmorPower(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Armadura -1 Amaldiçoada (Caótica)';
-      case 2:
-        return 'Armadura Acolchoada +1';
-      case 3:
-        return 'Armadura de Couro +1';
-      case 4:
-        return 'Armadura de Couro Batido +1';
-      case 5:
-        return 'Cota de Malha +1';
-      case 6:
-        return 'Escudo +1';
-      default:
-        return 'Armadura mágica';
-    }
-  }
+  static const _magicalWeaponPowerTable = <String>[
+    'Espada Longa -1 Amaldiçoada (Caótica)',
+    'Espada Longa +1',
+    'Espada Longa +2',
+    'Adaga +1',
+    'Machado de Batalha +1',
+    'Flechas +1 (10 unidades)',
+  ];
 
-  String _getMagicalPotionPower(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Poção Amaldiçoada (Caótica)';
-      case 2:
-        return 'Poção de Cura';
-      case 3:
-        return 'Poção da Diminuição';
-      case 4:
-        return 'Poção da Forma Gasosa';
-      case 5:
-        return 'Poção da Força Gigante';
-      case 6:
-        return 'Venenos';
-      default:
-        return 'Poção mágica';
-    }
-  }
+  String _getMagicalArmorPower(int roll) =>
+      linhaDaTabela(_magicalArmorPowerTable, roll);
+
+  static const _magicalArmorPowerTable = <String>[
+    'Armadura -1 Amaldiçoada (Caótica)',
+    'Armadura Acolchoada +1',
+    'Armadura de Couro +1',
+    'Armadura de Couro Batido +1',
+    'Cota de Malha +1',
+    'Escudo +1',
+  ];
+
+  String _getMagicalPotionPower(int roll) =>
+      linhaDaTabela(_magicalPotionPowerTable, roll);
+
+  static const _magicalPotionPowerTable = <String>[
+    'Poção Amaldiçoada (Caótica)',
+    'Poção de Cura',
+    'Poção da Diminuição',
+    'Poção da Forma Gasosa',
+    'Poção da Força Gigante',
+    'Venenos',
+  ];
 
   String _getMagicalRingPower(int roll) {
     switch (roll) {
@@ -1188,28 +1085,21 @@ Guardião: $guardianText
         final item2 = _getMagicalRingPower(roll2);
         return '$item1 e $item2';
       default:
-        return 'Anel mágico';
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  String _getMagicalStaffPower(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Varinha de Detecção de Magia';
-      case 2:
-        return 'Varinha de Paralisação';
-      case 3:
-        return 'Varinha de Bolas de Fogo';
-      case 4:
-        return 'Cajado da Cura';
-      case 5:
-        return 'Cajado de Ataque';
-      case 6:
-        return 'Bastão do Cancelamento';
-      default:
-        return 'Varinha mágica';
-    }
-  }
+  String _getMagicalStaffPower(int roll) =>
+      linhaDaTabela(_magicalStaffPowerTable, roll);
+
+  static const _magicalStaffPowerTable = <String>[
+    'Varinha de Detecção de Magia',
+    'Varinha de Paralisação',
+    'Varinha de Bolas de Fogo',
+    'Cajado da Cura',
+    'Cajado de Ataque',
+    'Bastão do Cancelamento',
+  ];
 
   String _getMagicalOtherPower(int roll) {
     switch (roll) {
@@ -1231,7 +1121,7 @@ Guardião: $guardianText
         final item2 = _getMagicalOtherPower(roll2);
         return '$item1 e $item2';
       default:
-        return 'Item mágico';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -1264,100 +1154,63 @@ Tabelas Utilizadas:
     }
   }
 
-  String _getSmallOssuary(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Halfling';
-      case 2:
-        return 'Anão';
-      case 3:
-        return 'Gnomo';
-      case 4:
-        return 'Drakold';
-      case 5:
-        return 'Goblin';
-      case 6:
-        return 'Kobold';
-      default:
-        return 'Halfling';
-    }
-  }
+  String _getSmallOssuary(int roll) => linhaDaTabela(_smallOssuaryTable, roll);
 
-  String _getHumanoidOssuary(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Humano';
-      case 2:
-        return 'Humano';
-      case 3:
-        return 'Humano';
-      case 4:
-        return 'Humano';
-      case 5:
-        return 'Elfo';
-      case 6:
-        return 'Meio-elfo';
-      default:
-        return 'Humano';
-    }
-  }
+  static const _smallOssuaryTable = <String>[
+    'Halfling',
+    'Anão',
+    'Gnomo',
+    'Drakold',
+    'Goblin',
+    'Kobold',
+  ];
 
-  String _getMediumOssuary(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Elfo Drow';
-      case 2:
-        return 'Hobgoblin';
-      case 3:
-        return 'Homem Lagarto';
-      case 4:
-        return 'Orc';
-      case 5:
-        return 'Sibilante';
-      case 6:
-        return 'Troglodita';
-      default:
-        return 'Elfo Drow';
-    }
-  }
+  String _getHumanoidOssuary(int roll) =>
+      linhaDaTabela(_humanoidOssuaryTable, roll);
 
-  String _getLargeOssuary(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Bugbear';
-      case 2:
-        return 'Centauro';
-      case 3:
-        return 'Ciclope';
-      case 4:
-        return 'Ettin';
-      case 5:
-        return 'Gnoll';
-      case 6:
-        return 'Ogro';
-      default:
-        return 'Bugbear';
-    }
-  }
+  static const _humanoidOssuaryTable = <String>[
+    'Humano',
+    'Humano',
+    'Humano',
+    'Humano',
+    'Elfo',
+    'Meio-elfo',
+  ];
 
-  String _getColossalOssuary(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Gigante da Colina';
-      case 2:
-        return 'Gigante da Montanha';
-      case 3:
-        return 'Gigante da Tempestade';
-      case 4:
-        return 'Hidra';
-      case 5:
-        return 'Víbora Gigante';
-      case 6:
-        return 'Dragão';
-      default:
-        return 'Gigante da Colina';
-    }
-  }
+  String _getMediumOssuary(int roll) =>
+      linhaDaTabela(_mediumOssuaryTable, roll);
+
+  static const _mediumOssuaryTable = <String>[
+    'Elfo Drow',
+    'Hobgoblin',
+    'Homem Lagarto',
+    'Orc',
+    'Sibilante',
+    'Troglodita',
+  ];
+
+  String _getLargeOssuary(int roll) => linhaDaTabela(_largeOssuaryTable, roll);
+
+  static const _largeOssuaryTable = <String>[
+    'Bugbear',
+    'Centauro',
+    'Ciclope',
+    'Ettin',
+    'Gnoll',
+    'Ogro',
+  ];
+
+  String _getColossalOssuary(int roll) =>
+      linhaDaTabela(_colossalOssuaryTable, roll);
+
+  static const _colossalOssuaryTable = <String>[
+    'Gigante da Colina',
+    'Gigante da Montanha',
+    'Gigante da Tempestade',
+    'Hidra',
+    'Víbora Gigante',
+    'Dragão',
+  ];
 
   String _getSpecialOssuary(int roll) {
     switch (roll) {
@@ -1376,29 +1229,21 @@ Tabelas Utilizadas:
       case 6:
         return 'Com tesouro do tipo B';
       default:
-        return 'Revestidas de metal';
+        throw foraDaTabela(roll, 6);
     }
   }
 
   // Tabela 4.10 - Detalhando Fontes
-  String _getSourceType(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Chafariz';
-      case 2:
-        return 'Estátua de mulher';
-      case 3:
-        return 'Estátua monstruosa';
-      case 4:
-        return 'Nascente no chão';
-      case 5:
-        return 'Poço';
-      case 6:
-        return 'Gêiser';
-      default:
-        return 'Chafariz';
-    }
-  }
+  String _getSourceType(int roll) => linhaDaTabela(_sourceTypeTable, roll);
+
+  static const _sourceTypeTable = <String>[
+    'Chafariz',
+    'Estátua de mulher',
+    'Estátua monstruosa',
+    'Nascente no chão',
+    'Poço',
+    'Gêiser',
+  ];
 
   String _getSourceWaterType(int roll) {
     switch (roll) {
@@ -1412,7 +1257,7 @@ Tabelas Utilizadas:
       case 6:
         return 'Água envenenada';
       default:
-        return 'Água potável';
+        throw foraDaTabela(roll, 6);
     }
   }
 }

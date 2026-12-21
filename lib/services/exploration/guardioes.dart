@@ -1,6 +1,7 @@
 import '../../enums/exploration_enums.dart';
 import '../../models/exploration.dart';
 import '../../utils/dice_roller.dart';
+import 'comum.dart';
 
 /// Guardiões (Tabela A1.1 e seguintes, Guia Ermos p. 76).
 class GeradorDeGuardioes {
@@ -94,24 +95,16 @@ class GeradorDeGuardioes {
   }
 
   /// Obtém o tipo de armadilha baseado na rolagem
-  TrapType _getTrapType(int roll) {
-    switch (roll) {
-      case 1:
-        return TrapType.poisonedDarts;
-      case 2:
-        return TrapType.pitWithStakes;
-      case 3:
-        return TrapType.fallingBlock;
-      case 4:
-        return TrapType.hiddenGuillotine;
-      case 5:
-        return TrapType.acidSpray;
-      case 6:
-        return TrapType.retractableCeiling;
-      default:
-        return TrapType.poisonedDarts;
-    }
-  }
+  TrapType _getTrapType(int roll) => linhaDaTabela(_trapTypeTable, roll);
+
+  static const _trapTypeTable = <TrapType>[
+    TrapType.poisonedDarts,
+    TrapType.pitWithStakes,
+    TrapType.fallingBlock,
+    TrapType.hiddenGuillotine,
+    TrapType.acidSpray,
+    TrapType.retractableCeiling,
+  ];
 
   /// Dano da A1.1 (Guia Ermos p. 76), na notação do livro.
   String _getTrapDamage(TrapType trap) {
@@ -153,24 +146,16 @@ class GeradorDeGuardioes {
   }
 
   /// Obtém o tipo de gigante baseado na rolagem
-  GiantType _getGiantType(int roll) {
-    switch (roll) {
-      case 1:
-        return GiantType.ettin;
-      case 2:
-        return GiantType.hillGiant;
-      case 3:
-        return GiantType.mountainGiant;
-      case 4:
-        return GiantType.stormGiant;
-      case 5:
-        return GiantType.fireGiant;
-      case 6:
-        return GiantType.iceGiant;
-      default:
-        return GiantType.ettin;
-    }
-  }
+  GiantType _getGiantType(int roll) => linhaDaTabela(_giantTypeTable, roll);
+
+  static const _giantTypeTable = <GiantType>[
+    GiantType.ettin,
+    GiantType.hillGiant,
+    GiantType.mountainGiant,
+    GiantType.stormGiant,
+    GiantType.fireGiant,
+    GiantType.iceGiant,
+  ];
 
   /// Obtém os detalhes do gigante
   String _getGiantDetails(GiantType giant) {
@@ -191,24 +176,16 @@ class GeradorDeGuardioes {
   }
 
   /// Obtém o tipo de morto-vivo baseado na rolagem
-  UndeadType _getUndeadType(int roll) {
-    switch (roll) {
-      case 1:
-        return UndeadType.specter;
-      case 2:
-        return UndeadType.ghost;
-      case 3:
-        return UndeadType.banshee;
-      case 4:
-        return UndeadType.mummy;
-      case 5:
-        return UndeadType.vampire;
-      case 6:
-        return UndeadType.lich;
-      default:
-        return UndeadType.specter;
-    }
-  }
+  UndeadType _getUndeadType(int roll) => linhaDaTabela(_undeadTypeTable, roll);
+
+  static const _undeadTypeTable = <UndeadType>[
+    UndeadType.specter,
+    UndeadType.ghost,
+    UndeadType.banshee,
+    UndeadType.mummy,
+    UndeadType.vampire,
+    UndeadType.lich,
+  ];
 
   /// Obtém os detalhes do morto-vivo
   String _getUndeadDetails(UndeadType undead) {
@@ -229,24 +206,17 @@ class GeradorDeGuardioes {
   }
 
   /// Obtém o tipo de outro guardião baseado na rolagem
-  OtherGuardianType _getOtherGuardianType(int roll) {
-    switch (roll) {
-      case 1:
-        return OtherGuardianType.cerberus;
-      case 2:
-        return OtherGuardianType.sphinx;
-      case 3:
-        return OtherGuardianType.efreeti;
-      case 4:
-        return OtherGuardianType.ironGolem;
-      case 5:
-        return OtherGuardianType.blackPudding;
-      case 6:
-        return OtherGuardianType.shoggoth;
-      default:
-        return OtherGuardianType.cerberus;
-    }
-  }
+  OtherGuardianType _getOtherGuardianType(int roll) =>
+      linhaDaTabela(_otherGuardianTypeTable, roll);
+
+  static const _otherGuardianTypeTable = <OtherGuardianType>[
+    OtherGuardianType.cerberus,
+    OtherGuardianType.sphinx,
+    OtherGuardianType.efreeti,
+    OtherGuardianType.ironGolem,
+    OtherGuardianType.blackPudding,
+    OtherGuardianType.shoggoth,
+  ];
 
   /// Obtém os detalhes do outro guardião
   String _getOtherGuardianDetails(OtherGuardianType other) {
@@ -267,24 +237,16 @@ class GeradorDeGuardioes {
   }
 
   /// Obtém o tipo de dragão baseado na rolagem
-  DragonType _getDragonType(int roll) {
-    switch (roll) {
-      case 1:
-        return DragonType.blueDragon;
-      case 2:
-        return DragonType.whiteDragon;
-      case 3:
-        return DragonType.goldDragon;
-      case 4:
-        return DragonType.blackDragon;
-      case 5:
-        return DragonType.greenDragon;
-      case 6:
-        return DragonType.redDragon;
-      default:
-        return DragonType.blueDragon;
-    }
-  }
+  DragonType _getDragonType(int roll) => linhaDaTabela(_dragonTypeTable, roll);
+
+  static const _dragonTypeTable = <DragonType>[
+    DragonType.blueDragon,
+    DragonType.whiteDragon,
+    DragonType.goldDragon,
+    DragonType.blackDragon,
+    DragonType.greenDragon,
+    DragonType.redDragon,
+  ];
 
   /// Obtém os detalhes do dragão
   String _getDragonDetails(DragonType dragon) {
@@ -312,22 +274,15 @@ class GeradorDeGuardioes {
   }
 
   /// Obtém o tipo de guardião baseado na rolagem
-  GuardianType _getGuardianType(int roll) {
-    switch (roll) {
-      case 1:
-        return GuardianType.none;
-      case 2:
-        return GuardianType.traps;
-      case 3:
-        return GuardianType.giants;
-      case 4:
-        return GuardianType.undead;
-      case 5:
-        return GuardianType.others;
-      case 6:
-        return GuardianType.dragons;
-      default:
-        return GuardianType.none;
-    }
-  }
+  GuardianType _getGuardianType(int roll) =>
+      linhaDaTabela(_guardianTypeTable, roll);
+
+  static const _guardianTypeTable = <GuardianType>[
+    GuardianType.none,
+    GuardianType.traps,
+    GuardianType.giants,
+    GuardianType.undead,
+    GuardianType.others,
+    GuardianType.dragons,
+  ];
 }

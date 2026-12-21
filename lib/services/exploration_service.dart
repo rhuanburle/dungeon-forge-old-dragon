@@ -1,6 +1,7 @@
 import '../enums/exploration_enums.dart';
 import '../models/exploration.dart';
 import '../utils/dice_roller.dart';
+import 'exploration/comum.dart';
 import 'exploration/guardioes.dart';
 import 'exploration/castelos_fortes.dart';
 import 'exploration/perigos_naturais.dart';
@@ -127,7 +128,7 @@ class ExplorationService {
         case 6:
           return DiscoveryType.naturalDangers;
         default:
-          return DiscoveryType.ancestralDiscoveries;
+          throw foraDaTabela(roll, 6);
       }
     } else {
       // 1d8 para áreas civilizadas (1-8)
@@ -148,7 +149,7 @@ class ExplorationService {
         case 8:
           return DiscoveryType.civilization;
         default:
-          return DiscoveryType.ancestralDiscoveries;
+          throw foraDaTabela(roll, 8);
       }
     }
   }

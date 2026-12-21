@@ -97,9 +97,10 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
       3 => floors(_dados.rollDice(1, 4)),
       4 => '${floors(1)} e ${under(1)}',
       5 => '${floors(2)} e ${under(2)}',
-      _ =>
+      6 =>
         '${floors(_dados.rollDice(1, 4))} e '
             '${under(_dados.rollDice(1, 4))}',
+      _ => throw foraDaTabela(roll, 6),
     };
   }
 
@@ -149,13 +150,15 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
           'Demogorgon',
         ];
         return '${chaos[linhaDoD6(_dados.rollDice(1, 6))]}, do Caos';
-      default:
+      case 6:
         final ancient = _generateAncientDeity();
         final name = RegExp(
           r'^Nome: (.+)$',
           multiLine: true,
         ).firstMatch(ancient)!.group(1)!;
         return '$name, um deus antigo\n$ancient';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -187,8 +190,10 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
         return 'Criatura mística aprisionada';
       case 5:
         return 'Local sagrado: ${places[linhaDoD6(_dados.rollDice(1, 6))]}';
-      default:
+      case 6:
         return 'Centro de sacrifícios';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -199,7 +204,7 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
     int followersRoll,
     int leadershipRoll,
   ) {
-    if (occupantsRoll <= 3) {
+    if (linhaDoD6(occupantsRoll) < 3) {
       final withGuardian = occupantsRoll >= 2;
       final guardian = withGuardian
           ? '\n• Guardião: ${_guardioes.guaranteedGuardianText()}'
@@ -217,32 +222,26 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
       3 => 'Clérigo de nível ${4 + _dados.rollDice(1, 6)}',
       4 => 'Clérigo de nível ${5 + _dados.rollDice(1, 6)}',
       5 => 'Clérigo de nível ${10 + _dados.rollDice(2, 6)}',
-      _ =>
+      6 =>
         'O guardião do templo\n• Guardião: ${_guardioes.guaranteedGuardianText()}',
+      _ => throw foraDaTabela(leadershipRoll, 6),
     };
     return '• Ocupantes: Religiosos\n'
         '• Seguidores: $followers\n'
         '• Liderança: $leadership';
   }
 
-  TempleSanctuaryType _getTempleSanctuaryType(int roll) {
-    switch (roll) {
-      case 1:
-        return TempleSanctuaryType.ziggurat;
-      case 2:
-        return TempleSanctuaryType.pyramid;
-      case 3:
-        return TempleSanctuaryType.obelisk;
-      case 4:
-        return TempleSanctuaryType.temple;
-      case 5:
-        return TempleSanctuaryType.sanctuary;
-      case 6:
-        return TempleSanctuaryType.altar;
-      default:
-        return TempleSanctuaryType.ziggurat;
-    }
-  }
+  TempleSanctuaryType _getTempleSanctuaryType(int roll) =>
+      linhaDaTabela(_templeSanctuaryTypeTable, roll);
+
+  static const _templeSanctuaryTypeTable = <TempleSanctuaryType>[
+    TempleSanctuaryType.ziggurat,
+    TempleSanctuaryType.pyramid,
+    TempleSanctuaryType.obelisk,
+    TempleSanctuaryType.temple,
+    TempleSanctuaryType.sanctuary,
+    TempleSanctuaryType.altar,
+  ];
 
   /// Tabela 4.36 (Guia Ermos p. 71): alinhamento com 1 ou 2 aspectos,
   /// aparência ("Animal…" detalhado na coluna seguinte) e descrição.
@@ -336,47 +335,33 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
       case 6:
         return 'Dragão';
       default:
-        return 'Animal (Sapo)';
+        throw foraDaTabela(appearanceRoll, 6);
     }
   }
 
-  String _getAncientDeityAnimal(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Sapo';
-      case 2:
-        return 'Cobra';
-      case 3:
-        return 'Polvo';
-      case 4:
-        return 'Porco';
-      case 5:
-        return 'Macaco';
-      case 6:
-        return 'Rato';
-      default:
-        return 'Sapo';
-    }
-  }
+  String _getAncientDeityAnimal(int roll) =>
+      linhaDaTabela(_ancientDeityAnimalTable, roll);
 
-  String _getAncientDeityDescription(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Gigante';
-      case 2:
-        return 'Espinhoso';
-      case 3:
-        return 'Ferido';
-      case 4:
-        return 'Metálico';
-      case 5:
-        return 'Adormecido';
-      case 6:
-        return 'Rochoso';
-      default:
-        return 'Gigante';
-    }
-  }
+  static const _ancientDeityAnimalTable = <String>[
+    'Sapo',
+    'Cobra',
+    'Polvo',
+    'Porco',
+    'Macaco',
+    'Rato',
+  ];
+
+  String _getAncientDeityDescription(int roll) =>
+      linhaDaTabela(_ancientDeityDescriptionTable, roll);
+
+  static const _ancientDeityDescriptionTable = <String>[
+    'Gigante',
+    'Espinhoso',
+    'Ferido',
+    'Metálico',
+    'Adormecido',
+    'Rochoso',
+  ];
 
   // Tabela 4.37 - Nomes de Deuses Antigos
   String _generateAncientDeityName() {
@@ -390,71 +375,51 @@ ${deityRoll == 6 ? '• Tabelas 4.36 e 4.37: Deuses Antigos\n' : ''}''',
     final c = _getAncientDeityNamePartC(cRoll);
 
     final caps = switch (formatRoll) {
+      1 => a + b,
       2 => b + c,
       3 => c + a,
       4 => a + b + c,
       5 => b + c + a,
       6 => c + a + b,
-      _ => a + b,
+      _ => throw foraDaTabela(formatRoll, 6),
     };
     // A tabela traz as sílabas em maiúsculas; o nome sai como nome próprio.
     return caps[0] + caps.substring(1).toLowerCase();
   }
 
-  String _getAncientDeityNamePart(int roll) {
-    switch (roll) {
-      case 1:
-        return 'ASH';
-      case 2:
-        return 'BET';
-      case 3:
-        return 'CHO';
-      case 4:
-        return 'DUK';
-      case 5:
-        return 'GAR';
-      case 6:
-        return 'MAN';
-      default:
-        return 'ASH';
-    }
-  }
+  String _getAncientDeityNamePart(int roll) =>
+      linhaDaTabela(_ancientDeityNamePartTable, roll);
 
-  String _getAncientDeityNamePartB(int roll) {
-    switch (roll) {
-      case 1:
-        return 'HUN';
-      case 2:
-        return 'KAN';
-      case 3:
-        return 'ISH';
-      case 4:
-        return 'MAR';
-      case 5:
-        return 'TUS';
-      case 6:
-        return 'TER';
-      default:
-        return 'HUN';
-    }
-  }
+  static const _ancientDeityNamePartTable = <String>[
+    'ASH',
+    'BET',
+    'CHO',
+    'DUK',
+    'GAR',
+    'MAN',
+  ];
 
-  String _getAncientDeityNamePartC(int roll) {
-    switch (roll) {
-      case 1:
-        return 'NOR';
-      case 2:
-        return 'PUK';
-      case 3:
-        return 'NES';
-      case 4:
-        return 'XAR';
-      case 5:
-        return 'KUN';
-      case 6:
-        return 'SAT';
-      default:
-        return 'NOR';
-    }
-  }
+  String _getAncientDeityNamePartB(int roll) =>
+      linhaDaTabela(_ancientDeityNamePartBTable, roll);
+
+  static const _ancientDeityNamePartBTable = <String>[
+    'HUN',
+    'KAN',
+    'ISH',
+    'MAR',
+    'TUS',
+    'TER',
+  ];
+
+  String _getAncientDeityNamePartC(int roll) =>
+      linhaDaTabela(_ancientDeityNamePartCTable, roll);
+
+  static const _ancientDeityNamePartCTable = <String>[
+    'NOR',
+    'PUK',
+    'NES',
+    'XAR',
+    'KUN',
+    'SAT',
+  ];
 }

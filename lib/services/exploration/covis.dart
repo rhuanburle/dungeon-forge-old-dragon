@@ -334,24 +334,16 @@ Tabelas Utilizadas:
     );
   }
 
-  LairType _getLairType(int roll) {
-    switch (roll) {
-      case 1:
-        return LairType.dungeons;
-      case 2:
-        return LairType.caves;
-      case 3:
-        return LairType.burrows;
-      case 4:
-        return LairType.nests;
-      case 5:
-        return LairType.camps;
-      case 6:
-        return LairType.tribes;
-      default:
-        return LairType.dungeons;
-    }
-  }
+  LairType _getLairType(int roll) => linhaDaTabela(_lairTypeTable, roll);
+
+  static const _lairTypeTable = <LairType>[
+    LairType.dungeons,
+    LairType.caves,
+    LairType.burrows,
+    LairType.nests,
+    LairType.camps,
+    LairType.tribes,
+  ];
 
   LairOccupation _getLairOccupation(int roll) {
     switch (roll) {
@@ -368,28 +360,20 @@ Tabelas Utilizadas:
       case 6:
         return LairOccupation.occupied;
       default:
-        return LairOccupation.emptyAndAbandoned;
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  String _getDungeonEntry(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Pequena gruta';
-      case 2:
-        return 'Túnel secreto';
-      case 3:
-        return 'Fissura numa grande rocha';
-      case 4:
-        return 'Buraco no chão';
-      case 5:
-        return 'Atrás de trepadeiras';
-      case 6:
-        return 'Tronco de uma árvore oca';
-      default:
-        return 'Pequena gruta';
-    }
-  }
+  String _getDungeonEntry(int roll) => linhaDaTabela(_dungeonEntryTable, roll);
+
+  static const _dungeonEntryTable = <String>[
+    'Pequena gruta',
+    'Túnel secreto',
+    'Fissura numa grande rocha',
+    'Buraco no chão',
+    'Atrás de trepadeiras',
+    'Tronco de uma árvore oca',
+  ];
 
   int _getDungeonFloors(int roll) {
     switch (roll) {
@@ -406,7 +390,7 @@ Tabelas Utilizadas:
       case 6:
         return _dados.rollDice(1, 6) + 1; // 1d6+1 andares
       default:
-        return 1;
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -425,28 +409,21 @@ Tabelas Utilizadas:
       case 6:
         return _dados.rollDice(5, 6) + 5;
       default:
-        return _dados.rollDice(1, 4);
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  String _getDungeonGuardian(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Nenhum';
-      case 2:
-        return 'Armadilhas';
-      case 3:
-        return 'Gigantes';
-      case 4:
-        return 'Mortos-Vivos';
-      case 5:
-        return 'Outros';
-      case 6:
-        return 'Dragões';
-      default:
-        return 'Nenhum';
-    }
-  }
+  String _getDungeonGuardian(int roll) =>
+      linhaDaTabela(_dungeonGuardianTable, roll);
+
+  static const _dungeonGuardianTable = <String>[
+    'Nenhum',
+    'Armadilhas',
+    'Gigantes',
+    'Mortos-Vivos',
+    'Outros',
+    'Dragões',
+  ];
 
   /// Texto da coluna Andares da 4.14 (Guia Ermos p. 56).
   String _getDungeonFloorsDescription(int roll, int levels) {
@@ -459,8 +436,10 @@ Tabelas Utilizadas:
         return '2 andares';
       case 4:
         return '2 andares e 1 subnível';
-      default:
+      case 5 || 6:
         return '$levels andares';
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -483,24 +462,16 @@ Tabelas Utilizadas:
     return details.join('\n');
   }
 
-  String _getRoomType(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Sala quadrada normal';
-      case 2:
-        return 'Corredor reto';
-      case 3:
-        return 'Corredor em curva para a esquerda';
-      case 4:
-        return 'Corredor em curva para a direita';
-      case 5:
-        return 'Sala retangular';
-      case 6:
-        return 'Grande salão';
-      default:
-        return 'Sala quadrada normal';
-    }
-  }
+  String _getRoomType(int roll) => linhaDaTabela(_roomTypeTable, roll);
+
+  static const _roomTypeTable = <String>[
+    'Sala quadrada normal',
+    'Corredor reto',
+    'Corredor em curva para a esquerda',
+    'Corredor em curva para a direita',
+    'Sala retangular',
+    'Grande salão',
+  ];
 
   String _getRoomContent(int roll) {
     switch (roll) {
@@ -519,7 +490,7 @@ Tabelas Utilizadas:
         final specialRoll = _dados.rollDice(1, 6);
         return _getRoomSpecial(specialRoll);
       default:
-        return 'Sala vazia';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -543,51 +514,38 @@ Tabelas Utilizadas:
         final occurrenceRoll = _dados.rollDice(1, 6);
         return _getRoomOccurrence(occurrenceRoll);
       default:
-        return 'Sala vazia';
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  String _getRoomOccurrence(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Alarme dispara';
-      case 2:
-        return 'Fonte de água';
-      case 3:
-        return 'Porta secreta';
-      case 4:
-        return 'Desmoronamento';
-      case 5:
-        return 'Corpos em decomposição';
-      case 6:
-        return 'Porta dimensional';
-      default:
-        return 'Alarme dispara';
-    }
-  }
+  String _getRoomOccurrence(int roll) =>
+      linhaDaTabela(_roomOccurrenceTable, roll);
 
-  String _getCaveEntry(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Buraco no chão';
-      case 2:
-        return 'Fissura numa grande rocha';
-      case 3:
-        return 'Abertura em arco';
-      case 4:
-        return 'Abertura estreita sob rocha';
-      case 5:
-        return 'Por cima de um grupo de pedras';
-      case 6:
-        return 'No fundo de um vau';
-      default:
-        return 'Buraco no chão';
-    }
-  }
+  static const _roomOccurrenceTable = <String>[
+    'Alarme dispara',
+    'Fonte de água',
+    'Porta secreta',
+    'Desmoronamento',
+    'Corpos em decomposição',
+    'Porta dimensional',
+  ];
+
+  String _getCaveEntry(int roll) => linhaDaTabela(_caveEntryTable, roll);
+
+  static const _caveEntryTable = <String>[
+    'Buraco no chão',
+    'Fissura numa grande rocha',
+    'Abertura em arco',
+    'Abertura estreita sob rocha',
+    'Por cima de um grupo de pedras',
+    'No fundo de um vau',
+  ];
 
   /// Coluna Morador do Covil da 4.16 (Guia Ermos p. 57).
   String _getCaveInhabitant(int roll) {
     switch (roll) {
+      case 1:
+        return _monstros(_dados.rollDice(1, 10), 'Fungo Pigmeu');
       case 2:
         return _monstros(_dados.rollDice(1, 6), 'Aranha Negra Gigante');
       case 3:
@@ -599,7 +557,7 @@ Tabelas Utilizadas:
       case 6:
         return _monstros(1, 'Dragão');
       default:
-        return _monstros(_dados.rollDice(1, 10), 'Fungo Pigmeu');
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -693,34 +651,21 @@ Tabelas Utilizadas:
           1.0,
         );
       default:
-        final size = _dados.rollDice(1, 6) + 1;
-        return (
-          'Câmara pequena ($size x $size metros)',
-          FormaCamara.pequena,
-          size.toDouble(),
-          size.toDouble(),
-        );
+        throw foraDaTabela(roll, 6);
     }
   }
 
-  String _getCaveChamberContent(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Jogue na coluna Especial';
-      case 2:
-        return 'Câmara vazia';
-      case 3:
-        return 'Câmara vazia';
-      case 4:
-        return 'Encontro no subterrâneo';
-      case 5:
-        return 'Sem saída (fim da caverna)';
-      case 6:
-        return 'Sem saída (fim da caverna)';
-      default:
-        return 'Câmara vazia';
-    }
-  }
+  String _getCaveChamberContent(int roll) =>
+      linhaDaTabela(_caveChamberContentTable, roll);
+
+  static const _caveChamberContentTable = <String>[
+    'Jogue na coluna Especial',
+    'Câmara vazia',
+    'Câmara vazia',
+    'Encontro no subterrâneo',
+    'Sem saída (fim da caverna)',
+    'Sem saída (fim da caverna)',
+  ];
 
   String _getCaveChamberSpecial(int roll) {
     switch (roll) {
@@ -748,9 +693,7 @@ Tabelas Utilizadas:
             ? 'Encruzilhada para 1 nova direção'
             : 'Encruzilhada para $directions novas direções';
       default:
-        final depth = _dados.rollDice(3, 6) + 10;
-        final width = _dados.rollDice(1, 4) + 2;
-        return 'Fosso para baixo ($depth metros e $width metros de largura)';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -778,9 +721,7 @@ Tabelas Utilizadas:
         final height = _dados.rollDice(1, 4) + 1;
         return 'Formigueiro Gigante com $height metros de altura';
       default:
-        final diameter = _dados.rollDice(2, 4) + 2;
-        final depth = _dados.rollDice(3, 6) + 10;
-        return 'Fenda Profunda no solo com $diameter metros de diâmetro e $depth metros de profundidade';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -831,7 +772,7 @@ Tabelas Utilizadas:
 
   String _getBurrowOccupant(int entryRoll, int occupantRoll) {
     // As duas colmeias (entradas 3 e 4) usam a mesma coluna.
-    final column = entryRoll == 4 ? 3 : entryRoll.clamp(1, 6);
+    final column = entryRoll == 4 ? 3 : linhaDoD6(entryRoll) + 1;
     final (name, dice, sides) =
         _burrowOccupants[column]![linhaDoD6(occupantRoll)];
     return _monstros(_dados.rollDice(dice, sides), name);
@@ -852,6 +793,7 @@ Tabelas Utilizadas:
     String bones(int n) =>
         'Ossadas: ${rolar(n, () => _ancestrais.ossuaryText(_ancestrais.generateOssuary())).join('; ')}';
     final partes = switch (roll) {
+      1 => <String>[],
       2 => [relics(_dados.rollDice(1, 2))],
       3 => [relics(_dados.rollDice(1, 3))],
       4 => [relics(_dados.rollDice(1, 2)), objects(_dados.rollDice(1, 2))],
@@ -864,7 +806,7 @@ Tabelas Utilizadas:
         relics(_dados.rollDice(1, 2)),
         'Item mágico: ${_ancestrais.generateMagicalItem().power}',
       ],
-      _ => <String>[],
+      _ => throw foraDaTabela(roll, 6),
     };
     return partes.isEmpty ? 'Nada encontrado' : partes.join('. ');
   }
@@ -897,13 +839,15 @@ Tabelas Utilizadas:
       case 6:
         return 'Contém ${quantidade(_dados.rollDice(1, 2), 'filhote', 'filhotes')}';
       default:
-        return 'Plataforma rochosa';
+        throw foraDaTabela(roll, 6);
     }
   }
 
   /// Coluna Tipo da 4.22 (Guia Ermos p. 60), com a quantidade rolada.
   String _getCampType(int roll) {
     switch (roll) {
+      case 1:
+        return '${_dados.rollDice(2, 4) * 10} bandidos';
       case 2:
         return '${milhar(_dados.rollDice(3, 10) * 10)} bárbaros';
       case 3:
@@ -915,7 +859,7 @@ Tabelas Utilizadas:
       case 6:
         return 'Especial';
       default:
-        return '${_dados.rollDice(2, 4) * 10} bandidos';
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -929,10 +873,12 @@ Tabelas Utilizadas:
         return '${_dados.rollDice(2, 10) * 10} elfos';
       case 2:
         return '${_dados.rollDice(4, 10) * 10} anões';
-      default:
+      case >= 3 && <= 6:
         if (terrain == null) return 'um povo tribal da região';
         final type = _getTribeType(terrain, _dados.rollDice(1, 6));
         return tribePeoplePlural(type).toLowerCase();
+      default:
+        throw foraDaTabela(roll, 6);
     }
   }
 
@@ -953,62 +899,38 @@ Tabelas Utilizadas:
       }[type] ??
       type;
 
-  String _getCampTents(int roll) {
-    switch (roll) {
-      case 1:
-        return '1 a cada 25 membros';
-      case 2:
-        return '1 a cada 10 membros';
-      case 3:
-        return '1 a cada 5 membros';
-      case 4:
-        return 'Apenas uma grande tenda';
-      case 5:
-        return 'Não há tendas';
-      case 6:
-        return 'Não há tendas';
-      default:
-        return '1 a cada 25 membros';
-    }
-  }
+  String _getCampTents(int roll) => linhaDaTabela(_campTentsTable, roll);
 
-  String _getCampWatch(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Guardas dormindo';
-      case 2:
-        return 'Sentinelas alertas';
-      case 3:
-        return 'Vigias em ronda';
-      case 4:
-        return 'Cães de guarda';
-      case 5:
-        return 'Patrulha montada';
-      case 6:
-        return 'Sem vigília';
-      default:
-        return 'Guardas dormindo';
-    }
-  }
+  static const _campTentsTable = <String>[
+    '1 a cada 25 membros',
+    '1 a cada 10 membros',
+    '1 a cada 5 membros',
+    'Apenas uma grande tenda',
+    'Não há tendas',
+    'Não há tendas',
+  ];
 
-  String _getCampDefenses(int roll) {
-    switch (roll) {
-      case 1:
-        return 'Paliçada';
-      case 2:
-        return 'Muro de terra';
-      case 3:
-        return 'Forte abandonado';
-      case 4:
-        return 'Torre de vigília';
-      case 5:
-        return 'Sem defesas';
-      case 6:
-        return 'Sem defesas';
-      default:
-        return 'Paliçada';
-    }
-  }
+  String _getCampWatch(int roll) => linhaDaTabela(_campWatchTable, roll);
+
+  static const _campWatchTable = <String>[
+    'Guardas dormindo',
+    'Sentinelas alertas',
+    'Vigias em ronda',
+    'Cães de guarda',
+    'Patrulha montada',
+    'Sem vigília',
+  ];
+
+  String _getCampDefenses(int roll) => linhaDaTabela(_campDefensesTable, roll);
+
+  static const _campDefensesTable = <String>[
+    'Paliçada',
+    'Muro de terra',
+    'Forte abandonado',
+    'Torre de vigília',
+    'Sem defesas',
+    'Sem defesas',
+  ];
 
   /// Tabela 4.23 (Guia Ermos p. 61).
   static const Map<HexTerrain, List<String>> _tribeTable = {
@@ -1106,7 +1028,7 @@ Tabelas Utilizadas:
       case 'Sibilantes':
         return _dados.rollDice(1, 6) * 10;
       default:
-        return _dados.rollDice(2, 10) * 10;
+        throw _povoForaDaTabela(type);
     }
   }
 
@@ -1132,9 +1054,12 @@ Tabelas Utilizadas:
       case 'Kobold':
         return members ~/ 10;
       default:
-        return members ~/ 5;
+        throw _povoForaDaTabela(type);
     }
   }
+
+  ArgumentError _povoForaDaTabela(String type) =>
+      ArgumentError.value(type, 'type', 'povo fora da Tabela 4.23');
 
   /// Tabela 4.24: Drakold e Kobold não têm Líder ("-"); os demais têm 1.
   int _getTribeLeaders(String type) =>

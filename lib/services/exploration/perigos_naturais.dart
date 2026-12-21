@@ -4,7 +4,7 @@ import '../../utils/dice_roller.dart';
 import 'comum.dart';
 part 'perigos_naturais_regras.dart';
 
-/// Perigos naturais (Tabela 4.38 e Apêndice B, Guia Ermos p. 72 e 77-85).
+/// Perigos naturais (Tabela 4.38, Guia Ermos p. 73, e Apêndice B, p. 77-85).
 class GeradorDePerigos {
   GeradorDePerigos(this._dados);
 

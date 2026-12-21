@@ -94,6 +94,19 @@ class AnimaisEmViagem {
       ? null
       : grupo.keys.map((a) => a.movimento).reduce((a, b) => a < b ? a : b);
 
+  /// Quem o Hex de agora ou a marcha forçam (p.30): fora da geleira só a
+  /// marcha do 2º dia. Carga, ração e outros terrenos impróprios ficam com
+  /// o Mestre, que testa animal por animal.
+  static List<AnimalDeViagem> forcados(
+    Map<AnimalDeViagem, int> grupo, {
+    required HexTerrain terreno,
+    required bool segundoDiaDeMarcha,
+  }) => [
+    for (final a in grupo.keys)
+      if (segundoDiaDeMarcha || (terreno == HexTerrain.glacier && !a.daGeleira))
+        a,
+  ];
+
   /// O que o terreno, o caminho e a marcha de hoje pedem dos animais
   /// (p.30). Só aparece o que vale para quem está no grupo.
   static List<String> avisos(
@@ -107,7 +120,11 @@ class AnimaisEmViagem {
     final tem = grupo.keys.contains;
     String nomes(Iterable<AnimalDeViagem> a) =>
         a.map((x) => x.descricao).join(', ');
-    final foraDaGeleira = grupo.keys.where((a) => !a.daGeleira);
+    final foraDaGeleira = forcados(
+      grupo,
+      terreno: terreno,
+      segundoDiaDeMarcha: false,
+    );
     return [
       if (terreno == HexTerrain.glacier && foraDaGeleira.isNotEmpty)
         'Geleira: ${nomes(foraDaGeleira)} só avança forçado.',
@@ -144,7 +161,8 @@ class AnimaisEmViagem {
   };
 
   /// Teste de moral (2d6 até o moral passa; LB1 p.86) de um animal forçado
-  /// ou diante de um perigo (p.30-31).
+  /// ou diante de um perigo (p.30-31). O Guia não diz se é animal por animal;
+  /// como no LB1, um grupo de iguais testa uma vez, com o moral da ficha.
   String testarMoral(AnimalDeViagem a, MotivoDoMoral motivo) {
     final titulo =
         '${a.descricao}, ${switch (motivo) {

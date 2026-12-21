@@ -251,11 +251,46 @@ void main() {
       await tocar(find.text('Moral: perigo'));
       expect(find.textContaining('Moral. Camelo, perigo (moral 7'), findsOne);
       expect(find.textContaining('o Mestre decide'), findsOneWidget);
+      // Na floresta, sem marcha, ninguém está forçado: o Mestre escolhe.
+      final forcados = find.widgetWithText(OutlinedButton, 'Moral: forçados');
+      expect(tester.widget<OutlinedButton>(forcados).onPressed, isNull);
+      await tocar(find.byTooltip('Moral do Camelo forçado'));
+      expect(find.textContaining('Moral. Camelo, forçado'), findsOne);
+      expect(find.textContaining('Boi ou Iaque, forçado'), findsNothing);
       await tocar(find.byTooltip('Menos um Boi ou Iaque'));
       expect(find.text('1 × Boi ou Iaque'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('trocar o clima não apaga a noite ligada à mão', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    final alvo = find.descendant(
+      of: find
+          .ancestor(
+            of: find.text('Viajando à noite'),
+            matching: find.byType(Row),
+          )
+          .first,
+      matching: find.byType(Switch),
+    );
+    Switch chave() => tester.widget<Switch>(alvo);
+    await tester.ensureVisible(alvo);
+    await tester.tap(alvo);
+    await tester.pump();
+    expect(chave().value, isTrue);
+    final clima = find.widgetWithText(
+      DropdownButtonFormField<ClimaHex>,
+      'Clima',
+    );
+    await tester.ensureVisible(clima);
+    await tester.tap(clima);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tropical').last);
+    await tester.pumpAndSettle();
+    expect(chave().value, isTrue);
+    expect(find.textContaining('Chaves de luz à mão'), findsOne);
+  });
 
   testWidgets('segue o rio ou a estrada pela coluna Continuação', (
     tester,

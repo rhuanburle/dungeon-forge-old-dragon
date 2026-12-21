@@ -15,7 +15,9 @@ class PainelAnimais extends StatelessWidget {
   /// Terreno do Hex onde o grupo está.
   final HexTerrain terreno;
   final VoidCallback aoMudar;
-  final ValueChanged<MotivoDoMoral> aoTestarMoral;
+
+  /// Testa o moral dos tipos de animal dados, um teste por tipo.
+  final void Function(MotivoDoMoral, List<AnimalDeViagem>) aoTestarMoral;
 
   const PainelAnimais({
     super.key,
@@ -48,6 +50,11 @@ class PainelAnimais extends StatelessWidget {
       terreno: terreno,
       clima: dia.clima,
       caminho: dia.caminho,
+      segundoDiaDeMarcha: dia.marcha && dia.marchouOntem,
+    );
+    final forcados = AnimaisEmViagem.forcados(
+      grupo,
+      terreno: terreno,
       segundoDiaDeMarcha: dia.marcha && dia.marchouOntem,
     );
     return Painel(
@@ -89,6 +96,13 @@ class PainelAnimais extends StatelessWidget {
                     ],
                   ),
                 ),
+                // Forçado por carga, ração ou terreno que o app não vê.
+                IconButton(
+                  tooltip: 'Moral do ${e.key.descricao} forçado',
+                  onPressed: () =>
+                      aoTestarMoral(MotivoDoMoral.forcado, [e.key]),
+                  icon: const Icon(Icons.casino_outlined),
+                ),
                 IconButton(
                   tooltip: 'Menos um ${e.key.descricao}',
                   onPressed: () => _somar(e.key, -1),
@@ -121,11 +135,14 @@ class PainelAnimais extends StatelessWidget {
               runSpacing: 8,
               children: [
                 OutlinedButton(
-                  onPressed: () => aoTestarMoral(MotivoDoMoral.forcado),
+                  onPressed: forcados.isEmpty
+                      ? null
+                      : () => aoTestarMoral(MotivoDoMoral.forcado, forcados),
                   child: const Text('Moral: forçados'),
                 ),
                 OutlinedButton(
-                  onPressed: () => aoTestarMoral(MotivoDoMoral.perigo),
+                  onPressed: () =>
+                      aoTestarMoral(MotivoDoMoral.perigo, grupo.keys.toList()),
                   child: const Text('Moral: perigo'),
                 ),
               ],
@@ -134,7 +151,8 @@ class PainelAnimais extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Forçam o animal: terreno impróprio, carga acima da conta, menos '
-            'rações que as do dia e marcha no 2º dia seguido. Herbívoro troca '
+            'rações que as do dia e marcha no 2º dia seguido; o dado da '
+            'linha testa um animal forçado. Herbívoro troca '
             'uma ração por uma hora de pasto, com água à vontade. O camelo '
             'come a cada 2 semanas.',
             style: tema.textTheme.bodySmall,

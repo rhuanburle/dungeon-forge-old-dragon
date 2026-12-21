@@ -140,18 +140,14 @@ class PainelJornada extends StatelessWidget {
           ],
           // Fora do bloco da navegação: sem luz também não se forrageia
           // nem se caça (p.32-33), com ou sem guia. O período liga as duas
-          // chaves pela Tabela 2.4; o Mestre ainda pode mudá-las.
+          // chaves pela Tabela 2.4; mexidas à mão, ficam até outro período.
           const SizedBox(height: 8),
           Seletor<PeriodoDaViagem>(
             rotulo: 'Período do dia',
             valor: dia.periodo,
             opcoes: PeriodoDaViagem.values,
             nome: (p) => p.descricao,
-            aoMudar: (p) => _mudar(
-              () => dia
-                ..periodo = p
-                ..aplicarLuzNatural(),
-            ),
+            aoMudar: (p) => _mudar(() => dia.escolherPeriodo(p)),
           ),
           Text(
             dia.luzNatural
@@ -161,15 +157,20 @@ class PainelJornada extends StatelessWidget {
                       'de visão de cada um.',
             style: tema.textTheme.bodySmall,
           ),
+          if (dia.luzManual)
+            Text(
+              'Chaves de luz à mão: escolha o período para voltar à tabela.',
+              style: tema.textTheme.bodySmall,
+            ),
           _chave(
             'Sem luz natural',
             dia.semLuz,
-            (v) => _mudar(() => dia.semLuz = v),
+            (v) => _mudar(() => dia.mudarSemLuz(v)),
           ),
           _chave(
             'Viajando à noite',
             dia.noite,
-            (v) => _mudar(() => dia.noite = v),
+            (v) => _mudar(() => dia.mudarNoite(v)),
           ),
           if (aviso != null) ...[
             const SizedBox(height: 8),

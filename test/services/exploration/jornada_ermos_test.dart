@@ -203,6 +203,40 @@ void main() {
       expect((d.semLuz, d.noite), (true, false));
     });
 
+    test('chave mexida à mão não volta pela tabela até escolher período', () {
+      final d = DiaDeViagem()..mudarNoite(true);
+      expect(d.luzManual, isTrue);
+      // Trocar clima ou estação não apaga a noite posta pelo Mestre.
+      d
+        ..clima = ClimaHex.tropical
+        ..aplicarLuzNatural();
+      expect(d.noite, isTrue);
+      // Fumaça ou escuridão mágica atravessam a noite no acampamento.
+      d.novoDia();
+      expect((d.periodo, d.noite), (m, true));
+      // Escolher o período volta a valer a tabela.
+      d.escolherPeriodo(t);
+      expect((d.luzManual, d.semLuz, d.noite), (false, false, false));
+      d.mudarSemLuz(true);
+      expect((d.luzManual, d.semLuz), (true, true));
+    });
+
+    test('sessão antiga com a chave ligada fica à mão', () {
+      final antigo = (DiaDeViagem()..noite = true).toJson()
+        ..remove('periodo')
+        ..remove('luzManual');
+      final d = DiaDeViagem.fromJson(antigo)
+        ..clima = ClimaHex.polar
+        ..aplicarLuzNatural();
+      expect((d.luzManual, d.noite), (true, true));
+      final semChave = DiaDeViagem().toJson()
+        ..remove('periodo')
+        ..remove('luzManual');
+      expect(DiaDeViagem.fromJson(semChave).luzManual, isFalse);
+      final manual = DiaDeViagem()..mudarSemLuz(true);
+      expect(DiaDeViagem.fromJson(manual.toJson()).luzManual, isTrue);
+    });
+
     test('o período volta do JSON; sessão antiga abre de manhã', () {
       final d = DiaDeViagem()..periodo = md;
       expect(DiaDeViagem.fromJson(d.toJson()).periodo, md);

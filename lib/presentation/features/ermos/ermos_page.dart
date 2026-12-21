@@ -423,9 +423,12 @@ class _ErmosPageState extends State<ErmosPage> {
     () => _dia.registro.add(_sobrevivencia.privacao(_dia.diasDePrivacao).texto),
   );
 
-  /// Um teste de moral por tipo de animal do grupo (Ermos p.30-31).
-  void _testarMoralDosAnimais(MotivoDoMoral motivo) => setState(() {
-    for (final a in _dia.animais.keys) {
+  /// Um teste de moral por tipo de animal (Ermos p.30-31).
+  void _testarMoralDosAnimais(
+    MotivoDoMoral motivo,
+    List<AnimalDeViagem> quais,
+  ) => setState(() {
+    for (final a in quais) {
       _dia.registro.add('Moral. ${_animais.testarMoral(a, motivo)}');
     }
   });

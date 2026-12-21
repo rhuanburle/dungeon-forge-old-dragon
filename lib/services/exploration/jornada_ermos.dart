@@ -605,11 +605,34 @@ class DiaDeViagem {
 
   bool get luzNatural => JornadaErmos.luzNatural(clima, estacao, periodo);
 
+  /// O Mestre mexeu nas chaves de luz por algo fora da Tabela 2.4 (fumaça,
+  /// escuridão mágica): clima, estação e dia novo não as mudam mais.
+  bool luzManual = false;
+
+  void mudarSemLuz(bool v) {
+    semLuz = v;
+    luzManual = true;
+  }
+
+  void mudarNoite(bool v) {
+    noite = v;
+    luzManual = true;
+  }
+
+  /// Escolher o período devolve as chaves à tabela.
+  void escolherPeriodo(PeriodoDaViagem p) {
+    periodo = p;
+    luzManual = false;
+    aplicarLuzNatural();
+  }
+
   /// Liga as chaves da navegação pela Tabela 2.4: de dia sem luz é "sem luz
   /// natural" (-2), de noite sem luz é "viajando à noite" (-4), sem somar
   /// os dois (o exemplo da p.24 dá -6 na floresta à noite). Com luz, como
-  /// no verão polar, a noite não pesa. O Mestre ainda pode mexer nas chaves.
+  /// no verão polar, a noite não pesa. Chave mexida à mão vale até o
+  /// Mestre escolher um período.
   void aplicarLuzNatural() {
+    if (luzManual) return;
     final escuro = !luzNatural;
     semLuz = escuro && !periodo.noturno;
     noite = escuro && periodo.noturno;
@@ -725,6 +748,7 @@ class DiaDeViagem {
     'semLuz': semLuz,
     'noite': noite,
     'periodo': periodo.name,
+    'luzManual': luzManual,
     'pontosDoDia': pontosDoDia,
     'gastos': gastos,
     'gastosEmMarcha': gastosEmMarcha,
@@ -758,6 +782,9 @@ class DiaDeViagem {
     ..periodo = PeriodoDaViagem.values.byName(
       j['periodo'] as String? ?? 'manha',
     )
+    // Sessão de antes do período: as chaves salvas foram postas à mão.
+    ..luzManual =
+        j['luzManual'] as bool? ?? (j['semLuz'] as bool) || (j['noite'] as bool)
     ..pontosDoDia = j['pontosDoDia'] as int
     ..gastos = (j['gastos'] as num).toDouble()
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()

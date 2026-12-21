@@ -85,6 +85,22 @@ void main() {
       expect(avisos.first, isNot(contains('Boi')));
     });
 
+    test('forçados pelo Hex e pela marcha: só esses testam (p.30)', () {
+      final todos = {...grupo, AnimalDeViagem.boiOuIaque: 1};
+      Set<AnimalDeViagem> forcados(HexTerrain t, {bool marcha = false}) =>
+          AnimaisEmViagem.forcados(
+            todos,
+            terreno: t,
+            segundoDiaDeMarcha: marcha,
+          ).toSet();
+      expect(forcados(HexTerrain.glacier), {
+        AnimalDeViagem.cavaloDeMontaria,
+        AnimalDeViagem.jumentoOuMula,
+      });
+      expect(forcados(HexTerrain.plain), isEmpty);
+      expect(forcados(HexTerrain.plain, marcha: true), todos.keys.toSet());
+    });
+
     test('segundo dia seguido de marcha força os animais (p.30)', () {
       final avisos = AnimaisEmViagem.avisos(
         grupo,

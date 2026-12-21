@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/gerador_de_masmorras.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/mappers/dungeon_mapper.dart';
 import 'package:dungeon_forge/models/room.dart';
@@ -7,10 +7,10 @@ import 'package:dungeon_forge/utils/dice_roller.dart';
 
 void main() {
   group('DungeonGenerator Tests', () {
-    late DungeonGeneratorRefactored generator;
+    late GeradorDeMasmorras generator;
 
     setUp(() {
-      generator = DungeonGeneratorRefactored();
+      generator = GeradorDeMasmorras();
     });
 
     test('should generate dungeons with varied room counts', () {
@@ -36,7 +36,7 @@ void main() {
     });
 
     test('o porte acompanha o número de salas forçado (LB1 p. 143)', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       for (var i = 0; i < 30; i++) {
         final grande = generator.generate(
           level: 3,
@@ -54,7 +54,7 @@ void main() {
     });
 
     test('should handle min/max room constraints', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test Theme',
@@ -66,7 +66,7 @@ void main() {
     });
 
     test('should generate random values within min/max range (2-5)', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final results = <int>{};
 
       // Gera várias masmorras com min=2 e max=5
@@ -92,7 +92,6 @@ void main() {
       expect(results.contains(3), isTrue); // Deve ter valores intermediários
       expect(results.contains(4), isTrue); // Deve ter valores intermediários
       expect(results.contains(5), isTrue); // Deve ter o máximo
-
     });
 
     // Tabela 9.3 – Tesouros Aleatórios de Masmorras (LB1 p. 149). Com ela
@@ -102,10 +101,8 @@ void main() {
 
     test('9.3 ligada: salas com tesouro levam PP e nada nas colunas 14-15', () {
       for (int seed = 0; seed < 30; seed++) {
-        final dungeon =
-            DungeonGeneratorRefactored(
-              dice: DiceRoller.withSeed(seed),
-            ).generate(
+        final dungeon = GeradorDeMasmorras(dice: DiceRoller.withSeed(seed))
+            .generate(
               level: 3,
               theme: '',
               treasureLevel: TreasureLevel.level4to5,
@@ -130,7 +127,7 @@ void main() {
       var vazias = 0;
       var comTesouro = 0;
       for (int seed = 0; seed < 30; seed++) {
-        final dungeon = DungeonGeneratorRefactored(
+        final dungeon = GeradorDeMasmorras(
           dice: DiceRoller.withSeed(seed),
         ).generate(level: 3, theme: '', useTreasureByLevel: true);
         for (final room in dungeon.rooms) {
@@ -144,7 +141,7 @@ void main() {
     test('9.3 desligada: tesouro das colunas 13 a 15', () {
       final textos = <String>{};
       for (int seed = 0; seed < 30; seed++) {
-        final dungeon = DungeonGeneratorRefactored(
+        final dungeon = GeradorDeMasmorras(
           dice: DiceRoller.withSeed(seed),
         ).generate(level: 3, theme: '');
         for (final room in dungeon.rooms) {
@@ -158,10 +155,8 @@ void main() {
 
     test('nível 1 da 9.3 nunca dá item mágico', () {
       for (int seed = 0; seed < 30; seed++) {
-        final dungeon =
-            DungeonGeneratorRefactored(
-              dice: DiceRoller.withSeed(seed),
-            ).generate(
+        final dungeon = GeradorDeMasmorras(dice: DiceRoller.withSeed(seed))
+            .generate(
               level: 3,
               theme: '',
               treasureLevel: TreasureLevel.level1,
@@ -176,21 +171,15 @@ void main() {
     group('Nível do grupo para a faixa da 9.3', () {
       test('mapeamento: 1º-2º → 1º, 3º-5º → 4º-5º, 6º+ → 6º-7º', () {
         expect(
-          DungeonGeneratorRefactored.mapPartyLevelToTreasureLevel(
-            PartyLevel.beginners,
-          ),
+          GeradorDeMasmorras.mapPartyLevelToTreasureLevel(PartyLevel.beginners),
           TreasureLevel.level1,
         );
         expect(
-          DungeonGeneratorRefactored.mapPartyLevelToTreasureLevel(
-            PartyLevel.heroic,
-          ),
+          GeradorDeMasmorras.mapPartyLevelToTreasureLevel(PartyLevel.heroic),
           TreasureLevel.level4to5,
         );
         expect(
-          DungeonGeneratorRefactored.mapPartyLevelToTreasureLevel(
-            PartyLevel.advanced,
-          ),
+          GeradorDeMasmorras.mapPartyLevelToTreasureLevel(PartyLevel.advanced),
           TreasureLevel.level6to7,
         );
       });
@@ -198,10 +187,8 @@ void main() {
       test('nível escolhido à mão vence o do grupo', () {
         // 10º ou mais: PO sempre, 1d6 x 2.000 (pelo menos 2.000 PO).
         for (int seed = 0; seed < 20; seed++) {
-          final dungeon =
-              DungeonGeneratorRefactored(
-                dice: DiceRoller.withSeed(seed),
-              ).generate(
+          final dungeon = GeradorDeMasmorras(dice: DiceRoller.withSeed(seed))
+              .generate(
                 level: 3,
                 theme: '',
                 partyLevel: PartyLevel.beginners,
@@ -221,10 +208,8 @@ void main() {
 
       test('encontros ligados não ligam a 9.3 sozinhos', () {
         for (int seed = 0; seed < 10; seed++) {
-          final dungeon =
-              DungeonGeneratorRefactored(
-                dice: DiceRoller.withSeed(seed),
-              ).generate(
+          final dungeon = GeradorDeMasmorras(dice: DiceRoller.withSeed(seed))
+              .generate(
                 level: 3,
                 theme: '',
                 terrainType: TerrainType.subterranean,
@@ -245,7 +230,7 @@ void main() {
 
   group('Navigation System Tests', () {
     test('should initialize navigation state correctly', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test Theme',
@@ -263,7 +248,7 @@ void main() {
     });
 
     test('should maintain room structure for navigation', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test Theme',
@@ -282,7 +267,7 @@ void main() {
     });
 
     test('should have entrance and boss rooms properly marked', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test Theme',
@@ -299,7 +284,7 @@ void main() {
     });
 
     test('should support navigation state management', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test Theme',
@@ -326,7 +311,7 @@ void main() {
     });
 
     test('should handle navigation with different room counts', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
 
       // Testa com diferentes números de salas
       for (int roomCount in [3, 5, 7, 10]) {
@@ -347,7 +332,7 @@ void main() {
     });
 
     test('should maintain navigation state across regeneration', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
 
       // Gera primeira masmorra
       final dungeon1 = generator.generate(

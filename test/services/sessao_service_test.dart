@@ -8,7 +8,7 @@ import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_sessao.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/edicao.dart';
 import 'package:dungeon_forge/services/relogio_turnos.dart';
-import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/gerador_de_masmorras.dart';
 import 'package:dungeon_forge/services/sessao_service.dart';
 import 'package:dungeon_forge/services/solo_dragon/solo_dragon_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,7 +152,7 @@ void main() {
   });
 
   test('Masmorra: salas e edições do Mestre voltam iguais', () {
-    final d = DungeonGeneratorRefactored().generate(level: 3, theme: '');
+    final d = GeradorDeMasmorras().generate(level: 3, theme: '');
     final volta = Dungeon.fromJson(d.toJson());
     expect(volta.toJson(), d.toJson());
 

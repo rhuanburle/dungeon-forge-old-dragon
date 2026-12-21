@@ -10,7 +10,7 @@ import '../../../models/documento.dart';
 import '../../../models/dungeon.dart';
 import '../../../models/receita_mapa.dart';
 import '../../../models/room.dart';
-import '../../../services/dungeon_generator_refactored.dart';
+import '../../../services/gerador_de_masmorras.dart';
 import '../../../services/mapa/mapa_masmorra.dart';
 import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/relogio_turnos.dart';
@@ -203,7 +203,7 @@ class _DungeonPageState extends State<DungeonPage> {
     maximo = limitar(maximo);
     _avisoSalas = avisos.isEmpty ? null : avisos.join(' ');
 
-    _dungeon = DungeonGeneratorRefactored().generate(
+    _dungeon = GeradorDeMasmorras().generate(
       level: 3,
       theme: '',
       customRoomCount: fixas,

@@ -228,7 +228,7 @@ class ExplorationService {
     int itemRoll,
     int complementRoll,
   ) => ancestrais.generateRelicWithRolls(typeRoll, itemRoll, complementRoll);
-  Object generateObject() => ancestrais.generateObject();
+  ObjetoAncestral generateObject() => ancestrais.generateObject();
   Vestige generateVestige() => ancestrais.generateVestige();
   Vestige generateVestigeWithRolls(int typeRoll, int detailRoll) =>
       ancestrais.generateVestigeWithRolls(typeRoll, detailRoll);
@@ -306,7 +306,7 @@ class ExplorationService {
     int occupationRoll, {
     required HexTerrain terrain,
   }) => covis.generateLairWithRolls(typeRoll, occupationRoll, terrain: terrain);
-  Dungeon generateDungeon() => covis.generateDungeon();
+  MasmorraDoCovil generateDungeon() => covis.generateDungeon();
   Cave generateCave() => covis.generateCave();
   Cave generateCaveWithRoll(int entryRoll, [int? inhabitantRoll]) =>
       covis.generateCaveWithRoll(entryRoll, inhabitantRoll);

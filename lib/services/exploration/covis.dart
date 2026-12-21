@@ -48,7 +48,7 @@ class GeradorDeCovis {
   }
 
   /// Gera masmorra (Tabela 4.14 e 4.15, Guia Ermos p. 56-57).
-  Dungeon generateDungeon() {
+  MasmorraDoCovil generateDungeon() {
     final entry = _getDungeonEntry(_dados.rollDice(1, 6));
     final floorsRoll = _dados.rollDice(1, 6);
     final levels = _getDungeonFloors(floorsRoll);
@@ -70,7 +70,7 @@ class GeradorDeCovis {
     ];
     final totalRooms = roomsPerFloor.fold<int>(0, (a, b) => a + b);
 
-    return Dungeon(
+    return MasmorraDoCovil(
       entry: entry,
       floors: levels,
       rooms: totalRooms,

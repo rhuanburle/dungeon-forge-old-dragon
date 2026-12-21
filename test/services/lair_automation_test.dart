@@ -21,7 +21,6 @@ void main() {
         expect(lair.description, isNotEmpty);
         expect(lair.details, isNotEmpty);
         expect(lair.occupant, isNotEmpty);
-
       });
     });
 
@@ -31,7 +30,7 @@ void main() {
         () {
           final dungeon = service.generateDungeon();
 
-          expect(dungeon, isA<Dungeon>());
+          expect(dungeon, isA<MasmorraDoCovil>());
           expect(dungeon.entry, isNotEmpty);
           expect(dungeon.floors, isA<int>());
           expect(dungeon.rooms, isA<int>());
@@ -41,7 +40,6 @@ void main() {
           // Verificar se as rolagens foram resolvidas
           expect(dungeon.floors, greaterThan(0));
           expect(dungeon.rooms, greaterThan(0));
-
         },
       );
     });
@@ -57,7 +55,6 @@ void main() {
 
         // Verificar se as rolagens foram resolvidas (números no início)
         expect(cave.inhabitant, matches(RegExp(r'^\d+ ')));
-
       });
     });
 
@@ -74,7 +71,6 @@ void main() {
         // Rolagens resolvidas: "2 Aranhas Peludas Gigantes"
         expect(burrow.occupant, matches(RegExp(r'^\d+ \S')));
         expect(burrow.occupant, isNot(matches(RegExp(r'\dd\d'))));
-
       });
     });
 
@@ -86,7 +82,6 @@ void main() {
         expect(nest.owner, isNotEmpty);
         expect(nest.characteristic, isNotEmpty);
         expect(nest.description, isNotEmpty);
-
       });
     });
 
@@ -101,7 +96,6 @@ void main() {
         expect(camp.watch, isNotEmpty);
         expect(camp.defenses, isNotEmpty);
         expect(camp.description, isNotEmpty);
-
       });
     });
 
@@ -124,7 +118,6 @@ void main() {
         expect(tribe.leaders, greaterThanOrEqualTo(0));
         expect(tribe.religious, greaterThanOrEqualTo(0));
         expect(tribe.special, greaterThanOrEqualTo(0));
-
       });
     });
 
@@ -141,14 +134,13 @@ void main() {
           final tribe = service.generateTribe(HexTerrain.mountain);
 
           expect(lair, isA<Lair>());
-          expect(dungeon, isA<Dungeon>());
+          expect(dungeon, isA<MasmorraDoCovil>());
           expect(cave, isA<Cave>());
           expect(burrow, isA<Burrow>());
           expect(nest, isA<Nest>());
           expect(camp, isA<Camp>());
           expect(tribe, isA<Tribe>());
         }
-
       });
     });
 
@@ -166,7 +158,6 @@ void main() {
           final dungeon = service.generateDungeon();
           expect(dungeon.description, isNot(matches(unresolved)));
         }
-
       });
     });
   });

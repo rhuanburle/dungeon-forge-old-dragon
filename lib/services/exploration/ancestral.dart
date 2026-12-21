@@ -100,10 +100,10 @@ class GeradorDeAncestrais {
   }
 
   /// Gera objetos (Tabela 4.8, Guia Ermos p. 52).
-  Object generateObject() {
+  ObjetoAncestral generateObject() {
     final type = _getObjectType(_dados.rollDice(1, 6));
     final subtype = _getObjectSubtype(type, _dados.rollDice(1, 6));
-    return Object(
+    return ObjetoAncestral(
       type: type,
       description: '${type.description}: $subtype',
       details: _formatAncestralItem('Objeto', type.description, subtype, [

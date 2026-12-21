@@ -1,5 +1,3 @@
-// services/dungeon_generator_refactored.dart
-
 import '../models/dungeon.dart';
 import '../models/room.dart';
 import '../models/dto/dungeon_generation_dto.dart';
@@ -10,9 +8,9 @@ import 'room_generation_service.dart';
 import 'room_size_calculator.dart';
 import '../utils/dice_roller.dart';
 
-/// Gerador de masmorras refatorado com estrutura mais profissional
-/// Utiliza serviços especializados para cada responsabilidade
-class DungeonGeneratorRefactored {
+/// Gerador de masmorras: junta os dados da masmorra, as salas e o tamanho
+/// de cada sala, cada parte num serviço próprio.
+class GeradorDeMasmorras {
   final DungeonDataService _dungeonDataService;
   final RoomGenerationService _roomGenerationService;
   final RoomSizeCalculator _roomSizeCalculator;
@@ -20,7 +18,7 @@ class DungeonGeneratorRefactored {
 
   /// [dice] é repassado aos serviços padrão (use `DiceRoller.withSeed` para
   /// gerar masmorras reproduzíveis).
-  DungeonGeneratorRefactored({
+  GeradorDeMasmorras({
     DungeonDataService? dungeonDataService,
     RoomGenerationService? roomGenerationService,
     RoomSizeCalculator? roomSizeCalculator,

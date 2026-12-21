@@ -85,13 +85,13 @@ class Relic {
 }
 
 /// Modelo para objetos
-class Object {
+class ObjetoAncestral {
   final ObjectType type;
   final String description;
   final String details;
   final String subtype;
 
-  const Object({
+  const ObjetoAncestral({
     required this.type,
     required this.description,
     required this.details,
@@ -162,7 +162,7 @@ class Lair {
 }
 
 /// Modelo para masmorras
-class Dungeon {
+class MasmorraDoCovil {
   final String entry;
 
   /// Número total de níveis (andares + subníveis).
@@ -185,7 +185,7 @@ class Dungeon {
   /// Salas sorteadas em cada nível, na ordem (a 4.14 dá salas por andar).
   final List<int> roomsPerFloor;
 
-  const Dungeon({
+  const MasmorraDoCovil({
     required this.entry,
     required this.floors,
     required this.rooms,
@@ -444,73 +444,6 @@ class Guardian {
   final String details;
 
   const Guardian({
-    required this.type,
-    required this.description,
-    required this.details,
-  });
-}
-
-/// Modelo para armadilhas
-class Trap {
-  final TrapType type;
-  final String description;
-  final String damage;
-  final String details;
-
-  const Trap({
-    required this.type,
-    required this.description,
-    required this.damage,
-    required this.details,
-  });
-}
-
-/// Modelo para gigantes
-class Giant {
-  final GiantType type;
-  final String description;
-  final String details;
-
-  const Giant({
-    required this.type,
-    required this.description,
-    required this.details,
-  });
-}
-
-/// Modelo para mortos-vivos
-class Undead {
-  final UndeadType type;
-  final String description;
-  final String details;
-
-  const Undead({
-    required this.type,
-    required this.description,
-    required this.details,
-  });
-}
-
-/// Modelo para outros guardiões
-class OtherGuardian {
-  final OtherGuardianType type;
-  final String description;
-  final String details;
-
-  const OtherGuardian({
-    required this.type,
-    required this.description,
-    required this.details,
-  });
-}
-
-/// Modelo para dragões
-class Dragon {
-  final DragonType type;
-  final String description;
-  final String details;
-
-  const Dragon({
     required this.type,
     required this.description,
     required this.details,

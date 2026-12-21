@@ -7,7 +7,7 @@ import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_documento.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_documento.dart';
 import 'package:dungeon_forge/presentation/features/solo_dragon/solo_sessao.dart';
-import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/gerador_de_masmorras.dart';
 import 'package:dungeon_forge/services/encounter_generation_service.dart';
 import 'package:dungeon_forge/services/exploration/jornada_ermos.dart';
 import 'package:dungeon_forge/services/exploration_service.dart';
@@ -47,10 +47,10 @@ void main() {
     final b = StringBuffer();
     final casos = <String, String Function(int)>{
       'livro I': (s) => dungeonParaDocumento(
-        DungeonGeneratorRefactored(dice: dados(s)).generate(level: 3, theme: ''),
+        GeradorDeMasmorras(dice: dados(s)).generate(level: 3, theme: ''),
       ).toMarkdown(),
       'tabelas de encontro e tesouro por nível': (s) => dungeonParaDocumento(
-        DungeonGeneratorRefactored(dice: dados(s)).generate(
+        GeradorDeMasmorras(dice: dados(s)).generate(
           level: 3,
           theme: '',
           terrainType: TerrainType.subterranean,
@@ -62,8 +62,9 @@ void main() {
         ),
       ).toMarkdown(),
       '12 salas': (s) => dungeonParaDocumento(
-        DungeonGeneratorRefactored(dice: dados(s))
-            .generate(level: 3, theme: '', customRoomCount: 12),
+        GeradorDeMasmorras(
+          dice: dados(s),
+        ).generate(level: 3, theme: '', customRoomCount: 12),
       ).toMarkdown(),
     };
     casos.forEach((nome, gerar) => b.write('# $nome\n${foto(gerar)}\n'));
@@ -86,7 +87,11 @@ void main() {
                 partyLevel: nivel,
               ),
             );
-            b.writeln('semente $s ${resumo([encontrosParaDocumento(e, [e]).toMarkdown()])}');
+            b.writeln(
+              'semente $s ${resumo([
+                encontrosParaDocumento(e, [e]).toMarkdown(),
+              ])}',
+            );
           }
         }
       }
@@ -210,14 +215,14 @@ void main() {
       'anúncio': (u) => texto(u.gerarAnuncio()),
       'quadro de anúncios': (u) => texto(u.gerarQuadroDeAnuncios()),
       for (final status in StatusDistrito.values) ...{
-        'construção ${status.name}': (u) => texto(u.gerarConstrucao(status: status)),
+        'construção ${status.name}': (u) =>
+            texto(u.gerarConstrucao(status: status)),
         'construção procurando ${status.name}': (u) =>
             texto(u.gerarConstrucao(status: status, procurar: true)),
         'encontro de dia ${status.name}': (u) =>
             texto(u.gerarEncontro(status: status, testarChance: true)),
-        'encontro de noite ${status.name}': (u) => texto(
-          u.gerarEncontro(status: status, periodo: PeriodoDoDia.noite),
-        ),
+        'encontro de noite ${status.name}': (u) =>
+            texto(u.gerarEncontro(status: status, periodo: PeriodoDoDia.noite)),
         'telhado ${status.name}': (u) => texto(u.gerarTelhado(status: status)),
       },
       for (final agua in NivelDaAgua.values)
@@ -232,7 +237,9 @@ void main() {
       'encontro no esgoto': (u) => texto(u.gerarEncontroEsgoto()),
     };
     casos.forEach((nome, gerar) {
-      b.write('# $nome\n${foto((s) => gerar(UrbanService(roller: dados(s))))}\n');
+      b.write(
+        '# $nome\n${foto((s) => gerar(UrbanService(roller: dados(s))))}\n',
+      );
     });
     conferirFoto('cidades', b.toString());
   });

@@ -25,7 +25,6 @@ void main() {
             'Tronco de uma árvore oca',
           ),
         );
-
       });
 
       test('should generate dungeon with correct floor counts', () {
@@ -33,7 +32,6 @@ void main() {
 
         expect(dungeon.floors, greaterThan(0));
         expect(dungeon.floors, lessThanOrEqualTo(7)); // 1d6+1 max
-
       });
 
       test('should generate dungeon with correct room counts', () {
@@ -48,7 +46,6 @@ void main() {
           dungeon.rooms,
           equals(dungeon.roomsPerFloor.fold<int>(0, (a, b) => a + b)),
         );
-
       });
 
       test('should generate dungeon with correct guardian types', () {
@@ -65,7 +62,6 @@ void main() {
             'Dragões',
           ),
         );
-
       });
 
       test('should follow table 4.14 structure correctly', () {
@@ -85,7 +81,6 @@ void main() {
             matches(RegExp(r'\d+ andar(es)?.*, com \d+ salas?$')),
           );
         }
-
       });
     });
 
@@ -99,7 +94,6 @@ void main() {
         // Verificar se há detalhes para cada sala
         final roomLines = dungeon.roomDetails!.split('\n');
         expect(roomLines.length, equals(dungeon.rooms));
-
       });
 
       // Cada sala é conferida coluna por coluna. Exigir que "alguma sala"
@@ -163,7 +157,6 @@ void main() {
         // sala só (a 4.13 permite).
         final uniqueDetails = roomLines.toSet();
         expect(uniqueDetails.length, roomLines.length);
-
       });
     });
 
@@ -171,7 +164,7 @@ void main() {
       test('should generate complete dungeon with room details', () {
         final dungeon = service.generateDungeon();
 
-        expect(dungeon, isA<Dungeon>());
+        expect(dungeon, isA<MasmorraDoCovil>());
         expect(dungeon.entry, isNotEmpty);
         expect(dungeon.floors, greaterThan(0));
         expect(dungeon.rooms, greaterThan(0));
@@ -179,7 +172,6 @@ void main() {
         expect(dungeon.description, isNotEmpty);
         expect(dungeon.roomDetails, isNotNull);
         expect(dungeon.roomDetails!, isNotEmpty);
-
       });
     });
   });

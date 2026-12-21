@@ -12,7 +12,7 @@ import 'package:dungeon_forge/models/room.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_page.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/parchment.dart';
-import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/gerador_de_masmorras.dart';
 import 'package:dungeon_forge/services/sessao_service.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
@@ -107,7 +107,7 @@ void main() {
 
     test('documento exportado sem valores repetidos nem reticências', () {
       for (int seed = 0; seed < 40; seed++) {
-        final d = DungeonGeneratorRefactored(
+        final d = GeradorDeMasmorras(
           dice: DiceRoller.withSeed(seed),
         ).generate(level: 3, theme: '');
         final doc = dungeonParaDocumento(d);
@@ -158,7 +158,7 @@ void main() {
       () {
         var algumNovo = false;
         for (int seed = 0; seed < 20; seed++) {
-          final d = DungeonGeneratorRefactored(dice: DiceRoller.withSeed(seed))
+          final d = GeradorDeMasmorras(dice: DiceRoller.withSeed(seed))
               .generate(
                 level: 3,
                 theme: '',

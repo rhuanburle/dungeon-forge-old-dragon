@@ -70,10 +70,10 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [x] Uma classe por seção do Guia Ermos, cada uma recebendo `DiceRoller`: Ancestral (4.4–4.12), Covis (4.13–4.24), Rios/Estradas/Ilhas, Castelos e Fortes (4.30–4.32), Templos e Santuários, Perigos naturais, Civilização, Guardiões. `ExplorationService` fica como fachada até a tela migrar. *Feito: `GeradorDe…` em `lib/services/exploration/`, um commit por seção; ajudantes comuns em `comum.dart`; a fachada tem as seções como campos públicos e repassa as chamadas.*
 - [x] Tabelas viram listas `const` indexadas pela rolagem; rolagem fora da faixa dá erro (hoje 119 `default:` devolvem a linha 1 em silêncio). *Feito: 53 tabelas viraram listas (`linhaDaTabela`); as que rolam dados dentro da linha continuam `switch`, com a linha que o `default` cobria escrita por extenso e `RangeError` fora da faixa. `linhaDoD6` também deixou de fazer `clamp`. Os dois `default` que sobraram são "os outros povos não têm" da 4.24.*
 - [x] Juntar `ancestral_basic.dart` e `ancestral_detailed.dart`; apagar os `generateDetailed*` só usados em teste, `generateAncestralDiscovery` e `continueRiverOrRoad`. *Feito: ficou um `generateAncestralDiscovery`, o que a tela usava (com o detalhe do tipo).*
-- [ ] `_relicText` e `:3045` param de cortar a descrição com `substring`; `GuardianType` pelo índice e não pelo texto.
-- [ ] Renomear as classes `Object`, `Dungeon` e `Trap` de `models/exploration.dart`.
+- [x] `_relicText` e `:3045` param de cortar a descrição com `substring`; `GuardianType` pelo índice e não pelo texto. *Feito: `Relic.item`; a coluna Guardião da 4.14 e a A1.1 leem `GuardianType.values` pela rolagem.*
+- [x] Renomear as classes `Object`, `Dungeon` e `Trap` de `models/exploration.dart`. *Feito: `ObjetoAncestral` e `MasmorraDoCovil`; `Trap`, `Giant`, `Undead`, `OtherGuardian` e `Dragon` não eram usadas e saíram.*
 - [ ] Juntar os testes que se sobrepõem (ninho/acampamento/tribo em 3 arquivos, caverna em 4, toca em 2).
-- [ ] Renomear `DungeonGeneratorRefactored`.
+- [x] Renomear `DungeonGeneratorRefactored`. *Feito: `GeradorDeMasmorras`, em `gerador_de_masmorras.dart`.*
 
 ## Fase 5: conteúdo de alto valor (4 partes)
 

@@ -1,14 +1,14 @@
 // test/services/dungeon_generator_regression_test.dart
 
 import 'package:test/test.dart';
-import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/gerador_de_masmorras.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('Dungeon Generator Tests', () {
     group('functionality validation', () {
       test('should generate dungeons with correct basic structure', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Test multiple generations to ensure consistency
         for (int i = 0; i < 10; i++) {
@@ -33,7 +33,7 @@ void main() {
       });
 
       test('should handle custom room count correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         const customRoomCount = 8;
 
@@ -48,7 +48,7 @@ void main() {
       });
 
       test('should handle min/max room constraints correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         const minRooms = 6;
         const maxRooms = 10;
@@ -69,7 +69,7 @@ void main() {
 
     group('room generation validation', () {
       test('should generate rooms with all required properties', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         final dungeon = generator.generate(level: 5, theme: 'Room Test');
 
@@ -85,7 +85,7 @@ void main() {
       });
 
       test('should generate rooms with valid types', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Generate multiple dungeons to get different room types
         for (int i = 0; i < 20; i++) {
@@ -116,7 +116,7 @@ void main() {
 
     group('business rule validation', () {
       test('rooms keep treasure consistent with their type', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         for (int i = 0; i < 20; i++) {
           final dungeon = generator.generate(level: 5, theme: 'Modifier Test');
@@ -135,7 +135,7 @@ void main() {
       });
 
       test('should resolve special references correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         for (int i = 0; i < 30; i++) {
           final dungeon = generator.generate(level: 4, theme: 'Reference Test');
@@ -155,7 +155,7 @@ void main() {
       });
 
       test('should generate valid occupant substitutions', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         for (int i = 0; i < 20; i++) {
           final dungeon = generator.generate(level: 6, theme: 'Occupant Test');
@@ -176,7 +176,7 @@ void main() {
       });
 
       test('should not have wind blowing in found items', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Test both generators to ensure the fix is applied
         for (int i = 0; i < 20; i++) {
@@ -195,7 +195,7 @@ void main() {
       });
 
       test('should handle special items correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Test multiple generations to check for special items
         for (int i = 0; i < 30; i++) {
@@ -238,7 +238,7 @@ void main() {
           'caixas, sacos e baús vazios',
           'caixas, sacos e baús cheios',
         };
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
         var completados = 0;
         for (int i = 0; i < 50; i++) {
           final dungeon = generator.generate(
@@ -257,7 +257,7 @@ void main() {
       });
 
       test('debug special items issue', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Generate a single dungeon and inspect the rooms
         final dungeon = generator.generate(
@@ -265,7 +265,6 @@ void main() {
           theme: 'Debug Test',
           customRoomCount: 50, // More rooms = higher chance
         );
-
 
         int roomsWithSpecialItems = 0;
         for (int i = 0; i < dungeon.rooms.length; i++) {
@@ -275,13 +274,12 @@ void main() {
           }
         }
 
-
         // This test should help us understand what's happening
         expect(roomsWithSpecialItems, greaterThanOrEqualTo(0));
       });
 
       test('should not show empty parentheses in room types', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Generate multiple dungeons to test different room types
         for (int i = 0; i < 10; i++) {
@@ -315,7 +313,7 @@ void main() {
 
     group('edge cases and error handling', () {
       test('should handle minimum level correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         expect(
           () => generator.generate(level: 1, theme: 'Min Level'),
@@ -324,7 +322,7 @@ void main() {
       });
 
       test('should handle high level correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         expect(
           () => generator.generate(level: 20, theme: 'High Level'),
@@ -333,7 +331,7 @@ void main() {
       });
 
       test('should handle extreme room counts', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         // Minimum rooms
         final minDungeon = generator.generate(
@@ -355,7 +353,7 @@ void main() {
       });
 
       test('should handle empty theme', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         expect(() => generator.generate(level: 3, theme: ''), returnsNormally);
       });
@@ -363,7 +361,7 @@ void main() {
 
     group('integration with TreasureResolver', () {
       test('should resolve treasure formulas correctly', () {
-        final generator = DungeonGeneratorRefactored();
+        final generator = GeradorDeMasmorras();
 
         for (int i = 0; i < 30; i++) {
           final dungeon = generator.generate(level: 5, theme: 'Treasure Test');
@@ -405,7 +403,7 @@ void main() {
 
   group('TableReference handling', () {
     test('should handle TableReference.anyTableI correctly', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test',
@@ -427,7 +425,7 @@ void main() {
     });
 
     test('should handle TableReference.anyTableII correctly', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test',
@@ -449,7 +447,7 @@ void main() {
     });
 
     test('should handle TableReference.anyTableIII correctly', () {
-      final generator = DungeonGeneratorRefactored();
+      final generator = GeradorDeMasmorras();
       final dungeon = generator.generate(
         level: 3,
         theme: 'Test',

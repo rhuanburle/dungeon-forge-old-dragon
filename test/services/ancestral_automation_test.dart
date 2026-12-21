@@ -23,7 +23,6 @@ void main() {
         expect(discovery.guardian, isA<AncestralGuardian>());
         expect(discovery.description, isNotEmpty);
         expect(discovery.details, isNotEmpty);
-
       });
     });
 
@@ -37,7 +36,6 @@ void main() {
         expect(ruin.details, isNotEmpty);
         expect(ruin.size, isNotEmpty);
         expect(ruin.defenses, isNotEmpty);
-
       });
     });
 
@@ -50,7 +48,6 @@ void main() {
         expect(relic.description, isNotEmpty);
         expect(relic.details, isNotEmpty);
         expect(relic.condition, isNotEmpty);
-
       });
     });
 
@@ -58,12 +55,11 @@ void main() {
       test('should generate objects automatically', () {
         final object = service.generateObject();
 
-        expect(object, isA<Object>());
+        expect(object, isA<ObjetoAncestral>());
         expect(object.type, isA<ObjectType>());
         expect(object.description, isNotEmpty);
         expect(object.details, isNotEmpty);
         expect(object.subtype, isNotEmpty);
-
       });
     });
 
@@ -76,7 +72,6 @@ void main() {
         expect(vestige.description, isNotEmpty);
         expect(vestige.details, isNotEmpty);
         expect(vestige.detail, isNotEmpty);
-
       });
     });
 
@@ -89,7 +84,6 @@ void main() {
         expect(ossuary.description, isNotEmpty);
         expect(ossuary.details, isNotEmpty);
         expect(ossuary.size, isNotEmpty);
-
       });
     });
 
@@ -102,7 +96,6 @@ void main() {
         expect(magicalItem.description, isNotEmpty);
         expect(magicalItem.details, isNotEmpty);
         expect(magicalItem.power, isNotEmpty);
-
       });
     });
 
@@ -121,12 +114,11 @@ void main() {
           expect(discovery, isA<AncestralDiscovery>());
           expect(ruin, isA<Ruin>());
           expect(relic, isA<Relic>());
-          expect(object, isA<Object>());
+          expect(object, isA<ObjetoAncestral>());
           expect(vestige, isA<Vestige>());
           expect(ossuary, isA<Ossuary>());
           expect(magicalItem, isA<MagicalItem>());
         }
-
       });
     });
   });

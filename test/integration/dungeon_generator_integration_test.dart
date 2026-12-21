@@ -2,17 +2,17 @@
 
 import 'package:test/test.dart';
 import 'package:dungeon_forge/mappers/dungeon_mapper.dart';
-import 'package:dungeon_forge/services/dungeon_generator_refactored.dart';
+import 'package:dungeon_forge/services/gerador_de_masmorras.dart';
 import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/room.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 
 void main() {
   group('Dungeon Generator Integration Tests', () {
-    late DungeonGeneratorRefactored generator;
+    late GeradorDeMasmorras generator;
 
     setUp(() {
-      generator = DungeonGeneratorRefactored();
+      generator = GeradorDeMasmorras();
     });
 
     group('complete generation flow', () {

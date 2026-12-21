@@ -6,10 +6,11 @@ import '../../../app/secoes.dart';
 import '../../../models/documento.dart';
 import '../../../services/exportacao.dart';
 import '../../../services/salvos_service.dart';
+import '../../../utils/aviso_ao_usuario.dart';
 
 /// Roda [acao] e, se ela falhar, avisa na tela com [falha] em vez de
 /// deixar o clique sem resposta (navegador sem espaço, modo privado,
-/// download bloqueado).
+/// download bloqueado). Um [AvisoAoUsuario] traz a própria mensagem.
 Future<void> comAviso(
   BuildContext context,
   FutureOr<void> Function() acao,
@@ -20,7 +21,8 @@ Future<void> comAviso(
   } catch (erro, pilha) {
     debugPrint('$falha: $erro\n$pilha');
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(falha)));
+    final texto = erro is AvisoAoUsuario ? erro.mensagem : falha;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
   }
 }
 

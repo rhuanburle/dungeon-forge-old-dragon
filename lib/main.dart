@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'app/rotas.dart';
+import 'services/exportacao.dart';
 import 'services/salvos_service.dart';
 import 'services/sessao_service.dart';
 import 'theme/app_theme.dart';
@@ -19,6 +22,10 @@ Future<void> main() async {
     await _tentar('Sessão', SessaoService.instance.abrir);
   }
   runApp(const DungeonForgeApp());
+  // A parte do PDF desce logo, mas sem disputar a rede com a primeira tela.
+  unawaited(
+    Future<void>.delayed(const Duration(seconds: 3), Exportacao.preparar),
+  );
 }
 
 Future<bool> _tentar(String nome, Future<void> Function() abrir) async {

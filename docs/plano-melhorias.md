@@ -109,12 +109,12 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 ## Fase 6: entrega web e uso na mesa (2 partes)
 
 **6a: carregar rápido e funcionar sem rede (M)**
-- [ ] Subset latino das 7 fontes Alegreya (2,1 MB → ~30 KB cada).
-- [ ] `pdf` e `printing` com `deferred as`; separar `nomeArquivo` e o Markdown de `exportacao.dart`.
-- [ ] Build com `--no-web-resources-cdn` (CanvasKit no próprio site, guardado pelo service worker); medir `--wasm`.
-- [ ] `web/robots.txt`, `sitemap.xml` com as 6 seções, `<noscript>`, `og:locale`.
-- [ ] `manifest.json`: `id`, `lang`, `scope`, `shortcuts` para as seções, `screenshots`.
-- [ ] Cabeçalhos `nosniff` e `Referrer-Policy` no `firebase.json`.
+- [x] Subset latino das 7 fontes Alegreya (2,1 MB → ~30 KB cada). *Ficou em 2,2 MB → 459 KB (~65 KB cada, TTF sem hinting, com kerning, ligaduras e os acentos separados da letra; o Flutter não lê woff2). Grego e cirílico ficaram de fora (~540 KB a mais). Script em `tool/reduzir_fontes.sh`; `test/fontes_test.dart` falha se o app usar um caractere que as fontes não têm.*
+- [x] `pdf` e `printing` com `deferred as`; separar `nomeArquivo` e o Markdown de `exportacao.dart`. *O PDF foi para `exportacao_pdf.dart`; `main.dart.js` caiu de 4,86 MB para 3,96 MB (1,17 MB com gzip) e a parte do PDF tem 0,9 MB. O plugin web do `printing` ainda puxa o núcleo do `pdf` para o pacote principal.*
+- [x] Build com `--no-web-resources-cdn` (CanvasKit no próprio site, guardado pelo service worker); medir `--wasm`. *`tool/ajustar_service_worker.py`, rodado no CI depois do build, faz qualquer seção abrir sem rede (o service worker do Flutter só conhecia `/`) e, logo que assume a página e a cada abertura, guarda o que falta das fontes, dos shaders e das ilustrações (na primeira visita o app baixava tudo isso antes de o service worker valer), conferindo com o servidor para reaproveitar o que já desceu. A variante do CanvasKit, quem diz é a página (`web/index.html`), no primeiro quadro. Só navegações para seções (sem extensão) e respostas em HTML entram no cache, e sob `/`. O `.wasm` passou a `no-cache` (sem versão no nome, um dia de cache quebraria o site depois de atualizar o Flutter). A parte do PDF é o app que pede, 3 s depois de abrir, para vir da mesma versão do `main.dart.js` (e o service worker guarda esse pedido); se falhar, o aviso pede para salvar e recarregar. Wasm medido: `main.dart.wasm` 1,6 MB com gzip contra 1,17 MB do JS, sem separar o PDF, e o skwasm só rende com COOP/COEP; fica o JS.*
+- [x] `web/robots.txt`, `sitemap.xml` com as 6 seções, `<noscript>`, `og:locale`. *Os Salvos ficam fora do sitemap e do robots; `test/web_publicacao_test.dart` confere sitemap e atalhos contra o enum das seções.*
+- [x] `manifest.json`: `id`, `lang`, `scope`, `shortcuts` para as seções, `screenshots`. *Capturas larga e estreita em `web/capturas/`.*
+- [x] Cabeçalhos `nosniff` e `Referrer-Policy` no `firebase.json`.
 
 **6b: celular e acessibilidade (M)**
 - [ ] Navegação embaixo no celular, marca escondida abaixo de 600 px, capa recolhida depois da primeira geração.

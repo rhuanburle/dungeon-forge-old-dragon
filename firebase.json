@@ -14,6 +14,19 @@
     ],
     "headers": [
       {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      },
+      {
         "source": "**/!(*.*)",
         "headers": [
           {
@@ -23,7 +36,7 @@
         ]
       },
       {
-        "source": "**/*.@(html|js|json)",
+        "source": "**/*.@(html|js|json|wasm)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -32,7 +45,7 @@
         ]
       },
       {
-        "source": "**/*.@(webp|png|jpg|ico|ttf|otf|wasm)",
+        "source": "**/*.@(webp|png|jpg|ico|ttf|otf)",
         "headers": [
           {
             "key": "Cache-Control",

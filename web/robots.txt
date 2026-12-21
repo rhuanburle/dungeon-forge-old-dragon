@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /salvos
+
+Sitemap: https://dungeon-forge-1ca19.web.app/sitemap.xml

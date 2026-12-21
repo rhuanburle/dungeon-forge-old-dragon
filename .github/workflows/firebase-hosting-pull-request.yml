@@ -33,7 +33,10 @@ jobs:
         run: flutter test
 
       - name: Build Flutter Web
-        run: flutter build web --release
+        run: flutter build web --release --no-web-resources-cdn
+
+      - name: Service worker abre qualquer seção sem rede
+        run: python3 tool/ajustar_service_worker.py
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:

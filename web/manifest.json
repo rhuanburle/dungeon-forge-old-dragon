@@ -1,7 +1,11 @@
 {
+  "id": "/",
   "name": "Dungeon Forge para Old Dragon 2",
   "short_name": "Dungeon Forge",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F4EDE0",
   "theme_color": "#F4EDE0",
@@ -9,9 +13,117 @@
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
-    { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Masmorras",
+      "url": "/masmorras",
+      "description": "Salas, ocupantes e tesouros",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Encontros",
+      "url": "/encontros",
+      "description": "Quem cruza o caminho do grupo",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ermos",
+      "url": "/ermos",
+      "description": "Hexágonos, descobertas e perigos",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Cidades",
+      "url": "/cidades",
+      "description": "Ruas, rumores e construções",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mesa",
+      "url": "/mesa",
+      "description": "NPCs, críticos, fugas e XP",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Solo Dragon",
+      "url": "/solo",
+      "description": "Masmorras para um jogador só",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "capturas/largo.jpg",
+      "sizes": "1208x769",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Uma masmorra gerada, com a ficha e a ilustração"
+    },
+    {
+      "src": "capturas/estreito.jpg",
+      "sizes": "412x760",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A mesma masmorra no celular"
+    }
   ]
 }

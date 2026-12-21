@@ -6,6 +6,7 @@ import 'package:dungeon_forge/models/documento.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/acoes_documento.dart';
 import 'package:dungeon_forge/services/salvos_service.dart';
 import 'package:flutter/material.dart';
+import 'package:dungeon_forge/utils/aviso_ao_usuario.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 
@@ -309,5 +310,33 @@ void main() {
     await tester.pump();
     debugPrint = antes;
     expect(find.text('Não deu para salvar neste navegador.'), findsOneWidget);
+  });
+
+  testWidgets('um AvisoAoUsuario aparece no lugar do aviso genérico', (
+    tester,
+  ) async {
+    final antes = debugPrint;
+    debugPrint = (String? mensagem, {int? wrapWidth}) {};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => comAviso(
+                context,
+                () => throw const AvisoAoUsuario('Recarregue a página.'),
+                'Não deu para abrir a impressão.',
+              ),
+              child: const Text('Imprimir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Imprimir'));
+    await tester.pump();
+    debugPrint = antes;
+    expect(find.text('Recarregue a página.'), findsOneWidget);
+    expect(find.text('Não deu para abrir a impressão.'), findsNothing);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:dungeon_forge/presentation/features/mesa/cartao_reinos.dart';
 import 'package:dungeon_forge/services/mesa/reinos.dart';
 import 'package:dungeon_forge/utils/dice_roller.dart';
@@ -44,4 +45,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('o mesmo mercado de novo limpa a escolha da feira', (
+    tester,
+  ) async {
+    await abrirCartao(
+      tester,
+      tamanhosDeTela.first,
+      // Dois mercados com o mesmo 1d10.
+      CartaoDistritoComercial(dados: ScriptedDice([1, 1])),
+    );
+    await escolher<TamanhoDoMercado>(
+      tester,
+      TamanhoDoMercado.values.last.rotulo,
+    );
+    await tocar(tester, 'Rolar mercado');
+    await escolher<String?>(tester, 'Luthier');
+    expect(find.text('Procurar na feira'), findsOneWidget);
+    await tocar(tester, 'Rolar mercado');
+    // O estado voltou a "Nenhum": o seletor também.
+    expect(find.text('Procurar na feira'), findsNothing);
+    final campo = tester.widget<DropdownButtonFormField<String?>>(
+      find.byType(DropdownButtonFormField<String?>).first,
+    );
+    expect(campo.initialValue, isNull);
+    expect(find.text('Luthier'), findsNothing);
+  });
 }

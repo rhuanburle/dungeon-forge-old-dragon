@@ -100,4 +100,16 @@ void main() {
       expect(p.rodadas, hasLength(1));
     });
   });
+
+  test('na calmaria a trirreme anda só pelos remos, o MV menor', () {
+    const dia = DiaNaAgua(
+      numero: 1,
+      embarcacao: Embarcacao.trirreme,
+      mv: 54,
+      aguas: Aguas.mar,
+      dadoDoVento: 2,
+    );
+    expect(dia.vento, Vento.calmaria);
+    expect(dia.hex, 27);
+  });
 }

@@ -25,10 +25,14 @@ void main() {
     expect(custoMensal('12 piqueiros de 2 DV: pique'), 48);
     expect(custoMensal('Humano guerreiro de 4º nível: espada'), 8);
     expect(custoMensal('18 aprendizes de clérigo de 1 DV'), 36);
+    // O nível entre parênteses é o do Xamã, não o do animal.
     expect(
-      custoMensal('3 animais médios (águia, leão)'),
+      custoMensal(
+        '1 animal (do mesmo tipo do animal sagrado escolhido no 1º nível)',
+      ),
       isNull,
     );
+    expect(custoMensal('3 animais médios (águia, leão)'), isNull);
   });
 
   test('guerreiro, Tabela 6.4 (p.62): líder e uma tropa com CAR sem bônus', () {

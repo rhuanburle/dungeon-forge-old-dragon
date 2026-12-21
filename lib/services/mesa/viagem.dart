@@ -525,7 +525,13 @@ class DiaNaAgua implements Ficha {
   /// Hex percorridos no dia.
   double get hex {
     if (_tempestade) return ancorada ? 0 : (mv * multiplicador!).toDouble();
-    if (vento == Vento.calmaria && !embarcacao.remos) return 0;
+    if (vento == Vento.calmaria) {
+      if (!embarcacao.remos) return 0;
+      // Sem vento só os remos: a trirreme (27/54) anda o MV menor, que
+      // lemos como o dos remos sozinhos.
+      final soRemos = embarcacao.movimentos.reduce((a, b) => a < b ? a : b);
+      return (mv < soRemos ? mv : soRemos) * aguas.fator;
+    }
     return mv * aguas.fator;
   }
 

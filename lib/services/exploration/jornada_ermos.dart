@@ -735,12 +735,14 @@ class DiaDeViagem {
     gastosNoDescanso = null;
     marchaNoDescanso = 0;
     periodo = PeriodoDaViagem.manha;
-    if (luzManual) {
-      // A escuridão posta à mão (fumaça, magia) continua; a noite não:
-      // o dia começa de manhã.
-      noite = !luzNatural && periodo.noturno;
-    } else {
-      aplicarLuzNatural();
+    // O dia começa de manhã pela tabela. Só a falta de luz posta à mão
+    // (fumaça, escuridão mágica) segue para o dia novo; a noite à mão não.
+    final escuridaoAMao = luzManual && semLuz;
+    luzManual = false;
+    aplicarLuzNatural();
+    if (escuridaoAMao) {
+      semLuz = true;
+      luzManual = true;
     }
   }
 

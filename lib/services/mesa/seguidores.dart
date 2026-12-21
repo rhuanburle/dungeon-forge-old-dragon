@@ -142,6 +142,9 @@ int _indice(Subtabela t, int d) => t.indexWhere((l) => d <= l.$1);
 /// guerreiro de 4º nível" dá (1, 4), contando o nível como DV. Sem DV nem
 /// nível (os animais), nulo.
 (int, int)? quantosEDv(String linha) {
+  // O que vem entre parênteses é nota ("escolhido no 1º nível" é o nível
+  // do Xamã, não do animal).
+  linha = linha.replaceAll(RegExp(r'\([^)]*\)'), '');
   final n = RegExp(r'^(\d+) ').firstMatch(linha);
   final dv =
       RegExp(r'(\d+) DV').firstMatch(linha) ??

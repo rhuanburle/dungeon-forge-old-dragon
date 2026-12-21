@@ -214,7 +214,7 @@ void main() {
       // Depois de acampar é manhã: a noite posta à mão não passa adiante
       // (a escuridão posta à mão passa; ver o teste do acampamento).
       d.novoDia();
-      expect((d.periodo, d.noite, d.luzManual), (m, false, true));
+      expect((d.periodo, d.noite, d.luzManual), (m, false, false));
       // Escolher o período volta a valer a tabela.
       d.escolherPeriodo(t);
       expect((d.luzManual, d.semLuz, d.noite), (false, false, false));
@@ -251,6 +251,18 @@ void main() {
       final fumaca = DiaDeViagem()..mudarSemLuz(true);
       fumaca.novoDia();
       expect(fumaca.semLuz, isTrue);
+      // A noite posta à mão no inverno polar: de manhã volta a tabela, que
+      // também não tem luz.
+      final polar = DiaDeViagem()
+        ..clima = ClimaHex.polar
+        ..estacao = Estacao.values.byName('inverno')
+        ..periodo = PeriodoDaViagem.values.byName('noite')
+        ..mudarNoite(true);
+      polar.novoDia();
+      expect(
+        (polar.semLuz, polar.noite, polar.luzManual),
+        (true, false, false),
+      );
     });
 
     test('com período salvo e sem a marca, as chaves vêm da tabela', () {

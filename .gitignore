@@ -24,3 +24,6 @@ firebase-debug.log*
 
 # Ambiente
 .env
+
+# Python (scripts em tool/)
+__pycache__/

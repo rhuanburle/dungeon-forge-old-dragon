@@ -442,7 +442,7 @@ const _clerigoTropaEsp = <(int, String?)>[
 ];
 
 const _druida = <(int, String?)>[
-  (3, '3 animais de tamanho médio como uma águia ou leão'),
+  (3, '3 animais médios (águia, leão)'),
   (5, 'Elfo druida de 5º nível: armadura de couro batido e bordões'),
   (7, '18 druidas de 1 DV: armadura acolchoada e bordões'),
   (9, '12 druidas de 2 DV: armadura de couro e bordões'),
@@ -540,7 +540,7 @@ const _ranger = <(int, String?)>[
     3,
     '1 companheiro animal adicional de tamanho grande como um urso ou cavalo',
   ),
-  (5, '4 animais de tamanho médio como uma águia ou leão'),
+  (5, '4 animais médios (águia, leão)'),
   (7, '18 rangers de 1 DV: armadura acolchoada, arco pequeno e espada curta'),
   (9, '12 rangers de 2 DV: armadura de couro, arco pequeno e cimitarra'),
   (12, '2 rangers de 5º nível: armadura de couro e cimitarra mágica'),

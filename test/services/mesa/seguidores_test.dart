@@ -26,7 +26,7 @@ void main() {
     expect(custoMensal('Humano guerreiro de 4º nível: espada'), 8);
     expect(custoMensal('18 aprendizes de clérigo de 1 DV'), 36);
     expect(
-      custoMensal('3 animais de tamanho médio como uma águia ou leão'),
+      custoMensal('3 animais médios (águia, leão)'),
       isNull,
     );
   });

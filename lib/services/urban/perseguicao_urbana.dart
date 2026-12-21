@@ -45,7 +45,7 @@ enum AmbienteDaPerseguicao {
 /// O que cada linha da Tabela 3.2 faz.
 enum EfeitoDeObstaculo {
   perseguidosSemOMaior(
-    'Na próxima rodada, os perseguidos não jogam o maior dado.',
+    'Perseguidos: sem o dado maior na rodada seguinte.',
   ),
   maiorDosPerseguidosDesce(
     'Na próxima rodada, o maior dado dos perseguidos desce um nível.',
@@ -55,7 +55,7 @@ enum EfeitoDeObstaculo {
     '(aqui, os dois menores).',
   ),
   perseguidoresSemOMaior(
-    'Na próxima rodada, os perseguidores não jogam o maior dado.',
+    'Perseguidores: sem o dado maior na rodada seguinte.',
   ),
   duasCasasExtras(
     'Agora mesmo, os perseguidos andam 2 casas a mais, para onde quiserem.',

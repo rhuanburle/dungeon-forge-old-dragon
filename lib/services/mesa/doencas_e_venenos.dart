@@ -129,7 +129,7 @@ class ContagioDeDoenca implements Ficha {
           ),
           const MapEntry(
             'Cura',
-            'Curar Doenças, ou a morte do licantropo que passou a doença.',
+            'Curar Doenças, ou matar o licantropo que transmitiu.',
           ),
         ],
         Doenca.podridaoDaMumia => [

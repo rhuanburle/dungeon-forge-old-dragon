@@ -232,6 +232,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('marco urbano: dias até o fim da estadia', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    await tester.ensureVisible(find.byTooltip('Mais acampados'));
+    await tester.tap(find.byTooltip('Mais acampados'));
+    await tester.pumpAndSettle();
+    await _tocar(tester, 'Manhã no Arredor');
+    expect(find.textContaining('Acampado 1, 2d6'), findsOneWidget);
+    await _tocar(tester, 'Bebedeira');
+    expect(find.text('Bebedeira na taverna'), findsOneWidget);
+    expect(find.text('Rumor'), findsWidgets);
+    await _tocar(tester, 'Estoques');
+    await _tocar(tester, 'Localidades');
+    expect(find.textContaining('Torre do Mago'), findsWidgets);
+    for (
+      var i = 0;
+      i < 30 && find.text('Fim do dia').evaluate().isNotEmpty;
+      i++
+    ) {
+      await _tocar(tester, 'Fim do dia');
+    }
+    await _tocar(tester, 'Nova estadia');
+    expect(find.text('Dia 1, trilha de ocorrências em 1.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('crime especial não tem apelação', (tester) async {
     await _abrir(tester, const Size(1400, 1000));
     expect(find.text('Apelar'), findsOneWidget);

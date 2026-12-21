@@ -13,6 +13,7 @@ import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import 'cartao_briga.dart';
 import 'cartao_faccoes.dart';
+import 'cartao_marco_urbano.dart';
 import 'cartao_perigos.dart';
 import 'cartao_perseguicao.dart';
 import 'cartao_telhados.dart';
@@ -263,6 +264,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
           const CartaoGuarda(),
           const CartaoJulgamento(),
           const CartaoPerigos(),
+          CartaoMarcoUrbano(rumoresDaNoite: _servico.gerarRumoresDaNoite),
           CartaoGerador(
             secao: Secao.urbano,
             titulo: 'Construção abandonada',

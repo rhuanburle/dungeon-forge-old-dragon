@@ -207,6 +207,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('facções: criar, reagir, turno e tirar', (tester) async {
+    await _abrir(tester, const Size(420, 900));
+    expect(find.text('Turno de facções'), findsNothing);
+    await _tocar(tester, 'Nova facção');
+    expect(find.text('Facções da cidade'), findsOneWidget);
+    await _tocar(tester, 'Nova facção');
+    for (final botao in const [
+      'Turno de facções',
+      'Reação',
+      'O grupo atrapalhou',
+      'Atrapalhou o grupo',
+    ]) {
+      for (var i = 0; i < 4; i++) {
+        await _tocar(tester, botao);
+      }
+    }
+    if (find.text('Teste de vingança').evaluate().isNotEmpty) {
+      await _tocar(tester, 'Teste de vingança');
+    }
+    await _tocar(tester, 'Tirar a facção');
+    await _tocar(tester, 'Tirar a facção');
+    expect(find.text('Facções da cidade'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('crime especial não tem apelação', (tester) async {
     await _abrir(tester, const Size(1400, 1000));
     expect(find.text('Apelar'), findsOneWidget);

@@ -12,6 +12,7 @@ import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import 'cartao_briga.dart';
+import 'cartao_faccoes.dart';
 import 'cartao_perigos.dart';
 import 'cartao_perseguicao.dart';
 import 'cartao_telhados.dart';
@@ -258,6 +259,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
             documento: (rs) => _documento('Pelas ruas', rs),
           ),
           const CartaoPerseguicaoUrbana(),
+          const CartaoFaccoes(),
           const CartaoGuarda(),
           const CartaoJulgamento(),
           const CartaoPerigos(),

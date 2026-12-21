@@ -14,6 +14,7 @@ import '../../../utils/dice_roller.dart';
 import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import 'cartao_contratar_ajudantes.dart';
 
 /// As tabelas que se consultam no meio da sessão, um cartão por tabela.
 class MesaPage extends StatefulWidget {
@@ -124,6 +125,7 @@ class _MesaPageState extends State<MesaPage> {
           _cartaoPanoDeFundo(),
           _cartaoEventos(),
           _cartaoFunil(),
+          CartaoContratarAjudantes(dados: _dados),
           _cartaoXp(),
         ],
       ),

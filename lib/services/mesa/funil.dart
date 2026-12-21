@@ -2,6 +2,8 @@
 //
 // Funil com ajudantes (Livro II, Apêndice III, p. 148 a 150): raça (Tabela
 // A3.1), profissão anterior (A3.2) e o que se pilha dos corpos (A3.3).
+// Também a contratação de ajudantes e o teste de lealdade de cada noite
+// (Livro I, p. 77 e 78): o ajudante contratado é o mesmo do funil.
 
 import '../../models/ficha.dart';
 import '../../utils/dice_roller.dart';
@@ -194,6 +196,94 @@ class Pilhagem implements Ficha {
   ];
 }
 
+// ---------------------------------------------------------------------------
+// Contratação e lealdade (Livro I, p. 77 e 78)
+// ---------------------------------------------------------------------------
+
+/// Quantos ajudantes um personagem contrata: o modificador de Carisma mais
+/// um. Com Carisma 8 ou menos, nenhum (Livro I, p. 78).
+int limiteDeAjudantes(int carisma) =>
+    carisma <= 8 ? 0 : modificadorDeAtributo(carisma) + 1;
+
+/// Cada ajudante custa 2 PP por semana (Livro I, p. 78); 10 PP são 1 PO.
+String custoSemanalDosAjudantes(int quantos) {
+  final pp = 2 * quantos;
+  final po = pp ~/ 10;
+  final resto = pp % 10;
+  if (po == 0) return '$resto PP';
+  return resto == 0 ? '$po PO' : '$po PO e $resto PP';
+}
+
+/// Como o empregador trata os ajudantes muda o moral deles, que é 7 na
+/// ficha do ajudante (Livro I, p. 78).
+enum TratoDoEmpregador {
+  comum('Comum', 0),
+  bondoso('Bondoso', 1),
+  cruel('Cruel', -1);
+
+  final String rotulo;
+  final int ajuste;
+  const TratoDoEmpregador(this.rotulo, this.ajuste);
+
+  int get moral => 7 + ajuste;
+}
+
+/// O teste secreto de moral no fim de um dia: 2d6 para cada ajudante;
+/// acima do moral, ele foge à noite ou na primeira chance.
+class NoiteDeLealdade implements Ficha {
+  final int dia;
+  final int moral;
+  final List<(Ajudante, int)> testes;
+
+  const NoiteDeLealdade(this.dia, this.moral, this.testes);
+
+  List<Ajudante> get ficam => [
+    for (final (a, d) in testes)
+      if (d <= moral) a,
+  ];
+
+  List<Ajudante> get fogem => [
+    for (final (a, d) in testes)
+      if (d > moral) a,
+  ];
+
+  @override
+  String get titulo {
+    final n = fogem.length;
+    return 'Fim do dia $dia: '
+        '${n == 0 ? 'ninguém foge' : '$n ${n == 1 ? 'foge' : 'fogem'}'}';
+  }
+
+  @override
+  List<MapEntry<String, String>> campos() => [
+    for (final (a, d) in testes)
+      MapEntry(
+        '${a.pessoa.nome.nome}, moral $moral, 2d6: $d',
+        d <= moral ? 'Passa e fica.' : 'Falha e foge esta noite.',
+      ),
+  ];
+}
+
+/// O que o aprendiz leva no fim da aventura: 3d6 × 10 PO (Livro I, p. 77).
+class PagamentoDeAprendiz implements Ficha {
+  final int dado;
+  const PagamentoDeAprendiz(this.dado);
+
+  int get po => dado * 10;
+
+  @override
+  String get titulo => 'Parte do aprendiz: $po PO';
+
+  @override
+  List<MapEntry<String, String>> campos() => [
+    MapEntry('3d6 × 10: $dado', '$po PO do tesouro da aventura.'),
+    const MapEntry(
+      'Lealdade',
+      'Sem teste de moral diário. Conta na divisão do XP, sem acumular.',
+    ),
+  ];
+}
+
 class GeradorDeAjudantes {
   final DiceRoller _dados;
   final GeradorDeNpc _npc;
@@ -227,6 +317,19 @@ class GeradorDeAjudantes {
       dadoDaProfissao: profissao,
     );
   }
+
+  /// Livro I, p. 78: no fim de cada dia, um teste de moral (2d6) para
+  /// cada ajudante contratado.
+  NoiteDeLealdade fimDoDia(
+    int dia,
+    List<Ajudante> ajudantes,
+    TratoDoEmpregador trato,
+  ) => NoiteDeLealdade(dia, trato.moral, [
+    for (final a in ajudantes) (a, _dados.rollDice(2, 6)),
+  ]);
+
+  PagamentoDeAprendiz pagamentoDeAprendiz() =>
+      PagamentoDeAprendiz(_dados.rollDice(3, 6));
 
   /// Livro II, p. 150: cada sobrevivente rola três vezes na A3.3 (o livro
   /// diz A3.2 nesse trecho, mas a tabela de equipamento é a A3.3).

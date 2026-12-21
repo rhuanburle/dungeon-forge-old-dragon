@@ -68,6 +68,7 @@ void main() {
     await _tocar(tester, 'Adicionar inimigo');
     // Um monstro de 1 DV: 15 XP.
     expect(find.text('1 × monstro de 1 DV: 15 XP'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Mais inimigos'));
     await tester.tap(find.byTooltip('Mais inimigos'));
     await tester.pump();
     await tester.enterText(find.byType(TextField), '50');
@@ -75,6 +76,7 @@ void main() {
     // 2 × 15 + 50 = 80, por 4 personagens = 20.
     expect(find.text('80 XP'), findsWidgets);
     expect(find.text('20 XP para cada um'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Tirar este inimigo'));
     await tester.tap(find.byTooltip('Tirar este inimigo'));
     await tester.pump();
     expect(find.text('50 XP'), findsWidgets);

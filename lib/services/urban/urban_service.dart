@@ -10,6 +10,7 @@ import '../../tables/urban/npc_tables.dart';
 import '../../tables/urban/rumor_tables.dart';
 import '../../tables/urban/tabela_urbana.dart';
 import '../../utils/dice_roller.dart';
+import '../mesa/npc.dart';
 import 'dados_urbanos.dart';
 import 'urban_enums.dart';
 import 'urban_results.dart';
@@ -24,8 +25,11 @@ export 'urban_results.dart';
 /// sobrescreve `rollDice`) para obter resultados determinísticos.
 class UrbanService {
   final RoladorUrbano _dados;
+  final GeradorDeNpc _npc;
 
-  UrbanService({DiceRoller? roller}) : _dados = RoladorUrbano(roller);
+  UrbanService({DiceRoller? roller})
+    : _dados = RoladorUrbano(roller),
+      _npc = GeradorDeNpc(roller);
 
   // -------------------------------------------------------------------------
   // Localidades
@@ -338,12 +342,16 @@ class UrbanService {
   // -------------------------------------------------------------------------
 
   /// NPC urbano: Tabela 1.2 Classe Social (1d100 e desdobramento, p. 16).
+  /// Depois, quem é: raça (1d8 da Tabela A3.1 do Livro II, a dos plebeus),
+  /// sexo, nome (Livro II, 4.1) e três traços de aparência e de
+  /// personalidade (Livro I, 4.1 e 4.2), sem histórico.
   NpcUrbano gerarNpc() {
     final classe = _dados.consultar(tabelaClasseSocial);
     final desdobramento = desdobramentoClasseSocial[classe.valor];
     return NpcUrbano(
       classeSocial: classe,
       ocupacao: desdobramento == null ? null : _dados.consultar(desdobramento),
+      pessoa: _npc.gerar(comHistorico: false),
     );
   }
 

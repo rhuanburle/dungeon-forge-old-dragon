@@ -9,6 +9,7 @@ import '../../shared/widgets/secao_ativa.dart';
 import '../dungeon/dungeon_page.dart';
 import '../encounters/encounters_page.dart';
 import '../ermos/ermos_page.dart';
+import '../mesa/mesa_page.dart';
 import '../salvos/salvos_page.dart';
 import '../solo_dragon/solo_dragon_page.dart';
 import '../urbano/urbano_page.dart';
@@ -37,6 +38,7 @@ class _MainPageState extends State<MainPage> {
     Secao.encontros: EncountersPage(),
     Secao.ermos: ErmosPage(),
     Secao.urbano: UrbanoPage(),
+    Secao.mesa: MesaPage(),
     Secao.solo: SoloDragonPage(),
     Secao.salvos: SalvosPage(),
   };

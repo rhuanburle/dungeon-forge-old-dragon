@@ -141,15 +141,18 @@ void main() {
   });
 
   group('gerarNpc — Tabela 1.2, p. 16', () {
+    DadosFixos fixos(List<int> r) =>
+        DadosFixos(r, depois: DiceRoller.withSeed(0));
     test('p. 16: 01 Condenado não desdobra', () {
-      final d = DadosFixos([1]);
+      final d = fixos([1]);
       final n = servico(d).gerarNpc();
       expect(n.classeSocial.valor, 'Condenado');
       expect(n.ocupacao, isNull);
-      expect(n.titulo, 'Condenado');
+      expect(n.oficio, 'Condenado');
+      expect(n.titulo, endsWith(', condenado'));
     });
     test('p. 16: Homem Livre 30 → Trabalhador Livre', () {
-      final d = DadosFixos([50, 30]);
+      final d = fixos([50, 30]);
       final n = servico(d).gerarNpc();
       expect(d.pedidos, ['1d100', '1d100']);
       expect(n.classeSocial.valor, 'Homem Livre');
@@ -158,13 +161,30 @@ void main() {
     });
     test('p. 16: Clero e Nobreza', () {
       expect(
-        servico(DadosFixos([99, 5])).gerarNpc().titulo,
+        servico(fixos([99, 5])).gerarNpc().oficio,
         'Sacerdotes não Ordenados',
       );
       expect(
-        servico(DadosFixos([100, 100])).gerarNpc().titulo,
+        servico(fixos([100, 100])).gerarNpc().oficio,
         'Membro da Família Real',
       );
+    });
+    test('depois da ocupação, raça 1d8 (A3.1), sexo, nome e traços', () {
+      // Homem Livre/Soldado; humano (5), feminino (2), Ma+cia; aparência
+      // 1d6 ×3 e personalidade 1d6 ×3 (Livro I).
+      final d = DadosFixos([50, 85, 5, 2, 6, 6, 1, 2, 3, 2, 1, 1]);
+      final n = servico(d).gerarNpc();
+      expect(d.esgotado, isTrue);
+      expect(d.pedidos.sublist(2, 4), ['1d8', '1d2']);
+      expect(n.titulo, 'Macia, soldado');
+      expect(n.pessoa!.historico, isNull);
+      final campos = Map.fromEntries(n.campos());
+      expect(
+        campos['Raça e sexo, Tabela A3.1, 1d8: 5, 1d2: 2'],
+        'Humano, feminino',
+      );
+      expect(campos.values, contains('alto, calvo, pálido'));
+      expect(campos.values, contains('distraído, gentil, otimista'));
     });
   });
 

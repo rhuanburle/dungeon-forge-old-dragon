@@ -3,13 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../models/documento.dart';
+import '../../../models/ficha.dart';
 import '../../../services/urban/urban_service.dart';
-import '../../../theme/app_colors.dart';
-import '../../../theme/app_theme.dart';
-import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
-import '../../../utils/texto.dart';
 
 /// Geradores do Guia de Campanha Urbana, um cartão por tabela.
 class UrbanoPage extends StatefulWidget {
@@ -63,7 +61,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
     return [r];
   }
 
-  Documento _documento(String nome, List<ResultadoUrbano> rs) => Documento(
+  Documento _documento(String nome, List<Ficha> rs) => Documento(
     titulo: rs.length == 1 ? rs.first.titulo : nome,
     subtitulo: '$nome, Guia de Campanha Urbana',
     blocos: [
@@ -96,7 +94,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
         larguraMinima: 340,
         espaco: 20,
         children: [
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Localidade',
             fonte: 'Grupos urbanos, p. 88 a 95',
             controles: [
@@ -128,7 +127,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['localidade'],
             documento: (rs) => _documento('Localidade', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Habitante',
             fonte: 'Classe social e ocupação, p. 16',
             botoes: {
@@ -138,7 +138,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['npc'],
             documento: (rs) => _documento('Habitante', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Rumores e sussurros',
             fonte: 'Rumor tradicional e sussurros, p. 19 a 21',
             botoes: {
@@ -151,7 +152,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['rumor'],
             documento: (rs) => _documento('Rumores', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Quadro de avisos',
             fonte: 'Tavernas rústicas e padrão, p. 31 a 33',
             botoes: {
@@ -163,7 +165,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['avisos'],
             documento: (rs) => _documento('Quadro de avisos', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Pelas ruas',
             fonte: 'Eventos urbanos, p. 58 a 68',
             controles: [
@@ -182,13 +185,13 @@ class _UrbanoPageState extends State<UrbanoPage> {
                 nome: (p) => p.rotulo,
                 aoMudar: (v) => setState(() => _periodo = v),
               ),
-              _Chave(
+              ChaveRotulada(
                 'Testar se algo acontece',
                 _testarChance,
                 (v) => setState(() => _testarChance = v),
               ),
               if (_periodo == PeriodoDoDia.noite)
-                _Chave(
+                ChaveRotulada(
                   'Crime noturno na lista de Crime do dia',
                   _crimeNaListaDiurna,
                   (v) => setState(() => _crimeNaListaDiurna = v),
@@ -210,7 +213,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['rua'],
             documento: (rs) => _documento('Pelas ruas', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Construção abandonada',
             fonte: 'Construções, p. 55 a 57',
             controles: [
@@ -221,7 +225,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
                 nome: (s) => s.rotulo,
                 aoMudar: (v) => setState(() => _statusConstrucao = v),
               ),
-              _Chave(
+              ChaveRotulada(
                 'Rolar a procura antes',
                 _procurar,
                 (v) => setState(() => _procurar = v),
@@ -241,7 +245,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['construcao'],
             documento: (rs) => _documento('Construção', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Galerias e esgotos',
             fonte: 'Reconhecimento, água e encontros, p. 49 a 55',
             controles: [
@@ -270,7 +275,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
                 nome: (n) => n.rotulo,
                 aoMudar: (v) => setState(() => _nivelDaAgua = v),
               ),
-              _Chave(
+              ChaveRotulada(
                 'Grupo perdido',
                 _perdidos,
                 (v) => setState(() => _perdidos = v),
@@ -280,7 +285,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['galeria'],
             documento: (rs) => _documento('Galerias', rs),
           ),
-          _Gerador(
+          CartaoGerador(
+            secao: Secao.urbano,
             titulo: 'Telhados',
             fonte: 'Tipos de telhado, p. 48',
             controles: [
@@ -301,97 +307,6 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['telhado'],
             documento: (rs) => _documento('Telhados', rs),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Chave extends StatelessWidget {
-  final String texto;
-  final bool valor;
-  final ValueChanged<bool> aoMudar;
-
-  const _Chave(this.texto, this.valor, this.aoMudar);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(texto, style: Theme.of(context).textTheme.bodyMedium),
-          ),
-          Switch(value: valor, onChanged: aoMudar),
-        ],
-      ),
-    );
-  }
-}
-
-class _Gerador extends StatelessWidget {
-  final String titulo;
-  final String fonte;
-  final List<Widget> controles;
-  final Map<String, VoidCallback> botoes;
-  final List<ResultadoUrbano>? resultados;
-  final Documento Function(List<ResultadoUrbano>) documento;
-
-  const _Gerador({
-    required this.titulo,
-    required this.fonte,
-    this.controles = const [],
-    required this.botoes,
-    required this.resultados,
-    required this.documento,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final rs = resultados;
-    final entradas = botoes.entries.toList();
-    return Painel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TituloSecao(titulo, subtitulo: fonte),
-          ...controles,
-          if (controles.isNotEmpty) const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < entradas.length; i++)
-                i == 0
-                    ? FilledButton(
-                        onPressed: entradas[i].value,
-                        child: Text(entradas[i].key),
-                      )
-                    : OutlinedButton(
-                        onPressed: entradas[i].value,
-                        child: Text(entradas[i].key),
-                      ),
-            ],
-          ),
-          if (rs != null && rs.isNotEmpty) ...[
-            const Divider(height: 28),
-            for (final r in rs) ...[
-              Text(
-                r.titulo,
-                style: AppTheme.display(19, color: AppColors.primary),
-              ),
-              const SizedBox(height: 8),
-              for (final c in r.campos())
-                LinhaFicha(c.key, ajustarTexto(c.value)),
-              if (r != rs.last) const SizedBox(height: 8),
-            ],
-            AcoesDocumento(
-              secao: Secao.urbano,
-              documento: () => documento(rs),
-              compacto: true,
-            ),
-          ],
         ],
       ),
     );

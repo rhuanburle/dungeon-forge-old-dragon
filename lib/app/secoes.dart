@@ -4,6 +4,7 @@ enum Secao {
   encontros('/encontros', 'Encontros', 'Quem cruza o caminho do grupo'),
   ermos('/ermos', 'Ermos', 'Hexágonos, descobertas e perigos'),
   urbano('/cidades', 'Cidades', 'Ruas, rumores e construções'),
+  mesa('/mesa', 'Mesa', 'NPCs, críticos, fugas e XP'),
   solo('/solo', 'Solo Dragon', 'Masmorras para um jogador só'),
   salvos('/salvos', 'Salvos', 'O que você guardou');
 

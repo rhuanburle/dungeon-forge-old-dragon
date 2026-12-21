@@ -16,6 +16,7 @@ void main() {
     test('caminho exato', () {
       expect(Secao.porCaminho('/solo'), Secao.solo);
       expect(Secao.porCaminho('/cidades'), Secao.urbano);
+      expect(Secao.porCaminho('/mesa'), Secao.mesa);
     });
 
     test('ignora query string e barra no fim', () {

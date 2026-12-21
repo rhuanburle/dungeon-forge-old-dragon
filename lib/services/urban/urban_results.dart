@@ -4,6 +4,8 @@
 // produziram, um [ResultadoUrbano.titulo] e pares rótulo/valor em
 // [ResultadoUrbano.campos] para exibição.
 
+import '../../models/ficha.dart';
+import '../mesa/npc.dart';
 import '../../tables/urban/evento_tables.dart';
 import '../../tables/urban/galeria_tables.dart';
 import '../../tables/urban/localidade_tables.dart';
@@ -12,10 +14,7 @@ import 'dados_urbanos.dart';
 import 'urban_enums.dart';
 
 /// Contrato comum dos resultados do módulo Urbano.
-abstract class ResultadoUrbano {
-  String get titulo;
-  List<MapEntry<String, String>> campos();
-}
+abstract class ResultadoUrbano implements Ficha {}
 
 MapEntry<String, String> _campo(String rotulo, String valor) =>
     MapEntry(rotulo, valor);
@@ -271,22 +270,32 @@ class CidadeGotejada extends LocalidadeGerada {
 // NPC
 // ---------------------------------------------------------------------------
 
-/// NPC urbano: Tabela 1.2 Classe Social (p. 16).
+/// NPC urbano: Tabela 1.2 Classe Social (p. 16), com raça, nome, aparência
+/// e personalidade dos livros básicos.
 class NpcUrbano implements ResultadoUrbano {
   final Sorteio<String> classeSocial;
 
   /// Desdobramento na coluna da classe; nulo para Condenado.
   final Sorteio<String>? ocupacao;
 
-  const NpcUrbano({required this.classeSocial, this.ocupacao});
+  /// Quem é: raça, nome, aparência e personalidade; nulo nos resultados
+  /// montados à mão.
+  final NpcCompleto? pessoa;
+
+  const NpcUrbano({required this.classeSocial, this.ocupacao, this.pessoa});
+
+  /// Ocupação, ou a classe social quando não há desdobramento.
+  String get oficio => ocupacao?.valor ?? classeSocial.valor;
 
   @override
-  String get titulo => ocupacao?.valor ?? classeSocial.valor;
+  String get titulo =>
+      pessoa == null ? oficio : '${pessoa!.titulo}, ${oficio.toLowerCase()}';
 
   @override
   List<MapEntry<String, String>> campos() => [
     _sorteio('Classe social', classeSocial),
     if (ocupacao != null) _sorteio('Ocupação', ocupacao!),
+    ...?pessoa?.campos(),
   ];
 }
 

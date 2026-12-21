@@ -505,69 +505,81 @@ semente 50 faed844c
 
 # npc
 ### semente 1
-Soldado
+Kialia, soldado
 Classe social, 1d100: 5: Homem Livre
 Ocupação, 1d100: 88: Soldado
+Raça e sexo, Tabela A3.1, 1d8: 8, 1d2: 2: Gnomo, feminino
+Nome, Livro II, 4.1, 1d6: 2 e 4: Kialia
+Aparência, Livro I, 4.1, 1d6: 3; 6 e especial 1; 6, 1: musculoso, horrível, barba ou bigode
+Personalidade, Livro I, 4.2, 1d6: 6 e especial 6; 5; 4: excêntrico, extrovertido, teimoso
 ### semente 2
-Agricultor
+Adanold, agricultor
 Classe social, 1d100: 74: Homem Livre
 Ocupação, 1d100: 10: Agricultor
+Raça e sexo, Tabela A3.1, 1d8: 5, 1d2: 1: Humano, masculino
+Nome, Livro II, 4.1, 1d6: 1 e 3: Adanold
+Aparência, Livro I, 4.1, 1d6: 6 e especial 6; 3; 6, 5: lindo, cabelos raspados, velho
+Personalidade, Livro I, 4.2, 1d6: 4; 2; 5: agitado, grosso, vaidoso
 ### semente 3
-Agricultor
+Tanaline, agricultor
 Classe social, 1d100: 72: Homem Livre
 Ocupação, 1d100: 12: Agricultor
+Raça e sexo, Tabela A3.1, 1d8: 7, 1d2: 2: Meio-elfo, feminino
+Nome, Livro II, 4.1, 1d6: 6 e 5: Tanaline
+Aparência, Livro I, 4.1, 1d6: 2; 1; 1: baixo, careca, barba ou bigode
+Personalidade, Livro I, 4.2, 1d6: 2; 5; 6 e especial 5: distraído, extrovertido, idealista
 
 ## resumos
-semente 1 f73bf674
-semente 2 3e412d15
-semente 3 daa921e9
-semente 4 cbd8a466
-semente 5 90848d9d
-semente 6 d1a16e1a
-semente 7 aa6119c3
-semente 8 bd836c37
-semente 9 42f16fa1
-semente 10 43448cbf
-semente 11 44abf87d
-semente 12 a7518795
-semente 13 3b2c23f2
-semente 14 ffe36f67
-semente 15 7686f73c
-semente 16 4c9bdeef
-semente 17 28928072
-semente 18 eee6a2a0
-semente 19 95f58a4b
-semente 20 9344890a
-semente 21 dfca7703
-semente 22 7534eaca
-semente 23 98689f73
-semente 24 15ed623f
-semente 25 051872ff
-semente 26 6de48ff0
-semente 27 fcb625e1
-semente 28 466bf3ee
-semente 29 79e4888a
-semente 30 5a93e9c0
-semente 31 75069546
-semente 32 3ce15323
-semente 33 4a9fe206
-semente 34 ee936395
-semente 35 8ac5b36d
-semente 36 0b6f1bc7
-semente 37 4a9a9f31
-semente 38 01f71355
-semente 39 fb45cb81
-semente 40 ebf37589
-semente 41 0297d768
-semente 42 fafcc92d
-semente 43 5e6cbb70
-semente 44 87b8a17a
-semente 45 5fcea206
-semente 46 f7ff6d66
-semente 47 b6d6729a
-semente 48 eea9cdb2
-semente 49 67d64561
-semente 50 1e0f78d7
+semente 1 3315b8b6
+semente 2 1a4750d1
+semente 3 1b0619ec
+semente 4 15f95448
+semente 5 e136ce2a
+semente 6 1d0c15ec
+semente 7 ce3e3b48
+semente 8 65bce37c
+semente 9 98f09b27
+semente 10 ec4a9963
+semente 11 adf93957
+semente 12 3efa932a
+semente 13 ee472765
+semente 14 3156dc0b
+semente 15 047f4da8
+semente 16 50bf4cdb
+semente 17 b7b9240f
+semente 18 d6c4166b
+semente 19 b2745a45
+semente 20 85bb46eb
+semente 21 cb041af7
+semente 22 3e72b3bb
+semente 23 484a70af
+semente 24 57dab4a2
+semente 25 05e8f6a4
+semente 26 1bf87229
+semente 27 b388018e
+semente 28 9677b2ba
+semente 29 4e259cc4
+semente 30 15c176f0
+semente 31 f49fb05c
+semente 32 cd1b870c
+semente 33 0ddcbed9
+semente 34 fa463e68
+semente 35 81ce0d2d
+semente 36 ed3d42f4
+semente 37 071efd62
+semente 38 74a6fc0c
+semente 39 c4332b03
+semente 40 9ae790ff
+semente 41 3d74ef3d
+semente 42 ab3d2cef
+semente 43 90a7a6f8
+semente 44 4a39ad26
+semente 45 891ec650
+semente 46 d30f028a
+semente 47 75e3bf1e
+semente 48 c9b21e51
+semente 49 9ee3b901
+semente 50 85e4388a
 
 # rumor
 ### semente 1

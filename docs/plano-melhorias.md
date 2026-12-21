@@ -92,13 +92,13 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [x] Vegetação e solo do Hex (Tabela 4.2A, p.48).
 
 **5c: tabelas rápidas (M)**
-- [ ] NPC completo: nome, personalidade, aparência e histórico (LB2 Tabelas 4.1–4.3, p.38–41; LB1 p.52–54). Completa o NPC urbano e serve de NPC avulso.
-- [ ] Acertos críticos (LB2 Tabela 7.3, p.98).
-- [ ] Pano de fundo de viagem (LB2 Tabela 9.16, p.142).
-- [ ] Fuga e perseguição (LB2 Tabela 6.16, p.85).
+- [x] NPC completo: nome, personalidade, aparência e histórico (LB2 Tabelas 4.1–4.3, p.38–41; LB1 p.52–54). Completa o NPC urbano e serve de NPC avulso. *Feito: seção nova "Mesa" (`/mesa`), um cartão por tabela. Raça sorteada pela A3.1 (1d8, a dos plebeus); traços pelo Livro I (rápido, padrão) ou pelo Livro II. A coluna especial do Livro I vale uma vez só, para não sair "horrível" e "lindo" juntos; o histórico rola as quatro colunas e remete aos seis modelos de frase. O habitante das Cidades ganhou raça, nome, aparência e personalidade.*
+- [x] Acertos críticos (LB2 Tabela 7.3, p.98). *Com o dano da arma e o bônus: calcula máximo, duplo, triplo e aumentado (d10 sobe para d12, fora da sequência do livro), rola o 1d4 da morte e o 1d6 do sangramento. A linha 4 (perna esquerda, cicatriz no braço) fica como o livro imprime.*
+- [x] Pano de fundo de viagem (LB2 Tabela 9.16, p.142).
+- [x] Fuga e perseguição (LB2 Tabela 6.16, p.85). *Rodada a rodada: distração, teste de fuga, moral dos perseguidores (opcional), alcance dos mais rápidos e, no fim, quantas rodadas correram. Os modificadores de fuga somam, para a "fuga certa" no 6 ser alcançável.*
 - [x] Equipamento em tesouros (LB1 Tabela 9.6, p.156), feito junto da 5a.
-- [ ] Funil com ajudantes (LB2 Tabelas A3.1–A3.3, p.149–150).
-- [ ] Eventos de batalha (LB2 Tabela 7.2, p.95).
+- [x] Funil com ajudantes (LB2 Tabelas A3.1–A3.3, p.149–150). *Um ajudante ou a ficha de quatro, e a pilhagem (três rolagens na A3.3; o livro diz A3.2 nesse trecho). Estudante em 89–90 (o livro imprime 79–90). PV e idiomas nunca abaixo de 1.*
+- [x] Eventos de batalha (LB2 Tabela 7.2, p.95). *Mais a calculadora de XP da aventura (Tabela 9.4 e 1 XP por PO), no mesmo lugar.*
 
 **5d: a cidade que funciona (L)**
 - [ ] Comércio: disponibilidade, preço pelo tamanho do grupo urbano, indisponibilidade e desabastecimento (Urbana Tabelas 2.2–2.4, p.23–26), ligados à cidade gerada.
@@ -148,7 +148,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 
 ## Decisões em aberto
 
-- Onde ficam as tabelas rápidas da 5c: seção nova ("Mesa") ou espalhadas nas seções que já existem.
+- ~~Onde ficam as tabelas rápidas da 5c~~: seção nova "Mesa" (decidido em 21/12/2026).
 - Navegação embaixo no celular (6b) muda o visual de todas as seções.
 - ~~Língua dos arquivos novos e dos renomeados na Fase 4~~: português (decidido em 21/12/2026).
 - Mapas salvos antes de uma mudança no gerador: guardar a versão do gerador ou aceitar que o traçado mude.

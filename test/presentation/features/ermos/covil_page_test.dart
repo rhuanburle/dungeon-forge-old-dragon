@@ -7,9 +7,11 @@ import 'package:dungeon_forge/models/receita_mapa.dart';
 import 'package:dungeon_forge/presentation/features/ermos/covil_page.dart';
 import 'package:dungeon_forge/presentation/features/ermos/ermos_achados.dart';
 import 'package:dungeon_forge/presentation/features/ermos/widgets/ficha_achado.dart';
+import 'package:dungeon_forge/services/sessao_service.dart';
 import 'package:dungeon_forge/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 
 Achado caverna(LairOccupation ocupacao) => Achado(
   tipo: DiscoveryType.lairs,
@@ -158,4 +160,86 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CovilPage), findsOneWidget);
   });
+
+  group('Sessão', () {
+    late _CaixaEmMemoria caixa;
+    setUp(() => SessaoService.instance.usarCaixa(caixa = _CaixaEmMemoria()));
+    tearDown(() => SessaoService.instance.usarCaixa(null));
+
+    Future<void> passarDois(WidgetTester tester) async {
+      final passar = find.text('Passar um turno');
+      for (var i = 0; i < 2; i++) {
+        await tester.ensureVisible(passar);
+        await tester.tap(passar);
+        await tester.pump();
+      }
+    }
+
+    testWidgets('o mesmo covil volta como estava; outro começa do zero', (
+      tester,
+    ) async {
+      final a = caverna(LairOccupation.occupied);
+      await abrir(tester, a, sorteio: Random(2));
+      await passarDois(tester);
+      expect(find.textContaining('Turno 2'), findsWidgets);
+
+      // O endereço /ermos/covil acha o mesmo covil na sessão.
+      final guardado = CovilPage.achadoGuardado()!;
+      expect(guardado.toJson(), a.toJson());
+
+      await tester.pumpWidget(const SizedBox());
+      await abrir(tester, guardado);
+      expect(find.textContaining('Turno 2'), findsWidgets);
+
+      await tester.pumpWidget(const SizedBox());
+      await abrir(tester, caverna(LairOccupation.empty));
+      expect(find.textContaining('Turno 2'), findsNothing);
+      expect(
+        CovilPage.achadoGuardado()!.ocupacao,
+        LairOccupation.empty,
+        reason: 'o covil novo toma o lugar na sessão',
+      );
+    });
+
+    testWidgets('sessão do covil que não monta fica guardada ao lado', (
+      tester,
+    ) async {
+      final a = caverna(LairOccupation.occupied);
+      SessaoService.instance.gravar(CovilPage.chaveSessao, {
+        'achado': a.toJson(),
+        'nivel': 0,
+      });
+      await abrir(tester, a);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(CovilPage), findsOneWidget);
+      expect(
+        SessaoService.instance.ler(CovilPage.chaveSessao)?['relogio'],
+        isNotNull,
+      );
+      final anterior = caixa.get(
+        SessaoService.chaveAnterior(CovilPage.chaveSessao, 1),
+      );
+      expect(anterior, contains('"nivel":0'));
+      expect(anterior, isNot(contains('relogio')));
+    });
+  });
+}
+
+/// Caixa do Hive só em memória: a de disco não termina de gravar dentro do
+/// relógio falso dos widget tests.
+class _CaixaEmMemoria implements Box<String> {
+  final _dados = <dynamic, String>{};
+
+  @override
+  String? get(dynamic key, {String? defaultValue}) =>
+      _dados[key] ?? defaultValue;
+
+  @override
+  Future<void> put(dynamic key, String value) async => _dados[key] = value;
+
+  @override
+  Future<void> delete(dynamic key) async => _dados.remove(key);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

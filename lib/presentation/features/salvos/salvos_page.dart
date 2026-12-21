@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../../app/rotas.dart';
 import '../../../app/secoes.dart';
 import '../../../constants/image_path.dart';
 import '../../../models/documento.dart';
@@ -34,71 +35,6 @@ class _SalvosPageState extends State<SalvosPage> {
 
   SalvosService get _servico => SalvosService.instance;
 
-  Future<void> _renomear(ItemSalvo item) async {
-    final controle = TextEditingController(text: item.titulo);
-    final novo = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Renomear'),
-        content: SizedBox(
-          width: 380,
-          child: TextField(
-            controller: controle,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Nome'),
-            onSubmitted: (v) => Navigator.pop(context, v),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controle.text),
-            child: const Text('Renomear'),
-          ),
-        ],
-      ),
-    );
-    controle.dispose();
-    if (novo != null && novo.trim().isNotEmpty && mounted) {
-      await comAviso(
-        context,
-        () => _servico.renomear(item, novo.trim()),
-        'Não deu para renomear.',
-      );
-    }
-  }
-
-  /// Devolve verdadeiro se o item saiu dos Salvos.
-  Future<bool> _apagar(ItemSalvo item) async {
-    final sim = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Apagar?'),
-        content: Text('${item.titulo} sai dos Salvos e não volta.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Manter'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apagar'),
-          ),
-        ],
-      ),
-    );
-    if (sim != true || !mounted) return false;
-    var apagou = false;
-    await comAviso(context, () async {
-      await _servico.apagar(item);
-      apagou = true;
-    }, 'Não deu para apagar.');
-    return apagou;
-  }
-
   /// No celular o item abre numa tela só dele, sem painéis em volta, com
   /// as ações na barra de cima; na tela larga ele se abre na lista.
   void _abrir(ItemSalvo item) {
@@ -106,17 +42,16 @@ class _SalvosPageState extends State<SalvosPage> {
       setState(() => _aberto = _aberto == item.id ? null : item.id);
       return;
     }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (rota) => _LeitorSalvo(
-          id: item.id,
-          aoRenomear: _renomear,
-          aoApagar: (i) async {
-            if (await _apagar(i) && rota.mounted) Navigator.of(rota).pop();
-          },
-        ),
-      ),
-    );
+    // Com o roteador do app, a tela ganha endereço (/salvos/<id>) e o
+    // voltar do navegador a fecha.
+    final rotas = RotasSecao.de(context);
+    if (rotas != null) {
+      rotas.abrirSalvo(item.id);
+      return;
+    }
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => LeitorSalvo(id: item.id)));
   }
 
   void _aviso(String texto) {
@@ -237,8 +172,8 @@ class _SalvosPageState extends State<SalvosPage> {
                         item: item,
                         aberto: _aberto == item.id,
                         aoAbrir: () => _abrir(item),
-                        aoRenomear: () => _renomear(item),
-                        aoApagar: () => _apagar(item),
+                        aoRenomear: () => _renomear(context, item),
+                        aoApagar: () => _apagar(context, item),
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -248,6 +183,48 @@ class _SalvosPageState extends State<SalvosPage> {
       },
     );
   }
+}
+
+Future<void> _renomear(BuildContext context, ItemSalvo item) async {
+  final novo = await showDialog<String>(
+    context: context,
+    builder: (context) => _DialogoRenomear(item.titulo),
+  );
+  if (novo != null && novo.trim().isNotEmpty && context.mounted) {
+    await comAviso(
+      context,
+      () => SalvosService.instance.renomear(item, novo.trim()),
+      'Não deu para renomear.',
+    );
+  }
+}
+
+/// Devolve verdadeiro se o item saiu dos Salvos.
+Future<bool> _apagar(BuildContext context, ItemSalvo item) async {
+  final sim = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Apagar?'),
+      content: Text('${item.titulo} sai dos Salvos e não volta.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Manter'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Apagar'),
+        ),
+      ],
+    ),
+  );
+  if (sim != true || !context.mounted) return false;
+  var apagou = false;
+  await comAviso(context, () async {
+    await SalvosService.instance.apagar(item);
+    apagou = true;
+  }, 'Não deu para apagar.');
+  return apagou;
 }
 
 String _data(DateTime d) {
@@ -373,18 +350,13 @@ class _AcoesDoItem extends StatelessWidget {
   }
 }
 
-/// Um item guardado aberto sozinho, na tela estreita. Segue o item pelo
-/// id, para mostrar o nome novo e as edições assim que são gravados.
-class _LeitorSalvo extends StatelessWidget {
+/// Um item guardado aberto sozinho, na tela estreita ou pelo endereço
+/// `/salvos/<id>`. Segue o item pelo id, para mostrar o nome novo e as
+/// edições assim que são gravados.
+class LeitorSalvo extends StatelessWidget {
   final String id;
-  final ValueChanged<ItemSalvo> aoRenomear;
-  final ValueChanged<ItemSalvo> aoApagar;
 
-  const _LeitorSalvo({
-    required this.id,
-    required this.aoRenomear,
-    required this.aoApagar,
-  });
+  const LeitorSalvo({super.key, required this.id});
 
   @override
   Widget build(BuildContext context) {
@@ -402,7 +374,13 @@ class _LeitorSalvo extends StatelessWidget {
             ),
           ),
           body: item == null
-              ? const SizedBox.shrink()
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'Este item não está nos Salvos deste navegador.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                )
               : SelectionArea(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -414,8 +392,13 @@ class _LeitorSalvo extends StatelessWidget {
                       const SizedBox(height: 8),
                       _AcoesDoItem(
                         item: item,
-                        aoRenomear: () => aoRenomear(item),
-                        aoApagar: () => aoApagar(item),
+                        aoRenomear: () => _renomear(context, item),
+                        aoApagar: () async {
+                          if (await _apagar(context, item) &&
+                              context.mounted) {
+                            await Navigator.of(context).maybePop();
+                          }
+                        },
                       ),
                       const Divider(height: 24),
                       DocumentoView(
@@ -577,6 +560,53 @@ class _DocumentoViewState extends State<DocumentoView> {
               child: const Text('Editar'),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// O campo do nome é do próprio diálogo: o controlador só é descartado
+/// quando o diálogo sai da árvore, depois da animação de fechar.
+class _DialogoRenomear extends StatefulWidget {
+  final String titulo;
+
+  const _DialogoRenomear(this.titulo);
+
+  @override
+  State<_DialogoRenomear> createState() => _DialogoRenomearState();
+}
+
+class _DialogoRenomearState extends State<_DialogoRenomear> {
+  late final _controle = TextEditingController(text: widget.titulo);
+
+  @override
+  void dispose() {
+    _controle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Renomear'),
+      content: SizedBox(
+        width: 380,
+        child: TextField(
+          controller: _controle,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Nome'),
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controle.text),
+          child: const Text('Renomear'),
+        ),
       ],
     );
   }

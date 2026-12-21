@@ -39,7 +39,8 @@ class Pagina extends StatelessWidget {
         ),
       ),
     );
-    if (rodape == null) return pagina;
-    return Column(children: [Expanded(child: pagina), rodape!]);
+    // Sempre o mesmo Column: o rodapé que aparece ou some não recria a
+    // página (nem perde a rolagem e o que está em edição).
+    return Column(children: [Expanded(child: pagina), ?rodape]);
   }
 }

@@ -7,6 +7,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/texto.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../../shared/widgets/relogio.dart';
@@ -128,50 +129,36 @@ class _SoloDragonPageState extends State<SoloDragonPage> {
           ),
         ],
       ),
-      corpo: LayoutBuilder(
-        builder: (context, c) {
-          final lateral = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Masmorra(sessao: _sessao, aoMudar: _mudou),
+      corpo: DuasColunas(
+        larguraLateral: 440,
+        alinhamentoEmpilhado: CrossAxisAlignment.stretch,
+        lateral: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Masmorra(sessao: _sessao, aoMudar: _mudou),
+            const SizedBox(height: 16),
+            QuadroRumores(quadro: _sessao.quadro),
+            const SizedBox(height: 16),
+            PainelOraculo(sessao: _sessao, aoMudar: _mudou),
+            const SizedBox(height: 16),
+            PainelGrupo(sessao: _sessao, aoMudar: _mudou),
+          ],
+        ),
+        principal: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _comodo(),
+            if (_sessao.comodos.length > 1 && !_sessao.terminada) ...[
               const SizedBox(height: 16),
-              QuadroRumores(quadro: _sessao.quadro),
-              const SizedBox(height: 16),
-              PainelOraculo(sessao: _sessao, aoMudar: _mudou),
-              const SizedBox(height: 16),
-              PainelGrupo(sessao: _sessao, aoMudar: _mudou),
+              _Caminho(
+                sessao: _sessao,
+                aoEscolher: (i) => setState(() => _sessao.voltarPara(i)),
+              ),
             ],
-          );
-          final principal = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _comodo(),
-              if (_sessao.comodos.length > 1 && !_sessao.terminada) ...[
-                const SizedBox(height: 16),
-                _Caminho(
-                  sessao: _sessao,
-                  aoEscolher: (i) => setState(() => _sessao.voltarPara(i)),
-                ),
-              ],
-              const SizedBox(height: 16),
-              _Diario(sessao: _sessao),
-            ],
-          );
-          if (c.maxWidth < 900) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [principal, const SizedBox(height: 24), lateral],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 440, child: lateral),
-              const SizedBox(width: 24),
-              Expanded(child: principal),
-            ],
-          );
-        },
+            const SizedBox(height: 16),
+            _Diario(sessao: _sessao),
+          ],
+        ),
       ),
     );
   }

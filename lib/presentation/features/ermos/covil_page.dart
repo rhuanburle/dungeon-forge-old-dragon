@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -8,9 +9,11 @@ import '../../../models/documento.dart';
 import '../../../models/receita_mapa.dart';
 import '../../../services/mapa/mapa_vtt.dart';
 import '../../../services/relogio_turnos.dart';
+import '../../../services/sessao_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../../shared/widgets/relogio.dart';
@@ -33,6 +36,21 @@ class CovilPage extends StatefulWidget {
 
   const CovilPage({super.key, required this.achado, this.sorteio});
 
+  static const chaveSessao = 'covil';
+
+  /// O covil da última sessão, para o endereço `/ermos/covil` abrir de
+  /// novo depois de recarregar a página. Nulo se não há um que abra.
+  static Achado? achadoGuardado() {
+    final j = SessaoService.instance.ler(chaveSessao);
+    if (j == null) return null;
+    try {
+      return Achado.fromJson(Map<String, dynamic>.from(j['achado'] as Map));
+    } catch (erro) {
+      debugPrint('Covil: $erro');
+      return null;
+    }
+  }
+
   @override
   State<CovilPage> createState() => _CovilPageState();
 }
@@ -51,6 +69,73 @@ class _CovilPageState extends State<CovilPage> {
   bool _voltou = false;
 
   Achado get _a => widget.achado;
+
+  /// O mesmo covil abre como estava (relógio, nível, sala, iluminação);
+  /// outro covil começa do zero e toma o lugar na sessão.
+  @override
+  void initState() {
+    super.initState();
+    final guardada = SessaoService.instance.ler(CovilPage.chaveSessao);
+    if (guardada != null &&
+        jsonEncode(guardada['achado']) == jsonEncode(_a.toJson()) &&
+        !_restaurar(guardada)) {
+      SessaoService.instance.guardarAnterior(CovilPage.chaveSessao);
+    }
+    _gravarSessao();
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _gravarSessao();
+  }
+
+  void _gravarSessao() =>
+      SessaoService.instance.gravar(CovilPage.chaveSessao, {
+        'achado': _a.toJson(),
+        'plantas': [for (final p in _plantas) p.toJson()],
+        'nivel': _nivel,
+        'salaAtual': _salaAtual,
+        'relogio': _relogio.toJson(),
+        'registro': _registro,
+        'voltou': _voltou,
+      });
+
+  bool _restaurar(Map<String, dynamic> j) {
+    try {
+      final plantas = [
+        for (final p in j['plantas'] as List)
+          ReceitaMapa.fromJson(Map<String, dynamic>.from(p as Map)),
+      ];
+      final nivel = j['nivel'] as int;
+      final sala = j['salaAtual'] as int;
+      if (plantas.length != _plantas.length ||
+          nivel < 0 ||
+          nivel >= plantas.length ||
+          sala < 1) {
+        return false;
+      }
+      final relogio = RelogioTurnos.fromJson(
+        Map<String, dynamic>.from(j['relogio'] as Map),
+      );
+      final registro = [for (final r in j['registro'] as List) r as String];
+      final voltou = j['voltou'] as bool;
+      _plantas
+        ..clear()
+        ..addAll(plantas);
+      _nivel = nivel;
+      _salaAtual = sala;
+      _relogio = relogio;
+      _registro
+        ..clear()
+        ..addAll(registro);
+      _voltou = voltou;
+      return true;
+    } catch (erro) {
+      debugPrint('Sessão do covil: $erro');
+      return false;
+    }
+  }
   bool get _caverna => _plantas.isNotEmpty && _plantas.first.caverna;
   int? get _chance => chanceDeVolta(_a.ocupacao);
 
@@ -181,8 +266,8 @@ class _CovilPageState extends State<CovilPage> {
                 'de Campanha Ermos; o traçado é do Dungeon Forge.',
             acoes: [AcoesDocumento(secao: Secao.ermos, documento: _documento)],
           ),
-          corpo: LayoutBuilder(
-            builder: (context, c) {
+          corpo: Builder(
+            builder: (context) {
               final lateral = Column(
                 children: [
                   _painelRelogio(desfazer),
@@ -233,18 +318,11 @@ class _CovilPageState extends State<CovilPage> {
                   ],
                 ],
               );
-              if (c.maxWidth < 900) {
-                return Column(
-                  children: [mapa, const SizedBox(height: 24), lateral],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: mapa),
-                  const SizedBox(width: 24),
-                  SizedBox(width: 360, child: lateral),
-                ],
+              return DuasColunas(
+                larguraLateral: 360,
+                lateralADireita: true,
+                lateral: lateral,
+                principal: mapa,
               );
             },
           ),

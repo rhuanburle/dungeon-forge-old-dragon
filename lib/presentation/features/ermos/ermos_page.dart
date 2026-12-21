@@ -10,6 +10,7 @@ import '../../../models/documento.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import '../encounters/encounters_documento.dart';
@@ -384,19 +385,12 @@ class _ErmosPageState extends State<ErmosPage> {
               ],
             ],
           );
-          _empilhado = c.maxWidth < 900;
-          if (_empilhado) {
-            return Column(
-              children: [controles, const SizedBox(height: 24), resultado],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 340, child: controles),
-              const SizedBox(width: 24),
-              Expanded(child: resultado),
-            ],
+          _empilhado = DuasColunas.empilha(c.maxWidth);
+          return DuasColunas(
+            larguraLateral: 340,
+            lateralEmCima: true,
+            lateral: controles,
+            principal: resultado,
           );
         },
       ),

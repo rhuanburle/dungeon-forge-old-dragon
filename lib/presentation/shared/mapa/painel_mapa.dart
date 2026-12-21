@@ -12,6 +12,16 @@ import '../../../services/mapa/mapa_vtt.dart';
 import '../widgets/parchment.dart';
 import 'mapa_pintor.dart';
 
+/// Desenha a imagem do mapa; os testes trocam para segurar o download.
+@visibleForTesting
+Future<Uint8List> Function(MapaMasmorra mapa, {int? pixels, bool paraJogadores})
+desenharMapaPng = mapaPng;
+
+/// Entrega o arquivo ao navegador; os testes trocam para ler o que saiu.
+@visibleForTesting
+void Function(String nome, List<int> bytes, String tipo) entregarArquivo =
+    baixarArquivo;
+
 /// Planta da masmorra com zoom, toque nas salas e download.
 class PainelMapa extends StatefulWidget {
   final ReceitaMapa receita;
@@ -86,38 +96,49 @@ class _PainelMapaState extends State<PainelMapa> {
   }
 
   Future<void> _baixar({required bool vtt, bool foundry = false}) async {
+    // Tudo o que vai no arquivo é lido antes de desenhar a imagem: se o
+    // Mestre gerar outra masmorra enquanto isso, o arquivo continua sendo
+    // o da masmorra em que ele clicou.
+    final mapa = _mapa;
+    final titulo = widget.titulo;
+    final iluminacao = _iluminacao;
     setState(() => _baixando = true);
     try {
-      final ppq = pixelsPorQuadrado(_mapa);
-      final png = await mapaPng(_mapa, pixels: ppq, paraJogadores: vtt || foundry);
+      // Ainda antes do await, mas dentro do try: um erro aqui também vira
+      // o aviso na tela.
+      final salas = foundry
+          ? widget.textoDasSalas?.call() ?? const <int, Bloco>{}
+          : const <int, Bloco>{};
+      final ppq = pixelsPorQuadrado(mapa);
+      final png = await desenharMapaPng(mapa, pixels: ppq, paraJogadores: vtt || foundry);
       if (foundry) {
         final texto = mapaFoundryTexto(
-          _mapa,
-          titulo: widget.titulo,
+          mapa,
+          titulo: titulo,
           png: png,
           pixelsPorQuadrado: ppq,
-          iluminacao: _iluminacao,
-          salas: widget.textoDasSalas?.call() ?? const {},
+          iluminacao: iluminacao,
+          salas: salas,
         );
-        baixarArquivo(
-          Exportacao.nomeArquivo('${widget.titulo} foundry', 'json'),
+        entregarArquivo(
+          Exportacao.nomeArquivo('$titulo foundry', 'json'),
           utf8.encode(texto),
           'application/json',
         );
       } else if (vtt) {
         final texto = mapaUniversalVttTexto(
-          _mapa,
+          mapa,
           png: png,
           pixelsPorQuadrado: ppq,
-          iluminacao: _iluminacao,
+          iluminacao: iluminacao,
         );
-        baixarArquivo(
-          Exportacao.nomeArquivo(widget.titulo, 'dd2vtt'),
+        entregarArquivo(
+          Exportacao.nomeArquivo(titulo, 'dd2vtt'),
           utf8.encode(texto),
           'application/json',
         );
       } else {
-        baixarArquivo(Exportacao.nomeArquivo(widget.titulo, 'png'), png, 'image/png');
+        entregarArquivo(Exportacao.nomeArquivo(titulo, 'png'), png, 'image/png');
       }
     } catch (erro) {
       debugPrint('Mapa: $erro');
@@ -133,7 +154,22 @@ class _PainelMapaState extends State<PainelMapa> {
 
   Future<void> _copiarMacro() async {
     final mensageiro = ScaffoldMessenger.of(context);
-    await Clipboard.setData(const ClipboardData(text: macroImportarFoundry));
+    try {
+      await Clipboard.setData(const ClipboardData(text: macroImportarFoundry));
+    } catch (erro) {
+      // O navegador pode negar a área de transferência (página sem foco,
+      // permissão negada).
+      debugPrint('Macro: $erro');
+      mensageiro.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'O navegador não deixou copiar. Tente de novo com a página em '
+            'foco.',
+          ),
+        ),
+      );
+      return;
+    }
     mensageiro.showSnackBar(
       const SnackBar(
         content: Text(
@@ -217,7 +253,7 @@ class _PainelMapaState extends State<PainelMapa> {
             children: [
               if (widget.aoRefazer != null)
                 OutlinedButton(
-                  onPressed: widget.aoRefazer,
+                  onPressed: _baixando ? null : widget.aoRefazer,
                   child: const Text('Outro traçado'),
                 ),
               OutlinedButton(
@@ -238,6 +274,19 @@ class _PainelMapaState extends State<PainelMapa> {
               ),
             ],
           ),
+          if (_baixando) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Text('Desenhando o mapa para baixar…', style: tema.textTheme.bodyMedium),
+              ],
+            ),
+          ],
           const SizedBox(height: 4),
           SwitchListTile(
             value: _escura,

@@ -5,6 +5,7 @@ import '../../../constants/image_path.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/widgets/parchment.dart';
+import '../../shared/widgets/secao_ativa.dart';
 import '../dungeon/dungeon_page.dart';
 import '../encounters/encounters_page.dart';
 import '../ermos/ermos_page.dart';
@@ -61,27 +62,34 @@ class _MainPageState extends State<MainPage> {
     final largo = MediaQuery.sizeOf(context).width >= 1000;
     final conteudo = IndexedStack(
       index: Secao.values.indexOf(_atual),
-      children: [for (final s in Secao.values) _paginas[s]!],
+      children: [
+        for (final s in Secao.values)
+          SecaoAtiva(ativa: s == _atual, child: _paginas[s]!),
+      ],
     );
 
     return Title(
       title: '${_atual.titulo} | Dungeon Forge',
       color: AppColors.primary,
       child: Scaffold(
-        body: largo
-            ? Row(
+        // Estrutura fixa nas duas larguras: só o trilho e o topo entram e
+        // saem, e as seções (com o que está em edição) não são recriadas.
+        body: Column(
+          children: [
+            if (!largo) _Topo(atual: _atual, aoEscolher: _ir),
+            Expanded(
+              child: Row(
                 children: [
-                  _Trilho(atual: _atual, aoEscolher: _ir),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: conteudo),
-                ],
-              )
-            : Column(
-                children: [
-                  _Topo(atual: _atual, aoEscolher: _ir),
-                  Expanded(child: conteudo),
+                  if (largo) ...[
+                    _Trilho(atual: _atual, aoEscolher: _ir),
+                    const VerticalDivider(width: 1),
+                  ],
+                  Expanded(key: const ValueKey('conteudo'), child: conteudo),
                 ],
               ),
+            ),
+          ],
+        ),
       ),
     );
   }

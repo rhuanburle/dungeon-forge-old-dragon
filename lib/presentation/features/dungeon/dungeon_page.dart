@@ -20,6 +20,7 @@ import '../../../theme/app_theme.dart';
 import '../../../utils/treasure_resolver.dart';
 import '../../shared/mapa/painel_mapa.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/edicao.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
@@ -441,32 +442,19 @@ class _DungeonPageState extends State<DungeonPage> {
           AcoesDocumento(secao: Secao.masmorras, documento: _documento),
         ],
       ),
-      corpo: LayoutBuilder(
-        builder: (context, c) {
-          final lateral = Column(
-            children: [
-              _ficha(),
-              const SizedBox(height: 16),
-              _painelRelogio(),
-              const SizedBox(height: 16),
-              _ajustes(),
-            ],
-          );
-          final salas = _salas();
-          if (c.maxWidth < 900) {
-            return Column(
-              children: [lateral, const SizedBox(height: 24), salas],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 340, child: lateral),
-              const SizedBox(width: 24),
-              Expanded(child: salas),
-            ],
-          );
-        },
+      corpo: DuasColunas(
+        larguraLateral: 340,
+        lateralEmCima: true,
+        lateral: Column(
+          children: [
+            _ficha(),
+            const SizedBox(height: 16),
+            _painelRelogio(),
+            const SizedBox(height: 16),
+            _ajustes(),
+          ],
+        ),
+        principal: _salas(),
       ),
     );
   }

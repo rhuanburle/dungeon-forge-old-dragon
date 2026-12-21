@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../services/relogio_turnos.dart';
 import '../../../theme/app_colors.dart';
 import 'parchment.dart';
+import 'secao_ativa.dart';
 
 /// Relógio de turnos na tela (LB1 p.70-73): turno, tempo na masmorra, a
 /// faixa de 24 turnos, luzes, descanso e os botões para passar o tempo.
@@ -348,7 +349,10 @@ class BarraDoRelogio extends StatelessWidget {
 
 /// Atalhos de teclado do relógio: T passa o turno, D descansa, Ctrl+Z (ou
 /// Cmd+Z) desfaz. Não age enquanto o Mestre digita num campo de texto.
-class AtalhosDoRelogio extends StatelessWidget {
+///
+/// Pede o foco ao abrir e cada vez que a seção volta à vista: sem isso,
+/// os atalhos paravam depois de passar por outra seção.
+class AtalhosDoRelogio extends StatefulWidget {
   final Widget child;
   final VoidCallback? aoPassar;
   final VoidCallback? aoDescansar;
@@ -361,6 +365,34 @@ class AtalhosDoRelogio extends StatelessWidget {
     required this.aoDescansar,
     required this.aoDesfazer,
   });
+
+  @override
+  State<AtalhosDoRelogio> createState() => _AtalhosDoRelogioState();
+}
+
+class _AtalhosDoRelogioState extends State<AtalhosDoRelogio> {
+  final _foco = FocusNode(debugLabel: 'atalhos do relógio');
+  bool? _ativa;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ativa = SecaoAtiva.de(context);
+    if (ativa && _ativa == false) {
+      // Depois do quadro: só então a seção deixa de estar escondida e
+      // pode receber o foco.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _ativa == true && !_foco.hasFocus) _foco.requestFocus();
+      });
+    }
+    _ativa = ativa;
+  }
+
+  @override
+  void dispose() {
+    _foco.dispose();
+    super.dispose();
+  }
 
   static bool _digitando() {
     final foco = FocusManager.instance.primaryFocus?.context;
@@ -375,10 +407,10 @@ class AtalhosDoRelogio extends StatelessWidget {
     final comando = teclado.isControlPressed || teclado.isMetaPressed;
     VoidCallback? acao;
     if (comando && e.logicalKey == LogicalKeyboardKey.keyZ) {
-      acao = aoDesfazer;
+      acao = widget.aoDesfazer;
     } else if (!comando && !teclado.isAltPressed) {
-      if (e.logicalKey == LogicalKeyboardKey.keyT) acao = aoPassar;
-      if (e.logicalKey == LogicalKeyboardKey.keyD) acao = aoDescansar;
+      if (e.logicalKey == LogicalKeyboardKey.keyT) acao = widget.aoPassar;
+      if (e.logicalKey == LogicalKeyboardKey.keyD) acao = widget.aoDescansar;
     }
     if (acao == null) return KeyEventResult.ignored;
     acao();
@@ -386,6 +418,10 @@ class AtalhosDoRelogio extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Focus(autofocus: true, onKeyEvent: _tecla, child: child);
+  Widget build(BuildContext context) => Focus(
+    focusNode: _foco,
+    autofocus: true,
+    onKeyEvent: _tecla,
+    child: widget.child,
+  );
 }

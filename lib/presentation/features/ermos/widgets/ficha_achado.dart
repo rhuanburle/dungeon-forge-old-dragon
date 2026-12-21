@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/rotas.dart';
 import '../../../../enums/exploration_enums.dart';
 import '../../../../models/documento.dart';
 import '../../../../theme/app_colors.dart';
@@ -76,9 +77,7 @@ class FichaAchado extends StatelessWidget {
           if (a.plantas.isNotEmpty) ...[
             const SizedBox(height: 14),
             FilledButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => CovilPage(achado: a)),
-              ),
+              onPressed: () => _abrirCovil(context, a),
               icon: const Icon(Icons.map_outlined, size: 18),
               label: Text(
                 a.plantas.first.caverna
@@ -182,4 +181,17 @@ class _Seguir extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Com o roteador do app, o covil ganha endereço (/ermos/covil) e o voltar
+/// do navegador o fecha; sem ele (testes), entra no Navigator.
+void _abrirCovil(BuildContext context, Achado a) {
+  final rotas = RotasSecao.de(context);
+  if (rotas != null) {
+    rotas.abrirCovil(a);
+    return;
+  }
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => CovilPage(achado: a)));
 }

@@ -10,6 +10,7 @@ import '../../../services/encounter_generation_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../shared/widgets/acoes_documento.dart';
+import '../../shared/widgets/duas_colunas.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
 import 'encounters_documento.dart';
@@ -168,35 +169,21 @@ class _EncountersPageState extends State<EncountersPage> {
             AcoesDocumento(secao: Secao.encontros, documento: _documento),
         ],
       ),
-      corpo: LayoutBuilder(
-        builder: (context, c) {
-          final lateral = Column(
-            children: [_ajustes(), const SizedBox(height: 16), _teste()],
-          );
-          final resultado = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _resultado(),
-              if (_historico.length > 1) ...[
-                const SizedBox(height: 24),
-                _listaHistorico(),
-              ],
+      corpo: DuasColunas(
+        larguraLateral: 340,
+        lateral: Column(
+          children: [_ajustes(), const SizedBox(height: 16), _teste()],
+        ),
+        principal: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _resultado(),
+            if (_historico.length > 1) ...[
+              const SizedBox(height: 24),
+              _listaHistorico(),
             ],
-          );
-          if (c.maxWidth < 900) {
-            return Column(
-              children: [resultado, const SizedBox(height: 24), lateral],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 340, child: lateral),
-              const SizedBox(width: 24),
-              Expanded(child: resultado),
-            ],
-          );
-        },
+          ],
+        ),
       ),
     );
   }

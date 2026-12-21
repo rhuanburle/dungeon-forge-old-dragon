@@ -82,6 +82,33 @@ void main() {
     expect(find.text('Markdown'), findsNothing);
   });
 
+  testWidgets('renomear fecha o diálogo sem erro e grava o nome', (
+    tester,
+  ) async {
+    await abrir(tester, const Size(1400, 1000));
+    await tester.tap(find.text('Abrir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Renomear'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'Cripta Velha',
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Renomear'));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    });
+    // A animação de fechar ainda desenha o campo: o controlador não pode
+    // ter sido descartado antes dela.
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(SalvosService.instance.todos().single.titulo, 'Cripta Velha');
+  });
+
   testWidgets('item que não abre é avisado e continua no Baixar tudo', (
     tester,
   ) async {

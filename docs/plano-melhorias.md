@@ -37,19 +37,19 @@ Bugs que perdem ou duplicam o que o Mestre guardou. Prioridade máxima.
 ## Fase 2: estado das telas (M)
 
 **2a: layout e foco**
-- [ ] `main_page.dart:65`: estrutura fixa (ou `KeyedSubtree` com `GlobalKey`) para a troca em 1000 px não recriar as seções.
-- [ ] Mesmo conserto nas trocas em 900 px: `dungeon_page.dart:452`, `solo_dragon_page.dart:158`, `covil_page.dart:236`, `encounters_page.dart:186`, `ermos_page.dart:382`.
-- [ ] `pagina.dart:41`: sempre o mesmo `Column`, com o rodapé opcional.
-- [ ] `relogio.dart:390`: `FocusNode` por seção e `requestFocus()` ao trocar de seção (atalhos T, D e Ctrl+Z).
-- [ ] Teste de widget: girar de 1200 para 900 px mantém o `State` e o texto em edição.
+- [x] `main_page.dart:65`: estrutura fixa (ou `KeyedSubtree` com `GlobalKey`) para a troca em 1000 px não recriar as seções.
+- [x] Mesmo conserto nas trocas em 900 px: `dungeon_page.dart:452`, `solo_dragon_page.dart:158`, `covil_page.dart:236`, `encounters_page.dart:186`, `ermos_page.dart:382`.
+- [x] `pagina.dart:41`: sempre o mesmo `Column`, com o rodapé opcional.
+- [x] `relogio.dart:390`: `FocusNode` por seção e `requestFocus()` ao trocar de seção (atalhos T, D e Ctrl+Z).
+- [x] Teste de widget: girar de 1200 para 900 px mantém o `State` e o texto em edição.
 
 **2b: rotas, mapa e diálogos**
-- [ ] `painel_mapa.dart:89`: guardar mapa, título e texto das salas antes do `await`; desativar "Outro traçado" e "Nova masmorra" enquanto baixa; indicador de progresso.
-- [ ] `painel_mapa.dart:136`: `try/catch` no `Clipboard.setData` com aviso.
-- [ ] `salvos_page.dart:62`: descartar o controlador só depois de o diálogo fechar.
-- [ ] Rotas com endereço para as telas de cima (`/salvos/<id>`, `/ermos/covil`) nas `pages` do `Navigator`, para o voltar funcionar sem histórico (PWA, link direto).
-- [ ] Covil dos Ermos grava sessão como a Masmorra (relógio, sala atual, traçado).
-- [ ] `mapa_masmorra.dart:403`: o corredor de recurso passa por `corredorLivre`; teste com 100 salas e várias sementes, nenhum chão de sala encosta em corredor alheio fora das portas.
+- [x] `painel_mapa.dart:89`: guardar mapa, título e texto das salas antes do `await`; desativar "Outro traçado" enquanto baixa; indicador de progresso. ~~Desativar "Nova masmorra"~~: com tudo lido antes do `await`, gerar outra masmorra no meio não muda o arquivo, e o botão principal não fica preso.
+- [x] `painel_mapa.dart:136`: `try/catch` no `Clipboard.setData` com aviso.
+- [x] `salvos_page.dart:62`: descartar o controlador só depois de o diálogo fechar.
+- [x] Rotas com endereço para as telas de cima (`/salvos/<id>`, `/ermos/covil`) nas `pages` do `Navigator`, para o voltar funcionar sem histórico (PWA, link direto).
+- [x] Covil dos Ermos grava sessão como a Masmorra (relógio, sala atual, traçado).
+- [x] ~~`mapa_masmorra.dart:403`: o corredor de recurso passa por `corredorLivre`~~: não é defeito. O recurso nunca disparou em 1.620 mapas (100 a 200 salas, salas fixas grandes), e forçado ele também não encosta em sala alheia: sai da sala mais a leste, e nenhum corredor passa da parede leste dela. Ficou só o teste: 100 salas, 60 sementes por porte, nenhum chão de sala encosta em corredor fora das portas.
 
 ## Fase 3: dados e fórmulas num lugar só (M)
 

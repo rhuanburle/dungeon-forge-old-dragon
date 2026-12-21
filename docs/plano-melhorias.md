@@ -137,7 +137,7 @@ A foto do Solo Dragon mudou só nas sementes com gema, obra de arte ou item mág
 - [ ] Perseguições urbanas (Urbana Tabela 3.2, p.68–71). M
 - [ ] Testando Status (Urbana p.11). P
 - [x] Especializações de monstros (LB3 apêndice X, p.202–205). M *Feito: cartão "Especialização de monstro" na seção Encontros (`encounters/cartoes_de_monstros.dart`, gerador em `services/monstros/especializacoes.dart`). Entra só o DV; o resto da ficha aparece como modificadores. A contagem de habilidades usa os DV já especializados; o XP conta Veneno, Encantar, Abraçar o Caos e Magia como especiais. "Ataques 2" do Brutal vem só com o nome no livro; o cartão sugere ler como dois ataques. O apêndice acaba na p.204.*
-- [ ] Seletor de monstro por DV, habitat ou conceito (LB3 apêndice XIV, p.220–227). M
+- [x] Seletor de monstro por DV, habitat ou conceito (LB3 apêndice XIV, p.220–227). M *Feito: cartão "Monstro por DV, habitat ou conceito" na seção Encontros, que sorteia um ou lista os que servem com a página. Listas e páginas em `data/listas_lb3.dart`; quantidade, XP e tesouro vêm de `monstros_lb3.dart` quando a criatura está lá (sem mudar esse arquivo). Com um habitat escolhido, entram também os da lista "Qualquer" (dá para desligar). A segunda lista "Planta" do livro, a dos golens, virou "Construto"; Cobra Constritora e Abelha Assassina, sem conceito no livro, ficaram em Animal e Insetos; os dinossauros não têm habitat nas listas.*
 - [ ] Seguidores por classe (LB2 Tabelas 6.4–6.11, p.62–69). M
 - [ ] Domínios e Modo/Turno de Legado (LB2 Tabelas 9.9–9.14, p.133–139). L
 - [ ] Reinos, assentamentos e distritos comerciais (LB2 Tabelas 9.17–9.19, p.143–145). P–M

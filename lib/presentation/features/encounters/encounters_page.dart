@@ -196,7 +196,9 @@ class _EncountersPageState extends State<EncountersPage> {
               'Monstros do Livro III',
               subtitulo: 'Para mudar um monstro ou achar outro.',
             ),
-            const Grade(children: [CartaoEspecializacao()]),
+            const Grade(
+              children: [CartaoSeletorDeMonstro(), CartaoEspecializacao()],
+            ),
           ],
         ),
       ),

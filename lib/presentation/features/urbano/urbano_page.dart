@@ -11,6 +11,7 @@ import '../../../utils/dice_roller.dart';
 import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import 'cartao_briga.dart';
 import 'cartao_perseguicao.dart';
 import 'cartao_telhados.dart';
 import 'cidade_que_funciona.dart';
@@ -159,6 +160,7 @@ class _UrbanoPageState extends State<UrbanoPage> {
           ),
           const CartaoImpostos(),
           CartaoTaverna(quadroDeAvisos: _servico.gerarQuadroDeAnuncios),
+          CartaoBriga(rumorConfirmado: _servico.gerarRumorConfirmado),
           CartaoGerador(
             secao: Secao.urbano,
             titulo: 'Rumores e sussurros',

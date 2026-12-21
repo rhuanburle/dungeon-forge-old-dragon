@@ -307,8 +307,9 @@ class NpcUrbano implements ResultadoUrbano {
 class RumorGerado implements ResultadoUrbano {
   final Sorteio<String> rumor;
 
-  /// 1d6 do teste: 1–2 indica rumor falso.
-  final int dadoVeracidade;
+  /// 1d6 do teste: 1–2 indica rumor falso. Nulo quando o rumor já vem
+  /// confirmado (o prêmio de quem vence uma briga de taverna, p. 75).
+  final int? dadoVeracidade;
   final bool falso;
 
   const RumorGerado({
@@ -323,10 +324,10 @@ class RumorGerado implements ResultadoUrbano {
   @override
   List<MapEntry<String, String>> campos() => [
     _sorteio('Rumor', rumor),
-    _campo(
-      'Verdadeiro ou falso, 1d6: $dadoVeracidade',
-      falso ? 'Falso' : 'Verdadeiro',
-    ),
+    if (dadoVeracidade case final d?)
+      _campo('Verdadeiro ou falso, 1d6: $d', falso ? 'Falso' : 'Verdadeiro')
+    else
+      _campo('Verdadeiro ou falso', 'Verdadeiro, confirmado.'),
   ];
 }
 

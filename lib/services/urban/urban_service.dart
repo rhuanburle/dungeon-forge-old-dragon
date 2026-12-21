@@ -376,6 +376,14 @@ class UrbanService {
     );
   }
 
+  /// Um rumor que já vem confirmado, sem o teste de veracidade: o que os
+  /// vencedores de uma briga de taverna ganham (p. 75).
+  RumorGerado gerarRumorConfirmado() => RumorGerado(
+    rumor: _dados.consultar(exemplosRumorTradicional),
+    dadoVeracidade: null,
+    falso: false,
+  );
+
   /// Uma noite de bebedeira rende 1d4 Rumores (p. 31), sem repetir: a p. 31
   /// pede rumores variados.
   List<RumorGerado> gerarRumoresDaNoite() {

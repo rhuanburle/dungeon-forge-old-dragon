@@ -52,6 +52,10 @@ void main() {
         'Ver preços',
         'Abrir as portas',
         'Rinha da noite',
+        'Começar a briga',
+        'Golpe certeiro',
+        'Fim da briga',
+        'Sacaram armas',
         'Chamar a guarda',
         'Subornar',
         'Reforços',
@@ -160,6 +164,21 @@ void main() {
     expect(find.text('Rodada 2'), findsOneWidget);
     await _tocar(tester, 'Nova perseguição');
     expect(find.text('Rodada 2'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('briga: a multidão segue os brigões contados', (tester) async {
+    await _abrir(tester, const Size(1400, 1000));
+    await tester.ensureVisible(find.byTooltip('Mais marinheiros'));
+    await tester.tap(find.byTooltip('Mais marinheiros'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Mais marinheiros'));
+    await tester.pumpAndSettle();
+    await _tocar(tester, 'Começar a briga');
+    expect(find.text('A briga começa: 2 brigões'), findsOneWidget);
+    await _tocar(tester, 'Fim da briga');
+    expect(find.text('Fim da briga'), findsNWidgets(2));
+    expect(find.textContaining('Verdadeiro, confirmado'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

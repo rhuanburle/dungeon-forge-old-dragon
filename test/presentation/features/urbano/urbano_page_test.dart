@@ -45,6 +45,7 @@ void main() {
         'Rolar construção',
         'Reconhecer galeria',
         'Rolar telhado',
+        'Atravessar',
         'Ver preços',
         'Abrir as portas',
         'Rinha da noite',
@@ -128,6 +129,20 @@ void main() {
     expect(find.text('Funerária'), findsOneWidget);
     await _tocar(tester, 'Esconder os outros impostos');
     expect(find.text('Funerária'), findsNothing);
+  });
+
+  testWidgets('telhados: sobrecarga só aparece com não ladrões', (
+    tester,
+  ) async {
+    await _abrir(tester, const Size(1400, 1000));
+    expect(find.byTooltip('Mais com sobrecarga'), findsNothing);
+    await tester.ensureVisible(find.byTooltip('Mais não ladrões'));
+    await tester.tap(find.byTooltip('Mais não ladrões'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Mais com sobrecarga'), findsOneWidget);
+    await _tocar(tester, 'Atravessar');
+    expect(find.textContaining('Não ladrão 1, 1 em 1d6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('crime especial não tem apelação', (tester) async {

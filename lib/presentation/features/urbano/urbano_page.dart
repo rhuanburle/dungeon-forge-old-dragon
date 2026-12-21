@@ -11,6 +11,7 @@ import '../../../utils/dice_roller.dart';
 import '../../shared/widgets/cartao_gerador.dart';
 import '../../shared/widgets/pagina.dart';
 import '../../shared/widgets/parchment.dart';
+import 'cartao_telhados.dart';
 import 'cidade_que_funciona.dart';
 
 /// Geradores do Guia de Campanha Urbana, um cartão por tabela.
@@ -40,7 +41,6 @@ class _UrbanoPageState extends State<UrbanoPage> {
   DificuldadeEncontro _dificuldade = DificuldadeEncontro.mediano;
   NivelDaAgua _nivelDaAgua = NivelDaAgua.tibia;
   bool _perdidos = false;
-  StatusDistrito _statusTelhado = StatusDistrito.status3;
 
   final Map<String, List<Ficha>> _resultados = {};
 
@@ -327,27 +327,8 @@ class _UrbanoPageState extends State<UrbanoPage> {
             resultados: _resultados['galeria'],
             documento: (rs) => _documento('Galerias', rs),
           ),
-          CartaoGerador(
-            secao: Secao.urbano,
-            titulo: 'Telhados',
-            fonte: 'Tipos de telhado, p. 48',
-            controles: [
-              Seletor<StatusDistrito>(
-                rotulo: 'Distrito',
-                valor: _statusTelhado,
-                opcoes: StatusDistrito.values,
-                nome: (s) => s.rotulo,
-                aoMudar: (v) => setState(() => _statusTelhado = v),
-              ),
-            ],
-            botoes: {
-              'Rolar telhado': () => _rolar(
-                'telhado',
-                () => [_servico.gerarTelhado(status: _statusTelhado)],
-              ),
-            },
-            resultados: _resultados['telhado'],
-            documento: (rs) => _documento('Telhados', rs),
+          CartaoTelhados(
+            tipoDeTelhado: (s) => _servico.gerarTelhado(status: s),
           ),
         ],
       ),

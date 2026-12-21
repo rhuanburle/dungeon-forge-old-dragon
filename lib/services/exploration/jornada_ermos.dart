@@ -606,11 +606,16 @@ class DiaDeViagem {
   bool get luzNatural => JornadaErmos.luzNatural(clima, estacao, periodo);
 
   /// O Mestre mexeu nas chaves de luz por algo fora da Tabela 2.4 (fumaça,
-  /// escuridão mágica): clima, estação e dia novo não as mudam mais.
+  /// escuridão mágica): clima e estação não as mudam mais.
   bool luzManual = false;
+
+  /// "Sem luz natural" ligada pelo Mestre, não pela tabela: só essa
+  /// escuridão passa para o dia novo.
+  bool escuridaoAMao = false;
 
   void mudarSemLuz(bool v) {
     semLuz = v;
+    escuridaoAMao = v;
     luzManual = true;
   }
 
@@ -623,6 +628,7 @@ class DiaDeViagem {
   void escolherPeriodo(PeriodoDaViagem p) {
     periodo = p;
     luzManual = false;
+    escuridaoAMao = false;
     aplicarLuzNatural();
   }
 
@@ -737,10 +743,12 @@ class DiaDeViagem {
     periodo = PeriodoDaViagem.manha;
     // O dia começa de manhã pela tabela. Só a falta de luz posta à mão
     // (fumaça, escuridão mágica) segue para o dia novo; a noite à mão não.
-    final escuridaoAMao = luzManual && semLuz;
+    final continua = escuridaoAMao && semLuz;
     luzManual = false;
+    escuridaoAMao = false;
     aplicarLuzNatural();
-    if (escuridaoAMao) {
+    if (continua) {
+      escuridaoAMao = true;
       semLuz = true;
       luzManual = true;
     }
@@ -757,6 +765,7 @@ class DiaDeViagem {
     'noite': noite,
     'periodo': periodo.name,
     'luzManual': luzManual,
+    'escuridaoAMao': escuridaoAMao,
     'pontosDoDia': pontosDoDia,
     'gastos': gastos,
     'gastosEmMarcha': gastosEmMarcha,
@@ -796,6 +805,10 @@ class DiaDeViagem {
         j['luzManual'] as bool? ??
         (j['periodo'] == null &&
             ((j['semLuz'] as bool) || (j['noite'] as bool)))
+    // No site de antes, "Sem luz natural" só ligava à mão.
+    ..escuridaoAMao =
+        j['escuridaoAMao'] as bool? ??
+        (j['periodo'] == null && (j['semLuz'] as bool))
     ..pontosDoDia = j['pontosDoDia'] as int
     ..gastos = (j['gastos'] as num).toDouble()
     ..gastosEmMarcha = (j['gastosEmMarcha'] as num? ?? 0).toDouble()

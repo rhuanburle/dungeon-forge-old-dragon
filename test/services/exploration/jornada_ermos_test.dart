@@ -265,6 +265,23 @@ void main() {
       );
     });
 
+    test('a escuridão da tabela não vira escuridão à mão no dia novo', () {
+      final d = DiaDeViagem()
+        ..clima = ClimaHex.polar
+        ..estacao = Estacao.values.byName('inverno')
+        ..periodo = PeriodoDaViagem.values.byName('tarde')
+        ..aplicarLuzNatural();
+      expect(d.semLuz, isTrue);
+      d
+        ..mudarNoite(true)
+        ..novoDia();
+      expect(d.luzManual, isFalse);
+      // E a escuridão posta à mão continua passando, inclusive pelo JSON.
+      final fumaca = DiaDeViagem()..mudarSemLuz(true);
+      final volta = DiaDeViagem.fromJson(fumaca.toJson())..novoDia();
+      expect((volta.semLuz, volta.luzManual), (true, true));
+    });
+
     test('com período salvo e sem a marca, as chaves vêm da tabela', () {
       final pelaTabela =
           (DiaDeViagem()

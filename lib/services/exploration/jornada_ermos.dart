@@ -735,7 +735,13 @@ class DiaDeViagem {
     gastosNoDescanso = null;
     marchaNoDescanso = 0;
     periodo = PeriodoDaViagem.manha;
-    aplicarLuzNatural();
+    if (luzManual) {
+      // A escuridão posta à mão (fumaça, magia) continua; a noite não:
+      // o dia começa de manhã.
+      noite = !luzNatural && periodo.noturno;
+    } else {
+      aplicarLuzNatural();
+    }
   }
 
   Map<String, dynamic> toJson() => {

@@ -9,6 +9,7 @@ import 'package:hive/hive.dart';
 import 'package:dungeon_forge/enums/table_enums.dart';
 import 'package:dungeon_forge/models/dungeon.dart';
 import 'package:dungeon_forge/models/room.dart';
+import 'package:dungeon_forge/presentation/features/dungeon/cartao_sala.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_documento.dart';
 import 'package:dungeon_forge/presentation/features/dungeon/dungeon_page.dart';
 import 'package:dungeon_forge/presentation/shared/widgets/parchment.dart';
@@ -311,6 +312,41 @@ void main() {
       await tester.pump();
       expect(find.text('0 min'), findsOneWidget);
     });
+  });
+
+  testWidgets('num cartão largo, "O grupo está aqui" fica na borda direita', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 700,
+              child: CartaoSala(
+                sala: _sala(),
+                tipo: 'Sala Comum',
+                campos: const [],
+                editada: false,
+                aoEditar: () {},
+                entrada: false,
+                atual: true,
+                visitada: true,
+                aoMarcar: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final cartao = find.byType(CartaoSala);
+    final rotulo = find.text('O grupo está aqui');
+    // Só o recuo do Painel entre o rótulo e a borda.
+    expect(
+      tester.getRect(cartao).right - tester.getRect(rotulo).right,
+      lessThan(40),
+    );
   });
 
   group('Mapa', () {

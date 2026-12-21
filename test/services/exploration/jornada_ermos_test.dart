@@ -211,9 +211,10 @@ void main() {
         ..clima = ClimaHex.tropical
         ..aplicarLuzNatural();
       expect(d.noite, isTrue);
-      // Fumaça ou escuridão mágica atravessam a noite no acampamento.
+      // Depois de acampar é manhã: a noite posta à mão não passa adiante
+      // (a escuridão posta à mão passa; ver o teste do acampamento).
       d.novoDia();
-      expect((d.periodo, d.noite), (m, true));
+      expect((d.periodo, d.noite, d.luzManual), (m, false, true));
       // Escolher o período volta a valer a tabela.
       d.escolherPeriodo(t);
       expect((d.luzManual, d.semLuz, d.noite), (false, false, false));
@@ -235,6 +236,21 @@ void main() {
       expect(DiaDeViagem.fromJson(semChave).luzManual, isFalse);
       final manual = DiaDeViagem()..mudarSemLuz(true);
       expect(DiaDeViagem.fromJson(manual.toJson()).luzManual, isTrue);
+    });
+
+    test('a noite posta à mão não atravessa o acampamento', () {
+      final d = DiaDeViagem()
+        ..periodo = PeriodoDaViagem.values.byName('noite')
+        ..aplicarLuzNatural();
+      expect(d.noite, isTrue);
+      d.mudarSemLuz(false); // à mão: a marca liga, a noite continua
+      expect((d.luzManual, d.noite), (true, true));
+      d.novoDia();
+      // De manhã não é noite; a escuridão posta à mão continua como estava.
+      expect((d.noite, d.semLuz), (false, false));
+      final fumaca = DiaDeViagem()..mudarSemLuz(true);
+      fumaca.novoDia();
+      expect(fumaca.semLuz, isTrue);
     });
 
     test('com período salvo e sem a marca, as chaves vêm da tabela', () {
